@@ -1,0 +1,2507 @@
+{
+  "sections": [
+    "Design system",
+    "Mobile · iOS",
+    "Mobile · Android",
+    "Desktop · Windows",
+    "Website · Desktop",
+    "Website · Phone"
+  ],
+  "count": 331,
+  "links": 1391,
+  "boards": [
+    {
+      "name": "Foundations and components",
+      "section": "Design system",
+      "w": 1360,
+      "h": 830,
+      "id": "foundations-and-components"
+    },
+    {
+      "name": "iOS · Sign in",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-sign-in"
+    },
+    {
+      "name": "iOS · Pick a game",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-pick-a-game"
+    },
+    {
+      "name": "iOS · Connection permission",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-connection-permission"
+    },
+    {
+      "name": "iOS · Permission declined",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-permission-declined"
+    },
+    {
+      "name": "iOS · Measuring",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-measuring"
+    },
+    {
+      "name": "iOS · Optimized",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-optimized"
+    },
+    {
+      "name": "iOS · Playing",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-playing"
+    },
+    {
+      "name": "iOS · Direct route best",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-direct-route-best"
+    },
+    {
+      "name": "iOS · Session history",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-session-history"
+    },
+    {
+      "name": "iOS · Account",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-account"
+    },
+    {
+      "name": "iOS · Get a pass",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-get-a-pass"
+    },
+    {
+      "name": "iOS · Store confirmation",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-store-confirmation"
+    },
+    {
+      "name": "iOS · Purchase verified",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-purchase-verified"
+    },
+    {
+      "name": "iOS · Restore purchases",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-restore-purchases"
+    },
+    {
+      "name": "iOS · Restore result",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-restore-result"
+    },
+    {
+      "name": "iOS · Pick a game · Free Fire",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-pick-a-game-free-fire"
+    },
+    {
+      "name": "iOS · Connection permission · Free Fire",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-connection-permission-free-fire"
+    },
+    {
+      "name": "iOS · Permission declined · Free Fire",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-permission-declined-free-fire"
+    },
+    {
+      "name": "iOS · Measuring · Free Fire",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-measuring-free-fire"
+    },
+    {
+      "name": "iOS · Optimized · Free Fire",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-optimized-free-fire"
+    },
+    {
+      "name": "iOS · Playing · Free Fire",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-playing-free-fire"
+    },
+    {
+      "name": "iOS · Direct route best · Free Fire",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-direct-route-best-free-fire"
+    },
+    {
+      "name": "iOS · Pick a game · Mobile Legends",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-pick-a-game-mobile-legends"
+    },
+    {
+      "name": "iOS · Connection permission · Mobile Legends",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-connection-permission-mobile-legends"
+    },
+    {
+      "name": "iOS · Permission declined · Mobile Legends",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-permission-declined-mobile-legends"
+    },
+    {
+      "name": "iOS · Measuring · Mobile Legends",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-measuring-mobile-legends"
+    },
+    {
+      "name": "iOS · Optimized · Mobile Legends",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-optimized-mobile-legends"
+    },
+    {
+      "name": "iOS · Playing · Mobile Legends",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-playing-mobile-legends"
+    },
+    {
+      "name": "iOS · Direct route best · Mobile Legends",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-direct-route-best-mobile-legends"
+    },
+    {
+      "name": "iOS · Pick a game · Call of Duty: Mobile",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-pick-a-game-call-of-duty-mobile"
+    },
+    {
+      "name": "iOS · Connection permission · Call of Duty: Mobile",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-connection-permission-call-of-duty-mobile"
+    },
+    {
+      "name": "iOS · Permission declined · Call of Duty: Mobile",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-permission-declined-call-of-duty-mobile"
+    },
+    {
+      "name": "iOS · Measuring · Call of Duty: Mobile",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-measuring-call-of-duty-mobile"
+    },
+    {
+      "name": "iOS · Optimized · Call of Duty: Mobile",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-optimized-call-of-duty-mobile"
+    },
+    {
+      "name": "iOS · Playing · Call of Duty: Mobile",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-playing-call-of-duty-mobile"
+    },
+    {
+      "name": "iOS · Direct route best · Call of Duty: Mobile",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 844,
+      "id": "ios-direct-route-best-call-of-duty-mobile"
+    },
+    {
+      "name": "Android · Sign in",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-sign-in"
+    },
+    {
+      "name": "Android · Pick a game",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-pick-a-game"
+    },
+    {
+      "name": "Android · Connection permission",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-connection-permission"
+    },
+    {
+      "name": "Android · Permission declined",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-permission-declined"
+    },
+    {
+      "name": "Android · Measuring",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-measuring"
+    },
+    {
+      "name": "Android · Optimized",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-optimized"
+    },
+    {
+      "name": "Android · Playing",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-playing"
+    },
+    {
+      "name": "Android · Direct route best",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-direct-route-best"
+    },
+    {
+      "name": "Android · Session history",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-session-history"
+    },
+    {
+      "name": "Android · Account",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-account"
+    },
+    {
+      "name": "Android · Get a pass",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-get-a-pass"
+    },
+    {
+      "name": "Android · Store confirmation",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-store-confirmation"
+    },
+    {
+      "name": "Android · Purchase verified",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-purchase-verified"
+    },
+    {
+      "name": "Android · Restore purchases",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-restore-purchases"
+    },
+    {
+      "name": "Android · Restore result",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-restore-result"
+    },
+    {
+      "name": "Android · Pick a game · Free Fire",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-pick-a-game-free-fire"
+    },
+    {
+      "name": "Android · Connection permission · Free Fire",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-connection-permission-free-fire"
+    },
+    {
+      "name": "Android · Permission declined · Free Fire",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-permission-declined-free-fire"
+    },
+    {
+      "name": "Android · Measuring · Free Fire",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-measuring-free-fire"
+    },
+    {
+      "name": "Android · Optimized · Free Fire",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-optimized-free-fire"
+    },
+    {
+      "name": "Android · Playing · Free Fire",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-playing-free-fire"
+    },
+    {
+      "name": "Android · Direct route best · Free Fire",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-direct-route-best-free-fire"
+    },
+    {
+      "name": "Android · Pick a game · Mobile Legends",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-pick-a-game-mobile-legends"
+    },
+    {
+      "name": "Android · Connection permission · Mobile Legends",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-connection-permission-mobile-legends"
+    },
+    {
+      "name": "Android · Permission declined · Mobile Legends",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-permission-declined-mobile-legends"
+    },
+    {
+      "name": "Android · Measuring · Mobile Legends",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-measuring-mobile-legends"
+    },
+    {
+      "name": "Android · Optimized · Mobile Legends",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-optimized-mobile-legends"
+    },
+    {
+      "name": "Android · Playing · Mobile Legends",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-playing-mobile-legends"
+    },
+    {
+      "name": "Android · Direct route best · Mobile Legends",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-direct-route-best-mobile-legends"
+    },
+    {
+      "name": "Android · Pick a game · Call of Duty: Mobile",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-pick-a-game-call-of-duty-mobile"
+    },
+    {
+      "name": "Android · Connection permission · Call of Duty: Mobile",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-connection-permission-call-of-duty-mobile"
+    },
+    {
+      "name": "Android · Permission declined · Call of Duty: Mobile",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-permission-declined-call-of-duty-mobile"
+    },
+    {
+      "name": "Android · Measuring · Call of Duty: Mobile",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-measuring-call-of-duty-mobile"
+    },
+    {
+      "name": "Android · Optimized · Call of Duty: Mobile",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-optimized-call-of-duty-mobile"
+    },
+    {
+      "name": "Android · Playing · Call of Duty: Mobile",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-playing-call-of-duty-mobile"
+    },
+    {
+      "name": "Android · Direct route best · Call of Duty: Mobile",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-direct-route-best-call-of-duty-mobile"
+    },
+    {
+      "name": "Android · Billing unavailable",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 844,
+      "id": "android-billing-unavailable"
+    },
+    {
+      "name": "Desktop / Sign in",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-sign-in"
+    },
+    {
+      "name": "Desktop / Game picker",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-game-picker"
+    },
+    {
+      "name": "Desktop / Windows setup",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-windows-setup"
+    },
+    {
+      "name": "Desktop / Comparing paths",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-comparing-paths"
+    },
+    {
+      "name": "Desktop / Optimized and ready",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-optimized-and-ready"
+    },
+    {
+      "name": "Desktop / Playing",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-playing"
+    },
+    {
+      "name": "Desktop / Direct is best",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-direct-is-best"
+    },
+    {
+      "name": "Desktop / Reconnect needed",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-reconnect-needed"
+    },
+    {
+      "name": "Desktop / Activity",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-activity"
+    },
+    {
+      "name": "Desktop / Account and settings",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-account-and-settings"
+    },
+    {
+      "name": "Desktop / Game picker · Counter-Strike 2",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-game-picker-counter-strike-2"
+    },
+    {
+      "name": "Desktop / Windows setup · Counter-Strike 2",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-windows-setup-counter-strike-2"
+    },
+    {
+      "name": "Desktop / Comparing paths · Counter-Strike 2",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-comparing-paths-counter-strike-2"
+    },
+    {
+      "name": "Desktop / Optimized and ready · Counter-Strike 2",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-optimized-and-ready-counter-strike-2"
+    },
+    {
+      "name": "Desktop / Playing · Counter-Strike 2",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-playing-counter-strike-2"
+    },
+    {
+      "name": "Desktop / Direct is best · Counter-Strike 2",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-direct-is-best-counter-strike-2"
+    },
+    {
+      "name": "Desktop / Reconnect needed · Counter-Strike 2",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-reconnect-needed-counter-strike-2"
+    },
+    {
+      "name": "Desktop / Game picker · Dota 2",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-game-picker-dota-2"
+    },
+    {
+      "name": "Desktop / Windows setup · Dota 2",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-windows-setup-dota-2"
+    },
+    {
+      "name": "Desktop / Comparing paths · Dota 2",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-comparing-paths-dota-2"
+    },
+    {
+      "name": "Desktop / Optimized and ready · Dota 2",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-optimized-and-ready-dota-2"
+    },
+    {
+      "name": "Desktop / Playing · Dota 2",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-playing-dota-2"
+    },
+    {
+      "name": "Desktop / Direct is best · Dota 2",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-direct-is-best-dota-2"
+    },
+    {
+      "name": "Desktop / Reconnect needed · Dota 2",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-reconnect-needed-dota-2"
+    },
+    {
+      "name": "01 Website · Desktop · Home",
+      "section": "Website · Desktop",
+      "w": 1440,
+      "h": 1032,
+      "id": "01-website-desktop-home"
+    },
+    {
+      "name": "02 Website · Desktop · Pricing & downloads",
+      "section": "Website · Desktop",
+      "w": 1440,
+      "h": 925,
+      "id": "02-website-desktop-pricing-downloads"
+    },
+    {
+      "name": "03 Website · Desktop · Google sign-in",
+      "section": "Website · Desktop",
+      "w": 1440,
+      "h": 865,
+      "id": "03-website-desktop-google-sign-in"
+    },
+    {
+      "name": "04 Website · Desktop · Wallet checkout",
+      "section": "Website · Desktop",
+      "w": 1440,
+      "h": 932,
+      "id": "04-website-desktop-wallet-checkout"
+    },
+    {
+      "name": "05 Website · Desktop · Checking payment",
+      "section": "Website · Desktop",
+      "w": 1440,
+      "h": 866,
+      "id": "05-website-desktop-checking-payment"
+    },
+    {
+      "name": "06 Website · Desktop · Confirmed payment",
+      "section": "Website · Desktop",
+      "w": 1440,
+      "h": 866,
+      "id": "06-website-desktop-confirmed-payment"
+    },
+    {
+      "name": "07 Website · Phone · Home",
+      "section": "Website · Phone",
+      "w": 390,
+      "h": 963,
+      "id": "07-website-phone-home"
+    },
+    {
+      "name": "08 Website · Phone · Pricing",
+      "section": "Website · Phone",
+      "w": 390,
+      "h": 811,
+      "id": "08-website-phone-pricing"
+    },
+    {
+      "name": "09 Website · Phone · Google sign-in",
+      "section": "Website · Phone",
+      "w": 390,
+      "h": 735,
+      "id": "09-website-phone-google-sign-in"
+    },
+    {
+      "name": "10 Website · Phone · Wallet checkout",
+      "section": "Website · Phone",
+      "w": 390,
+      "h": 888,
+      "id": "10-website-phone-wallet-checkout"
+    },
+    {
+      "name": "11 Website · Phone · Checking payment",
+      "section": "Website · Phone",
+      "w": 390,
+      "h": 780,
+      "id": "11-website-phone-checking-payment"
+    },
+    {
+      "name": "12 Website · Phone · Confirmed payment",
+      "section": "Website · Phone",
+      "w": 390,
+      "h": 780,
+      "id": "12-website-phone-confirmed-payment"
+    },
+    {
+      "name": "04 Website · Desktop · Wallet checkout · Khalti",
+      "section": "Website · Desktop",
+      "w": 1440,
+      "h": 932,
+      "id": "04-website-desktop-wallet-checkout-khalti"
+    },
+    {
+      "name": "05 Website · Desktop · Checking payment · Khalti",
+      "section": "Website · Desktop",
+      "w": 1440,
+      "h": 866,
+      "id": "05-website-desktop-checking-payment-khalti"
+    },
+    {
+      "name": "06 Website · Desktop · Confirmed payment · Khalti",
+      "section": "Website · Desktop",
+      "w": 1440,
+      "h": 866,
+      "id": "06-website-desktop-confirmed-payment-khalti"
+    },
+    {
+      "name": "Website · Desktop · Account and receipts",
+      "section": "Website · Desktop",
+      "w": 1440,
+      "h": 828,
+      "id": "website-desktop-account-and-receipts"
+    },
+    {
+      "name": "Website · Desktop · Canceled or expired payment",
+      "section": "Website · Desktop",
+      "w": 1440,
+      "h": 828,
+      "id": "website-desktop-canceled-or-expired-payment"
+    },
+    {
+      "name": "10 Website · Phone · Wallet checkout · Khalti",
+      "section": "Website · Phone",
+      "w": 390,
+      "h": 888,
+      "id": "10-website-phone-wallet-checkout-khalti"
+    },
+    {
+      "name": "11 Website · Phone · Checking payment · Khalti",
+      "section": "Website · Phone",
+      "w": 390,
+      "h": 780,
+      "id": "11-website-phone-checking-payment-khalti"
+    },
+    {
+      "name": "12 Website · Phone · Confirmed payment · Khalti",
+      "section": "Website · Phone",
+      "w": 390,
+      "h": 780,
+      "id": "12-website-phone-confirmed-payment-khalti"
+    },
+    {
+      "name": "Website · Phone · Account and receipts",
+      "section": "Website · Phone",
+      "w": 390,
+      "h": 828,
+      "id": "website-phone-account-and-receipts"
+    },
+    {
+      "name": "Website · Phone · Canceled or expired payment",
+      "section": "Website · Phone",
+      "w": 390,
+      "h": 828,
+      "id": "website-phone-canceled-or-expired-payment"
+    },
+    {
+      "name": "iOS · Appearance · Night Shift",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 962,
+      "id": "ios-appearance-night-shift"
+    },
+    {
+      "name": "iOS · Appearance · Midnight",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 962,
+      "id": "ios-appearance-midnight"
+    },
+    {
+      "name": "iOS · Appearance · Ember",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 962,
+      "id": "ios-appearance-ember"
+    },
+    {
+      "name": "iOS · Appearance · Arcade",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 962,
+      "id": "ios-appearance-arcade"
+    },
+    {
+      "name": "iOS · Appearance · Custom",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 962,
+      "id": "ios-appearance-custom"
+    },
+    {
+      "name": "iOS · Appearance · Invalid color",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 962,
+      "id": "ios-appearance-invalid-color"
+    },
+    {
+      "name": "iOS · Appearance · Theme saved",
+      "section": "Mobile · iOS",
+      "w": 390,
+      "h": 962,
+      "id": "ios-appearance-theme-saved"
+    },
+    {
+      "name": "Android · Appearance · Night Shift",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 962,
+      "id": "android-appearance-night-shift"
+    },
+    {
+      "name": "Android · Appearance · Midnight",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 962,
+      "id": "android-appearance-midnight"
+    },
+    {
+      "name": "Android · Appearance · Ember",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 962,
+      "id": "android-appearance-ember"
+    },
+    {
+      "name": "Android · Appearance · Arcade",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 962,
+      "id": "android-appearance-arcade"
+    },
+    {
+      "name": "Android · Appearance · Custom",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 962,
+      "id": "android-appearance-custom"
+    },
+    {
+      "name": "Android · Appearance · Invalid color",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 962,
+      "id": "android-appearance-invalid-color"
+    },
+    {
+      "name": "Android · Appearance · Theme saved",
+      "section": "Mobile · Android",
+      "w": 390,
+      "h": 962,
+      "id": "android-appearance-theme-saved"
+    },
+    {
+      "name": "Desktop / Appearance · Night Shift",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 845,
+      "id": "desktop-appearance-night-shift"
+    },
+    {
+      "name": "Desktop / Appearance · Midnight",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 845,
+      "id": "desktop-appearance-midnight"
+    },
+    {
+      "name": "Desktop / Appearance · Ember",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 845,
+      "id": "desktop-appearance-ember"
+    },
+    {
+      "name": "Desktop / Appearance · Arcade",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 845,
+      "id": "desktop-appearance-arcade"
+    },
+    {
+      "name": "Desktop / Appearance · Custom",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 845,
+      "id": "desktop-appearance-custom"
+    },
+    {
+      "name": "Desktop / Appearance · Invalid color",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 845,
+      "id": "desktop-appearance-invalid-color"
+    },
+    {
+      "name": "Desktop / Appearance · Theme saved",
+      "section": "Desktop · Windows",
+      "w": 1200,
+      "h": 845,
+      "id": "desktop-appearance-theme-saved"
+    },
+    {
+      "name": "Website · Desktop · Appearance · Night Shift",
+      "section": "Website · Desktop",
+      "w": 1440,
+      "h": 845,
+      "id": "website-desktop-appearance-night-shift"
+    },
+    {
+      "name": "Website · Desktop · Appearance · Midnight",
+      "section": "Website · Desktop",
+      "w": 1440,
+      "h": 845,
+      "id": "website-desktop-appearance-midnight"
+    },
+    {
+      "name": "Website · Desktop · Appearance · Ember",
+      "section": "Website · Desktop",
+      "w": 1440,
+      "h": 845,
+      "id": "website-desktop-appearance-ember"
+    },
+    {
+      "name": "Website · Desktop · Appearance · Arcade",
+      "section": "Website · Desktop",
+      "w": 1440,
+      "h": 845,
+      "id": "website-desktop-appearance-arcade"
+    },
+    {
+      "name": "Website · Desktop · Appearance · Custom",
+      "section": "Website · Desktop",
+      "w": 1440,
+      "h": 845,
+      "id": "website-desktop-appearance-custom"
+    },
+    {
+      "name": "Website · Desktop · Appearance · Invalid color",
+      "section": "Website · Desktop",
+      "w": 1440,
+      "h": 845,
+      "id": "website-desktop-appearance-invalid-color"
+    },
+    {
+      "name": "Website · Desktop · Appearance · Theme saved",
+      "section": "Website · Desktop",
+      "w": 1440,
+      "h": 845,
+      "id": "website-desktop-appearance-theme-saved"
+    },
+    {
+      "name": "Website · Phone · Appearance · Night Shift",
+      "section": "Website · Phone",
+      "w": 390,
+      "h": 962,
+      "id": "website-phone-appearance-night-shift"
+    },
+    {
+      "name": "Website · Phone · Appearance · Midnight",
+      "section": "Website · Phone",
+      "w": 390,
+      "h": 962,
+      "id": "website-phone-appearance-midnight"
+    },
+    {
+      "name": "Website · Phone · Appearance · Ember",
+      "section": "Website · Phone",
+      "w": 390,
+      "h": 962,
+      "id": "website-phone-appearance-ember"
+    },
+    {
+      "name": "Website · Phone · Appearance · Arcade",
+      "section": "Website · Phone",
+      "w": 390,
+      "h": 962,
+      "id": "website-phone-appearance-arcade"
+    },
+    {
+      "name": "Website · Phone · Appearance · Custom",
+      "section": "Website · Phone",
+      "w": 390,
+      "h": 962,
+      "id": "website-phone-appearance-custom"
+    },
+    {
+      "name": "Website · Phone · Appearance · Invalid color",
+      "section": "Website · Phone",
+      "w": 390,
+      "h": 962,
+      "id": "website-phone-appearance-invalid-color"
+    },
+    {
+      "name": "Website · Phone · Appearance · Theme saved",
+      "section": "Website · Phone",
+      "w": 390,
+      "h": 962,
+      "id": "website-phone-appearance-theme-saved"
+    },
+    {
+      "name": "Android · First launch",
+      "section": "Mobile · Android",
+      "flow": "First run and access",
+      "w": 390,
+      "h": 844,
+      "id": "android-first-launch"
+    },
+    {
+      "name": "Android · Returning sign in",
+      "section": "Mobile · Android",
+      "flow": "Sign-in",
+      "w": 390,
+      "h": 844,
+      "id": "android-returning-sign-in"
+    },
+    {
+      "name": "Android · Google sign-in handoff",
+      "section": "Mobile · Android",
+      "flow": "Sign-in",
+      "w": 390,
+      "h": 844,
+      "id": "android-google-sign-in-handoff"
+    },
+    {
+      "name": "Android · Sign-in canceled",
+      "section": "Mobile · Android",
+      "flow": "Sign-in recovery",
+      "w": 390,
+      "h": 844,
+      "id": "android-sign-in-canceled"
+    },
+    {
+      "name": "Android · Sign-in unavailable",
+      "section": "Mobile · Android",
+      "flow": "Sign-in recovery",
+      "w": 390,
+      "h": 844,
+      "id": "android-sign-in-unavailable"
+    },
+    {
+      "name": "Android · Signed out",
+      "section": "Mobile · Android",
+      "flow": "Sign-in recovery",
+      "w": 390,
+      "h": 844,
+      "id": "android-signed-out"
+    },
+    {
+      "name": "Android · Session expired",
+      "section": "Mobile · Android",
+      "flow": "Sign-in recovery",
+      "w": 390,
+      "h": 844,
+      "id": "android-session-expired"
+    },
+    {
+      "name": "Android · Play without optimization",
+      "section": "Mobile · Android",
+      "flow": "Access recovery",
+      "w": 390,
+      "h": 844,
+      "id": "android-play-without-optimization"
+    },
+    {
+      "name": "Android · Checking access",
+      "section": "Mobile · Android",
+      "flow": "First run and access",
+      "w": 390,
+      "h": 844,
+      "id": "android-checking-access"
+    },
+    {
+      "name": "Android · No active pass",
+      "section": "Mobile · Android",
+      "flow": "First run and access",
+      "w": 390,
+      "h": 844,
+      "id": "android-no-active-pass"
+    },
+    {
+      "name": "Android · Free game picker",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-game-picker"
+    },
+    {
+      "name": "Android · Free permission · PUBG MOBILE",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-permission-pubg-mobile"
+    },
+    {
+      "name": "Android · Free measuring · PUBG MOBILE",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-measuring-pubg-mobile"
+    },
+    {
+      "name": "Android · Free ready · PUBG MOBILE",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-ready-pubg-mobile"
+    },
+    {
+      "name": "Android · Free playing · PUBG MOBILE",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-playing-pubg-mobile"
+    },
+    {
+      "name": "Android · Free permission · Free Fire",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-permission-free-fire"
+    },
+    {
+      "name": "Android · Free measuring · Free Fire",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-measuring-free-fire"
+    },
+    {
+      "name": "Android · Free ready · Free Fire",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-ready-free-fire"
+    },
+    {
+      "name": "Android · Free playing · Free Fire",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-playing-free-fire"
+    },
+    {
+      "name": "Android · Free permission · Mobile Legends",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-permission-mobile-legends"
+    },
+    {
+      "name": "Android · Free measuring · Mobile Legends",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-measuring-mobile-legends"
+    },
+    {
+      "name": "Android · Free ready · Mobile Legends",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-ready-mobile-legends"
+    },
+    {
+      "name": "Android · Free playing · Mobile Legends",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-playing-mobile-legends"
+    },
+    {
+      "name": "Android · Free permission · Call of Duty: Mobile",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-permission-call-of-duty-mobile"
+    },
+    {
+      "name": "Android · Free measuring · Call of Duty: Mobile",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-measuring-call-of-duty-mobile"
+    },
+    {
+      "name": "Android · Free ready · Call of Duty: Mobile",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-ready-call-of-duty-mobile"
+    },
+    {
+      "name": "Android · Free playing · Call of Duty: Mobile",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-playing-call-of-duty-mobile"
+    },
+    {
+      "name": "Android · Free game picker · Resumed balance",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-game-picker-resumed-balance"
+    },
+    {
+      "name": "Android · Free time paused",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-time-paused"
+    },
+    {
+      "name": "Android · Free direct route",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-direct-route"
+    },
+    {
+      "name": "Android · Free time almost used",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-time-almost-used"
+    },
+    {
+      "name": "Android · Free time used · Play Billing enabled",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-time-used-play-billing-enabled"
+    },
+    {
+      "name": "Android · Free time used",
+      "section": "Mobile · Android",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "android-free-time-used"
+    },
+    {
+      "name": "Android · Returning with an active pass",
+      "section": "Mobile · Android",
+      "flow": "First run and access",
+      "w": 390,
+      "h": 844,
+      "id": "android-returning-with-an-active-pass"
+    },
+    {
+      "name": "Android · Check existing access",
+      "section": "Mobile · Android",
+      "flow": "Access recovery",
+      "w": 390,
+      "h": 844,
+      "id": "android-check-existing-access"
+    },
+    {
+      "name": "Android · Access expired",
+      "section": "Mobile · Android",
+      "flow": "Access recovery",
+      "w": 390,
+      "h": 844,
+      "id": "android-access-expired"
+    },
+    {
+      "name": "Android · Access check offline",
+      "section": "Mobile · Android",
+      "flow": "Access recovery",
+      "w": 390,
+      "h": 844,
+      "id": "android-access-check-offline"
+    },
+    {
+      "name": "Android · Purchase on another account",
+      "section": "Mobile · Android",
+      "flow": "Access recovery",
+      "w": 390,
+      "h": 844,
+      "id": "android-purchase-on-another-account"
+    },
+    {
+      "name": "Android · Device limit reached",
+      "section": "Mobile · Android",
+      "flow": "Access recovery",
+      "w": 390,
+      "h": 844,
+      "id": "android-device-limit-reached"
+    },
+    {
+      "name": "Android · Remove another device",
+      "section": "Mobile · Android",
+      "flow": "Access recovery",
+      "w": 390,
+      "h": 844,
+      "id": "android-remove-another-device"
+    },
+    {
+      "name": "Android · Session limit reached",
+      "section": "Mobile · Android",
+      "flow": "Access recovery",
+      "w": 390,
+      "h": 844,
+      "id": "android-session-limit-reached"
+    },
+    {
+      "name": "Android · Purchase verification",
+      "section": "Mobile · Android",
+      "flow": "Native purchases",
+      "w": 390,
+      "h": 844,
+      "id": "android-purchase-verification"
+    },
+    {
+      "name": "Android · Purchase pending",
+      "section": "Mobile · Android",
+      "flow": "Native purchases",
+      "w": 390,
+      "h": 844,
+      "id": "android-purchase-pending"
+    },
+    {
+      "name": "Android · Purchase canceled",
+      "section": "Mobile · Android",
+      "flow": "Native purchases",
+      "w": 390,
+      "h": 844,
+      "id": "android-purchase-canceled"
+    },
+    {
+      "name": "Android · Restore checking",
+      "section": "Mobile · Android",
+      "flow": "Native purchases",
+      "w": 390,
+      "h": 844,
+      "id": "android-restore-checking"
+    },
+    {
+      "name": "Android · Get a pass · After free hour",
+      "section": "Mobile · Android",
+      "flow": "Native purchases",
+      "w": 390,
+      "h": 844,
+      "id": "android-get-a-pass-after-free-hour"
+    },
+    {
+      "name": "Android · Store confirmation · After free hour",
+      "section": "Mobile · Android",
+      "flow": "Native purchases",
+      "w": 390,
+      "h": 844,
+      "id": "android-store-confirmation-after-free-hour"
+    },
+    {
+      "name": "Android · Purchase verification · After free hour",
+      "section": "Mobile · Android",
+      "flow": "Native purchases",
+      "w": 390,
+      "h": 844,
+      "id": "android-purchase-verification-after-free-hour"
+    },
+    {
+      "name": "Android · Purchase pending · After free hour",
+      "section": "Mobile · Android",
+      "flow": "Native purchases",
+      "w": 390,
+      "h": 844,
+      "id": "android-purchase-pending-after-free-hour"
+    },
+    {
+      "name": "Android · Purchase canceled · After free hour",
+      "section": "Mobile · Android",
+      "flow": "Native purchases",
+      "w": 390,
+      "h": 844,
+      "id": "android-purchase-canceled-after-free-hour"
+    },
+    {
+      "name": "iOS · First launch",
+      "section": "Mobile · iOS",
+      "flow": "First run and access",
+      "w": 390,
+      "h": 844,
+      "id": "ios-first-launch"
+    },
+    {
+      "name": "iOS · Returning sign in",
+      "section": "Mobile · iOS",
+      "flow": "Sign-in",
+      "w": 390,
+      "h": 844,
+      "id": "ios-returning-sign-in"
+    },
+    {
+      "name": "iOS · Google sign-in handoff",
+      "section": "Mobile · iOS",
+      "flow": "Sign-in",
+      "w": 390,
+      "h": 844,
+      "id": "ios-google-sign-in-handoff"
+    },
+    {
+      "name": "iOS · Apple sign-in handoff",
+      "section": "Mobile · iOS",
+      "flow": "Sign-in",
+      "w": 390,
+      "h": 844,
+      "id": "ios-apple-sign-in-handoff"
+    },
+    {
+      "name": "iOS · Sign-in canceled",
+      "section": "Mobile · iOS",
+      "flow": "Sign-in recovery",
+      "w": 390,
+      "h": 844,
+      "id": "ios-sign-in-canceled"
+    },
+    {
+      "name": "iOS · Sign-in unavailable",
+      "section": "Mobile · iOS",
+      "flow": "Sign-in recovery",
+      "w": 390,
+      "h": 844,
+      "id": "ios-sign-in-unavailable"
+    },
+    {
+      "name": "iOS · Signed out",
+      "section": "Mobile · iOS",
+      "flow": "Sign-in recovery",
+      "w": 390,
+      "h": 844,
+      "id": "ios-signed-out"
+    },
+    {
+      "name": "iOS · Session expired",
+      "section": "Mobile · iOS",
+      "flow": "Sign-in recovery",
+      "w": 390,
+      "h": 844,
+      "id": "ios-session-expired"
+    },
+    {
+      "name": "iOS · Play without optimization",
+      "section": "Mobile · iOS",
+      "flow": "Access recovery",
+      "w": 390,
+      "h": 844,
+      "id": "ios-play-without-optimization"
+    },
+    {
+      "name": "iOS · Checking access",
+      "section": "Mobile · iOS",
+      "flow": "First run and access",
+      "w": 390,
+      "h": 844,
+      "id": "ios-checking-access"
+    },
+    {
+      "name": "iOS · No active pass",
+      "section": "Mobile · iOS",
+      "flow": "First run and access",
+      "w": 390,
+      "h": 844,
+      "id": "ios-no-active-pass"
+    },
+    {
+      "name": "iOS · Free game picker",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-game-picker"
+    },
+    {
+      "name": "iOS · Free permission · PUBG MOBILE",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-permission-pubg-mobile"
+    },
+    {
+      "name": "iOS · Free measuring · PUBG MOBILE",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-measuring-pubg-mobile"
+    },
+    {
+      "name": "iOS · Free ready · PUBG MOBILE",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-ready-pubg-mobile"
+    },
+    {
+      "name": "iOS · Free playing · PUBG MOBILE",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-playing-pubg-mobile"
+    },
+    {
+      "name": "iOS · Free permission · Free Fire",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-permission-free-fire"
+    },
+    {
+      "name": "iOS · Free measuring · Free Fire",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-measuring-free-fire"
+    },
+    {
+      "name": "iOS · Free ready · Free Fire",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-ready-free-fire"
+    },
+    {
+      "name": "iOS · Free playing · Free Fire",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-playing-free-fire"
+    },
+    {
+      "name": "iOS · Free permission · Mobile Legends",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-permission-mobile-legends"
+    },
+    {
+      "name": "iOS · Free measuring · Mobile Legends",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-measuring-mobile-legends"
+    },
+    {
+      "name": "iOS · Free ready · Mobile Legends",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-ready-mobile-legends"
+    },
+    {
+      "name": "iOS · Free playing · Mobile Legends",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-playing-mobile-legends"
+    },
+    {
+      "name": "iOS · Free permission · Call of Duty: Mobile",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-permission-call-of-duty-mobile"
+    },
+    {
+      "name": "iOS · Free measuring · Call of Duty: Mobile",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-measuring-call-of-duty-mobile"
+    },
+    {
+      "name": "iOS · Free ready · Call of Duty: Mobile",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-ready-call-of-duty-mobile"
+    },
+    {
+      "name": "iOS · Free playing · Call of Duty: Mobile",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-playing-call-of-duty-mobile"
+    },
+    {
+      "name": "iOS · Free game picker · Resumed balance",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-game-picker-resumed-balance"
+    },
+    {
+      "name": "iOS · Free time paused",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-time-paused"
+    },
+    {
+      "name": "iOS · Free direct route",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-direct-route"
+    },
+    {
+      "name": "iOS · Free time almost used",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-time-almost-used"
+    },
+    {
+      "name": "iOS · Free time used",
+      "section": "Mobile · iOS",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "ios-free-time-used"
+    },
+    {
+      "name": "iOS · Returning with an active pass",
+      "section": "Mobile · iOS",
+      "flow": "First run and access",
+      "w": 390,
+      "h": 844,
+      "id": "ios-returning-with-an-active-pass"
+    },
+    {
+      "name": "iOS · Check existing access",
+      "section": "Mobile · iOS",
+      "flow": "Access recovery",
+      "w": 390,
+      "h": 844,
+      "id": "ios-check-existing-access"
+    },
+    {
+      "name": "iOS · Access expired",
+      "section": "Mobile · iOS",
+      "flow": "Access recovery",
+      "w": 390,
+      "h": 844,
+      "id": "ios-access-expired"
+    },
+    {
+      "name": "iOS · Access check offline",
+      "section": "Mobile · iOS",
+      "flow": "Access recovery",
+      "w": 390,
+      "h": 844,
+      "id": "ios-access-check-offline"
+    },
+    {
+      "name": "iOS · Purchase on another account",
+      "section": "Mobile · iOS",
+      "flow": "Access recovery",
+      "w": 390,
+      "h": 844,
+      "id": "ios-purchase-on-another-account"
+    },
+    {
+      "name": "iOS · Device limit reached",
+      "section": "Mobile · iOS",
+      "flow": "Access recovery",
+      "w": 390,
+      "h": 844,
+      "id": "ios-device-limit-reached"
+    },
+    {
+      "name": "iOS · Remove another device",
+      "section": "Mobile · iOS",
+      "flow": "Access recovery",
+      "w": 390,
+      "h": 844,
+      "id": "ios-remove-another-device"
+    },
+    {
+      "name": "iOS · Session limit reached",
+      "section": "Mobile · iOS",
+      "flow": "Access recovery",
+      "w": 390,
+      "h": 844,
+      "id": "ios-session-limit-reached"
+    },
+    {
+      "name": "iOS · Active pass details",
+      "section": "Mobile · iOS",
+      "flow": "Account and settings",
+      "w": 390,
+      "h": 844,
+      "id": "ios-active-pass-details"
+    },
+    {
+      "name": "iOS · Purchase verification",
+      "section": "Mobile · iOS",
+      "flow": "Native purchases",
+      "w": 390,
+      "h": 844,
+      "id": "ios-purchase-verification"
+    },
+    {
+      "name": "iOS · Purchase pending",
+      "section": "Mobile · iOS",
+      "flow": "Native purchases",
+      "w": 390,
+      "h": 844,
+      "id": "ios-purchase-pending"
+    },
+    {
+      "name": "iOS · Purchase canceled",
+      "section": "Mobile · iOS",
+      "flow": "Native purchases",
+      "w": 390,
+      "h": 844,
+      "id": "ios-purchase-canceled"
+    },
+    {
+      "name": "iOS · Restore checking",
+      "section": "Mobile · iOS",
+      "flow": "Native purchases",
+      "w": 390,
+      "h": 844,
+      "id": "ios-restore-checking"
+    },
+    {
+      "name": "iOS · Get a pass · After free hour",
+      "section": "Mobile · iOS",
+      "flow": "Native purchases",
+      "w": 390,
+      "h": 844,
+      "id": "ios-get-a-pass-after-free-hour"
+    },
+    {
+      "name": "iOS · Store confirmation · After free hour",
+      "section": "Mobile · iOS",
+      "flow": "Native purchases",
+      "w": 390,
+      "h": 844,
+      "id": "ios-store-confirmation-after-free-hour"
+    },
+    {
+      "name": "iOS · Purchase verification · After free hour",
+      "section": "Mobile · iOS",
+      "flow": "Native purchases",
+      "w": 390,
+      "h": 844,
+      "id": "ios-purchase-verification-after-free-hour"
+    },
+    {
+      "name": "iOS · Purchase pending · After free hour",
+      "section": "Mobile · iOS",
+      "flow": "Native purchases",
+      "w": 390,
+      "h": 844,
+      "id": "ios-purchase-pending-after-free-hour"
+    },
+    {
+      "name": "iOS · Purchase canceled · After free hour",
+      "section": "Mobile · iOS",
+      "flow": "Native purchases",
+      "w": 390,
+      "h": 844,
+      "id": "ios-purchase-canceled-after-free-hour"
+    },
+    {
+      "name": "Desktop / First launch",
+      "section": "Desktop · Windows",
+      "flow": "First run and access",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-first-launch"
+    },
+    {
+      "name": "Desktop / Returning sign in",
+      "section": "Desktop · Windows",
+      "flow": "Sign-in",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-returning-sign-in"
+    },
+    {
+      "name": "Desktop / Google sign-in handoff",
+      "section": "Desktop · Windows",
+      "flow": "Sign-in",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-google-sign-in-handoff"
+    },
+    {
+      "name": "Desktop / Sign-in canceled",
+      "section": "Desktop · Windows",
+      "flow": "Sign-in recovery",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-sign-in-canceled"
+    },
+    {
+      "name": "Desktop / Sign-in unavailable",
+      "section": "Desktop · Windows",
+      "flow": "Sign-in recovery",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-sign-in-unavailable"
+    },
+    {
+      "name": "Desktop / Signed out",
+      "section": "Desktop · Windows",
+      "flow": "Sign-in recovery",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-signed-out"
+    },
+    {
+      "name": "Desktop / Session expired",
+      "section": "Desktop · Windows",
+      "flow": "Sign-in recovery",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-session-expired"
+    },
+    {
+      "name": "Desktop / Play without optimization",
+      "section": "Desktop · Windows",
+      "flow": "Access recovery",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-play-without-optimization"
+    },
+    {
+      "name": "Desktop / Checking access",
+      "section": "Desktop · Windows",
+      "flow": "First run and access",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-checking-access"
+    },
+    {
+      "name": "Desktop / No active pass",
+      "section": "Desktop · Windows",
+      "flow": "First run and access",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-no-active-pass"
+    },
+    {
+      "name": "Desktop / Free game picker",
+      "section": "Desktop · Windows",
+      "flow": "Free hour and paywall",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-free-game-picker"
+    },
+    {
+      "name": "Desktop / Free permission · VALORANT",
+      "section": "Desktop · Windows",
+      "flow": "Free hour and paywall",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-free-permission-valorant"
+    },
+    {
+      "name": "Desktop / Free measuring · VALORANT",
+      "section": "Desktop · Windows",
+      "flow": "Free hour and paywall",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-free-measuring-valorant"
+    },
+    {
+      "name": "Desktop / Free ready · VALORANT",
+      "section": "Desktop · Windows",
+      "flow": "Free hour and paywall",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-free-ready-valorant"
+    },
+    {
+      "name": "Desktop / Free playing · VALORANT",
+      "section": "Desktop · Windows",
+      "flow": "Free hour and paywall",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-free-playing-valorant"
+    },
+    {
+      "name": "Desktop / Free permission · Counter-Strike 2",
+      "section": "Desktop · Windows",
+      "flow": "Free hour and paywall",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-free-permission-counter-strike-2"
+    },
+    {
+      "name": "Desktop / Free measuring · Counter-Strike 2",
+      "section": "Desktop · Windows",
+      "flow": "Free hour and paywall",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-free-measuring-counter-strike-2"
+    },
+    {
+      "name": "Desktop / Free ready · Counter-Strike 2",
+      "section": "Desktop · Windows",
+      "flow": "Free hour and paywall",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-free-ready-counter-strike-2"
+    },
+    {
+      "name": "Desktop / Free playing · Counter-Strike 2",
+      "section": "Desktop · Windows",
+      "flow": "Free hour and paywall",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-free-playing-counter-strike-2"
+    },
+    {
+      "name": "Desktop / Free permission · Dota 2",
+      "section": "Desktop · Windows",
+      "flow": "Free hour and paywall",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-free-permission-dota-2"
+    },
+    {
+      "name": "Desktop / Free measuring · Dota 2",
+      "section": "Desktop · Windows",
+      "flow": "Free hour and paywall",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-free-measuring-dota-2"
+    },
+    {
+      "name": "Desktop / Free ready · Dota 2",
+      "section": "Desktop · Windows",
+      "flow": "Free hour and paywall",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-free-ready-dota-2"
+    },
+    {
+      "name": "Desktop / Free playing · Dota 2",
+      "section": "Desktop · Windows",
+      "flow": "Free hour and paywall",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-free-playing-dota-2"
+    },
+    {
+      "name": "Desktop / Free game picker · Resumed balance",
+      "section": "Desktop · Windows",
+      "flow": "Free hour and paywall",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-free-game-picker-resumed-balance"
+    },
+    {
+      "name": "Desktop / Free time paused",
+      "section": "Desktop · Windows",
+      "flow": "Free hour and paywall",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-free-time-paused"
+    },
+    {
+      "name": "Desktop / Free direct route",
+      "section": "Desktop · Windows",
+      "flow": "Free hour and paywall",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-free-direct-route"
+    },
+    {
+      "name": "Desktop / Free time almost used",
+      "section": "Desktop · Windows",
+      "flow": "Free hour and paywall",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-free-time-almost-used"
+    },
+    {
+      "name": "Desktop / Free time used",
+      "section": "Desktop · Windows",
+      "flow": "Free hour and paywall",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-free-time-used"
+    },
+    {
+      "name": "Desktop / Returning with an active pass",
+      "section": "Desktop · Windows",
+      "flow": "First run and access",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-returning-with-an-active-pass"
+    },
+    {
+      "name": "Desktop / Check existing access",
+      "section": "Desktop · Windows",
+      "flow": "Access recovery",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-check-existing-access"
+    },
+    {
+      "name": "Desktop / Access expired",
+      "section": "Desktop · Windows",
+      "flow": "Access recovery",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-access-expired"
+    },
+    {
+      "name": "Desktop / Access check offline",
+      "section": "Desktop · Windows",
+      "flow": "Access recovery",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-access-check-offline"
+    },
+    {
+      "name": "Desktop / Purchase on another account",
+      "section": "Desktop · Windows",
+      "flow": "Access recovery",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-purchase-on-another-account"
+    },
+    {
+      "name": "Desktop / Device limit reached",
+      "section": "Desktop · Windows",
+      "flow": "Access recovery",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-device-limit-reached"
+    },
+    {
+      "name": "Desktop / Remove another device",
+      "section": "Desktop · Windows",
+      "flow": "Access recovery",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-remove-another-device"
+    },
+    {
+      "name": "Desktop / Session limit reached",
+      "section": "Desktop · Windows",
+      "flow": "Access recovery",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-session-limit-reached"
+    },
+    {
+      "name": "Desktop / Account on the website",
+      "section": "Desktop · Windows",
+      "flow": "Account and settings",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-account-on-the-website"
+    },
+    {
+      "name": "Desktop / Continue on the website",
+      "section": "Desktop · Windows",
+      "flow": "Web purchase handoff",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-continue-on-the-website"
+    },
+    {
+      "name": "Desktop / Waiting for web purchase",
+      "section": "Desktop · Windows",
+      "flow": "Web purchase handoff",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-waiting-for-web-purchase"
+    },
+    {
+      "name": "Desktop / Web purchase canceled",
+      "section": "Desktop · Windows",
+      "flow": "Web purchase handoff",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-web-purchase-canceled"
+    },
+    {
+      "name": "Desktop / Continue on the website · After free hour",
+      "section": "Desktop · Windows",
+      "flow": "Web purchase handoff",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-continue-on-the-website-after-free-hour"
+    },
+    {
+      "name": "Desktop / Waiting for web purchase · After free hour",
+      "section": "Desktop · Windows",
+      "flow": "Web purchase handoff",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-waiting-for-web-purchase-after-free-hour"
+    },
+    {
+      "name": "Desktop / Web purchase canceled · After free hour",
+      "section": "Desktop · Windows",
+      "flow": "Web purchase handoff",
+      "w": 1200,
+      "h": 760,
+      "id": "desktop-web-purchase-canceled-after-free-hour"
+    },
+    {
+      "name": "Website · Desktop · Account sign-in gate",
+      "section": "Website · Desktop",
+      "flow": "Sign-in",
+      "w": 1440,
+      "h": 760,
+      "id": "website-desktop-account-sign-in-gate"
+    },
+    {
+      "name": "Website · Desktop · Checkout Google handoff",
+      "section": "Website · Desktop",
+      "flow": "Sign-in",
+      "w": 1440,
+      "h": 760,
+      "id": "website-desktop-checkout-google-handoff"
+    },
+    {
+      "name": "Website · Desktop · Checkout sign-in canceled",
+      "section": "Website · Desktop",
+      "flow": "Sign-in recovery",
+      "w": 1440,
+      "h": 760,
+      "id": "website-desktop-checkout-sign-in-canceled"
+    },
+    {
+      "name": "Website · Desktop · Account Google handoff",
+      "section": "Website · Desktop",
+      "flow": "Sign-in",
+      "w": 1440,
+      "h": 760,
+      "id": "website-desktop-account-google-handoff"
+    },
+    {
+      "name": "Website · Desktop · Account sign-in canceled",
+      "section": "Website · Desktop",
+      "flow": "Sign-in recovery",
+      "w": 1440,
+      "h": 760,
+      "id": "website-desktop-account-sign-in-canceled"
+    },
+    {
+      "name": "Website · Desktop · Checkout session expired",
+      "section": "Website · Desktop",
+      "flow": "Sign-in recovery",
+      "w": 1440,
+      "h": 760,
+      "id": "website-desktop-checkout-session-expired"
+    },
+    {
+      "name": "Website · Desktop · Order sign in",
+      "section": "Website · Desktop",
+      "flow": "Sign-in recovery",
+      "w": 1440,
+      "h": 760,
+      "id": "website-desktop-order-sign-in"
+    },
+    {
+      "name": "Website · Desktop · Receipt belongs to another account",
+      "section": "Website · Desktop",
+      "flow": "Payment recovery",
+      "w": 1440,
+      "h": 760,
+      "id": "website-desktop-receipt-belongs-to-another-account"
+    },
+    {
+      "name": "Website · Desktop · Signed out",
+      "section": "Website · Desktop",
+      "flow": "Sign-in recovery",
+      "w": 1440,
+      "h": 760,
+      "id": "website-desktop-signed-out"
+    },
+    {
+      "name": "Website · Desktop · Account without a pass",
+      "section": "Website · Desktop",
+      "flow": "Account and settings",
+      "w": 1440,
+      "h": 760,
+      "id": "website-desktop-account-without-a-pass"
+    },
+    {
+      "name": "Website · Desktop · Free hour used",
+      "section": "Website · Desktop",
+      "flow": "Free hour and paywall",
+      "w": 1440,
+      "h": 760,
+      "id": "website-desktop-free-hour-used"
+    },
+    {
+      "name": "Website · Desktop · Refunded order",
+      "section": "Website · Desktop",
+      "flow": "Payment recovery",
+      "w": 1440,
+      "h": 760,
+      "id": "website-desktop-refunded-order"
+    },
+    {
+      "name": "Website · Desktop · Verifying payment",
+      "section": "Website · Desktop",
+      "flow": "eSewa checkout",
+      "w": 1440,
+      "h": 760,
+      "id": "website-desktop-verifying-payment"
+    },
+    {
+      "name": "Website · Desktop · Wallet handoff",
+      "section": "Website · Desktop",
+      "flow": "eSewa checkout",
+      "w": 1440,
+      "h": 760,
+      "id": "website-desktop-wallet-handoff"
+    },
+    {
+      "name": "Website · Desktop · Verifying payment · Khalti",
+      "section": "Website · Desktop",
+      "flow": "Khalti checkout",
+      "w": 1440,
+      "h": 760,
+      "id": "website-desktop-verifying-payment-khalti"
+    },
+    {
+      "name": "Website · Desktop · Wallet handoff · Khalti",
+      "section": "Website · Desktop",
+      "flow": "Khalti checkout",
+      "w": 1440,
+      "h": 760,
+      "id": "website-desktop-wallet-handoff-khalti"
+    },
+    {
+      "name": "Website · Phone · Account sign-in gate",
+      "section": "Website · Phone",
+      "flow": "Sign-in",
+      "w": 390,
+      "h": 844,
+      "id": "website-phone-account-sign-in-gate"
+    },
+    {
+      "name": "Website · Phone · Checkout Google handoff",
+      "section": "Website · Phone",
+      "flow": "Sign-in",
+      "w": 390,
+      "h": 844,
+      "id": "website-phone-checkout-google-handoff"
+    },
+    {
+      "name": "Website · Phone · Checkout sign-in canceled",
+      "section": "Website · Phone",
+      "flow": "Sign-in recovery",
+      "w": 390,
+      "h": 844,
+      "id": "website-phone-checkout-sign-in-canceled"
+    },
+    {
+      "name": "Website · Phone · Account Google handoff",
+      "section": "Website · Phone",
+      "flow": "Sign-in",
+      "w": 390,
+      "h": 844,
+      "id": "website-phone-account-google-handoff"
+    },
+    {
+      "name": "Website · Phone · Account sign-in canceled",
+      "section": "Website · Phone",
+      "flow": "Sign-in recovery",
+      "w": 390,
+      "h": 844,
+      "id": "website-phone-account-sign-in-canceled"
+    },
+    {
+      "name": "Website · Phone · Checkout session expired",
+      "section": "Website · Phone",
+      "flow": "Sign-in recovery",
+      "w": 390,
+      "h": 844,
+      "id": "website-phone-checkout-session-expired"
+    },
+    {
+      "name": "Website · Phone · Order sign in",
+      "section": "Website · Phone",
+      "flow": "Sign-in recovery",
+      "w": 390,
+      "h": 844,
+      "id": "website-phone-order-sign-in"
+    },
+    {
+      "name": "Website · Phone · Receipt belongs to another account",
+      "section": "Website · Phone",
+      "flow": "Payment recovery",
+      "w": 390,
+      "h": 844,
+      "id": "website-phone-receipt-belongs-to-another-account"
+    },
+    {
+      "name": "Website · Phone · Signed out",
+      "section": "Website · Phone",
+      "flow": "Sign-in recovery",
+      "w": 390,
+      "h": 844,
+      "id": "website-phone-signed-out"
+    },
+    {
+      "name": "Website · Phone · Account without a pass",
+      "section": "Website · Phone",
+      "flow": "Account and settings",
+      "w": 390,
+      "h": 844,
+      "id": "website-phone-account-without-a-pass"
+    },
+    {
+      "name": "Website · Phone · Free hour used",
+      "section": "Website · Phone",
+      "flow": "Free hour and paywall",
+      "w": 390,
+      "h": 844,
+      "id": "website-phone-free-hour-used"
+    },
+    {
+      "name": "Website · Phone · Refunded order",
+      "section": "Website · Phone",
+      "flow": "Payment recovery",
+      "w": 390,
+      "h": 844,
+      "id": "website-phone-refunded-order"
+    },
+    {
+      "name": "Website · Phone · Verifying payment",
+      "section": "Website · Phone",
+      "flow": "eSewa checkout",
+      "w": 390,
+      "h": 844,
+      "id": "website-phone-verifying-payment"
+    },
+    {
+      "name": "Website · Phone · Wallet handoff",
+      "section": "Website · Phone",
+      "flow": "eSewa checkout",
+      "w": 390,
+      "h": 844,
+      "id": "website-phone-wallet-handoff"
+    },
+    {
+      "name": "Website · Phone · Verifying payment · Khalti",
+      "section": "Website · Phone",
+      "flow": "Khalti checkout",
+      "w": 390,
+      "h": 844,
+      "id": "website-phone-verifying-payment-khalti"
+    },
+    {
+      "name": "Website · Phone · Wallet handoff · Khalti",
+      "section": "Website · Phone",
+      "flow": "Khalti checkout",
+      "w": 390,
+      "h": 844,
+      "id": "website-phone-wallet-handoff-khalti"
+    }
+  ]
+}

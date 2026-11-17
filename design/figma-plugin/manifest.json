@@ -1,0 +1,9 @@
+{
+  "name": "Flagg Design Kit",
+  "id": "1753891733088051200",
+  "api": "1.0.0",
+  "editorType": ["figma"],
+  "main": "code.js",
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] }
+}

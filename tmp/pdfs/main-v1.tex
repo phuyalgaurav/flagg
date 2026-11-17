@@ -1,0 +1,1506 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=22mm,headheight=15pt]{geometry}
+\usepackage{xcolor,graphicx,booktabs,longtable,tabularx,array}
+\usepackage{amsmath,amssymb,enumitem,listings,fancyhdr,titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{bookmark,needspace}
+\definecolor{navy}{HTML}{12223B}
+\definecolor{blue}{HTML}{2366C5}
+\definecolor{teal}{HTML}{087F8C}
+\definecolor{muted}{HTML}{526176}
+\definecolor{pale}{HTML}{EFF4FA}
+\definecolor{ink}{HTML}{172334}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=teal,citecolor=teal,
+ pdftitle={Flagg: Product, Market Research and Technical Specifications},
+ pdfauthor={Flagg Product and Engineering},pdfsubject={Android and web gaming route optimizer}}
+\urlstyle{same}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{muted}{FLAGG / PRODUCT \& ENGINEERING}}
+\fancyhead[R]{\small\textcolor{muted}{Specification v1.0}}
+\fancyfoot[L]{\small\textcolor{muted}{Research cut-off: 17 November 2026}}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\widowpenalty=10000
+\clubpenalty=10000
+\setlength{\emergencystretch}{3em}
+\setlist[itemize]{leftmargin=*,itemsep=3pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=*,itemsep=3pt,topsep=4pt}
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{navy}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{navy}}{\thesubsubsection}{0.6em}{}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\req}[2]{\textbf{#1.} #2\par}
+\newtcolorbox{decisionbox}[1]{colback=pale,colframe=blue,title=#1,
+ fonttitle=\bfseries,boxrule=0.6pt,arc=2mm,breakable}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,
+ keepspaces=true,showstringspaces=false,frame=single,rulecolor=\color{muted},
+ backgroundcolor=\color{pale},aboveskip=8pt,belowskip=8pt}
+\setcounter{tocdepth}{2}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\vspace*{12mm}
+{\Huge\bfseries\color{navy} FLAGG\par}
+\vspace{5mm}
+{\LARGE\color{blue} Pick a game. Check the route. Play.\par}
+\vspace{12mm}
+{\huge\bfseries Product, Market Research\\[3mm]
+and Technical Specifications\par}
+\vspace{9mm}
+{\large Mobile application and web application\par}
+{\large Go + Redis backend and native networking\par}
+\vspace{13mm}
+\begin{decisionbox}{The product contract}
+A returning user selects a supported game. Flagg measures eligible paths,
+chooses a materially better route when evidence supports it, and prepares
+the game for play. Direct routing remains a valid result.
+\end{decisionbox}
+\vspace{5mm}
+
+\noindent\begin{tabularx}{\textwidth}{@{}lY@{}}
+Document & Implementation specification, version 1.0\\
+Research cut-off & 17 November 2026; Nepal time, UTC+05:45\\
+Initial release & Android native VPN client + responsive web account and billing app\\
+Backend decision & Go, PostgreSQL and Redis; Linux WireGuard relay fleet\\
+Mobile / web decision & React Native with Kotlin integration / Next.js and TypeScript\\
+Evidence status & Research completed; architecture proposed; network efficacy unvalidated\\
+\end{tabularx}
+
+\vfill
+{\small\color{muted}
+This document combines a product brief and evidence-based market assessment with three
+separately reviewable specifications: UI/UX, backend, and mobile/web frontend.
+Performance targets, prices, budgets and dates below are proposed planning values
+unless explicitly identified as observed evidence. No production system or pilot
+results are represented by this document.}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+
+{\small\setlength{\parskip}{0pt}\tableofcontents}
+\clearpage
+
+\pagenumbering{arabic}
+\part{Product information and market research}
+\setlength{\parskip}{3pt}
+
+\section{Product definition and decisions}
+\subsection{Purpose and customer}
+Flagg is an NPR-priced gaming route optimizer for people in Nepal who experience
+recurrent network delay, unstable latency, or packet loss on supported games.
+The service attempts to improve the Internet path between the player's device
+and the game's infrastructure by forwarding selected traffic through an eligible
+relay. Its commercial value depends on repeatable improvement on actual networks.
+
+The first customer segment is an Android player on home broadband or mobile data
+who plays a supported title repeatedly and can demonstrate a recurring connection
+problem. University communities and gaming groups are proposed pilot recruitment
+channels, not proven acquisition channels. Desktop gamers and remote workers
+remain separate future segments with different clients, compatibility and demand.
+
+\begin{decisionbox}{Scope and stack precedence}
+The latest requested backend stack is Go + Redis. This specification therefore
+replaces the earlier Rust/Axum/Dioxus proposal with Go services, PostgreSQL,
+Redis, React Native mobile UI, Next.js web UI, Kotlin Android integration and a
+Go WireGuard engine. An eventual iOS client needs Swift/NetworkExtension work.
+A separate Rust rewrite has no place in the MVP acceptance criteria.
+\end{decisionbox}
+
+\subsection{What the service can change}
+A relay can help when the composite client-to-relay-to-game path performs better
+than the direct path. Added distance, congestion on a shared upstream, encryption
+overhead or an unsuitable relay can make it worse. Flagg cannot eliminate
+geographic propagation delay, repair a congested home Wi-Fi link, increase game
+server tick rate, increase rendering FPS, or promise to bypass a subscriber's
+ISP bandwidth limit. An alternative path is also unavailable when every candidate
+depends on the same failed link.
+
+The simple user experience is a hard product requirement. It does not justify
+invented measurements or universal improvement claims. Approved initial copy is:
+``Flagg checks routes for your selected game and uses the best verified option.''
+A fixed ``reduce ping by 50\%'' claim needs a separately reviewed, reproducible
+evidence set.
+
+\subsection{Platform boundaries}
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{24mm}YY@{}}
+\toprule
+Platform & Product capability & Release decision\\
+\midrule
+Android & OS-supported routing of selected installed packages through a VPN service. & MVP; explicit VPN consent and persistent service state.\\
+Web / PWA & Catalog, account, device management, results, orders, NPR billing and support. & MVP. A browser cannot reroute a separate native game's traffic.\\
+Consumer iOS & Packet tunnel VPN; ordinary consumer installation does not provide managed per-app VPN rules. & Later feasibility track. Do not promise Android-equivalent isolation.\\
+Windows & Native traffic interception/service engineering required for per-game routing. & Later separate specification; Valorant, CS2 and Dota 2 are not mobile MVP titles.\\
+\bottomrule
+\end{tabularx}
+
+Android documents per-app allowlists. Apple documents managed-device requirements
+for per-app VPN configuration.\cite{android,appleperapp}
+
+\subsection{MVP and exclusions}
+MVP includes account access, a versioned game catalog, installed-game detection
+limited to supported packages, automatic route tests, per-game Android routing,
+one active optimized device per account, native connection status, session
+history, web NPR checkout, manual 30-day renewal, support diagnostics by consent,
+and operator relay controls.
+
+PUBG MOBILE is a candidate with a verified store package
+\code{com.tencent.ig}.\cite{pubg}
+Mobile Legends is another research candidate; package/region variants, terms,
+voice and matchmaking must be verified before it enters the supported catalog.
+Neither name in this document constitutes publisher approval.
+
+MVP excludes root access, game memory inspection, DLL injection, FPS/RAM
+``boosting'', automated router configuration, hidden device-wide VPN fallback,
+unlimited traffic promises, multipath packet duplication, forward error
+correction, automatic cross-relay switching during a match, remote-work
+optimization and unrestricted arbitrary application tunneling.
+
+\section{Market evidence and uncertainty}
+\subsection{Evidence register}
+\small
+\begin{longtable}{@{}p{30mm}p{66mm}p{61mm}@{}}
+\toprule
+Topic & Observed evidence & Interpretation / limit\\
+\midrule
+\endhead
+Routing exposure &
+Cloudflare records June 3, 2024 Vianet/WorldLink disruptions reportedly caused
+by Bharti Airtel routing issues.\cite{cloudflare} &
+Evidence of upstream exposure; not proof of routine gaming latency or that
+Flagg would survive the same outage.\\
+FUP &
+WorldLink describes usage-triggered restrictions, including peak-hour
+throttling in its policy. Vianet describes usage-based FUP conditions.\cite{worldlink,vianet} &
+Does not establish that all named ISPs deliberately send every gamer's traffic
+through inferior routes nightly from 19:00 to 23:30.\\
+International payments &
+Laxmi Sunrise advertises an annually loadable USD 500 dollar prepaid card.\cite{dollarcard} &
+Payment friction is plausible. No reliable evidence found for ``95\% of gamers
+have no dollar card''. This is not a universal limit on lawful business FX.\\
+Local competition &
+DigiHub advertises NoPing monthly at NPR 455 and ExitLag one month at
+NPR 1,335 with local payment methods.\cite{digino,digiexit} &
+Dated seller listings only. Authorization, fulfillment and actual sales were
+not independently verified. NPR access already exists.\\
+Global alternatives &
+ExitLag advertises desktop/mobile route optimization. Mudfish offers
+traffic-credit pricing and product-specific routing features.\cite{exitlag,mudfish} &
+Vendor descriptions establish offers, not independent Nepal performance.
+Annual promotions and traffic credits are not equivalent to monthly plans.\\
+Access context &
+NTA's end-March 2026 table lists 3,444,599 FTTH and 26,598,748 4G
+subscriptions.\cite{nta} &
+Dated subscriptions overlap across SIMs, households and people; these are not
+paying-gamer counts or the latest November market totals.\\
+Commercial opportunity &
+No completed Flagg pilot, conversion, retention or cost measurements exist. &
+``High margin'' and predictable profitability remain hypotheses.\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+The evidence review used primary technical documentation, regulator/bank material,
+provider documentation and clearly labeled competitor listings. It did not
+include interviews, an ISP traffic dataset, regulator correspondence, purchases
+from resellers, private merchant contracts or first-hand network benchmarks.
+Search failure or an inaccessible page is not evidence that an offering or rule
+does not exist.
+
+\subsection{Positioning and competitive response}
+Compete on a published supported-game/network matrix, automatic selection with
+an honest direct result, short setup, transparent route-test labels, local
+support and rapid reconciliation of NPR payments. Local billing alone is easy
+to copy and already available.
+
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{29mm}YY@{}}
+\toprule
+Alternative & Strength to investigate & Proposed Flagg response\\
+\midrule
+Direct ISP route & Free; can already be optimal. & Always keep it as a candidate and show unchanged results honestly.\\
+ExitLag / NoPing & Existing brand, relay footprint and product maturity. & Win a narrow Nepal/game/network cohort on measured outcomes.\\
+Mudfish & Usage pricing and configurable routes. & Provide simpler setup; measure actual cost against its traffic model.\\
+Generic VPN / VPS & Accessible infrastructure; broad tunneling. & Game picker, measured selection, controlled fleet and local support.\\
+ISP troubleshooting & May address the actual last-mile problem. & Diagnose limits and direct users to useful support when relaying cannot help.\\
+\bottomrule
+\end{tabularx}
+
+
+\subsection{Market sizing and price experiments}
+Do not calculate TAM by multiplying Nepal's population, broadband subscriptions
+or worldwide game downloads by a price. Use:
+\[
+N_{\mathrm{paid}} =
+N_{\mathrm{reachable}}
+\times f_{\mathrm{eligible\ device}}
+\times f_{\mathrm{repeatable\ benefit}}
+\times f_{\mathrm{paid\ conversion}}.
+\]
+For arithmetic illustration only,
+\(10{,}000 \times 0.70 \times 0.40 \times 0.15=420\) paying users.
+These inputs are assumptions, not market research findings or a forecast.
+
+Test NPR 299, 399 and 599 for a prepaid 30-day entitlement after demonstrating a
+useful result. Begin with one clear plan rather than a complex tier menu.
+Registered-device limit: two; active optimized sessions: one. Publish applicable
+traffic and speed policies before purchase. Tax-inclusive display, invoice
+requirements, payment fees and final plan economics require accountant/provider
+confirmation. Do not advertise auto-renew until a merchant mandate contract
+and implementation exist.
+
+\subsection{Validation plan}
+Recruit 40--60 consenting participants across at least four ISP/access strata,
+including home broadband and mobile access, over four weeks. Include more than
+one location and device tier. Proposed evening sampling is 19:00--23:30 Nepal
+time because it tests the initial hypothesis; this is not a verified universal
+congestion window. Also sample off-peak conditions.
+
+Use randomized direct/relay crossover blocks where feasible. Match game version,
+region, server identifier where observable, device and access conditions.
+Custom lobbies or repeatable game modes reduce matchmaking confounding.
+When endpoints change, retain the observation but mark it unmatched for the
+paired primary analysis. Report exclusions, missing data and adverse sessions.
+
+Measure actual in-game latency when the game exposes it through an allowed
+method, user-visible recordings or consented readings. Keep this evidence
+separate from synthetic route tests. Do not probe arbitrary game ports without
+an authorized protocol. Pre-register latency, loss and disconnect outcomes,
+comparison windows and regression thresholds. Cluster confidence intervals by
+participant; hundreds of probes from one person are not hundreds of independent users.
+
+Proposed go/no-go criteria, subject to preregistration:
+\begin{itemize}
+\item At least two supported game/network cohorts show a repeatable improvement:
+a median actual-game RTT decrease of at least 15 ms, or a material tail-latency
+or loss improvement without an unacceptable RTT tradeoff.
+\item At least 50\% of eligible problem sessions in those cohorts benefit.
+Report all sessions and the direct-best fraction, not just optimized winners.
+\item At most 5\% of eligible sessions have an optimizer-caused p95 RTT regression
+above 10 ms; investigate every optimizer-caused disconnect.
+\item Show interval estimates and cohort counts. A small pilot can establish
+feasibility for tested cohorts, not countrywide efficacy.
+\item After technical success, test paid activation, checkout completion,
+30-day renewal, refunds, support time and contribution margin. Survey interest
+alone is insufficient.
+\end{itemize}
+
+\subsection{Regulation, privacy and distribution}
+The Telecommunications Act's licensing framework requires legal classification
+of this exact business. It does not by itself establish whether this product is
+a licensed telecommunications service.\cite{telecom}
+Before paid launch, obtain a written Nepal counsel memo and any required NTA
+clarification covering overseas relays, service resale, applicable licenses,
+foreign cloud payments, customer terms, privacy, retention and lawful requests.
+The memo must identify amendments and current rules; the linked act is a
+starting source, not a legal clearance.
+
+Apple requires organization enrollment and imposes specific VPN disclosure and
+data-use conditions. Google restricts VpnService usage and requires disclosures
+and encrypted device-to-endpoint traffic.\cite{applereview,playvpn,playaccount}
+Publisher terms and anti-cheat behavior must be reviewed per title. There is
+no generic ``anti-cheat safe'' certification in this plan.
+
+Web uses eSewa/Khalti. The Play MVP is consumption-only: users sign in to
+existing access; no checkout webview or purchase link. Google's documented model
+restricts payment steering.\cite{playbilling} Review direct APK distribution
+separately; do not assume Nepal alternative-billing eligibility. Review iOS
+payments and external links by territory. Web checkout does not establish
+App Store approval.
+
+\clearpage
+\setlength{\parskip}{5pt}
+\part{Specification 1: UI/UX}
+
+\section{Experience principles and information architecture}
+This part defines visible behavior independently of frontend framework choices.
+The main screen is a game picker, not a VPN server directory. Region, relay
+provider, protocol, ports and routing weights belong in optional connection
+details. Default behavior requires no networking knowledge.
+
+\req{UX-01}{A returning eligible user starts optimization by tapping one supported
+game card. Once consent is already granted, no configuration form intervenes.}
+\req{UX-02}{The result distinguishes ``Optimized route ready'', ``Direct is best'',
+``Checking'' and ``Could not verify''. It never turns an unknown result into success.}
+\req{UX-03}{The app shows a clear Play action after route preparation. Optional
+auto-launch is off initially and must respect platform foreground-launch rules.}
+\req{UX-04}{Disconnect is available in the app and native persistent notification.
+The user can stop without navigating to billing or support.}
+\req{UX-05}{The app never silently expands selected-game routing to the whole device.}
+
+Mobile navigation has three destinations: Games, Activity and Account.
+A session detail screen is reached from a persistent active-session strip.
+Billing is channel-dependent; a store consumption-only build does not expose
+a web purchase path through Account or help links.
+
+Web navigation has Overview, Games, Sessions, Devices, Billing and Help.
+Public pages cover product, supported games, pricing, downloads, status and
+privacy/terms. A game selected on web can be sent through a verified app link
+to an installed native client; otherwise the user sees installation guidance.
+No web-only ``Optimize now'' animation may imply native traffic changed.
+
+\section{Screen contracts}
+\subsection{Game picker}
+Show a heading ``What are you playing?'', search, Installed and All filters,
+and supported game cards. Each card has a recognizable text label, licensed
+artwork or a neutral placeholder, platform support, and installed/unsupported
+status. Recent games may appear first. Do not upload a complete installed-app
+inventory to implement sorting.
+
+\begin{center}
+\fcolorbox{muted}{pale}{\begin{minipage}{0.73\textwidth}
+\textbf{Flagg}\hfill Account\\[3mm]
+{\Large What are you playing?}\\[2mm]
+\fbox{\strut Search games\hspace{35mm}}\\[3mm]
+\textbf{Installed}\quad All supported\\[3mm]
+\fbox{\parbox{0.91\linewidth}{\textbf{PUBG MOBILE}\\Installed
+\hfill Tap to optimize}}\\[3mm]
+\fbox{\parbox{0.91\linewidth}{\textbf{Another supported game}\\Not installed
+\hfill View details}}\\[4mm]
+\textcolor{muted}{Routes are checked automatically.}\\[3mm]
+Games \hfill Activity \hfill Account
+\end{minipage}}
+\end{center}
+This is a functional wireframe; artwork and measured values are not final assets.
+
+\subsection{First connection and checking}
+The first attempt explains that Flagg routes the selected game's network
+connection and requires the system VPN prompt. Show collection/use disclosure
+before use or purchase as required by the channel. Optional diagnostic
+collection has a separate toggle; it is not preselected.
+
+Checking shows the selected game and descriptive stages:
+``Checking your connection'', ``Testing available routes'', ``Preparing game''.
+Show indeterminate progress unless the denominator is real. A 15-second
+soft deadline offers Play direct or Retry; never leave a permanent spinner.
+A previously valid result may be reused for up to five minutes on the same
+network fingerprint, followed by a quick validation.
+
+Denying VPN consent returns to the picker with Play direct and Try again.
+Another active VPN produces an explanation before replacing it. Do not repeatedly
+trigger prompts or instruct users to disable security software without context.
+
+\subsection{Ready and active session}
+A ready panel shows game, routing mode, selected game region if known,
+route-test latency, variability, measurement age and confidence. Expandable
+details explain that regional reflectors are proxies rather than the actual
+game server. Use ``Game ping'' only when actual-game telemetry is available
+with its source identified.
+
+\begin{center}
+\fcolorbox{muted}{pale}{\begin{minipage}{0.73\textwidth}
+\textbf{PUBG MOBILE}\hfill Optimized route ready\\[3mm]
+{\Large 78 ms}\quad Route test\\[1mm]
+Direct test: 102 ms \quad Tested 10 seconds ago\\[1mm]
+Example values only. Actual in-game ping can differ.\\[3mm]
+\fbox{\strut Play game\hspace{28mm}}\quad Disconnect\\[2mm]
+Connection details \hfill Session history
+\end{minipage}}
+\end{center}
+
+If direct wins, show ``Your direct connection is best right now'', Play game and
+Check again. Use a neutral success state because an unnecessary tunnel is not
+an improvement. If the destination cannot be measured, show ``Route quality
+not verified''; allow direct play or an explicitly labeled unverified pilot
+route. Do not show a green improvement badge.
+
+During play, keep a quiet native notification and an active strip when the app
+is reopened. Live route-test updates are labeled by method and age. No floating
+overlay or accessibility-service permission is required. Route changes are
+deferred until the next session or explicit reconnect.
+
+\subsection{Activity, account and checkout}
+Activity lists session time, game, mode, duration, test evidence and outcomes.
+Do not infer time played from tunnel duration. Empty state: ``Your sessions
+will appear after your first route check.'' Failed sessions remain visible.
+
+Account includes entitlement end date/time, registered devices, sign-out, privacy
+controls, diagnostics preview, support and account deletion. Show Nepal local
+dates clearly; store UTC internally. Device removal explains if it will
+disconnect an active session.
+
+Web checkout shows plan duration, NPR total, applicable taxes, traffic policy,
+manual-renewal status, refund terms and provider. After redirect, show
+``Verifying payment'' until the backend verifies it. Refreshing or closing the
+tab must not lose payment. Pending pages retain an order reference and refresh
+action; a successful redirect alone never shows paid access.
+
+\section{Interaction state machine and errors}
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+PICKER -> CHECKING -> DIRECT_READY
+                  -> PREPARING -> OPTIMIZED_READY -> ACTIVE
+                  -> UNVERIFIED
+                  -> ERROR
+ACTIVE -> RECONNECT_REQUIRED -> CHECKING
+ACTIVE -> STOPPING -> PICKER
+Any state -> PERMISSION_REQUIRED | OFFLINE | ENTITLEMENT_REQUIRED
+\end{lstlisting}
+\end{minipage}\par
+
+Selection during an active session opens ``Stop this session and switch game?''
+because changing the Android package allowlist rebuilds the VPN.
+Back navigation during checking cancels measurement and releases probe resources.
+App backgrounding after a valid connection does not terminate the native service.
+
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{35mm}YY@{}}
+\toprule
+Condition & Message and meaning & Recovery\\
+\midrule
+Network unavailable & ``You're offline.'' & Retry after connectivity returns; no paid session started.\\
+Another VPN & ``Another VPN is active.'' & Explain replacement; user chooses whether to continue.\\
+Relay full & ``No route is available right now.'' & Play direct or retry with backoff.\\
+No better path & ``Direct is best right now.'' & Play direct; no fake tunnel success.\\
+Expired access & ``Your access has ended.'' & Channel-safe account information; web supports renewal.\\
+Relay failure & ``Connection interrupted; reconnect may end your match.'' & Native recovery state; explicit reconnect or direct.\\
+Payment uncertain & ``Payment is still being verified.'' & Poll order; preserve reference; reconciliation continues.\\
+Game missing & ``Install this game to optimize it.'' & Approved store details, or return to catalog.\\
+\bottomrule
+\end{tabularx}
+
+
+\subsection{Design system and accessibility}
+Use a dark gaming theme with restrained color, not flashing gradients or
+unreadable neon. Suggested tokens: background \texttt{\#0B1220}, surface
+\texttt{\#151F31}, primary text \texttt{\#F4F7FB}, secondary text \texttt{\#B7C3D6},
+accent \texttt{\#77C7FF}. Validate every final text/background pair; tokens alone
+do not establish conformance.
+
+Use an 8-point spacing rhythm; 16/24 body type; at least 48 dp mobile touch
+targets; scalable text; screen-reader names and focus order; visible keyboard
+focus on web; reduced-motion support; and non-color connection labels.
+Target WCAG 2.2 AA for the web, including contrast and reflow.\cite{wcag}
+Support a 320 CSS-pixel web viewport, 200\% text scaling on mobile, and empty,
+loading, offline and error states for every screen. English ships first;
+all strings are externalized for Nepali translation.
+
+\subsection{UX acceptance}
+A usability session is successful when a participant can choose a game, understand
+whether a route was applied, launch it, find Disconnect, and distinguish route
+test from game ping without coaching. Test five participants per iteration
+before larger validation. Proposed task target: 90\% completion after first-time
+permissions, with zero participants mistaking a synthetic result for verified
+game ping. These are release targets, not observed outcomes.
+
+\clearpage
+\part{Specification 2: Go + Redis backend and networking}
+
+\section{Architecture and trust boundaries}
+\begin{center}
+\begin{tikzpicture}[
+ node distance=8mm and 10mm,
+ box/.style={draw=blue,rounded corners,fill=pale,align=center,
+ text width=39mm,minimum height=13mm,font=\small},
+ line/.style={-{Latex[length=2mm]},thick,color=muted}]
+\node[box] (mobile) {Android app\\Kotlin service + Go tunnel};
+\node[box,right=of mobile] (api) {Go API / worker\\Control plane only};
+\node[box,right=of api] (db) {PostgreSQL\\Durable business state};
+\node[box,below=of api] (redis) {Redis\\Cache / Streams / limits};
+\node[box,below=of mobile] (relay) {Linux relay\\WireGuard + NAT};
+\node[box,below=of relay] (game) {Game infrastructure\\Outside Flagg control};
+\draw[line] (mobile)--node[above,font=\scriptsize]{HTTPS}(api);
+\draw[line] (api)--(db);
+\draw[line] (api)--(redis);
+\draw[line] (mobile)--node[left,font=\scriptsize]{encrypted UDP}(relay);
+\draw[line] (relay)--node[left,font=\scriptsize]{game protocol}(game);
+\draw[line,dashed] (api.south west)--node[above,sloped,font=\scriptsize]{signed leases / mTLS}(relay.east);
+\end{tikzpicture}
+\end{center}
+Game packets do not traverse the public API, Redis, PostgreSQL or a web server.
+WireGuard encrypts device-to-relay traffic; relay-to-game protection depends
+on the game protocol. This is not a claim of end-to-end encryption owned by Flagg.
+
+Use one Go repository and domain-oriented modules, deployed as API and worker
+processes. Relay agents are independently deployed because they need different
+privileges and failure isolation. Avoid Kubernetes and service-per-domain
+microservices in the pilot.
+
+\subsection{Technology decisions}
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{32mm}YY@{}}
+\toprule
+Layer & Decision & Reason / constraint\\
+\midrule
+HTTP API & Supported Go stable, standard \code{net/http}, Chi router, OpenAPI 3.1 & Small operational surface; explicit middleware.\\
+Data access & PostgreSQL, \code{pgx}, \code{sqlc}, SQL migrations & Transactions and database-enforced invariants.\\
+Ephemeral state & Supported Redis deployment, \code{go-redis} & Limits, health, cache and worker delivery.\\
+Data plane & Linux kernel WireGuard, nftables, conntrack & Existing encrypted transport; no new cryptography.\\
+Relay control & Go agent + narrowly privileged helper & Signed desired state; no arbitrary remote shell API.\\
+Telemetry & OpenTelemetry, Prometheus, redacted structured logs & Separate service health from player evidence.\\
+Infrastructure & Terraform, immutable images, systemd & Reproducible initial fleet and explicit restarts.\\
+\bottomrule
+\end{tabularx}
+
+\begin{samepage}
+Pin supported patch versions and dependencies in source at implementation.
+The Go release policy and security tools define maintenance inputs.\cite{gosecurity}
+Redis 8+ offers specific license choices; it is not universally BSD-licensed.
+Record the selected deployment/license and obligations.\cite{redislicense}
+WireGuard control libraries configure peers on existing interfaces; interface
+creation, addresses and routes require separate provisioning.\cite{wgctrl}
+\end{samepage}
+
+\section{Domain model and durable invariants}
+\subsection{Core records}
+\small
+\begin{longtable}{@{}p{35mm}p{126mm}@{}}
+\toprule
+Record & Required fields and constraints\\
+\midrule
+\endhead
+Accounts / auth & Account state; verified identity; hashed refresh/session token; expiry and revocation. No raw tokens in logs.\\
+Devices & Account ID, platform, public key, key version, revoked time; device ownership is always checked.\\
+Games / catalog & Stable game ID, slug, display name, platform identifiers, regions, support status, minimum app version and signed catalog version.\\
+Plans / entitlements & Immutable plan versions, integer NPR minor-unit price, duration, device/concurrency policy; entitlement start/end in UTC.\\
+Orders / attempts & Account, immutable price/tax snapshot, expected total, provider, internal UUID, provider reference and verification state.\\
+Purchase applications & Unique order application and unique provider transaction; references the entitlement grant.\\
+Relays & Region, provider/ASN, endpoint, public key, capacity profile, operational state and observed configuration version.\\
+Optimization sessions & Account/device/game, route mode, relay if any, state, lease generation, address, expiry and termination reason.\\
+Measurements & Schema/method, reflector ID, algorithm/catalog version, sample count, time window, quality flags and route mode.\\
+Outbox / consumer effects & Durable event intent and per-consumer effect identity; duplicates have no additional business effect.\\
+Audit / adjustments & Actor, action, reason and time; append-only financial adjustments/refund references and operator changes.\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\req{BE-01}{PostgreSQL is authoritative for money, entitlement, session ownership
+and concurrency. Redis keys cannot grant paid access.}
+\req{BE-02}{All money is integer paisa internally. NPR 399 is 39,900 paisa.
+Provider decimal formats use exact conversion, never binary floating point.}
+\req{BE-03}{A successful provider transaction extends access at most once.
+Duplicate callbacks, worker restarts and browser reloads do not repeat a grant.}
+\req{BE-04}{A lease binds session, device/tunnel public key, relay, assigned address,
+purpose, policy version, generation and expiry. No lease outlives its entitlement.}
+\req{BE-05}{A stale renewal or relay acknowledgment cannot resurrect a closed,
+expired or revoked generation.}
+\req{BE-06}{API acceptance, relay readiness, native tunnel readiness and verified
+game performance are distinct facts.}
+\req{BE-07}{A modified client cannot be trusted to send only game traffic.
+Per-app selection is an OS-client policy, not proof encoded by WireGuard.}
+\req{BE-08}{Private keys remain on the client; the control plane receives public
+keys and revocation metadata only.}
+
+Enforce uniqueness and account-row locking in PostgreSQL.\cite{pgconstraints}
+For the one-session MVP, maintain a partial unique index on account ID for
+nonterminal admitted states. Do not use a predicate containing
+\code{now()} to represent expiration. A transaction locks the account, transitions
+expired reservations, verifies entitlement/device limits, and inserts the new
+reservation. Expiry and revocation also require relay enforcement; a database
+timestamp alone does not stop packets.
+
+Entitlement extension is serialized per account:
+\[
+t_{\mathrm{start}} = \max(t_{\mathrm{verified}},t_{\mathrm{current\ end}}),
+\qquad
+t_{\mathrm{new\ end}}=t_{\mathrm{start}}+30\ \mathrm{days}.
+\]
+Plan terms define a day as 86,400 seconds; ``30 days'' is not a calendar month.
+Refund/reversal behavior is an explicit adjustment policy. Preserve legally
+required financial records when fulfilling an account deletion request.
+
+\section{Authentication, authorization and API contracts}
+Use a proven OpenID Connect provider supporting Authorization Code + PKCE for
+mobile and a server-handled web session. Select and price the provider before
+implementation; do not build custom identity cryptography. The Go API validates
+issuer, audience, expiry and signature and enforces account ownership itself.
+
+The web BFF keeps provider credentials server-side and exposes a Secure,
+HttpOnly, SameSite cookie. Mobile uses short-lived access tokens and a
+rotating refresh credential in OS-protected storage. Require MFA and separate
+roles for operators. Administrative routes are not ordinary account endpoints.
+
+REST uses JSON, opaque UUID resources, UTC RFC 3339 times, cursor pagination,
+bounded bodies, request IDs, structured errors and versioned schemas.
+State-changing cookie requests require CSRF defenses. Restrict CORS to known
+web origins. Rate-limit unauthenticated and account/device operations.
+
+\begin{longtable}{@{}p{24mm}p{78mm}p{55mm}@{}}
+\toprule
+Method & Resource & Contract\\
+\midrule
+\endhead
+GET & \code{/v1/me} & Identity, account state, feature/channel capabilities.\\
+GET & \code{/v1/catalog} & Version, support states, regions, ETag.\\
+POST / DELETE & \code{/v1/devices}, \code{/v1/devices/:id} & Register public key / revoke owned device.\\
+GET & \code{/v1/entitlement}, \code{/v1/plans} & Access and channel-appropriate immutable plans.\\
+POST & \code{/v1/orders} & Server-priced order; never accepts a client total.\\
+POST & \code{/v1/orders/:id/checkout} & Provider initiation; idempotent.\\
+GET & \code{/v1/orders/:id} & Authoritative verification and fulfillment status.\\
+GET/POST & Provider-specific return / notification routes & Untrusted trigger for verification; not a grant.\\
+POST & \code{/v1/probe-plans} & Bounded candidates, authorized reflectors, probe credentials.\\
+POST & \code{/v1/measurement-batches} & Versioned bounded telemetry; deduplicated batch ID.\\
+POST & \code{/v1/optimization-sessions} & Admission; 202 with session resource while provisioning.\\
+GET & \code{/v1/optimization-sessions/:id} & Desired and observed readiness, generation.\\
+POST & \code{/v1/optimization-sessions/:id/renew} & Revalidate entitlement, ownership, state and generation.\\
+POST & \code{/v1/optimization-sessions/:id/stop} & Idempotent stop; peer removal status.\\
+GET & \code{/v1/status} & Public aggregate service state without user data.\\
+\bottomrule
+\end{longtable}
+
+Require \code{Idempotency-Key} on orders, checkout and session creation.
+Scope it by account and operation; save request hash and canonical response
+durably for at least 24 hours. Same key with a different body returns 409.
+A timed-out caller retries with the same key. Retry eligibility is explicit.
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+POST /v1/optimization-sessions
+Idempotency-Key: <random-uuid>
+
+{
+  "device_id": "<owned-device>",
+  "game_id": "pubg-mobile",
+  "region_id": "asia",
+  "probe_plan_id": "<unexpired-plan>",
+  "selected_candidate_id": "<eligible-candidate>",
+  "measurement_batch_id": "<owned-batch>"
+}
+
+202 Accepted
+{
+  "session_id": "<uuid>",
+  "state": "PROVISIONING",
+  "generation": 1,
+  "status_url": "/v1/optimization-sessions/<uuid>"
+}
+\end{lstlisting}
+\end{minipage}\par
+
+Client measurements guide selection but do not authorize destinations, relay
+identity, price or access. A malicious report cannot override server policy.
+An error includes \code{code}, safe \code{message}, \code{retryable},
+\code{retry_after_seconds} if applicable, and \code{request_id}.
+Core codes include \code{ENTITLEMENT_REQUIRED}, \code{SESSION_LIMIT},
+\code{RELAY_CAPACITY}, \code{CATALOG_UNSUPPORTED}, \code{STALE_PLAN},
+\code{PAYMENT_PENDING} and \code{GENERATION_CONFLICT}.
+``No better route'' is a normal route decision, not a 500 error.
+
+\section{NPR billing and reconciliation}
+\subsection{Provider adapter contract}
+The backend owns order creation, price snapshots, credentials, verification and
+entitlement grants. Hosted provider checkout handles payment credentials.
+Do not store wallet PINs, OTPs or card details. Provider-specific adapters
+expose Initiate, Verify and Reconcile; refund automation is added only when
+supported by a merchant contract.
+
+\begin{enumerate}
+\item Create an immutable order and a provider attempt with an internal reference.
+\item Initiate server-side; save the provider reference before returning checkout.
+Use a fixed return URL allowlist.
+\item Treat return parameters and notifications as untrusted hints. Authenticate
+provider signatures where documented, with exact canonicalization and bounded input.
+\item Independently verify using the stored provider reference and credentials.
+Match expected amount, order binding, merchant/product identity where exposed,
+and final provider status.
+\item In one PostgreSQL transaction, record the verified payment, unique purchase
+application, entitlement change and outbox event.
+\item Return the already-applied result on duplicates. Resolve concurrent
+verification through locks/constraints.
+\item Reconcile pending/abandoned attempts independently of the browser.
+Handle delayed completion, refunds, reversals and disputes with audit records.
+\end{enumerate}
+
+eSewa ePay uses documented HMAC-SHA256/Base64 signing and field order.
+Grant only after authoritative \code{COMPLETE}; ambiguous or pending states
+remain unfulfilled.\cite{esewa}
+Khalti KPG-2 initiation returns \code{pidx}; the server performs lookup and
+requires \code{Completed} plus exact saved-reference and amount matching.
+Its amount is integer paisa.\cite{khalti}
+Capture versioned sandbox fixtures and verify current merchant-specific URLs,
+fields and statuses before production.
+
+Public one-time checkout documentation does not establish that Flagg can
+create reusable subscription mandates. Manual renewal is the MVP decision,
+not a claim that Nepal wallets have no recurring-payment capabilities.
+
+\subsection{Order states and operational handling}
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+CREATED -> CHECKOUT_READY -> PENDING_VERIFICATION -> PAID -> FULFILLED
+                        -> FAILED | EXPIRED | CANCELED
+PAID / FULFILLED -> REFUND_PENDING -> REFUNDED
+                -> REVERSED
+\end{lstlisting}
+\end{minipage}\par
+
+Keep payment status separate from grant/application status so recovery can
+distinguish a verified payment from incomplete fulfillment. A technical
+``checkout expired'' state does not preclude discovering a later provider
+settlement. Reconciliation may apply it after verification; it must not charge
+the user again. Never mark a provider timeout as proof of nonpayment.
+
+Proposed reconciliation intervals are 15 seconds, 1 minute, 5 minutes, then
+hourly through 24 hours, with jitter and provider rate-limit compliance.
+After that, place unresolved attempts in an operator queue and continue
+settlement reconciliation according to the provider contract.
+
+\section{Redis and asynchronous work}
+Redis provides cache, short-lived health, token buckets, work distribution and
+nonessential live hints. It is not a payment ledger or the only record of a
+session lease. Separate evictable cache from durable-work delivery configuration.
+
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{48mm}YY@{}}
+\toprule
+Key family & Use & Initial lifecycle\\
+\midrule
+\code{catalog:<version>} & Immutable public catalog & 1 hour; versioned invalidation.\\
+\code{health:relay:<id>} & Observed relay load/readiness & 30-second TTL; stale means ineligible.\\
+\code{probeplan:<id>} & Read accelerator for authorized plan & 60-second TTL; durable admission separate.\\
+\code{rl:<scope>:<bucket>} & Atomic token bucket & Bounded cardinality; minutes.\\
+\code{sessionhint:<id>} & UI polling accelerator & 30 seconds; DB fallback.\\
+\code{stream:work} & Consumer-group work delivery & No eviction; monitored backlog.\\
+\bottomrule
+\end{tabularx}
+
+
+Use a PostgreSQL transactional outbox to preserve business intent. The publisher
+may deliver twice. Consumers apply a durable unique effect, commit, then
+acknowledge the Stream entry. A crash after commit and before acknowledgment
+must be harmless. Reclaim stale pending messages, bound attempts, use backoff,
+and route repeated failures to an auditable dead-letter process.
+Redis Streams provides delivery primitives, not automatic exactly-once business
+effects.\cite{streams}
+Redis Pub/Sub is appropriate only for disposable refresh hints.
+
+Use TLS, ACLs, private networking, memory limits, alerts and separate credentials.
+The queue instance uses no-eviction; a failed enqueue leaves the outbox pending.
+Do not trim unacknowledged entries solely to meet a length target.
+Keep durable consumer receipts or stable event IDs so a Redis restore cannot
+repeat financial effects. A cache outage must not erase a purchase or grant
+unlimited access.
+
+\section{Route measurement and selection}
+\subsection{Measurement truth}
+Maintain separate metric types:
+\begin{itemize}
+\item \textbf{Relay RTT:} client to relay endpoint; not game ping.
+\item \textbf{Regional route test:} client to an authorized reflector, direct
+and through the candidate tunnel to the same reflector.
+\item \textbf{Actual game RTT:} game-published or approved actual-destination
+measurement with a documented source.
+\item \textbf{Connection health:} handshake freshness and packet counters;
+neither is an RTT measurement.
+\end{itemize}
+A reflector in a game region can still take a different path than the game.
+Do not add separately measured legs and label the sum an observed game RTT.
+
+Reflector probes contain version, session/plan ID, random nonce, sequence,
+bounded payload and authentication. Use monotonic local timing for RTT.
+Reject replays and cross-plan results. Limit response bytes to request bytes,
+issue short-lived credentials and rate-limit to avoid an amplification service.
+Reflectors are independent of the relay host so a test includes the egress leg.
+
+\subsection{Initial algorithm}
+The control plane filters by game region, relay health, provider diversity,
+capacity, protocol support and policy; it returns at most three candidates
+plus direct. Geography narrows candidates but does not pick the winner.
+
+Native code runs a bounded initial test: 30 probes per path at approximately
+5 probes/second, interleaved across direct and eligible tunnels, with
+1000 ms response timeout. Use 64--128 byte payloads and test a larger payload
+during feasibility testing for MTU issues. A 15-second user deadline bounds
+setup, including provisioning. Candidate order is randomized to reduce time bias.
+
+For successful replies record p50, p95 and
+\(V=\mathrm{p95}(RTT)-\mathrm{p50}(RTT)\), called RTT spread in the UI.
+Record request count, response count and timeouts separately.
+Round-trip response failure is not a standards-compliant one-way loss
+measurement. Delay-variation terminology must be defined rather than loosely
+equated with every notion of ``jitter''.\cite{rfc3393}
+
+Short samples are sufficient only for provisional route choice. Zero failures
+in 30 probes does not prove loss below 1\%. Do not display ``0\% packet loss''
+as a strong conclusion from that sample. Longer pilot windows of at least
+300 observations per tested path support interval estimates; even then state
+method, denominator and conditions.
+
+An initial ranking proposal is:
+\[
+S = \mathrm{p50}(RTT)+0.5V+200L,
+\]
+where \(L\) is round-trip timeout fraction in \([0,1]\), so score units are ms.
+This is a tunable heuristic, not a scientific guarantee or established industry
+standard. A lower score alone is insufficient: prefer a relay only when repeated
+valid windows suggest at least \(\max(8\text{ ms},0.10\,RTT_{\mathrm{direct}})\)
+median improvement without a material p95 or failure regression.
+A stability-only improvement requires a longer evidence window and no more
+than 5 ms median RTT penalty. Exact thresholds are pilot parameters.
+
+Missing, stale, low-sample or incomparable evidence yields UNKNOWN, not a
+fabricated benefit. If direct is unmeasurable, a relay may be marked
+reachable/unverified but cannot be labeled faster. The client performs a
+data-path check after activation. Persist method and algorithm versions.
+
+\subsection{Probes versus Android's one active VPN}
+Use protected underlying UDP sockets for direct probes. Candidate tunneled
+probes can use isolated in-process WireGuard/netstack instances; they do not
+create multiple Android OS VPN interfaces. WireGuard-Go provides a netstack
+integration example.\cite{netstack}
+Implement and benchmark the protected-socket binding and FD lifecycle in a
+feasibility spike before committing to parallel tests. If that spike fails,
+use sequential pre-game tests with the same target and time-bias annotation.
+Do not ship a false simultaneous-comparison claim.
+
+Probe-purpose peers are short-lived and restricted by relay firewall to
+authorized reflector addresses/ports. They cannot be promoted to arbitrary
+Internet access by a client payload. Gameplay leases are separately admitted
+after entitlement checks. Remove unused probe peers immediately.
+
+\subsection{Session continuity}
+Pin the relay and public egress for an active session. Changing relay/NAT
+mapping can break TCP and UDP game flows. WireGuard client roaming is not a
+solution to cross-relay egress continuity.\cite{wgprotocol,wglimits}
+A normal score improvement is queued for the next session.
+MVP has no match-boundary detector; tunnel traffic volume is not proof a match
+ended. Explicit reconnect is the supported boundary.
+
+On underlying Wi-Fi/mobile changes, rebind and try the same relay first.
+If the route fails, show reconnecting, then offer an explicit new route or
+direct mode. Reconnect may end a match. No seamless failover promise is made.
+
+\section{Relay implementation and session leases}
+Initial region candidates are Mumbai and Singapore, with provider/ASN diversity
+tested from Nepal. A Kathmandu relay is useful only if its actual transit gives
+a better onward path. Region names do not establish performance. Start with
+one experimental node per region; add a second provider in a winning region
+before promising regional redundancy.
+
+The Linux host uses kernel WireGuard, forwarding/NAT, bounded conntrack,
+and nftables rules. A Go agent reconciles signed desired state over mTLS.
+Provision interfaces and routes separately; run general business logic
+unprivileged. A small helper accepts structured validated operations, never
+shell strings or arbitrary routes.
+
+\begin{enumerate}
+\item API reserves one session slot under a database lock and chooses a relay
+with explicit capacity headroom.
+\item Agent verifies lease signature, audience, purpose, generation, expiry,
+assigned source address, policy and local limits.
+\item Install deny/anti-spoof rules before permitting forwarding; configure the
+peer and report observed generation.
+\item API exposes READY only after relay acknowledgment. Native code exposes
+ACTIVE only after its own path check.
+\item Renew a five-minute lease every minute with jitter. Renewal never exceeds
+entitlement expiry. No implicit unpaid grace exists.
+\item Stop/revoke first denies forwarding, then removes the peer and frees the
+reservation. Isolated agents deny expired leases locally.
+\end{enumerate}
+
+Revocation target is p95 under 10 seconds when management is reachable.
+The hard disconnected bound is remaining lease life, at most five minutes.
+Clock synchronization and drift alarms are required; reject new leases when
+clock trust is lost and use a monotonic deadline derived at acceptance.
+On restart, forwarding starts closed until valid reconciliation.
+WireGuard does not enforce commercial subscription expiry by itself.
+
+Each peer gets a unique inner /32 and, if dual stack, /128. Drop spoofed sources,
+inter-peer traffic, relay-management access, loopback, private/link-local,
+cloud metadata, multicast and inappropriate reserved destinations.
+Maintain explicit IPv4 and IPv6 rules. Permit only necessary return traffic.
+Do not expose an open HTTP/SOCKS proxy.
+
+For MVP, honest enforcement is client per-app routing plus public-destination
+firewall policy, bandwidth/PPS/connection caps and abuse response. Dynamic
+game/login/CDN/voice endpoints make a perfect server-side game allowlist
+expensive and brittle. Where a verified per-game allowlist is feasible, version
+and canary it; never market unimplemented destination restrictions as a guarantee.
+
+Whole-package Android routing also includes patches and downloads from that
+package. An initial pilot policy may cap sustained traffic at 5 Mbit/s with
+a short 10 Mbit/s burst, but it must be disclosed and validated against gameplay,
+voice and downloads before adoption. Users can disconnect for large updates.
+No unlimited plan is specified until actual traffic economics are measured.
+
+IPv6 has two explicit release modes: validated dual-stack tunneling, or an
+IPv4-only pilot where selected-app IPv6 is blocked by the VPN configuration
+rather than bypassing it. Do not call allowFamily for unsupported IPv6.
+IPv6-only/NAT64 access needs real-device validation; mark it unsupported until
+it passes. Test DNS, UDP, TCP login, voice, MTU discovery and fragmentation.
+An initial 1280-byte inner MTU is conservative, not universally correct; verify
+outer-path overhead, PMTU behavior and goodput before tuning.
+
+\clearpage
+\part{Specification 3: Mobile and web frontend}
+
+\section{Frontend architecture and repository}
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{32mm}YY@{}}
+\toprule
+Area & Decision & Ownership\\
+\midrule
+Mobile UI & React Native, TypeScript, New Architecture, native builds & Navigation, picker, account and presentation.\\
+Android integration & Kotlin VpnService, foreground service, Go WireGuard AAR & Permission, TUN, socket protection, lifecycle and route policy.\\
+Web & Next.js App Router, TypeScript, accessible components & Public site, authenticated account, checkout and support.\\
+Server data & Generated OpenAPI client + TanStack Query & Fetching, retry rules, cache and invalidation.\\
+UI state & Explicit reducer/state machine; small local store & Selection and presentation; never tunnel authority.\\
+Shared packages & Contract types, validators, tokens and localization & Share semantics; native and web layouts remain platform appropriate.\\
+\bottomrule
+\end{tabularx}
+
+React Native exposes native integration APIs; use supported native modules and
+code generation.\cite{reactnative}
+This requires custom native builds. Expo Go or a PWA is not a substitute for
+the VPN service. Do not stream packets through JavaScript or the React render loop.
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+apps/mobile/
+  src/features/games, optimization, activity, account
+  android/.../FlaggVpnService.kt
+  native/FlaggTunnelSpec.ts
+apps/web/
+  app/(public), app/(account), app/admin
+packages/contracts/
+packages/design-tokens/
+packages/i18n/
+services/control/
+  cmd/api, cmd/worker
+  internal/auth, billing, catalog, routes, sessions, outbox
+services/relay/
+  cmd/relay-agent
+  internal/leases, firewall, wireguard, health
+native/tunnel-go/
+api/openapi.yaml
+db/migrations/
+db/queries/
+infra/terraform/
+docs/adr/
+\end{lstlisting}
+\end{minipage}\par
+
+
+\section{Native Android contract}
+The Kotlin service owns the tunnel lifecycle, reconnect timers and lease renewal
+necessary while JavaScript is suspended. Go owns encryption and bounded
+measurement loops. React Native sends commands and subscribes to snapshots;
+it never owns packet forwarding.
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+type TunnelPhase =
+  | "IDLE" | "CONSENT_REQUIRED" | "CHECKING"
+  | "PROVISIONING" | "READY" | "ACTIVE"
+  | "RECONNECTING" | "STOPPING" | "ERROR";
+
+interface NativeTunnel {
+  getCapabilities(): Promise<Capabilities>;
+  prepare(): Promise<PermissionResult>;
+  start(config: ValidatedSessionConfig): Promise<CommandReceipt>;
+  stop(sessionId: string, generation: number): Promise<void>;
+  getSnapshot(): Promise<TunnelSnapshot>;
+  runProbePlan(plan: ValidatedProbePlan): Promise<ProbeSummary>;
+}
+\end{lstlisting}
+\end{minipage}\par
+
+Events contain session ID, generation, monotonic sequence, timestamp, phase and
+safe reason code. A start receipt means command accepted; it is not ACTIVE.
+The UI resubscribes and fetches a fresh snapshot after reload, resume or event
+gap. Ignore obsolete generations and out-of-order events.
+
+\subsection{Connection sequence}
+\begin{enumerate}
+\item User taps a supported installed game; validate its package against the
+compiled manifest catalog and current signed support catalog.
+\item Call \code{VpnService.prepare()} each time needed; launch system consent.
+Handle denial, revocation and conflict with another VPN.
+\item Run permitted probes on protected sockets; register/admit a gaming session.
+All tunnel outer sockets call \code{protect()} before use to prevent loops.
+\item Start the foreground service with the correct declared service type for
+the supported Android target. Establish TUN with addresses, DNS and routes.
+Use \code{addAllowedApplication()} for verified selected package(s), then
+attach the Go engine to the FD.
+\item Configure native control/probe socket routing explicitly so API traffic
+does not accidentally loop into the tunnel. Do not add the whole optimizer
+package to the allowlist without auditing every connection.
+\item Verify a tunneled authorized path, publish ACTIVE, then present Play.
+Launch via the supported package intent only while platform rules allow it.
+\item On stop or revocation, remove forwarding/close sockets and TUN, release
+the lease and cancel notification. Publish final state even if API is offline.
+\end{enumerate}
+Android documents one active VPN per user/profile, consent, protected sockets
+and foreground lifecycle.\cite{android}
+Use a valid modern foreground-service type and declarations; do not misuse
+a time-limited data-sync service for a persistent VPN.\cite{fgs}
+
+\subsection{Packages, storage, DNS and background work}
+Declare targeted \code{<queries>} for known supported packages. Avoid
+\code{QUERY_ALL_PACKAGES}; the installed-app inventory is sensitive.
+A remote catalog cannot grant visibility to arbitrary newly introduced
+packages when the installed manifest lacks them. A supported new package may
+require a client update.\cite{packages}
+
+Use a random WireGuard key stored encrypted under an Android Keystore-protected
+wrapping key. Do not imply that an arbitrary WireGuard X25519 private key is
+necessarily generated as a nonexportable Android hardware key.
+Do not store secrets in AsyncStorage or expose them in JS events, crash dumps,
+analytics or clipboard. Separate login refresh credentials and tunnel keys.
+
+Configure selected-app DNS through an operator resolver reachable in the tunnel
+and test system/private DNS behavior. Resolver query payloads are not retained.
+Other apps' DNS remains outside the app allowlist. Encrypted DNS used by the
+game is ordinary selected-app traffic; it is not silently intercepted or
+decrypted. Report failures honestly rather than promising universal DNS
+classification.
+
+The service survives UI backgrounding and JS restarts; force-stop, OS revocation
+and device reboot are explicit lifecycle cases. Do not enable always-on/lockdown
+for users automatically. In the MVP, teardown restores ordinary direct routing,
+which can change the source IP and interrupt the game; this is an optimization
+service, not a guaranteed anonymity boundary. Explain this policy in settings.
+Do not request accessibility, broad usage access, contacts or location to
+detect when a game closes. Manual Disconnect and a maximum session duration
+are sufficient initially; inactivity may prompt but is not proof of match end.
+
+\section{Web implementation}
+Use server rendering for public catalog, pricing and support content.
+Use client components for interactive device/session controls and payment
+status. Keep wallet secrets, OIDC credentials and business mutations in the
+Go API or server BFF; only the API owns entitlement logic.
+
+The BFF authenticates its own request and forwards a verifiable user context
+to Go. It must not accept arbitrary user IDs or an unsigned trusted-user
+header from the browser. Authenticate and authorize every server mutation,
+including Server Actions and route handlers.\cite{nextauth}
+
+Dashboard reads are private and not globally cached. Public catalog uses
+versioned CDN caching. Orders and sessions poll a status resource with backoff;
+SSE is optional, and resource fetching recovers dropped events.
+The payment-return page never interprets query-string status as fulfillment.
+
+Use verified Android App Links and one-use login/transfer codes if moving from
+web to native. Do not put long-lived tokens, wallet secrets or tunnel
+configurations in URLs. Validate state/nonce, audience, expiry and replay.
+Show Install app when no client can handle the selected game. Browser latency
+tests, if provided, are labeled browser-specific and do not claim native UDP
+game optimization.
+
+Administration is role-protected, audited and isolated from consumer navigation.
+Operators can drain relays, disable a bad catalog entry, inspect redacted order
+verification, issue approved adjustments and revoke a device. They cannot
+download private keys or read packet payloads.
+
+\section{Frontend performance, quality and analytics}
+Proposed targets on a defined mid-range Android reference device:
+picker usable within 2 seconds warm start, p95 interaction response under
+100 ms, connection checking bounded by the 15-second soft deadline, and
+native state reflected within 1 second while UI is foregrounded.
+Proposed web targets: p75 LCP below 2.5 seconds, INP below 200 ms and CLS below
+0.1 on the agreed mobile test profile. Measure them; do not claim they passed.
+
+No application telemetry is required in the packet loop. Use bounded native
+buffers, typed command validation, capped event frequency (at most 1 Hz summary
+updates by default), pagination and lazy artwork loading.
+Cache the catalog but require valid entitlements and lease checks for new
+optimized access. Offline UI is not offline subscription authorization.
+
+Collect only purpose-limited first-party events, for example game selected,
+check completed, route decision, connection failed, checkout verified and
+session stopped. Keep product events separate from payment records and
+sensitive network diagnostics. No third-party advertising SDKs, payload
+capture or full installed-app inventory. Review any crash/analytics processor
+against VPN-specific store data rules before inclusion.
+
+\clearpage
+\part{Operations, delivery and acceptance}
+
+\section{Deployment, observability and privacy}
+\subsection{Environments and availability}
+Keep development, staging and production credentials, data and peers separate.
+Use a development Compose environment for Go, PostgreSQL, Redis and test
+reflectors; network-namespace relay integration tests require a controlled
+Linux runner. Staging uses separate actual relays and wallet sandbox accounts.
+Never route real customers through test peers or use production wallet keys
+in a preview build.
+
+A pilot may run a small control node, managed PostgreSQL with PITR and bounded
+Redis, plus two regional relay experiments. Record each single point of
+failure. Production targets require at least two API instances, database
+failover/backups, and provider diversity in validated regions.
+An HTTPS CDN for the web app does not proxy arbitrary WireGuard UDP traffic.
+
+Proposed control-plane SLO: 99.9\% monthly successful eligible API requests;
+p95 ordinary reads below 300 ms under the accepted load.
+Exclude neither operator-caused incidents nor ordinary failures from the
+denominator. Dependency/provider checks have separate latency budgets.
+Fleet reachability, session setup success and actual game improvement are
+different service indicators.
+
+\subsection{Metrics and alerts}
+Measure API request/error/latency, DB connection saturation, outbox age,
+Stream pending age, payment verification lag, relay handshake/path failures,
+NIC PPS/throughput, CPU/softirq, conntrack occupancy, drops and lease
+reconciliation lag. Avoid user/session IDs as unbounded Prometheus labels.
+Use correlation IDs in restricted logs.
+
+Alert on failed payment reconciliation, stale relay health, expired peers
+still forwarding, missing backups, cost threshold crossings, saturation and
+elevated setup failure. A game-specific failure can disable that catalog
+entry independently of billing and other games.
+Publish aggregate incidents without exposing player destinations or identities.
+
+\subsection{Retention and security}
+Proposed retention, pending legal/store review:
+\begin{itemize}
+\item Raw packet payloads and routine DNS query logs: never retained.
+\item Raw optional diagnostic samples: up to 7 days with explicit purpose/consent.
+\item Redacted operational logs: 14 days; coarse performance aggregates: 90 days.
+\item Account/device records: until deletion plus documented security cleanup.
+Payment/audit retention follows applicable legal obligations rather than a
+fabricated universal period.
+\end{itemize}
+IP addresses and game selections can be personal data; hashing does not
+automatically anonymize them. Limit raw peer/endpoint visibility, document
+processors, use access controls, audit support access and support deletion.
+Do not advertise ``no logs'' while retaining accounts, orders and diagnostics.
+
+Use TLS for APIs, mTLS for agents, managed secret storage, short-lived
+credentials, signed mobile artifacts and signed catalog releases.
+Threat tests include stolen refresh token, malicious client measurements,
+forged callbacks, replayed leases, source spoofing, SSRF through probe targets,
+open-relay abuse, compromised operator and rollback of policy versions.
+
+\section{Cost model and capacity planning}
+For combined uplink plus downlink average payload rate \(b\) Mbit/s and
+\(h\) hours/month:
+\[
+G_{\mathrm{payload}} = 0.45\,b\,h\quad \text{decimal GB per user per month}.
+\]
+At \(h=60\), rates of 0.25, 1 and 4 Mbit/s yield 6.75, 27 and 108 GB
+respectively before tunnel/probe overhead. These are sensitivity assumptions,
+not measured game traffic. Patches, voice and iOS collateral traffic can dominate.
+
+A forwarding relay receives and retransmits every payload. A provider allowance
+counting both ingress and egress may therefore consume roughly twice user
+payload, plus overhead. AWS Lightsail documents both allowance accounting and
+region differences; do not assume identical Mumbai allowances or equate excess
+billing with allowance accounting.\cite{lightsail}
+Compare provider terms for both directions, cross-region traffic, public IPv4,
+tax, currency conversion, abuse policy and refunds.
+
+Proposed experimental monthly ceiling, excluding development labor:
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{72mm}Y@{}}
+\toprule
+Category & Planning allowance, not a vendor quote\\
+\midrule
+Two to four experimental relays & USD 40--120\\
+Control plane, database and Redis & USD 40--120\\
+Backups, monitoring, email and domain & USD 10--40\\
+Transfer contingency & USD 30--150\\
+Total & USD 120--430\\
+\bottomrule
+\end{tabularx}
+
+Payment fees, store commissions, support, taxes and acquisition are additional.
+Set billing alerts and an operator-reviewed fleet/transfer ceiling before
+opening trials. Existing sessions should drain rather than be killed abruptly
+by an automatic cost shutdown.
+
+For price \(P\), tax/fees \(T\), variable delivery/support cost \(V\), and fixed
+monthly cost \(F\):
+\[
+C=P-T-V,\quad
+N_{\mathrm{break-even}}=\left\lceil F/C\right\rceil\quad(C>0).
+\]
+Illustration only: \(P=399\), \(T=35\), \(V=110\), \(F=25{,}000\) NPR
+gives \(C=254\) and about 99 subscribers before salaries and acquisition.
+None of those fee/cost inputs is a researched merchant quote.
+
+Do not assign a concurrency capacity from a ``1 Gbps'' label.
+Benchmark realistic packet-size distributions, encryption CPU, PPS, softirq,
+conntrack/NAT and p95 added delay. Keep at least 40\% headroom on the first
+binding measured resource. Stop admitting new sessions before saturation.
+Load results must record hardware, kernel, provider, region, software version,
+traffic shape and duration.
+
+\Needspace{9\baselineskip}
+\section{Verification matrix and release gates}
+\small
+\begin{longtable}{@{}p{30mm}p{85mm}p{42mm}@{}}
+\toprule
+Area & Required evidence & Owner\\
+\midrule
+\endhead
+Android data path & UDP/TCP login, matchmaking, voice, DNS, app isolation, VPN conflict, revoke, reboot, force-stop and JS/UI restart on real devices. & Mobile/networking\\
+IPv6 / MTU & Dual-stack or explicit blocked-family behavior; no selected-game bypass; IPv6-only/NAT64 support status; large UDP/PMTU tests. & Networking\\
+Sessions & Concurrency races, stale renewal, stop/renew race, agent restart, control partition, expired-peer removal and explicit egress change. & Backend/networking\\
+Payments & Duplicate/reordered/fake callback, wrong amount/reference, pending timeout, late settlement, browser close, crash after commit, refunds. & Backend/QA\\
+Redis failure & Lost cache/stream, redelivery, pending recovery; durable outbox and purchases survive; no access bypass. & Backend/operations\\
+Frontend & State recovery, accessibility, localization readiness, deep-link replay, offline states, channel-safe checkout and deletion. & Frontend/QA\\
+Security & Ownership authorization, lease signature/replay, peer spoofing, public-destination restrictions, secret redaction and operator MFA. & Security owner\\
+Performance & Defined devices, thermal/battery baseline versus tunnel, 60-minute gameplay runs, relay load/packet-loss curves. & Mobile/networking\\
+Game efficacy & Randomized matched actual-game evidence, full denominators, negative results, confidence intervals by tested cohort. & Product/data owner\\
+Commercial & Merchant approval, live small-value verification/refund, published terms, unit-cost observations and renewal evidence. & Product/finance\\
+Compliance & Counsel classification, store policy review, game terms, privacy/processor review and developer organization accounts. & Release owner\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+CI includes Go unit/domain tests, database concurrency tests, OpenAPI contract
+checks, payment fixtures, integration/crash tests, \code{go test -race},
+\code{govulncheck}, dependency/SBOM checks and fuzzing of lease/probe/notification
+parsers. Mobile and web include meaningful component and end-to-end flows.
+Networking acceptance requires Linux integration and real-device/real-network
+tests; simulated tests alone cannot establish reduced game ping.
+
+\subsection{Failure policy}
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{35mm}Y@{}}
+\toprule
+Failure & Required behavior\\
+\midrule
+Redis unavailable & Preserve purchases/outbox. Use DB-backed admission if safe; otherwise reject new optimization explicitly.\\
+Database unavailable & No new grants/admissions. Existing signed leases run only until expiry. Do not grant from stale Redis alone.\\
+Relay disconnected from API & Continue valid installed lease only to its deadline; reject unauthorized peers and expire locally.\\
+API says READY, native fails & UI remains failed/unready; remove reservation and peer; no success claim.\\
+Direct better / no evidence & Keep direct or show unverified. No manufactured savings.\\
+Bad catalog release & Roll back signed version; stop new affected sessions; communicate impact before disturbing active users.\\
+Provider verification down & Order remains pending. Do not double-charge or grant on screenshot.\\
+\bottomrule
+\end{tabularx}
+
+
+\section{Implementation roadmap and decision records}
+Schedule estimates assume a small team with a backend/infra engineer, a
+mobile/networking engineer, and shared frontend/design/QA support. They are
+effort hypotheses, not delivery commitments. One developer should extend the
+schedule substantially.
+
+\begin{enumerate}
+\item \textbf{Gate 0, week 1: feasibility.}
+Prove Android per-app routing with one game, controlled direct/tunnel
+measurement, native background operation, protected socket binding, DNS/IPv6
+behavior and a real relay. Begin counsel, organization-account and merchant
+work immediately. Stop broad UI investment if the data path cannot work.
+\item \textbf{Gate 1, weeks 2--3: vertical slice.}
+Picker to native ACTIVE to game launch; Go session admission/leases; versioned
+catalog; basic operators; signed APK distribution to internal testers.
+Demonstrate same-target measurements without calling them game ping.
+\item \textbf{Gate 2, weeks 4--5: durable commerce and recovery.}
+Web account, device management, hosted wallet checkout, exact verification,
+idempotency/outbox, refund/reconciliation operations, revocation and failures.
+\item \textbf{Gate 3, weeks 6--7: quality.}
+Accessibility, lifecycle/security tests, telemetry, cost limits, load tests,
+game compatibility and store-submission evidence.
+\item \textbf{Gate 4, following four weeks: controlled pilot.}
+Run the pre-registered cohort experiment; publish bounded conclusions and
+revise pricing, support and region selection using observed data.
+\item \textbf{Gate 5: limited paid release.}
+Only supported cohorts, approved distribution/commerce, validated costs,
+reviewed privacy/legal terms, working refunds and an incident owner.
+iOS, Windows and remote work each require a separate go/no-go.
+\end{enumerate}
+
+\subsection{Initial architecture decisions}
+
+\noindent\begin{tabularx}{\textwidth}{@{}p{19mm}YY@{}}
+\toprule
+ADR & Decision & Tradeoff / reconsider when\\
+\midrule
+001 & Go control plane + PostgreSQL + Redis & Simple transactions; split only after measured scale pressure.\\
+002 & Android-first native game routing & Delays iOS parity; consumer per-app restriction is material.\\
+003 & React Native + Next.js & Shared contracts/tokens; native networking remains specialist work.\\
+004 & WireGuard and single egress per session & Low protocol invention; no seamless cross-relay continuity.\\
+005 & Web NPR prepaid/manual renewal & Clear fulfillment; store and mandate contracts remain separate.\\
+006 & Direct route remains eligible & Lower relay utilization; improves honesty and avoids harm.\\
+007 & Regional probes labeled as proxies & Less impressive marketing; defensible performance claims.\\
+008 & Database outbox + Redis delivery & More explicit idempotency; durable business recovery.\\
+\bottomrule
+\end{tabularx}
+
+
+\subsection{Unresolved decisions with named closure evidence}
+Before implementation freeze, the product owner approves the first game/region
+matrix and price experiment; the mobile lead proves Android supported versions,
+OEM lifecycle behavior and probe-netstack integration; the infrastructure lead
+selects providers from actual Nepal measurements and transfer contracts; finance
+obtains merchant fees/settlement/refund terms; legal closes classification and
+privacy requirements; and the release owner confirms store/channel eligibility.
+Each outcome becomes a dated ADR with evidence, an owner and a reconsideration
+condition. Absence of a blocker report is not sign-off.
+
+\appendix
+\section{Reference contracts and engineering checklist}
+\subsection{Lease envelope}
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+{
+  "version": 1,
+  "key_id": "<control-signing-key-id>",
+  "session_id": "<uuid>",
+  "device_id": "<uuid>",
+  "relay_id": "<audience>",
+  "generation": 4,
+  "purpose": "gameplay",
+  "peer_public_key": "<wireguard-public-key>",
+  "inner_ipv4": "<assigned-/32>",
+  "policy_version": "pilot-1",
+  "not_before": "<UTC>",
+  "expires_at": "<UTC>",
+  "signature": "<signature-over-canonical-envelope>"
+}
+\end{lstlisting}
+\end{minipage}\par
+
+Use a maintained signing implementation and a deterministic encoding, such as
+a rigorously specified canonical JSON or protobuf envelope. Sign bytes, not
+an informal JSON reserialization. Support signing-key rotation and key IDs;
+reject unknown key/audience/version, stale generation, invalid address/purpose
+and excessive lifetime. Keep WireGuard transport keys separate from control
+lease signing keys.
+
+\subsection{Measurement batch}
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+{
+  "schema_version": 1,
+  "batch_id": "<uuid>",
+  "probe_plan_id": "<uuid>",
+  "device_id": "<uuid>",
+  "game_id": "pubg-mobile",
+  "network_epoch": 7,
+  "method": "udp-reflector-round-trip",
+  "reflector_id": "<authorized-same-target>",
+  "candidate_id": "<direct-or-relay>",
+  "sent": 300,
+  "received": 299,
+  "rtt_p50_ms": 78,
+  "rtt_p95_ms": 92,
+  "window_start": "<UTC>",
+  "window_duration_ms": 60000,
+  "algorithm_version": "route-score-1",
+  "quality_flags": []
+}
+\end{lstlisting}
+\end{minipage}\par
+
+Example numbers are illustrative. Reject impossible counts, negative values,
+unbounded arrays, mismatched plan/device, stale network epochs and unauthorized
+targets. Client observations are untrusted performance evidence, never proof
+of payment or origin application.
+
+\subsection{Database constraint examples}
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+CREATE UNIQUE INDEX one_provider_transaction
+  ON purchase_applications(provider, provider_transaction_id);
+
+CREATE UNIQUE INDEX one_order_application
+  ON purchase_applications(order_id);
+
+CREATE UNIQUE INDEX one_admitted_session_per_account
+  ON optimization_sessions(account_id)
+  WHERE state IN ('AUTHORIZED','PROVISIONING','READY','ACTIVE','STOPPING');
+\end{lstlisting}
+\end{minipage}\par
+
+These examples assume the one-session plan. Account row locking, expiry
+sweepers, state transitions and relay fencing remain required; indexes do not
+replace the complete admission protocol. Payment/order rows need check
+constraints for currency, nonnegative amounts and valid transitions.
+
+\subsection{Completion evidence required for a real release}
+A source repository, reproducible builds, signed install artifacts, migrated
+staging schema, tested live wallet verification, measured relay capacity,
+restore drill, documented incident/refund procedures, compatibility records,
+actual-game pilot report and reviewed distribution/legal decisions.
+A specification PDF is a design deliverable and does not satisfy those release
+conditions by itself.
+
+\clearpage
+\begin{thebibliography}{99}
+\small\raggedright
+\bibitem{cloudflare} Cloudflare, \emph{Q2 2024 Internet disruption summary},
+Nepal section. \url{https://blog.cloudflare.com/q2-2024-internet-disruption-summary/}
+\bibitem{worldlink} WorldLink, \emph{Fair Usage Policy}.
+\url{https://worldlink.com.np/fair-usage-policy/}
+\bibitem{vianet} Vianet, \emph{Fair Usage Policy}.
+\url{https://www.vianet.com.np/fair-usage-policy/}
+\bibitem{dollarcard} Laxmi Sunrise Bank, \emph{Dollar Prepaid Card}.
+\url{https://www.laxmisunrise.com/card-services/dollar-prepaid-card/}
+\bibitem{digino} DigiHub Nepal, \emph{NoPing Subscription (Global)}.
+Seller listing observed 17 November 2026.
+\url{https://digihubnepal.com/products/noping-subscription-global}
+\bibitem{digiexit} DigiHub Nepal, \emph{ExitLag Subscription (Global)}.
+Seller listing observed 17 November 2026.
+\url{https://digihubnepal.com/products/exitlag-subscription-global-lower-ping}
+\bibitem{exitlag} ExitLag, official product site.
+\url{https://www.exitlag.com/}
+\bibitem{mudfish} Mudfish, official product and traffic-pricing descriptions.
+\url{https://mudfish.net/}
+\bibitem{nta} Nepal Telecommunications Authority, \emph{Telecommunication
+Indicators, Chaitra 2082}, table 2.1, end-March 2026 data.
+\url{https://nta.gov.np/uploads/contents/MIS_2082%20Chaitra.pdf}
+\bibitem{telecom} Government of Nepal, \emph{Telecommunications Act, 2053
+(1997)}, section 21, government-hosted English text. Current applicability
+and amendments require counsel review.
+\url{https://www.investnepal.gov.np/portal/index.php?f=cmVzb3VyY2VfMTIzMDllYTc0NGViYjQwLnBkZjo6VGVsZWNvbW11bmljYXRpb25zIEFjdC5wZGY%3D&p1=download}
+\bibitem{android} Android Developers, \emph{VPN}.
+\url{https://developer.android.com/develop/connectivity/vpn}
+\bibitem{appleperapp} Apple Developer, \emph{NETunnelProviderManager},
+Per-App VPN configuration.
+\url{https://developer.apple.com/documentation/networkextension/netunnelprovidermanager}
+\bibitem{applereview} Apple, \emph{App Review Guidelines}, VPN Apps and payments.
+\url{https://developer.apple.com/app-store/review/guidelines/}
+\bibitem{playvpn} Google Play, \emph{Permissions and APIs that Access Sensitive
+Information}, VpnService policy.
+\url{https://support.google.com/googleplay/android-developer/answer/16558241}
+\bibitem{playaccount} Google Play, \emph{Play Console Requirements}.
+\url{https://support.google.com/googleplay/android-developer/answer/10788890}
+\bibitem{playbilling} Google Play, \emph{Understanding Google Play's Payments policy}.
+\url{https://support.google.com/googleplay/android-developer/answer/10281818}
+\bibitem{pubg} Level Infinite, \emph{PUBG MOBILE}, official Google Play listing.
+\url{https://play.google.com/store/apps/details?id=com.tencent.ig}
+\bibitem{esewa} eSewa, \emph{ePay Developer Documentation}.
+\url{https://developer.esewa.com.np/pages/Epay}
+\bibitem{khalti} Khalti, \emph{Web Checkout (KPG-2)}.
+\url{https://docs.khalti.com/khalti-epayment/}
+\bibitem{gosecurity} Go, \emph{Security} and supported release policy.
+\url{https://go.dev/doc/security/};
+\url{https://go.dev/doc/devel/release}
+\bibitem{redislicense} Redis, \emph{Licenses}.
+\url{https://redis.io/legal/licenses/}
+\bibitem{streams} Redis, \emph{Streams}.
+\url{https://redis.io/docs/latest/develop/data-types/streams/}
+\bibitem{pgconstraints} PostgreSQL, \emph{Constraints}.
+\url{https://www.postgresql.org/docs/current/ddl-constraints.html}
+\bibitem{wgctrl} WireGuard, \emph{wgctrl package documentation}.
+\url{https://pkg.go.dev/golang.zx2c4.com/wireguard/wgctrl}
+\bibitem{wgprotocol} WireGuard, \emph{Protocol and Cryptography}.
+\url{https://www.wireguard.com/protocol/}
+\bibitem{wglimits} WireGuard, \emph{Known Limitations}.
+\url{https://www.wireguard.com/known-limitations/}
+\bibitem{netstack} WireGuard-Go, \emph{Netstack HTTP client example},
+official source tree.
+\url{https://git.zx2c4.com/wireguard-go/tree/tun/netstack/examples/http_client.go}
+\bibitem{reactnative} React Native, \emph{Native Platform}.
+\url{https://reactnative.dev/docs/native-platform}
+\bibitem{nextauth} Next.js, \emph{Authentication}.
+\url{https://nextjs.org/docs/app/guides/authentication}
+\bibitem{packages} Android Developers, \emph{Package visibility filtering}.
+\url{https://developer.android.com/training/package-visibility}
+\bibitem{fgs} Android Developers, \emph{Foreground service types}.
+\url{https://developer.android.com/develop/background-work/services/fgs/service-types}
+\bibitem{wcag} W3C, \emph{Web Content Accessibility Guidelines 2.2}.
+\url{https://www.w3.org/TR/WCAG22/}
+\bibitem{rfc3393} IETF, \emph{RFC 3393: IP Packet Delay Variation Metric}.
+\url{https://www.rfc-editor.org/info/rfc3393/}
+\bibitem{lightsail} AWS, \emph{Data transfer in Lightsail}.
+\url{https://docs.aws.amazon.com/lightsail/latest/userguide/amazon-lightsail-faq-data-transfer-allowance.html}
+\end{thebibliography}
+
+\end{document}
