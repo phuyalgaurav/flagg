@@ -44,9 +44,6 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	if origin.Path != "" && origin.Path != "/" {
-		return errors.New("routing management requires an origin")
-	}
 	endpoint := origin.JoinPath("internal", "v1", "nodes", id, "heartbeat").String()
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

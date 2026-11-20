@@ -52,6 +52,28 @@ ip -n "$target" link set link0 up
 ip -n "$target" addr add 11.28.0.10/32 dev lo
 ip -n "$relay" route add 11.28.0.10/32 via 192.168.118.2
 ip netns exec "$relay" /usr/local/libexec/flagg-relay-dataplane -policy "$config/policy.json" -state "$state" init
+if [[ ${FLAGG_CONTINUOUS_DIAGNOSTIC:-0} == 1 ]]; then
+    # A permanent permit applies only to the single diagnostic peer and the
+    # isolated challenge responder. Game policies still require signed leases.
+    policy_digest=$(python3 - "$config/policy.json" <<'PY'
+import hashlib
+import json
+import pathlib
+import sys
+
+raw = pathlib.Path(sys.argv[1]).read_bytes()
+policy = json.loads(raw)
+peers = policy["peers"]
+assert len(peers) == 1 and peers[0]["address"] == "10.77.31.2"
+assert policy["profiles"] == {
+    peers[0]["profile"]: [{"address": "11.28.0.10", "protocol": "udp", "port": 27015}]
+}
+assert policy["wireGuardInterface"] == "flagcan0" and policy["egressInterface"] == "egress0"
+print(hashlib.sha256(raw).hexdigest()[:24])
+PY
+    )
+    ip netns exec "$relay" nft add element inet flagg_relay "active_$policy_digest" '{ 10.77.31.2 }'
+fi
 ip netns exec "$relay" sysctl -qw net.ipv4.ip_forward=1
 
 exec ip netns exec "$target" setpriv --reuid=65534 --regid=65534 --clear-groups \

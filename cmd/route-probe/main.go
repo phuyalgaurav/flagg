@@ -14,6 +14,7 @@ import (
 	"net/url"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"slices"
 	"syscall"
 	"time"
@@ -52,7 +53,7 @@ func report(ctx context.Context, client *http.Client, address *url.URL, token st
 	return nil
 }
 
-func runCheck(ctx context.Context, target netip.AddrPort, source netip.Addr, key pathprobe.Key, address *url.URL, token string, count int, includeSamples bool) error {
+func runCheck(ctx context.Context, target netip.AddrPort, source netip.Addr, key pathprobe.Key, address *url.URL, token, managementSocket string, count int, includeSamples bool) error {
 	socket, err := net.DialUDP("udp4", net.UDPAddrFromAddrPort(netip.AddrPortFrom(source, 0)), net.UDPAddrFromAddrPort(target))
 	if err != nil {
 		return err
@@ -63,8 +64,18 @@ func runCheck(ctx context.Context, target netip.AddrPort, source netip.Addr, key
 	defer ticker.Stop()
 	var gate pathprobe.Gate
 	encoder := json.NewEncoder(os.Stdout)
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.Proxy = nil
+	defer transport.CloseIdleConnections()
+	if managementSocket != "" {
+		dialer := net.Dialer{Timeout: time.Second}
+		transport.DialContext = func(ctx context.Context, _, _ string) (net.Conn, error) {
+			return dialer.DialContext(ctx, "unix", managementSocket)
+		}
+	}
 	client := &http.Client{
-		Timeout: 2 * time.Second,
+		Transport: transport,
+		Timeout:   2 * time.Second,
 		CheckRedirect: func(*http.Request, []*http.Request) error {
 			return http.ErrUseLastResponse
 		},
@@ -174,6 +185,7 @@ func run() error {
 	source := flag.String("source", "", "explicit local IPv4 source bound to the candidate path")
 	node := flag.String("node", "", "relay ID for optional management reporting")
 	origin := flag.String("management", "", "private routing management origin for status reports")
+	managementSocket := flag.String("management-socket", "", "protected Unix socket for status reports")
 	count := flag.Int("count", 0, "stop checking after this many probes (zero runs continuously)")
 	includeSamples := flag.Bool("samples", false, "include chronological RTTs and measurement metadata in a finite check")
 	flag.Parse()
@@ -207,17 +219,26 @@ func run() error {
 		}
 		var address *url.URL
 		token := os.Getenv("FLAGG_PATH_REPORT_TOKEN")
-		if *origin != "" {
-			management, err := control.ValidateURL(*origin, os.Getenv("FLAGG_DEV") == "1")
-			if err != nil || (management.Path != "" && management.Path != "/") ||
-				!control.ApprovedID(*node) || !control.ValidToken(token) {
+		if *origin != "" || *managementSocket != "" {
+			if !control.ApprovedID(*node) || !control.ValidToken(token) {
 				return errors.New("set a private management origin, node ID and valid reporting token")
+			}
+			management := &url.URL{Scheme: "http", Host: "localhost"}
+			if *managementSocket != "" {
+				if *origin != "" || !filepath.IsAbs(*managementSocket) {
+					return errors.New("set one management transport and use an absolute Unix socket path")
+				}
+			} else {
+				management, err = control.ValidateURL(*origin, os.Getenv("FLAGG_DEV") == "1")
+				if err != nil || (management.Path != "" && management.Path != "/") {
+					return errors.New("set a private management origin with no path")
+				}
 			}
 			address = management.JoinPath("internal", "v1", "nodes", *node, "forwarding")
 		}
 		ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer cancel()
-		return runCheck(ctx, addr, local, key, address, token, *count, *includeSamples)
+		return runCheck(ctx, addr, local, key, address, token, *managementSocket, *count, *includeSamples)
 	default:
 		return errors.New("expected serve or check")
 	}
