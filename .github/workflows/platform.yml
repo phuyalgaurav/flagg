@@ -75,7 +75,7 @@ jobs:
       - run: pnpm build
       - run: pnpm typecheck
 
-  promote-backend:
+  promote-release:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: [backend, website]
     runs-on: ubuntu-latest
@@ -83,10 +83,10 @@ jobs:
     permissions:
       contents: write
     concurrency:
-      group: flagg-backend-production
+      group: flagg-platform-production
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - name: Advance the backend release branch
+      - name: Advance the shared production release branch
         run: |
           tip=$(git ls-remote origin refs/heads/main | cut -f1)
           if [[ $tip == "$GITHUB_SHA" ]]; then
