@@ -2,6 +2,7 @@ package dataplane
 
 import (
 	"bytes"
+	"cmp"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
@@ -12,6 +13,7 @@ import (
 	"net/netip"
 	"os"
 	"regexp"
+	"slices"
 )
 
 var policyName = regexp.MustCompile(`^[a-z][a-z0-9-]{0,31}$`)
@@ -22,6 +24,18 @@ type Target struct {
 	Address  netip.Addr `json:"address"`
 	Protocol string     `json:"protocol"`
 	Port     uint16     `json:"port"`
+	PortEnd  uint16     `json:"portEnd,omitempty"`
+}
+
+func (t Target) lastPort() uint16 {
+	return max(t.Port, t.PortEnd)
+}
+
+func (t Target) ports() string {
+	if t.PortEnd > t.Port {
+		return fmt.Sprintf("%d-%d", t.Port, t.PortEnd)
+	}
+	return fmt.Sprint(t.Port)
 }
 
 type Peer struct {
@@ -130,6 +144,7 @@ func (c Config) validate() error {
 		return errors.New("policy requires 1–64 profiles and either managed peers or 1–256 static peers")
 	}
 	poolStart := address.As4()
+	unique := make(map[Target]bool)
 	for id, targets := range c.Profiles {
 		if !policyName.MatchString(id) || len(targets) == 0 || len(targets) > 64 {
 			return fmt.Errorf("invalid profile %q or target count", id)
@@ -139,10 +154,27 @@ func (c Config) validate() error {
 			if !target.Address.Is4() || !target.Address.IsGlobalUnicast() ||
 				contains(target.Address, privatePrefixes) || contains(target.Address, deniedTargets) ||
 				(target.Protocol != "udp" && target.Protocol != "tcp") ||
-				target.Port == 0 || target.Port == 53 || target.Port == 853 || seen[target] {
+				target.Port == 0 || (target.PortEnd != 0 && (target.PortEnd <= target.Port || target.PortEnd-target.Port > 255)) ||
+				(target.Port <= 53 && target.lastPort() >= 53) || (target.Port <= 853 && target.lastPort() >= 853) || seen[target] {
 				return fmt.Errorf("invalid or duplicate target in profile %q", id)
 			}
 			seen[target] = true
+			unique[target] = true
+		}
+	}
+	ordered := make([]Target, 0, len(unique))
+	for target := range unique {
+		ordered = append(ordered, target)
+	}
+	slices.SortFunc(ordered, func(a, b Target) int {
+		return cmp.Or(a.Address.Compare(b.Address), cmp.Compare(a.Protocol, b.Protocol), cmp.Compare(a.Port, b.Port))
+	})
+	for i, target := range ordered {
+		if i > 0 {
+			prior := ordered[i-1]
+			if prior.Address == target.Address && prior.Protocol == target.Protocol && target.Port <= prior.lastPort() {
+				return errors.New("destinations must use disjoint or identical port ranges")
+			}
 		}
 	}
 	keys := make(map[string]bool, len(c.Peers))

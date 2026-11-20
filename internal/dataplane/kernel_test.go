@@ -139,8 +139,8 @@ func (l lab) wirePair(region string) Config {
 		Pool: netip.MustParsePrefix("10." + region + ".50.0/24"),
 		Profiles: map[string][]Target{
 			"fixture-game": {
-				{netip.MustParseAddr(gameAddress), "udp", 27015},
-				{netip.MustParseAddr(gameAddress), "tcp", 27015},
+				{Address: netip.MustParseAddr(gameAddress), Protocol: "udp", Port: 27014, PortEnd: 27015},
+				{Address: netip.MustParseAddr(gameAddress), Protocol: "tcp", Port: 27015},
 			},
 		},
 		Peers: []Peer{{keys[1], netip.MustParseAddr(clientAddr), "fixture-game"}},

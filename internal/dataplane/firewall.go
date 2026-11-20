@@ -21,6 +21,64 @@ import (
 
 const table = "flagg_relay"
 
+// HostEgress adds a second destination fence outside the WireGuard namespace.
+// The host sees the egress interface's source after the namespace masquerade.
+func HostEgress(config Config, uplink, outbound, source string) error {
+	addr, err := netip.ParseAddr(source)
+	if err != nil || !addr.Is4() || !contains(addr, privatePrefixes) ||
+		!interfaceName.MatchString(uplink) || !interfaceName.MatchString(outbound) || uplink == outbound {
+		return errors.New("expected distinct host interfaces and a private egress source")
+	}
+	var rules strings.Builder
+	rules.WriteString("destroy table inet flagg_game_egress\ntable inet flagg_game_egress {\n")
+	targets := make(map[Target]bool)
+	for profile := range maps.Values(config.Profiles) {
+		for _, target := range profile {
+			targets[target] = true
+		}
+	}
+	for _, protocol := range []string{"udp", "tcp"} {
+		fmt.Fprintf(&rules, "set game_%s { type ipv4_addr . inet_service; flags interval;\n", protocol)
+		var elements []string
+		for target := range targets {
+			if target.Protocol == protocol {
+				elements = append(elements, fmt.Sprintf("%s . %s", target.Address, target.ports()))
+			}
+		}
+		slices.Sort(elements)
+		if len(elements) != 0 {
+			fmt.Fprintf(&rules, "elements = { %s }\n", strings.Join(elements, ", "))
+		}
+		rules.WriteString("}\n")
+	}
+	fmt.Fprintf(&rules, `chain input {
+		type filter hook input priority -20; policy accept;
+		iifname %q counter drop
+	}
+	chain forward {
+		type filter hook forward priority -20; policy accept;
+		iifname %q ct status dnat counter drop
+	`, uplink, uplink)
+	for _, protocol := range []string{"udp", "tcp"} {
+		fmt.Fprintf(&rules, "iifname %q oifname %q ip saddr %s ip daddr . %s dport @game_%s counter accept\n",
+			uplink, outbound, addr, protocol, protocol)
+		fmt.Fprintf(&rules, "iifname %q oifname %q ip daddr %s meta l4proto %s ct state established ct direction reply ct original ip daddr . ct original proto-dst @game_%s counter accept\n",
+			outbound, uplink, addr, protocol, protocol)
+	}
+	fmt.Fprintf(&rules, `iifname %q counter drop
+		oifname %q counter drop
+	}
+	chain nat {
+		type nat hook postrouting priority srcnat; policy accept;
+	`, uplink, uplink)
+	for _, protocol := range []string{"udp", "tcp"} {
+		fmt.Fprintf(&rules, "iifname %q oifname %q ip saddr %s ip daddr . %s dport @game_%s masquerade\n",
+			uplink, outbound, addr, protocol, protocol)
+	}
+	rules.WriteString("}\n}\n")
+	return nft(rules.String(), 5*time.Second)
+}
+
 func PolicyReady(config Config) error {
 	return nft(fmt.Sprintf("list set inet %s %s\n", table, activeSet(config)), time.Second)
 }
@@ -35,10 +93,10 @@ func baseline(config Config) string {
 	var out strings.Builder
 	active := activeSet(config)
 	maxPeers := len(config.Peers)
-	tupleOptions := ""
+	tupleOptions := " flags interval;"
 	if config.ManagedPeers {
 		maxPeers = (1 << (32 - config.Pool.Bits())) - 3
-		tupleOptions = " flags timeout;"
+		tupleOptions = " flags interval,timeout;"
 	}
 	fmt.Fprintf(&out, "destroy table inet %s\ntable inet %s {\n", table, table)
 	fmt.Fprintf(&out, "set %s { type ipv4_addr; flags timeout; size %d; }\n", active, maxPeers)
@@ -48,7 +106,7 @@ func baseline(config Config) string {
 		for _, peer := range config.Peers {
 			for _, target := range config.Profiles[peer.Profile] {
 				if target.Protocol == protocol {
-					tuples = append(tuples, fmt.Sprintf("%s . %s . %d", peer.Address, target.Address, target.Port))
+					tuples = append(tuples, fmt.Sprintf("%s . %s . %s", peer.Address, target.Address, target.ports()))
 				}
 			}
 		}
@@ -166,8 +224,8 @@ func installPermit(config Config, permit Permit) error {
 	if config.ManagedPeers {
 		writeTupleRemoval(&script, config, permit.Address)
 		for _, target := range config.Profiles[permit.Profile] {
-			fmt.Fprintf(&script, "add element inet %s allowed_%s { %s . %s . %d timeout %dms }\n",
-				table, target.Protocol, permit.Address, target.Address, target.Port, timeout)
+			fmt.Fprintf(&script, "add element inet %s allowed_%s { %s . %s . %s timeout %dms }\n",
+				table, target.Protocol, permit.Address, target.Address, target.ports(), timeout)
 		}
 	}
 	fmt.Fprintf(&script, "destroy element inet %s %s { %s }\nadd element inet %s %s { %s timeout %dms }\n",
@@ -181,8 +239,8 @@ func writeTupleRemoval(script *strings.Builder, config Config, address netip.Add
 		for _, target := range targets {
 			if !seen[target] {
 				seen[target] = true
-				fmt.Fprintf(script, "destroy element inet %s allowed_%s { %s . %s . %d }\n",
-					table, target.Protocol, address, target.Address, target.Port)
+				fmt.Fprintf(script, "destroy element inet %s allowed_%s { %s . %s . %s }\n",
+					table, target.Protocol, address, target.Address, target.ports())
 			}
 		}
 	}

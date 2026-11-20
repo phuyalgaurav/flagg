@@ -23,6 +23,8 @@ func run() error {
 		return err
 	}
 	switch {
+	case flag.Arg(0) == "host-egress" && flag.NArg() == 4:
+		return dataplane.HostEgress(config, flag.Arg(1), flag.Arg(2), flag.Arg(3))
 	case flag.Arg(0) == "pull" && flag.NArg() == 1:
 		return pull(config, *statePath)
 	case flag.Arg(0) == "init" && flag.NArg() == 1:
