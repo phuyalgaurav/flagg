@@ -8,6 +8,8 @@ The Bengaluru configuration covers eight Windows Steam SDR profiles for Counter-
 
 An operator can also configure a verified gameplay `hostname`, one `protocol`, equal `minPort` and `maxPort`, and narrow IPv4 `prefixes`. The collector uses the A records reached by the hostname's DNS chain. It refreshes before the earliest accepted alias or address TTL and rejects answers outside the configured network boundary. Production currently uses only Valve.
 
+Titles with matchmaking-assigned endpoints can use [reviewed match destinations](match-destinations.md) as a source. The collector reads a protected review file for each configured profile and publishes its exact IPv4 addresses and ports within the approved egress scope.
+
 ## Publication
 
 The collector sends signed snapshots through the relay's existing HTTPS management route. The controller authenticates the dedicated signature and destination bounds, then stores the newest accepted observation in PostgreSQL. Only configured profiles with an unexpired observation can start new relayed sessions. The route API keeps direct play available if a source becomes stale. The release approval still controls which games and regions may be routed.

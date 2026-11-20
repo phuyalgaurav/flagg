@@ -67,7 +67,7 @@ func HostEgress(config Config, uplink, outbound, source string, scopes ...Egress
 			}
 			if !ValidPublicIPv4(scope.Prefix.Addr()) || scope.Prefix != scope.Prefix.Masked() ||
 				scope.Prefix.Bits() < 24 || scope.MinPort < 1024 || scope.MaxPort < scope.MinPort ||
-				scope.MaxPort-scope.MinPort > 255 {
+				scope.MaxPort-scope.MinPort > 1024 {
 				return errors.New("invalid managed egress boundary")
 			}
 			ports := Target{Port: scope.MinPort, PortEnd: scope.MaxPort}

@@ -104,6 +104,9 @@ func due(rule destinationfeed.Rule, entry destinationfeed.Entry) time.Time {
 	if rule.AppID != 0 {
 		return entry.ObservedAt.Add(valveInterval)
 	}
+	if rule.ReviewedCapture != "" {
+		return entry.ObservedAt.Add(min(time.Minute, entry.FreshUntil.Sub(entry.ObservedAt)/2))
+	}
 	return entry.ObservedAt.Add(entry.FreshUntil.Sub(entry.ObservedAt) / 2)
 }
 

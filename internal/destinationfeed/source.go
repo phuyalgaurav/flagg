@@ -53,6 +53,7 @@ type Collector struct {
 	valve    map[uint32]valveResult
 	valveURL string
 	dnsURL   string
+	reviews  string
 }
 
 type valveResult struct {
@@ -63,7 +64,7 @@ type valveResult struct {
 func NewCollector(client *http.Client) *Collector {
 	return &Collector{Client: client, valve: make(map[uint32]valveResult),
 		valveURL: "https://api.steampowered.com/ISteamApps/GetSDRConfig/v1",
-		dnsURL:   "https://dns.google/resolve"}
+		dnsURL:   "https://dns.google/resolve", reviews: "/etc/flagg-destinations/observations"}
 }
 
 func (c *Collector) read(ctx context.Context, rawURL string, out any) error {
@@ -91,9 +92,12 @@ func (c *Collector) read(ctx context.Context, rawURL string, out any) error {
 func (c *Collector) Fetch(ctx context.Context, rule Rule, now time.Time) (Entry, error) {
 	var entry Entry
 	var err error
-	if rule.AppID != 0 {
+	switch {
+	case rule.AppID != 0:
 		entry, err = c.steam(ctx, rule, now)
-	} else {
+	case rule.ReviewedCapture != "":
+		entry, err = c.reviewedTargets(rule.ReviewedCapture, now)
+	default:
 		entry, err = c.dns(ctx, rule, now)
 	}
 	if err != nil {

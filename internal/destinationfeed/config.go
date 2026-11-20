@@ -26,13 +26,14 @@ type Config struct {
 }
 
 type Rule struct {
-	AppID    uint32         `json:"steamAppId,omitempty"`
-	POPs     []string       `json:"pops,omitempty"`
-	Hostname string         `json:"hostname,omitempty"`
-	Prefixes []netip.Prefix `json:"prefixes"`
-	Protocol string         `json:"protocol"`
-	MinPort  uint16         `json:"minPort"`
-	MaxPort  uint16         `json:"maxPort"`
+	AppID           uint32         `json:"steamAppId,omitempty"`
+	POPs            []string       `json:"pops,omitempty"`
+	Hostname        string         `json:"hostname,omitempty"`
+	ReviewedCapture string         `json:"reviewedCapture,omitempty"`
+	Prefixes        []netip.Prefix `json:"prefixes"`
+	Protocol        string         `json:"protocol"`
+	MinPort         uint16         `json:"minPort"`
+	MaxPort         uint16         `json:"maxPort"`
 }
 
 func Decode(raw []byte, value any) error {
@@ -76,11 +77,18 @@ func Load(path string) (Config, error) {
 		return Config{}, errors.New("expected one relay and 1–32 configured destination profiles")
 	}
 	for profile, rule := range config.Rules {
-		valve := rule.AppID != 0 && rule.Hostname == "" && len(rule.POPs) > 0 && len(rule.POPs) <= 8 && rule.Protocol == "udp"
-		dns := rule.AppID == 0 && hostname.MatchString(rule.Hostname) && len(rule.POPs) == 0 && rule.MinPort == rule.MaxPort
-		if !name.MatchString(profile) || (!valve && !dns) || len(rule.Prefixes) == 0 || len(rule.Prefixes) > 8 ||
+		valve := rule.AppID != 0 && rule.Hostname == "" && rule.ReviewedCapture == "" &&
+			len(rule.POPs) > 0 && len(rule.POPs) <= 8 && rule.Protocol == "udp"
+		dns := rule.AppID == 0 && hostname.MatchString(rule.Hostname) && rule.ReviewedCapture == "" &&
+			len(rule.POPs) == 0 && rule.MinPort == rule.MaxPort
+		capture := rule.AppID == 0 && rule.Hostname == "" && rule.ReviewedCapture == profile && len(rule.POPs) == 0
+		maxSpan := uint16(255)
+		if capture {
+			maxSpan = 1024
+		}
+		if !name.MatchString(profile) || (!valve && !dns && !capture) || len(rule.Prefixes) == 0 || len(rule.Prefixes) > 8 ||
 			(rule.Protocol != "tcp" && rule.Protocol != "udp") || rule.MinPort < 1024 ||
-			rule.MaxPort < rule.MinPort || rule.MaxPort-rule.MinPort > 255 {
+			rule.MaxPort < rule.MinPort || rule.MaxPort-rule.MinPort > maxSpan {
 			return Config{}, fmt.Errorf("invalid destination feed profile %q", profile)
 		}
 		for _, pop := range rule.POPs {
@@ -111,6 +119,9 @@ func (rule Rule) ValidateTargets(targets []dataplane.Target) error {
 			return p.Contains(target.Address)
 		}) {
 			return errors.New("received destination is outside the configured publisher scope")
+		}
+		if rule.ReviewedCapture != "" && target.PortEnd != 0 {
+			return errors.New("reviewed observations require exact observed ports")
 		}
 	}
 	for index, target := range targets {
