@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { gameHref, games, platforms } from "@/lib/games";
+import { gameArt, gameHref, games, platforms } from "@/lib/games";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -29,8 +29,8 @@ export default async function GamePage({ params }: Props) {
     <div className="container interior-page">
       <Link href="/games" className="back-link">Back to games</Link>
       <div className="game-detail">
-        <div className={"detail-art tone-" + game.tone}>
-          <Image src={"/art/" + game.art + ".webp"} alt="" fill sizes="(max-width: 810px) 100vw, 55vw" />
+        <div className="detail-art">
+          <Image src={gameArt(game)} alt="" fill sizes="(max-width: 810px) 100vw, 55vw" />
         </div>
         <div className="detail-copy">
           <p className="eyebrow">{game.genre}</p>

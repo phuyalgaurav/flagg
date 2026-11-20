@@ -19,21 +19,23 @@ export type Game = {
   title: string;
   genre: string;
   platforms: readonly Platform[];
-  art: "tactical" | "mobile";
-  tone: string;
 };
 
 const pc = ["windows"] as const;
 const mobile = ["android", "ios"] as const;
 
 export const games: readonly Game[] = [
-  { slug: "valorant", title: "VALORANT", genre: "Tactical shooter", platforms: pc, art: "tactical", tone: "ember" },
-  { slug: "counter-strike-2", title: "Counter-Strike 2", genre: "Tactical shooter", platforms: pc, art: "tactical", tone: "blue" },
-  { slug: "dota-2", title: "Dota 2", genre: "MOBA", platforms: pc, art: "tactical", tone: "violet" },
-  { slug: "pubg-mobile", title: "PUBG MOBILE", genre: "Battle royale", platforms: mobile, art: "mobile", tone: "sand" },
-  { slug: "free-fire", title: "Free Fire", genre: "Battle royale", platforms: mobile, art: "mobile", tone: "ember" },
-  { slug: "mobile-legends", title: "Mobile Legends", genre: "MOBA", platforms: mobile, art: "mobile", tone: "violet" },
+  { slug: "valorant", title: "VALORANT", genre: "Tactical shooter", platforms: pc },
+  { slug: "counter-strike-2", title: "Counter-Strike 2", genre: "Tactical shooter", platforms: pc },
+  { slug: "dota-2", title: "Dota 2", genre: "MOBA", platforms: pc },
+  { slug: "pubg-mobile", title: "PUBG MOBILE", genre: "Battle royale", platforms: mobile },
+  { slug: "free-fire", title: "Free Fire", genre: "Battle royale", platforms: mobile },
+  { slug: "mobile-legends", title: "Mobile Legends", genre: "MOBA", platforms: mobile },
 ];
+
+export function gameArt(game: Game) {
+  return "/art/games/" + game.slug + ".webp";
+}
 
 export function gameHref(game: Game) {
   return "/games/" + game.slug;

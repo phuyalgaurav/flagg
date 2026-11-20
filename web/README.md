@@ -27,4 +27,10 @@ When the Flagg product contract changes, update `src/lib/product-contract.json` 
 
 ## Artwork
 
-The campaign and category assets in `public/art` were made with the built-in ImageGen tool. The prompts requested a dark Himalayan foothill city with mint and periwinkle route trails, a cobalt industrial training compound at blue hour, and a fictional island coast with jade cliffs and aquamarine water. All three were text-free landscape compositions with original scenery.
+The site uses publisher artwork, resized to WebP. The homepage layers five individually cropped portraits inside the route demo. League of Legends appears in the collage only and is absent from the routing catalog.
+
+- Riot Games. [Jett agent art](https://playvalorant.com/en-us/agents/jett/) and [Ahri champion splash](https://www.leagueoflegends.com/en-us/champions/ahri/).
+- Garena. [Kelly character render and background](https://ff.garena.com/en/chars/1).
+- PUBG MOBILE. [Official mobile launch key art](https://www.pubgmobile.com/en_US/).
+- MOONTON Games. [Miya hero art](https://www.mobilelegends.com/hero/detail?heroid=1).
+- Valve. [Counter-Strike 2 store artwork](https://store.steampowered.com/app/730/CounterStrike_2/) and [Dota 2 store artwork](https://store.steampowered.com/app/570/Dota_2/).

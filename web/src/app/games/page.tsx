@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { GameLibrary } from "@/components/game-library";
 
 export const metadata: Metadata = {
@@ -11,10 +12,11 @@ export default function GamesPage() {
   return (
     <div className="container interior-page">
       <header className="page-heading">
-        <h1>Game library</h1>
-        <p>Find a planned profile and check its platform and routing scope.</p>
+        <h1>Find your game.</h1>
+        <p>Check planned platform support before you install.</p>
       </header>
       <GameLibrary />
+      <Link href="/pricing" className="button button-primary library-plans">Compare prepaid passes</Link>
     </div>
   );
 }

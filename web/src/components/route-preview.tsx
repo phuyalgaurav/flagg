@@ -1,12 +1,20 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
-import { Activity, Crosshair, Radio, Route } from "lucide-react";
+
+const artwork = [
+  { title: "Free Fire", character: "Kelly", portrait: "kelly" },
+  { title: "League of Legends", character: "Ahri", portrait: "ahri" },
+  { title: "VALORANT", character: "Jett", portrait: "jett" },
+  { title: "PUBG MOBILE", character: "Classic battlegrounds fighter", portrait: "pubg" },
+  { title: "Mobile Legends", character: "Miya", portrait: "miya" },
+] as const;
 
 const examples = [
-  { title: "VALORANT", direct: 102, relay: 78, via: "Singapore" },
-  { title: "PUBG MOBILE", direct: 116, relay: 91, via: "India" },
-  { title: "Counter-Strike 2", direct: 43, relay: 55, via: "India" },
+  { title: "VALORANT", platform: "Windows", direct: 84, relay: 58, via: "Singapore" },
+  { title: "PUBG MOBILE", platform: "Mobile", direct: 116, relay: 91, via: "India" },
+  { title: "Counter-Strike 2", platform: "Windows", direct: 43, relay: 55, via: "India" },
 ] as const;
 
 export function RoutePreview() {
@@ -17,9 +25,18 @@ export function RoutePreview() {
   return (
     <section className="route-preview" aria-label="Interactive route preview">
       <header className="preview-head">
-        <span><Activity size={19} aria-hidden="true" /> Route comparison</span>
-        <span className="data-label">Example data</span>
+        <span>Flagg / {game.platform}</span>
+        <span className="data-label">Route demo</span>
       </header>
+
+      <figure className="hero-lineup" aria-label="Official game artwork">
+        {artwork.map(({ title, character, portrait }) => (
+          <div className={"lineup-panel lineup-" + portrait} key={portrait}>
+            <Image src={"/art/hero/" + portrait + ".webp"} alt={character + " from " + title} fill unoptimized />
+          </div>
+        ))}
+      </figure>
+
       <div className="preview-controls" role="group" aria-label="Choose a game to preview">
         {examples.map((option, index) => (
           <button key={option.title} type="button" aria-pressed={index === selected} onClick={() => setSelected(index)}>
@@ -27,26 +44,21 @@ export function RoutePreview() {
           </button>
         ))}
       </div>
-      <div className="preview-results" aria-live="polite">
+
+      <div className="preview-results" aria-live="polite" aria-atomic="true">
         <div className="preview-metrics">
           <div className={directWins ? "metric metric-selected" : "metric"}>
-            <span>Direct path</span>
+            <span>Direct</span>
             <strong>{game.direct} <small>ms</small></strong>
           </div>
           <div className={directWins ? "metric" : "metric metric-selected"}>
-            <span>{game.via} relay</span>
+            <span>Via Flagg <span className="metric-location">· {game.via}</span></span>
             <strong>{game.relay} <small>ms</small></strong>
           </div>
         </div>
-        <div className="preview-path">
-          <Radio size={19} aria-hidden="true" />
-          <span className="path-segment" />
-          {!directWins && <><Route size={18} aria-hidden="true" /><span className="path-segment" /></>}
-          <Crosshair size={19} aria-hidden="true" />
-        </div>
-        <p>{directWins ? "Direct is faster in this example." : game.direct - game.relay + " ms lower on the relay in this example."}</p>
+        <p className="preview-foot">Sample route measurement. Results vary by network.</p>
+        <p className="preview-selection">{directWins ? "Direct route selected" : "Flagg route selected"} <span>·</span> {Math.abs(game.direct - game.relay)} ms lower</p>
       </div>
-      <p className="preview-foot">Round-trip time to the same destination.</p>
     </section>
   );
 }

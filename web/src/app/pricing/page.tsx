@@ -1,58 +1,67 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, Clock, Wallet } from "lucide-react";
-import contract from "@/lib/product-contract.json";
+import { ReleaseList } from "@/components/release-list";
 import { checkoutCatalog } from "@/lib/server/catalog";
+import contract from "@/lib/product-contract.json";
 
 export const metadata: Metadata = {
-  title: "Pricing",
-  description: "Compare prepaid Flagg passes priced in Nepalese rupees.",
+  title: "Plans & downloads",
+  description: "Compare prepaid Flagg passes and check release availability for Windows, Android, and iOS.",
   alternates: { canonical: "/pricing" },
 };
 
-const freeMinutes = Math.floor(contract.freeSeconds / 60);
+const passNotes: Record<string, string> = {
+  weekly: "For the weekend grind.",
+  monthly: "Your everyday queue.",
+  "half-year": "For the long game.",
+};
+const amountFormat = new Intl.NumberFormat("en-NP");
+const freeHours = contract.freeSeconds / 3600;
 
 export default async function PricingPage() {
   const { plans, wallets } = await checkoutCatalog();
   const checkoutEnabled = wallets.length > 0;
+
   return (
     <div className="container interior-page">
       <header className="page-heading">
-        <h1>Flagg passes</h1>
-        <p>Choose the amount of access you need. Each pass is a one-time purchase.</p>
+        <h1>A pass for every kind of player.</h1>
+        <p>Start with {freeHours === 1 ? "one free hour" : freeHours + " free hours"} at launch. Pick a prepaid pass when you’re ready.</p>
+        <p className="plan-account">One account · PC + phone</p>
       </header>
 
-      <section className="free-panel" aria-labelledby="free-heading">
-        <div className="free-icon"><Clock size={26} aria-hidden="true" /></div>
-        <div>
-          <h2 id="free-heading">{freeMinutes} free minutes</h2>
-          <p>The planned free allowance is shared across your account and applies during an active optimized session.</p>
-        </div>
+      <div className="pricing-grid">
+        {plans.map((plan) => {
+          const featured = plan.id === "monthly";
+          const buttonStyle = "button " + (featured ? "button-primary" : "button-secondary");
+          return (
+            <section className={featured ? "panel price-card price-featured" : "panel price-card"} key={plan.id} aria-labelledby={"pass-" + plan.id}>
+              <h2 id={"pass-" + plan.id}>{plan.name}</h2>
+              <p className="price-amount"><span>{plan.currency}</span><strong>{amountFormat.format(plan.amountMinor / 100)}</strong></p>
+              <p>{plan.days} days · One-time payment</p>
+              <p className="price-note">{passNotes[plan.id] ?? "Manual renewal."}</p>
+              {checkoutEnabled ? (
+                <a className={buttonStyle} href={"/platform/checkout/?plan=" + plan.id}>Choose {plan.days} days</a>
+              ) : (
+                <button className="button button-secondary" type="button" disabled>Checkout unavailable</button>
+              )}
+            </section>
+          );
+        })}
+      </div>
+
+      <section className="release-section" id="downloads" aria-labelledby="downloads-heading">
+        <h2 id="downloads-heading">Get your setup ready.</h2>
+        <ReleaseList />
       </section>
 
-      <div className="pricing-grid">
-        {plans.map((plan) => (
-          <section className={plan.id === "monthly" ? "panel price-card price-featured" : "panel price-card"} key={plan.id} aria-labelledby={"pass-" + plan.id}>
-            <p className="price-duration">{plan.days} days</p>
-            <h2 id={"pass-" + plan.id}>{plan.name}</h2>
-            <p className="price-amount"><span>{plan.currency}</span> <strong>{new Intl.NumberFormat("en-NP").format(plan.amountMinor / 100)}</strong></p>
-            <ul>
-              <li><Check size={17} aria-hidden="true" /> {plan.days} days of access</li>
-              <li><Check size={17} aria-hidden="true" /> Renew manually</li>
-            </ul>
-            {checkoutEnabled && <a className="button button-primary" href={"/platform/checkout/?plan=" + plan.id}>{"Try " + plan.days + "-day checkout"}</a>}
-          </section>
-        ))}
-      </div>
-
-      <div className="checkout-note">
-        <Wallet size={23} aria-hidden="true" />
+      <section className="checkout-note" aria-labelledby="wallet-heading">
         <div>
-          <h2>{checkoutEnabled ? "Sandbox checkout" : "Wallet checkout is currently closed"}</h2>
-          <p>{checkoutEnabled ? "Use a test account with " + wallets.map(({ label }) => label).join(" or ") + "." : "Your account and any existing receipts are available."}</p>
+          <h2 id="wallet-heading">{checkoutEnabled ? "Sandbox wallet checkout" : "Wallet checkout is currently closed"}</h2>
+          <p>{checkoutEnabled ? "Use a test account with " + wallets.map(({ label }) => label).join(" or ") + "." : "Prepaid access renews manually. Existing receipts are in your account."}</p>
         </div>
         <a href="/platform/account/" className="button button-secondary">Your account</a>
-      </div>
+      </section>
       <p className="pricing-help"><Link href="/support#billing">Pass and payment questions</Link></p>
     </div>
   );
