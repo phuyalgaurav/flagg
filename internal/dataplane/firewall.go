@@ -246,15 +246,11 @@ func writeTupleRemoval(script *strings.Builder, config Config, address netip.Add
 	}
 }
 
-func wireGuardPeer(config Config, permit Permit, remove bool) error {
+func wireGuardPeer(config Config, permit Permit) error {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
-	args := []string{"set", config.WireGuard, "peer", permit.PeerKey}
-	if remove {
-		args = append(args, "remove")
-	} else {
-		args = append(args, "allowed-ips", netip.PrefixFrom(permit.Address, 32).String())
-	}
+	args := []string{"set", config.WireGuard, "peer", permit.PeerKey,
+		"allowed-ips", netip.PrefixFrom(permit.Address, 32).String()}
 	if err := exec.CommandContext(ctx, "wg", args...).Run(); err != nil {
 		return fmt.Errorf("update managed WireGuard peer: %w", err)
 	}
@@ -309,7 +305,7 @@ func ApplyManaged(config Config, statePath, token string, revoke bool) (Permit, 
 				return errors.New("permit application needs a fresh signed sequence")
 			}
 			if revoke {
-				if err := revokeManaged(config, permit); err != nil {
+				if err := removePermit(config, permit.Address); err != nil {
 					return err
 				}
 			} else {
@@ -325,10 +321,14 @@ func ApplyManaged(config Config, statePath, token string, revoke bool) (Permit, 
 			return err
 		}
 		if revoke {
-			err = revokeManaged(config, permit)
+			// A managed peer's address is reserved for its public key.
+			// Keep the WireGuard association so a different game can start
+			// immediately with the same handshake. The firewall closes all
+			// forwarding for the peer until a new signed grant.
+			err = removePermit(config, permit.Address)
 		} else {
 			if config.ManagedPeers {
-				if err := wireGuardPeer(config, permit, false); err != nil {
+				if err := wireGuardPeer(config, permit); err != nil {
 					return err
 				}
 			}
@@ -344,16 +344,6 @@ func ApplyManaged(config Config, statePath, token string, revoke bool) (Permit, 
 		return nil
 	})
 	return applied, err
-}
-
-func revokeManaged(config Config, permit Permit) error {
-	if err := removePermit(config, permit.Address); err != nil {
-		return err
-	}
-	if config.ManagedPeers {
-		return wireGuardPeer(config, permit, true)
-	}
-	return nil
 }
 
 func removePermit(config Config, address netip.Addr) error {
