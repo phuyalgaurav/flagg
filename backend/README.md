@@ -97,7 +97,6 @@ Confirm the exact destination carried gameplay and that the profile's publisher 
 ```sh
 python manage.py match_destinations approve "$CAPTURE_ID" --profile "$PROFILE" \
   --endpoint "$ENDPOINT_ID" --evidence "$MATCH_VERIFICATION_REF"
-python manage.py match_destinations export "$PROFILE" > reviewed.json
 ```
 
-The default review lasts 24 hours. The export expires no later than seven days after the capture. On the relay hosting the profile, install the exported JSON as a root-owned, mode-0644 file in the protected collector directory `/etc/flagg-destinations/observations/`. Stage it under a temporary filename in that directory, then rename it to `<profile>.json` atomically. The existing collector validates the exact endpoints, handles publication, and leaves established sessions on their pinned destinations. This handoff uses the profile's existing signed approval and publisher scope.
+The default review lasts 24 hours. The review expires no later than seven days after the capture. Relay can query `GET /routing/v1/destinations/<profile>/` on the backend API host with its dedicated bearer credential. Configure Django with the credential's SHA-256 hex digest in `FLAGG_DESTINATION_READ_TOKEN_SHA256`. The API returns the current reviewed destinations and their expiry. Use `match_destinations export <profile>` for an offline install. The collector checks the profile's existing signed approval and publisher scope. Established sessions retain their pinned destinations.

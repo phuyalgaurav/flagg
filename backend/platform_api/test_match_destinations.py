@@ -1,5 +1,6 @@
 import json
 from datetime import timedelta
+from hashlib import sha256
 from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -99,3 +100,27 @@ class MatchDestinationTests(TestCase):
         call_command("match_destinations", "export", "valorant-in", stdout=output)
         self.assertEqual(json.loads(output.getvalue())["targets"],
                          [{"address": "11.28.0.10", "protocol": "udp", "port": 7400}])
+
+    def test_relay_query_returns_only_approved_current_endpoints(self):
+        token = "test-destination-reader-abcd123456"
+        with self.settings(
+            ADMIN_HOST="backend.flagg.test", ALLOWED_HOSTS=["backend.flagg.test", "testserver"],
+            DESTINATION_READ_TOKEN_SHA256=sha256(token.encode()).hexdigest(),
+        ):
+            url = "/routing/v1/destinations/valorant-in/"
+            host = {"HTTP_HOST": "backend.flagg.test"}
+            auth = {"HTTP_AUTHORIZATION": f"Bearer {token}"}
+            self.assertEqual(self.client.get(url, **host).status_code, 401)
+            self.assertEqual(self.client.get(url, **auth).status_code, 404)
+            self.assertEqual(self.client.get(url, **host, **auth).status_code, 404)
+            capture, _ = import_report(json.dumps(report()))
+            self.assertEqual(self.client.get(url, **host, **auth).status_code, 404)
+            endpoint = capture.destinations.first()
+            review = approve_capture(capture.pk, "valorant-in", [endpoint.pk], "qa-match-proof", 24)
+            response = self.client.get(url, **host, **auth)
+            self.assertEqual(response.status_code, 200)
+            self.assertIn("no-store", response.headers["Cache-Control"])
+            self.assertEqual(response.json(), collector_document("valorant-in"))
+            self.assertEqual(self.client.post(url, **host, **auth).status_code, 405)
+            with patch("platform_api.match_destinations.timezone.now", return_value=review.valid_until):
+                self.assertEqual(self.client.get(url, **host, **auth).status_code, 404)

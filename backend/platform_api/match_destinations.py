@@ -4,9 +4,14 @@ import json
 import re
 import uuid
 from datetime import UTC, datetime, timedelta
+from hmac import compare_digest
 
+from django.conf import settings
 from django.db import transaction
+from django.http import JsonResponse
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET
 
 from .models import MatchDestination, MatchDestinationCapture, MatchDestinationReview, RoutingDevice
 
@@ -16,6 +21,8 @@ GAME_ID = re.compile(r"[a-z][a-z0-9-]{0,47}")
 REGION = re.compile(r"[a-z0-9][a-z0-9-]{1,31}")
 PROFILE = re.compile(r"[a-z][a-z0-9-]{0,31}")
 MATCH_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
+READ_BEARER = re.compile(r"Bearer ([A-Za-z0-9_-]{32,128})")
+TOKEN_DIGEST = re.compile(r"[a-f0-9]{64}")
 ATTRIBUTION = {
     RoutingDevice.Platform.WINDOWS: "windows-process-audit",
     RoutingDevice.Platform.ANDROID: "isolated-test-device",
@@ -120,7 +127,7 @@ def import_report(raw):
 
 def approve_capture(capture_id, profile, endpoint_ids, evidence, valid_hours):
     evidence = evidence.strip()
-    if not PROFILE.fullmatch(profile) or not evidence or len(evidence) > 200 or not 1 <= valid_hours <= 168:
+    if not PROFILE.fullmatch(profile) or not evidence or len(evidence.encode()) > 200 or not 1 <= valid_hours <= 168:
         raise ValueError("Expected a relay profile, a verification reference of 1–200 characters, and 1–168 hours.")
     if not 1 <= len(endpoint_ids) <= 32 or len(endpoint_ids) != len(set(endpoint_ids)):
         raise ValueError("Select 1–32 distinct destination IDs from the capture.")
@@ -158,3 +165,19 @@ def collector_document(profile):
         "verifiedAt": review.verified_at.isoformat(), "validUntil": review.valid_until.isoformat(),
         "evidence": review.evidence, "targets": review.targets,
     }
+
+
+@never_cache
+@require_GET
+def reviewed_destinations(request, profile):
+    digest = settings.DESTINATION_READ_TOKEN_SHA256
+    authorization = READ_BEARER.fullmatch(request.headers.get("Authorization", ""))
+    if (not TOKEN_DIGEST.fullmatch(digest) or not authorization
+            or not compare_digest(hashlib.sha256(authorization[1].encode("ascii")).hexdigest(), digest)):
+        return JsonResponse({"error": "DESTINATION_AUTH_REQUIRED"}, status=401,
+                            headers={"WWW-Authenticate": 'Bearer realm="flagg-destinations"'})
+    try:
+        document = collector_document(profile)
+    except ValueError:
+        return JsonResponse({"error": "NO_CURRENT_DESTINATIONS"}, status=404)
+    return JsonResponse(document)
