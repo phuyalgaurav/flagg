@@ -10,6 +10,7 @@ urlpatterns = [
     path("sign-in/", views.sign_in, name="sign_in"),
     path("sign-out/", views.sign_out, name="sign_out"),
     path("account/", views.account, name="account"),
+    path("account/orders/", views.orders, name="orders"),
     path("account/receipts/", views.receipts, name="receipts"),
     path("account/receipts/<uuid:order_id>/", views.receipt, name="receipt"),
     path("payments/cellpay/return/<str:token>/", views.cellpay_return, name="cellpay_return"),

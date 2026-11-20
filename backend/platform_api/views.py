@@ -100,9 +100,29 @@ def sign_out(request):
 @require_GET
 def account(request):
     until = commerce.access_until(request.user)
-    return render_page(request, "account", until=until, active=bool(until and until > timezone.now()),
-                       orders=request.user.orders.order_by("-created_at", "-id")[:10],
-                       sandbox=settings.DEBUG and settings.PAYMENT_MODE == Order.Mode.SANDBOX)
+    now = timezone.now()
+    return render_page(
+        request, "account", until=until, now=now, active=bool(until and until > now),
+        orders=request.user.orders.order_by("-created_at", "-id")[:6],
+        sandbox=settings.DEBUG and settings.PAYMENT_MODE == Order.Mode.SANDBOX,
+        checkout_available=any(wallets.available_wallets().values()),
+    )
+
+
+@never_cache
+@login_required
+@require_GET
+def orders(request):
+    status = request.GET.get("status", "")
+    if status not in Order.Status.values:
+        status = ""
+    history = request.user.orders.order_by("-created_at", "-id")
+    if status:
+        history = history.filter(status=status)
+    page = Paginator(history, 12).get_page(request.GET.get("page"))
+    return render_page(
+        request, "orders", page=page, status=status, statuses=Order.Status.choices,
+    )
 
 
 @never_cache

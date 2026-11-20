@@ -1,33 +1,16 @@
-{% extends "platform_api/base.html" %}
-{% load tz %}
+{% extends "platform_api/portal.html" %}
 {% block title %}Receipts{% endblock %}
-{% block content %}
-<a class="back-link" href="{% url 'account' %}">Back to account</a>
-<h1>Receipts</h1>
-<p class="muted">Verified payments and their current refund status.</p>
-<section aria-label="Payment receipts">
+{% block portal_content %}
+<header class="portal-heading">
+  <div><h1>Receipts.</h1><p>Verified payments and their current refund status.</p></div>
+</header>
+<section class="portal-ledger" aria-labelledby="receipt-list">
+  <header class="ledger-header"><h2 id="receipt-list">Payment receipts</h2></header>
   {% if page.object_list %}
-    <ul class="records">
-    {% for order in page %}
-      <li>
-        <div><a href="{% url 'receipt' order.id %}">{{ order.plan_name }}</a>
-          <span class="muted">{{ order.payment_label }}{% if order.mode == "sandbox" %} · Test{% endif %} · {{ order.settled_at|timezone:"Asia/Kathmandu"|date:"j M Y" }}</span>
-        </div>
-        <div><strong>{{ order.currency }} {{ order.total|floatformat:2 }}</strong>
-          <span class="muted">{{ order.get_status_display }}</span>
-        </div>
-      </li>
-    {% endfor %}
-    </ul>
+    {% include "platform_api/order_rows.html" with entries=page.object_list receipts_only=True %}
   {% else %}
-    <p>Receipts appear here after the wallet verifies a payment.</p>
+    <p class="ledger-empty">Receipts appear here after the payment provider confirms a purchase. <a href="{% url 'orders' %}">View orders</a></p>
   {% endif %}
 </section>
-{% if page.has_other_pages %}
-<div class="actions" role="navigation" aria-label="Receipt pages">
-  {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
-  <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
-  {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next</a>{% endif %}
-</div>
-{% endif %}
+{% include "platform_api/pagination.html" %}
 {% endblock %}

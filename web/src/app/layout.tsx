@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Menu } from "lucide-react";
 import { Brand } from "@/components/brand";
+import { SiteNavigation } from "@/components/site-navigation";
 import { navigation, publicOrigin } from "@/lib/site";
 import "./globals.css";
 
@@ -28,23 +28,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <header className="site-header">
           <div className="container site-header-inner">
             <Brand />
-            <nav aria-label="Main navigation" className="site-nav">
-              <Link href="/" className="button button-secondary">Home</Link>
-              <Link href="/games" className="button button-secondary">Games</Link>
-              <Link href="/pricing" className="button button-secondary">Plans &amp; downloads</Link>
-            </nav>
-            <div className="header-actions">
-              <a href="/platform/sign-in/" className="button button-secondary header-signin">Google sign-in</a>
-              <details className="mobile-menu">
-                <summary aria-label="Menu"><Menu size={23} aria-hidden="true" /></summary>
-                <nav className="mobile-links" aria-label="Main navigation">
-                  <Link href="/">Home</Link>
-                  <Link href="/games">Games</Link>
-                  <Link href="/pricing">Plans &amp; downloads</Link>
-                  <Link href="/support">Support</Link>
-                </nav>
-              </details>
-            </div>
+            <SiteNavigation />
           </div>
         </header>
         <main id="main">{children}</main>
@@ -56,6 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </nav>
             <nav aria-label="Account and privacy">
               <a href="/platform/account/">Account</a>
+              <a href="/platform/account/orders/">Orders</a>
               <a href="/platform/account/receipts/">Receipts</a>
               <Link href="/privacy">Privacy</Link>
             </nav>

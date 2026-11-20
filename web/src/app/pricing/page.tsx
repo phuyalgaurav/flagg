@@ -10,11 +10,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },
 };
 
-const passNotes: Record<string, string> = {
-  weekly: "For the weekend grind.",
-  monthly: "Your everyday queue.",
-  "half-year": "For the long game.",
-};
 const amountFormat = new Intl.NumberFormat("en-NP");
 const freeHours = contract.freeSeconds / 3600;
 
@@ -32,9 +27,16 @@ export default async function PricingPage() {
     <div className="container interior-page">
       <header className="page-heading">
         <h1>A pass for every kind of player.</h1>
-        <p>Start with {freeHours === 1 ? "one free hour" : freeHours + " free hours"} at launch. Pick a prepaid pass when you’re ready.</p>
-        <p className="plan-account">One account · PC + phone</p>
+        <p>Start with {freeHours === 1 ? "one free hour" : freeHours + " free hours"} at launch. Use the same account across Windows, Android and iOS. Renew when you need more time.</p>
       </header>
+
+      <section className="checkout-note" aria-labelledby="wallet-heading">
+        <div>
+          <h2 id="wallet-heading">{paymentHeading}</h2>
+          <p>{paymentDetails}</p>
+        </div>
+        <a href="/platform/account/" className="button button-secondary">My account</a>
+      </section>
 
       <div className="pricing-grid">
         {plans.map((plan) => {
@@ -45,12 +47,9 @@ export default async function PricingPage() {
               <h2 id={"pass-" + plan.id}>{plan.name}</h2>
               <p className="price-amount"><span>{plan.currency}</span><strong>{amountFormat.format(plan.amountMinor / 100)}</strong></p>
               <p>{plan.days} days · One-time payment</p>
-              <p className="price-note">{passNotes[plan.id] ?? "Manual renewal."}</p>
               {checkoutEnabled ? (
                 <a className={buttonStyle} href={"/platform/checkout/?plan=" + plan.id}>Choose {plan.days} days</a>
-              ) : (
-                <button className="button button-secondary" type="button" disabled>Checkout unavailable</button>
-              )}
+              ) : null}
             </section>
           );
         })}
@@ -61,13 +60,6 @@ export default async function PricingPage() {
         <ReleaseList />
       </section>
 
-      <section className="checkout-note" aria-labelledby="wallet-heading">
-        <div>
-          <h2 id="wallet-heading">{paymentHeading}</h2>
-          <p>{paymentDetails}</p>
-        </div>
-        <a href="/platform/account/" className="button button-secondary">Your account</a>
-      </section>
       <p className="pricing-help"><Link href="/support#billing">Pass and payment questions</Link></p>
     </div>
   );

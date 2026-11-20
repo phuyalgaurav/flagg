@@ -11,8 +11,10 @@
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; color-scheme: dark; background: var(--canvas, #101113); color: var(--text, #eef0f3); font: 400 1rem/1.6 var(--font-text, system-ui); }
+  .skip-link { position: absolute; inset: .6rem auto auto 1rem; transform: translateY(-200%); padding: .45rem .75rem; background: var(--accent, #d8fb55); color: var(--accent-ink, #0b0c0d); }
+  .skip-link:focus { transform: none; }
   .site-head { background: #101113; border-bottom: 1px solid var(--border, #343539); }
-  .site-head nav { width: min(74rem, calc(100% - 2rem)); min-height: 75px; margin: auto; display: flex; gap: clamp(.75rem, 3vw, 1.5rem); align-items: center; }
+  .site-head nav { width: min(79rem, calc(100% - 3.5rem)); min-height: 72px; margin: auto; display: flex; gap: clamp(.75rem, 3vw, 1.5rem); align-items: center; }
   .print-brand { display: none; }
   .brand { display: inline-flex; flex: 0 0 auto; align-items: center; margin-right: auto; }
   .site-head a:not(.brand) { color: var(--muted, #adb0b5); font-size: .94rem; font-weight: 550; }
@@ -37,13 +39,6 @@
   .actions { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin-top: 1rem; }
   .secondary { background: #181a1e; color: var(--text, #eef0f3); border-color: var(--border, #343539); }
   .secondary:hover { background: var(--surface-raised, #202327); border-color: #606267; }
-  .records { padding: 0; margin: .5rem 0 0; list-style: none; }
-  .records li { display: flex; justify-content: space-between; gap: .8rem; padding: .8rem 0; }
-  .records li:last-child { padding-bottom: 0; }
-  .records li + li { border-top: 1px solid var(--border, #343539); }
-  .records li div { min-width: 0; overflow-wrap: anywhere; }
-  .records li div:last-child { text-align: right; }
-  .records span { display: block; font-size: .875rem; }
   dl { display: grid; grid-template-columns: minmax(5rem, max-content) minmax(0, 1fr); gap: .65rem 1rem; margin: .35rem 0; }
   dd { margin: 0; overflow-wrap: anywhere; }
   dt, .muted { color: var(--muted, #adb0b5); }
@@ -51,39 +46,37 @@
   .order-id { overflow-wrap: anywhere; }
   .errorlist, [role=alert] { color: #ffb9b3; }
   .auth-card { margin: 1.4rem auto 0; max-width: 32rem; padding: clamp(1.5rem, 7vw, 2.8rem); background: var(--surface, #181a1e); }
+  .auth-card { border-top: 3px solid var(--accent, #d8fb55); }
   .auth-card h1 { font-size: clamp(2.1rem, 6vw, 3rem); }
   .auth-card form { margin: 1.35rem 0 1rem; }
   button.google-action { display: inline-flex; min-height: 44px; border: 0; border-radius: 4px; background: #fff; padding: 0; }
   button.google-action:hover { box-shadow: 0 2px 14px #0006; background: #fff; }
   button.google-action img { display: block; height: 44px; width: auto; max-width: 100%; }
   .auth-card .legal { font-size: .875rem; margin-bottom: 0; }
-  .account-heading { display: flex; justify-content: space-between; align-items: center; gap: .9rem; flex-wrap: wrap; }
-  .account-heading p { overflow-wrap: anywhere; }
-  .account-grid { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); gap: 1rem; align-items: start; }
-  .pass-panel { background: #20251a; border-color: #535c37; }
-  .pass-status { margin-top: .85rem; font-weight: 680; color: var(--text, #eef0f3); }
-  .page-foot { width: min(74rem, calc(100% - 2rem)); margin: auto; border-top: 1px solid var(--border, #343539); padding-block: 1.25rem; display: flex; flex-wrap: wrap; gap: 1rem; }
+  .page-foot { width: min(79rem, calc(100% - 3.5rem)); margin: auto; border-top: 1px solid var(--border, #343539); padding-block: 1.25rem; display: flex; flex-wrap: wrap; gap: 1rem; }
   .page-foot a { color: var(--muted, #adb0b5); }
-  @media (max-width: 740px) { .account-grid { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+  @media (max-width: 740px) { .site-head nav, .page-foot { width: calc(100% - 2rem); } }
   @media (max-width: 420px) { .site-head nav { min-height: 64px; gap: .65rem; } }
   @media print {
     body { background: #fff; color: #000; }
-    .site-head, .page-foot, .screen-only { display: none; }
+    .site-head, .page-foot, .screen-only, .skip-link { display: none; }
     main { padding-block: 0; }
     .print-brand { display: block; margin-bottom: 1rem; }
     section { background: #fff; border-color: #bbb; }
     dt, p, p.muted { color: #444; }
   }
 </style>
+{% block extra_head %}{% endblock %}
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-head">
   <nav aria-label="Main navigation">
     <a href="/" class="brand" aria-label="Flagg home"><img src="/brand/flagg-logo.svg" alt="" width="108" height="30"></a>
     <a href="/pricing">Plans &amp; downloads</a><a href="{% url 'account' %}">Account</a>
   </nav>
 </header>
-<main class="{% block main_class %}{% endblock %}">{% block content %}{% endblock %}</main>
+<main id="main" class="{% block main_class %}{% endblock %}">{% block content %}{% endblock %}</main>
 <footer class="page-foot"><a href="/support">Support</a><a href="/privacy">Privacy</a></footer>
 </body>
 </html>

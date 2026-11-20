@@ -21,12 +21,13 @@ export function RoutePreview() {
   const [selected, setSelected] = useState(0);
   const game = examples[selected];
   const directWins = game.direct <= game.relay;
+  const scale = Math.max(game.direct, game.relay);
 
   return (
     <section className="route-preview" aria-label="Interactive route preview">
       <header className="preview-head">
         <span>Flagg / {game.platform}</span>
-        <span className="data-label">Route demo</span>
+        <span className="data-label">Sample route demo</span>
       </header>
 
       <figure className="hero-lineup" aria-label="Official game artwork">
@@ -50,13 +51,15 @@ export function RoutePreview() {
           <div className={directWins ? "metric metric-selected" : "metric"}>
             <span>Direct</span>
             <strong>{game.direct} <small>ms</small></strong>
+            <div className="metric-track" aria-hidden="true"><span style={{ width: game.direct / scale * 100 + "%" }} /></div>
           </div>
           <div className={directWins ? "metric" : "metric metric-selected"}>
             <span>Via Flagg <span className="metric-location">· {game.via}</span></span>
             <strong>{game.relay} <small>ms</small></strong>
+            <div className="metric-track" aria-hidden="true"><span style={{ width: game.relay / scale * 100 + "%" }} /></div>
           </div>
         </div>
-        <p className="preview-foot">Sample route measurement. Results vary by network.</p>
+        <p className="preview-foot">Illustrative measurements. Your connection may vary.</p>
         <p className="preview-selection">{directWins ? "Direct route selected" : "Flagg route selected"} <span>·</span> {Math.abs(game.direct - game.relay)} ms lower</p>
       </div>
     </section>

@@ -18,7 +18,7 @@ The local account can sign in through the website when `FLAGG_DEMO_LOGIN=1` and 
 
 - `GET /platform/healthz` is the liveness check. `GET /platform/readyz` checks database connectivity.
 - `GET /platform/api/v1/catalog/` returns the plan catalog. `GET /platform/api/v1/account/` uses the browser session.
-- `/platform/account/` shows the pass and wallet order history. `/platform/checkout/?plan=weekly` opens checkout.
+- `/platform/account/` shows pass access and recent orders. The Orders and Receipts tabs open the full payment history and verified receipts. `/platform/checkout/?plan=weekly` opens checkout.
 
 ## Payment providers
 

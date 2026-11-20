@@ -1,49 +1,63 @@
-{% extends "platform_api/base.html" %}
+{% extends "platform_api/portal.html" %}
 {% load tz %}
-{% block main_class %}panel-wide{% endblock %}
-{% block content %}
-<div class="account-heading">
+{% block title %}My account{% endblock %}
+{% block portal_content %}
+<header class="portal-heading">
   <div>
-    <h1>Your account</h1>
+    <h1>{% if user.first_name %}Welcome back, {{ user.first_name }}.{% else %}Your dashboard.{% endif %}</h1>
     <p>{{ user.email|default:user.username }}</p>
   </div>
   <form method="post" action="{% url 'sign_out' %}">
     {% csrf_token %}
     <button type="submit" class="secondary">Sign out</button>
   </form>
-</div>
-<div class="account-grid">
-  <section class="pass-panel" aria-labelledby="pass">
-    <h2 id="pass">Pass access</h2>
+</header>
+
+<div class="portal-grid">
+  <section class="portal-access{% if active %} portal-access-active{% endif %}" aria-labelledby="pass-title">
+    <h2 id="pass-title" class="portal-label">Pass access</h2>
     {% if active %}
-    <p class="pass-status">Active {% if sandbox %}test {% endif %}pass</p>
-    <p>Expires {{ until|timezone:"Asia/Kathmandu"|date:"j M Y, H:i" }} NPT</p>
+      <strong class="portal-access-title">Active {% if sandbox %}test {% endif %}pass</strong>
+      <p class="access-time">{{ until|timeuntil:now }} left</p>
+      <p>Expires <time datetime="{{ until|date:'c' }}">{{ until|timezone:"Asia/Kathmandu"|date:"j M Y, H:i" }} NPT</time></p>
     {% elif until %}
-    <p class="pass-status">{% if sandbox %}Test pass{% else %}Pass{% endif %} expired</p>
-    <p>Expired {{ until|timezone:"Asia/Kathmandu"|date:"j M Y, H:i" }} NPT</p>
+      <strong class="portal-access-title">Pass expired</strong>
+      <p>Expired <time datetime="{{ until|date:'c' }}">{{ until|timezone:"Asia/Kathmandu"|date:"j M Y, H:i" }} NPT</time></p>
     {% else %}
-    <p class="pass-status">No active pass</p>
-    <p>You can compare prepaid passes and check wallet availability on the pricing page.</p>
+      <strong class="portal-access-title">No active pass</strong>
+      <p>Verified purchases appear here with their expiration date.</p>
     {% endif %}
-    <div class="actions"><a class="button" href="/pricing">View plans</a></div>
+    <div class="actions">
+      <a class="button" href="/pricing">{% if active and checkout_available %}Extend access{% else %}Compare passes{% endif %}</a>
+    </div>
+    {% if not checkout_available %}<p class="portal-note">Online checkout is currently unavailable.</p>{% endif %}
   </section>
-  <section aria-labelledby="history">
-    <h2 id="history">Recent orders</h2>
-    {% if orders %}
-      <ul class="records">{% for order in orders %}
-        <li>
-          <div><a href="{% url 'payment_return' order.id %}">{{ order.plan_name }}</a>
-            <span class="muted">{{ order.payment_label }}{% if order.mode == "sandbox" %} · Test{% endif %} · {{ order.created_at|timezone:"Asia/Kathmandu"|date:"j M Y" }}</span>
-          </div>
-          <div><strong>{{ order.currency }} {{ order.total|floatformat:2 }}</strong>
-            <span class="muted">{{ order.get_status_display }}</span>
-          </div>
-        </li>
-      {% endfor %}</ul>
-    {% else %}
-      <p>Your wallet orders will appear here.</p>
-    {% endif %}
-    <div class="actions"><a class="button secondary" href="{% url 'receipts' %}">View receipts</a></div>
-  </section>
+
+  <nav class="portal-links" aria-label="Games and support">
+    <a href="/downloads">
+      <strong>Downloads</strong><span>Check Windows, Android and iOS release availability.</span>
+      <span class="portal-arrow" aria-hidden="true">↗</span>
+    </a>
+    <a href="/games">
+      <strong>Game library</strong><span>Find your title and check its planned platform support.</span>
+      <span class="portal-arrow" aria-hidden="true">↗</span>
+    </a>
+    <a href="/support#billing">
+      <strong>Payment help</strong><span>Get help with pending orders, passes and receipts.</span>
+      <span class="portal-arrow" aria-hidden="true">↗</span>
+    </a>
+  </nav>
 </div>
+
+<section class="portal-ledger" aria-labelledby="history">
+  <header class="ledger-header">
+    <h2 id="history">Recent orders</h2>
+    {% if orders %}<a href="{% url 'orders' %}">View order history <span aria-hidden="true">→</span></a>{% endif %}
+  </header>
+  {% if orders %}
+    {% include "platform_api/order_rows.html" with entries=orders %}
+  {% else %}
+    <p class="ledger-empty">Your orders will appear here when you start checkout. Verified payments will also appear under Receipts.</p>
+  {% endif %}
+</section>
 {% endblock %}
