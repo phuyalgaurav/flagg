@@ -96,6 +96,20 @@ func TestLeaseAuthorityPostgres(t *testing.T) {
 		}
 	}
 	expectState("prepared")
+	queue := func(sequence uint64, action string) {
+		t.Helper()
+		commands, err := r.PendingLeaseCommands(ctx, scope.Node)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if sequence == 0 && len(commands) == 0 {
+			return
+		}
+		if len(commands) != 1 || commands[0].Command.Sequence != sequence || commands[0].Command.Action != action {
+			t.Fatalf("incorrect queue contents: %+v", commands)
+		}
+	}
+	queue(permit.Sequence, "grant")
 	receipt := leases.Receipt{SessionID: permit.SessionID, Sequence: permit.Sequence,
 		PolicySHA256: permit.PolicySHA256, Action: "grant"}
 	if err := r.RecordLeaseReceipt(ctx, "wrong-node", receipt); !errors.Is(err, leases.ErrConflict) {
@@ -105,6 +119,7 @@ func TestLeaseAuthorityPostgres(t *testing.T) {
 		t.Fatal(err)
 	}
 	expectState("ready")
+	queue(0, "")
 
 	renew := first.req
 	renew.Action, renew.SessionID, renew.RequestID = "renew", id.SessionID, newSessionID()
@@ -122,6 +137,7 @@ func TestLeaseAuthorityPostgres(t *testing.T) {
 		t.Fatalf("stop: %+v %v", closed, err)
 	}
 	expectState("stop_prepared")
+	queue(closed.Command.Sequence, "revoke")
 	if err := r.RecordLeaseReceipt(ctx, scope.Node, receipt); !errors.Is(err, leases.ErrConflict) {
 		t.Fatalf("grant acknowledgment after stop returned %v", err)
 	}
@@ -139,6 +155,7 @@ func TestLeaseAuthorityPostgres(t *testing.T) {
 		t.Fatalf("repeat receipt: %v", err)
 	}
 	expectState("stopped")
+	queue(0, "")
 	if _, err := call(first.req); !errors.Is(err, leases.ErrExpired) {
 		t.Fatalf("old command reissued after stop: %v", err)
 	}

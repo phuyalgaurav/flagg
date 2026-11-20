@@ -28,26 +28,34 @@ func withLock(path string, run func() error) error {
 	return run()
 }
 
-// Persist the consumed sequence before asking the kernel to install it. An
-// ambiguous failure requires a fresh signed sequence instead of an unsafe retry.
-func advanceSequence(path string, permit Permit) error {
-	destination := filepath.Join(path, permit.Address.String())
-	previous, err := os.ReadFile(destination)
-	switch {
-	case err == nil:
-		sequence, err := strconv.ParseUint(strings.TrimSpace(string(previous)), 10, 64)
-		if err != nil || permit.Sequence <= sequence {
-			return errors.New("permit sequence is stale or state is unreadable")
-		}
-	case !errors.Is(err, os.ErrNotExist):
-		return err
+func lastSequence(path string, permit Permit) (uint64, error) {
+	previous, err := os.ReadFile(filepath.Join(path, permit.Address.String()))
+	if errors.Is(err, os.ErrNotExist) {
+		return 0, nil
 	}
-	file, err := os.CreateTemp(path, ".sequence-*")
+	if err != nil {
+		return 0, err
+	}
+	return strconv.ParseUint(strings.TrimSpace(string(previous)), 10, 64)
+}
+
+// Persist the consumed sequence before asking the kernel to install it.
+func advanceSequence(path string, permit Permit) error {
+	sequence, err := lastSequence(path, permit)
+	if err != nil || permit.Sequence <= sequence {
+		return errors.New("permit sequence is stale or state is unreadable")
+	}
+	return saveState(filepath.Join(path, permit.Address.String()), fmt.Sprintln(permit.Sequence))
+}
+
+func saveState(destination, value string) error {
+	path := filepath.Dir(destination)
+	file, err := os.CreateTemp(path, ".relay-state-*")
 	if err != nil {
 		return err
 	}
 	defer os.Remove(file.Name())
-	_, writeErr := fmt.Fprintln(file, permit.Sequence)
+	_, writeErr := file.WriteString(value)
 	if err := errors.Join(writeErr, file.Sync(), file.Close()); err != nil {
 		return err
 	}

@@ -4,11 +4,14 @@ package dataplane
 
 import (
 	"context"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"io"
 	"net/netip"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"slices"
 	"strings"
 	"time"
@@ -131,15 +134,19 @@ func Grant(config Config, statePath string, reader io.Reader) error {
 		if err := advanceSequence(statePath, permit); err != nil {
 			return err
 		}
-		timeout := time.Until(permit.Expires).Milliseconds() - DeadlineGuard.Milliseconds()
-		if timeout <= 0 {
-			return errors.New("permit expired before installation")
-		}
-		active := activeSet(config)
-		script := fmt.Sprintf("destroy element inet %s %s { %s }\nadd element inet %s %s { %s timeout %dms }\n",
-			table, active, permit.Address, table, active, permit.Address, timeout)
-		return nft(script, time.Second)
+		return installPermit(config, permit)
 	})
+}
+
+func installPermit(config Config, permit Permit) error {
+	timeout := time.Until(permit.Expires).Milliseconds() - DeadlineGuard.Milliseconds()
+	if timeout <= 0 {
+		return errors.New("permit expired before installation")
+	}
+	active := activeSet(config)
+	script := fmt.Sprintf("destroy element inet %s %s { %s }\nadd element inet %s %s { %s timeout %dms }\n",
+		table, active, permit.Address, table, active, permit.Address, timeout)
+	return nft(script, time.Second)
 }
 
 // ApplySignedRevoke fences issued grants for the addressed peer before removing
@@ -159,6 +166,67 @@ func ApplySignedRevoke(config Config, statePath string, reader io.Reader) error 
 		}
 		return removePermit(config, permit.Address)
 	})
+}
+
+// ApplyManaged verifies a command and creates a receipt only after kernel
+// application. Redelivery can recover a lost receipt without rearming a grant.
+func ApplyManaged(config Config, statePath, token string, revoke bool) (Permit, error) {
+	var applied Permit
+	err := withLock(statePath, func() error {
+		permit, err := verifyCommand(config, token, time.Now(), revoke)
+		if err != nil {
+			return err
+		}
+		if permit.SessionID == "" {
+			return errors.New("managed command requires a session identity")
+		}
+		if !revoke {
+			if err := verifyWireGuard(config); err != nil {
+				return err
+			}
+		}
+		highest, err := lastSequence(statePath, permit)
+		if err != nil || permit.Sequence < highest {
+			return errors.New("permit sequence is stale or state is unreadable")
+		}
+		receiptPath := filepath.Join(statePath, permit.Address.String()+".receipt")
+		digest := fmt.Sprintf("%x", sha256.Sum256([]byte(strings.TrimSpace(token))))
+		if permit.Sequence == highest {
+			confirmed, err := os.ReadFile(receiptPath)
+			if err != nil || string(confirmed) != digest {
+				return errors.New("permit application needs a fresh signed sequence")
+			}
+			if revoke {
+				if err := removePermit(config, permit.Address); err != nil {
+					return err
+				}
+			} else {
+				probe := fmt.Sprintf("get element inet %s %s { %s }\n", table, activeSet(config), permit.Address)
+				if err := nft(probe, time.Second); err != nil {
+					return errors.New("confirmed grant is no longer in the kernel")
+				}
+			}
+			applied = permit
+			return nil
+		}
+		if err := advanceSequence(statePath, permit); err != nil {
+			return err
+		}
+		if revoke {
+			err = removePermit(config, permit.Address)
+		} else {
+			err = installPermit(config, permit)
+		}
+		if err != nil {
+			return err
+		}
+		if err := saveState(receiptPath, digest); err != nil {
+			return err
+		}
+		applied = permit
+		return nil
+	})
+	return applied, err
 }
 
 func removePermit(config Config, address netip.Addr) error {

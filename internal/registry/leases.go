@@ -300,3 +300,34 @@ func (r *Registry) LeaseStatus(ctx context.Context, id leases.Identity) (leases.
 	}
 	return status, nil
 }
+
+func (r *Registry) PendingLeaseCommands(ctx context.Context, relayID string) ([]leases.QueuedCommand, error) {
+	rows, err := r.db.Query(ctx, `
+		SELECT s.binding, command.result
+		FROM route_sessions s
+		CROSS JOIN LATERAL (
+			SELECT a.result, a.applied_at, a.command_expires, a.command_action, a.command_sequence
+			FROM lease_attempts a WHERE a.session_id=s.session_id
+			ORDER BY a.command_sequence DESC LIMIT 1
+		) AS command
+		WHERE s.relay_id=$1 AND s.until_at>clock_timestamp() AND command.applied_at IS NULL
+			AND command.command_expires>clock_timestamp()
+			AND ((s.stopped_at IS NULL AND command.command_action='grant') OR
+				(s.stopped_at IS NOT NULL AND command.command_action='revoke'))
+		ORDER BY (command.command_action='revoke') DESC, command.command_sequence LIMIT 16
+	`, relayID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var commands []leases.QueuedCommand
+	for rows.Next() {
+		var binding leases.Binding
+		var result leases.Result
+		if err := rows.Scan(&binding, &result); err != nil {
+			return nil, err
+		}
+		commands = append(commands, leases.QueuedCommand{Binding: binding, Command: result.Command})
+	}
+	return commands, rows.Err()
+}

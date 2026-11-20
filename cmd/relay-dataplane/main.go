@@ -16,13 +16,15 @@ func run() error {
 	statePath := flag.String("state", "/var/lib/flagg/relay", "private persistent sequence directory")
 	flag.Parse()
 	if flag.NArg() == 0 {
-		return errors.New("expected init, grant, revoke-signed (signed commands on stdin), or revoke <peer address>")
+		return errors.New("expected init, pull, grant, revoke-signed (signed commands on stdin), or revoke <peer address>")
 	}
 	config, err := dataplane.LoadConfig(*configPath)
 	if err != nil {
 		return err
 	}
 	switch {
+	case flag.Arg(0) == "pull" && flag.NArg() == 1:
+		return pull(config, *statePath)
 	case flag.Arg(0) == "init" && flag.NArg() == 1:
 		return dataplane.Init(config, *statePath)
 	case flag.Arg(0) == "grant" && flag.NArg() == 1:

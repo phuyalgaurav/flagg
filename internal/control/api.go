@@ -63,6 +63,7 @@ func (a *API) Management() http.Handler {
 		mux.HandleFunc("POST /internal/v1/leases/{action}", a.issueLease)
 		mux.HandleFunc("GET /internal/v1/leases/{session}", a.leaseStatus)
 		mux.HandleFunc("POST /internal/v1/nodes/{id}/lease-receipts", a.leaseReceipt)
+		mux.HandleFunc("GET /internal/v1/nodes/{id}/lease-commands", a.leaseCommands)
 	}
 	return mux
 }

@@ -56,3 +56,5 @@ CREATE TABLE IF NOT EXISTS lease_attempts (
     result jsonb NOT NULL,
     PRIMARY KEY (account_id, request_id)
 );
+
+CREATE INDEX IF NOT EXISTS lease_attempts_by_session ON lease_attempts (session_id, command_sequence DESC);

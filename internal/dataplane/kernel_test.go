@@ -259,7 +259,28 @@ func TestKernelForwarding(t *testing.T) {
 			l.relayOK("", "init")
 			l.expectDenied(renewed, "sequence is stale", "grant")
 			l.probe("udp", target, false)
-			t.Log("Kernel expiry and explicit revocation blocked the established flow. A consumed permit stayed invalid after reinitialization.")
+
+			managed := makePermit(config, time.Now().UTC(), 20*time.Second, 5)
+			managed.Action, managed.SessionID = "grant", "session-fixture"
+			managedToken := signedPermit(t, signer, managed)
+			applyManaged := func() (string, error) {
+				cmd := l.helper(l.relay, "managed", l.policyFile, l.state)
+				cmd.Stdin = strings.NewReader(managedToken)
+				output, err := cmd.CombinedOutput()
+				return string(output), err
+			}
+			for range 2 {
+				if output, err := applyManaged(); err != nil {
+					t.Fatalf("managed grant or receipt retry failed: %v %s", err, output)
+				}
+			}
+			l.probe("udp", target, true)
+			l.relayOK("", "init")
+			if output, err := applyManaged(); err == nil || !strings.Contains(output, "no longer in the kernel") {
+				t.Fatalf("managed retry reopened an old permit: %v %s", err, output)
+			}
+			l.probe("udp", target, false)
+			t.Log("Kernel expiry, revocation fencing, receipt retry and fail-closed reinitialization passed.")
 		})
 	}
 }
@@ -282,6 +303,18 @@ func TestKernelHelper(t *testing.T) {
 		}
 	case "probe":
 		if err := probeEcho(args[1], args[2]); err != nil {
+			t.Fatal(err)
+		}
+	case "managed":
+		config, err := LoadConfig(args[1])
+		if err != nil {
+			t.Fatal(err)
+		}
+		payload, err := io.ReadAll(io.LimitReader(os.Stdin, 4097))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := ApplyManaged(config, args[2], string(payload), false); err != nil {
 			t.Fatal(err)
 		}
 	default:

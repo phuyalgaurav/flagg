@@ -223,3 +223,13 @@ type Status struct {
 	ReservedUntil   time.Time  `json:"reservedUntil"`
 	ForwardingUntil *time.Time `json:"forwardingUntil,omitempty"`
 }
+
+type QueuedCommand struct {
+	Binding Binding
+	Command dataplane.Permit
+}
+
+type Delivery struct {
+	Action string `json:"action"`
+	Token  string `json:"signedCommand"`
+}

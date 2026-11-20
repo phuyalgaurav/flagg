@@ -21,6 +21,7 @@ type leaseStore interface {
 	IssueLease(context.Context, leases.Request, leases.Binding, time.Time, time.Time) (leases.Result, error)
 	LeaseStatus(context.Context, leases.Identity) (leases.Status, error)
 	RecordLeaseReceipt(context.Context, string, leases.Receipt) error
+	PendingLeaseCommands(context.Context, string) ([]leases.QueuedCommand, error)
 }
 
 type leaseEndpoint struct {
@@ -238,4 +239,59 @@ func (a *API) leaseReceipt(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func (a *API) leaseCommands(w http.ResponseWriter, r *http.Request) {
+	if !a.authenticateNode(r, false) {
+		gameError(w, http.StatusUnauthorized, "NODE_AUTH_REQUIRED")
+		return
+	}
+	nodeID := r.PathValue("id")
+	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+	defer cancel()
+	commands, err := a.leases.store.PendingLeaseCommands(ctx, nodeID)
+	if err != nil {
+		leaseError(w, err)
+		return
+	}
+	var active Node
+	for _, node := range a.nodes {
+		if node.ID == nodeID {
+			active = node
+			break
+		}
+	}
+	var ready bool
+	if len(commands) != 0 {
+		fresh, presenceErr := a.store.Fresh(ctx)
+		forwarding, forwardingErr := a.store.FreshForwarding(ctx)
+		ready = presenceErr == nil && forwardingErr == nil && active.forwardingReady(fresh, forwarding)
+	}
+	deliveries := make([]leases.Delivery, 0, len(commands))
+	for _, command := range commands {
+		if command.Command.Action == "grant" && (!ready || !a.approvedDelivery(active, command)) {
+			continue
+		}
+		token, err := a.leases.signer.Sign(command.Command)
+		if err != nil {
+			gameError(w, http.StatusServiceUnavailable, "SIGNING_UNAVAILABLE")
+			return
+		}
+		deliveries = append(deliveries, leases.Delivery{Action: command.Command.Action, Token: token})
+	}
+	httpserver.JSON(w, http.StatusOK, map[string]any{"commands": deliveries})
+}
+
+func (a *API) approvedDelivery(node Node, item leases.QueuedCommand) bool {
+	binding := item.Binding
+	if binding.PolicySHA256 != node.GamePolicySHA256 {
+		return false
+	}
+	for _, approval := range a.catalog.PublicApprovals(time.Now(), binding.GameID, binding.Platform, binding.GameRegion) {
+		if approval.RelayID == node.ID && approval.PolicySHA256 == binding.PolicySHA256 &&
+			approval.ProfileID == binding.Profile && !item.Command.Expires.After(approval.ExpiresAt) {
+			return true
+		}
+	}
+	return false
 }
