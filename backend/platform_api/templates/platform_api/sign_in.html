@@ -1,28 +1,31 @@
 {% extends "platform_api/base.html" %}
 {% block title %}Sign in{% endblock %}
 {% block content %}
-<h1>Sign in</h1>
-<p class="muted">Open your account or continue to checkout.</p>
-{% if google_enabled %}
-<section aria-label="Google sign-in">
+<section class="auth-card" aria-labelledby="auth-heading">
+  <h1 id="auth-heading">Sign in to Flagg</h1>
+  {% if checkout_next %}
+  <p class="muted">Sign in to continue with your selected pass.</p>
+  {% else %}
+  <p class="muted">Manage your passes and receipts with your Flagg account.</p>
+  {% endif %}
+  {% if google_enabled %}
   <form method="post" action="{% url 'google_login' %}">
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ destination }}">
-    <button type="submit">Continue with Google</button>
+    <button type="submit" class="google-action"><img src="/google-sign-in.png" alt="Sign in with Google"></button>
   </form>
-</section>
-{% endif %}
-{% if form %}
-<section aria-labelledby="local-login">
+  <p class="legal">Read the <a href="/privacy">privacy policy</a> for details on how Flagg uses your account information.</p>
+  {% endif %}
+  {% if form %}
   <h2 id="local-login">Development sign-in</h2>
-  <form method="post">
+  <form method="post" aria-labelledby="local-login">
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ destination }}">
     {{ form.as_p }}
     <button type="submit">Sign in</button>
   </form>
+  {% elif not google_enabled %}
+  <p role="status">Sign-in is currently unavailable.</p>
+  {% endif %}
 </section>
-{% elif not google_enabled %}
-<p role="status">Sign-in is currently unavailable.</p>
-{% endif %}
 {% endblock %}

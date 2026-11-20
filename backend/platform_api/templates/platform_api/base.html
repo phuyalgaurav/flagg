@@ -46,6 +46,20 @@
   }
   .muted { color:#b7c3d6; }
   .errorlist, [role=alert] { color:#ffb9b3; }
+  .auth-card {
+    margin: clamp(2rem, 10vh, 5.5rem) auto;
+    max-width: 31rem;
+    padding: clamp(1.5rem, 7vw, 2.8rem);
+    background: radial-gradient(ellipse at top right, #1d3951 0, #141e30 62%);
+    box-shadow: 0 24px 80px #02071255;
+  }
+  .auth-card h1 { font-size: clamp(2rem, 6vw, 2.8rem); }
+  .auth-card p { margin: 1rem 0; }
+  .auth-card form { margin: 1.5rem 0; }
+  button.google-action { display:inline-flex; border:0; border-radius:4px; background:#fff; padding:0; }
+  button.google-action:hover { box-shadow:0 2px 14px #0006; background:#fff; }
+  button.google-action img { display:block; height:40px; width:auto; max-width:100%; }
+  .auth-card .legal { font-size:.875rem; color:#b7c3d6; margin-bottom:0; }
 </style>
 </head>
 <body>

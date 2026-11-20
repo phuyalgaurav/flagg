@@ -67,6 +67,7 @@ SOCIALACCOUNT_STORE_TOKENS = False
 GOOGLE_ENABLED = bool(os.getenv("GOOGLE_CLIENT_ID") and os.getenv("GOOGLE_CLIENT_SECRET"))
 SOCIALACCOUNT_PROVIDERS = {"google": {
     "OAUTH_PKCE_ENABLED": True,
+    "SCOPE": ["openid", "email", "profile"],
     "APPS": [{"client_id": os.environ["GOOGLE_CLIENT_ID"], "secret": os.environ["GOOGLE_CLIENT_SECRET"]}]
     if GOOGLE_ENABLED else [],
 }}

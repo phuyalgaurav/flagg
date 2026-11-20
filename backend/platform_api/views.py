@@ -1,4 +1,5 @@
 from datetime import timedelta
+from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
 from django.conf import settings
@@ -78,7 +79,10 @@ def sign_in(request):
     if form and form.is_bound and form.is_valid():
         login(request, form.get_user())
         return redirect(destination)
-    return render_page(request, "sign_in", google_enabled=settings.GOOGLE_ENABLED, form=form, destination=destination)
+    return render_page(
+        request, "sign_in", google_enabled=settings.GOOGLE_ENABLED, form=form,
+        destination=destination, checkout_next=urlsplit(destination).path == reverse("checkout"),
+    )
 
 
 @require_POST

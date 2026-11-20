@@ -9,7 +9,7 @@ export default function PrivacyPage() {
       <h1>Privacy</h1>
       <div className="panel policy-copy">
         <h2>Google sign-in</h2>
-        <p>When you sign in with Google, Flagg links your verified Google identity to your Flagg account. Flagg uses a session cookie to keep you signed in.</p>
+        <p>Flagg uses your verified email address and basic Google profile to create and identify your Flagg account. A session cookie keeps you signed in on this browser.</p>
         <h2>Checkout</h2>
         <p>The test checkout opens a payment provider’s hosted page. Flagg records the verified result, amount, currency and purchase reference. Card details stay with the provider.</p>
         <h2>Your account</h2>

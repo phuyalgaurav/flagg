@@ -22,8 +22,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <nav aria-label="Main navigation" className="site-nav">
               <Link href="/#games">Games</Link>
               <Link href="/pricing">Pricing</Link>
-              <a href="/platform/account/" className="button button-secondary nav-account">
-                Account <ArrowUpRight size={15} aria-hidden="true" />
+              <a href="/platform/sign-in/" className="button button-primary nav-account">
+                Sign in <ArrowUpRight size={15} aria-hidden="true" />
               </a>
             </nav>
           </div>
