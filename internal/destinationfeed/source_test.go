@@ -1,11 +1,15 @@
 package destinationfeed
 
 import (
+	"bytes"
 	"context"
 	"crypto/ed25519"
+	"encoding/base64"
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -71,5 +75,27 @@ func TestPublisherRotationAndDNSFreshness(t *testing.T) {
 	signed[4] ^= 1
 	if _, err := Verify(signed, key, config, now); err == nil {
 		t.Fatal("verified a tampered snapshot")
+	}
+}
+
+func TestReadSignerWithProtectedSystemdCredential(t *testing.T) {
+	directory := t.TempDir()
+	keyPath := filepath.Join(directory, "publisher-seed")
+	key := base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{1}, ed25519.SeedSize))
+	if err := os.WriteFile(keyPath, []byte(key), 0440); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ReadSigner(keyPath); err == nil {
+		t.Fatal("a group-readable standalone seed was accepted")
+	}
+	t.Setenv("CREDENTIALS_DIRECTORY", directory)
+	if _, err := ReadSigner(keyPath); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(directory, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ReadSigner(keyPath); err == nil {
+		t.Fatal("a seed in a public credential directory was accepted")
 	}
 }

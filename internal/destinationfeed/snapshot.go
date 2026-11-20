@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -37,7 +38,7 @@ func ReadSigner(path string) (ed25519.PrivateKey, error) {
 	if err != nil {
 		return nil, err
 	}
-	if !info.Mode().IsRegular() || info.Mode().Perm()&0077 != 0 {
+	if !info.Mode().IsRegular() || (info.Mode().Perm()&0077 != 0 && !systemdCredential(path, info)) {
 		return nil, errors.New("collector seed must be private")
 	}
 	seed, err := ReadKey(path)
@@ -45,6 +46,16 @@ func ReadSigner(path string) (ed25519.PrivateKey, error) {
 		return nil, err
 	}
 	return ed25519.NewKeyFromSeed(seed), nil
+}
+
+func systemdCredential(path string, file os.FileInfo) bool {
+	directory := os.Getenv("CREDENTIALS_DIRECTORY")
+	if !filepath.IsAbs(directory) || filepath.Dir(filepath.Clean(path)) != filepath.Clean(directory) ||
+		file.Mode().Perm()&0027 != 0 {
+		return false
+	}
+	info, err := os.Stat(directory)
+	return err == nil && info.IsDir() && info.Mode().Perm()&0027 == 0
 }
 
 func Sign(snapshot Snapshot, key ed25519.PrivateKey) ([]byte, error) {
