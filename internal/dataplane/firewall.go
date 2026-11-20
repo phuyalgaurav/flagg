@@ -131,7 +131,7 @@ func Grant(config Config, statePath string, reader io.Reader) error {
 		if err := advanceSequence(statePath, permit); err != nil {
 			return err
 		}
-		timeout := time.Until(permit.Expires).Milliseconds() - deadlineGuard.Milliseconds()
+		timeout := time.Until(permit.Expires).Milliseconds() - DeadlineGuard.Milliseconds()
 		if timeout <= 0 {
 			return errors.New("permit expired before installation")
 		}
@@ -142,6 +142,30 @@ func Grant(config Config, statePath string, reader io.Reader) error {
 	})
 }
 
+// ApplySignedRevoke fences issued grants for the addressed peer before removing
+// kernel state. A permit signed earlier cannot reopen forwarding.
+func ApplySignedRevoke(config Config, statePath string, reader io.Reader) error {
+	data, err := io.ReadAll(io.LimitReader(reader, 4097))
+	if err != nil || len(data) > 4096 {
+		return errors.New("could not read revocation within its size limit")
+	}
+	return withLock(statePath, func() error {
+		permit, err := verifyCommand(config, string(data), time.Now(), true)
+		if err != nil {
+			return err
+		}
+		if err := advanceSequence(statePath, permit); err != nil {
+			return err
+		}
+		return removePermit(config, permit.Address)
+	})
+}
+
+func removePermit(config Config, address netip.Addr) error {
+	script := fmt.Sprintf("destroy element inet %s %s { %s }\n", table, activeSet(config), address)
+	return nft(script, time.Second)
+}
+
 func Revoke(config Config, statePath, rawAddress string) error {
 	address, err := netip.ParseAddr(rawAddress)
 	if err != nil {
@@ -150,8 +174,7 @@ func Revoke(config Config, statePath, rawAddress string) error {
 	for _, peer := range config.Peers {
 		if address == peer.Address {
 			return withLock(statePath, func() error {
-				script := fmt.Sprintf("destroy element inet %s %s { %s }\n", table, activeSet(config), address)
-				return nft(script, time.Second)
+				return removePermit(config, address)
 			})
 		}
 	}

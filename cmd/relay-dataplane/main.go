@@ -16,7 +16,7 @@ func run() error {
 	statePath := flag.String("state", "/var/lib/flagg/relay", "private persistent sequence directory")
 	flag.Parse()
 	if flag.NArg() == 0 {
-		return errors.New("expected init, grant (reads signed permit from stdin), or revoke <peer address>")
+		return errors.New("expected init, grant, revoke-signed (signed commands on stdin), or revoke <peer address>")
 	}
 	config, err := dataplane.LoadConfig(*configPath)
 	if err != nil {
@@ -27,6 +27,8 @@ func run() error {
 		return dataplane.Init(config, *statePath)
 	case flag.Arg(0) == "grant" && flag.NArg() == 1:
 		return dataplane.Grant(config, *statePath, os.Stdin)
+	case flag.Arg(0) == "revoke-signed" && flag.NArg() == 1:
+		return dataplane.ApplySignedRevoke(config, *statePath, os.Stdin)
 	case flag.Arg(0) == "revoke" && flag.NArg() == 2:
 		return dataplane.Revoke(config, *statePath, flag.Arg(1))
 	default:

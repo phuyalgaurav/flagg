@@ -1,0 +1,149 @@
+package registry
+
+import (
+	"context"
+	"errors"
+	"net/netip"
+	"os"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"flagg.app/routing/internal/games"
+	"flagg.app/routing/internal/leases"
+)
+
+func TestLeaseAuthorityPostgres(t *testing.T) {
+	dsn := os.Getenv("FLAGG_TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("requires a disposable PostgreSQL database")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	r, err := Open(ctx, dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	if err := r.Migrate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	account, device := newSessionID(), newSessionID()
+	scope := leases.Binding{
+		Node: "in-fixture-01", PolicyRevision: "fixture", PolicySHA256: strings.Repeat("9", 64),
+		PeerKey: newSessionID(), Address: netip.MustParseAddr("10.231.77.2"), Profile: "minecraft-java-test",
+		GameID: "minecraft-java", Platform: games.Windows, GameRegion: "in",
+	}
+	request := leases.Request{Action: "start", AccountID: account, DeviceID: device, GameID: scope.GameID,
+		PeerKey: scope.PeerKey, Platform: scope.Platform, GameRegion: scope.GameRegion, RelayID: scope.Node,
+	}
+	notBefore := time.Now().Add(-time.Minute)
+	profileEnd := time.Now().Add(time.Hour)
+	call := func(request leases.Request) (leases.Result, error) {
+		return r.IssueLease(ctx, request, scope, notBefore, profileEnd)
+	}
+	type attempt struct {
+		req leases.Request
+		res leases.Result
+		err error
+	}
+	var group sync.WaitGroup
+	attempts := make(chan attempt, 6)
+	for range 6 {
+		group.Go(func() {
+			candidate := request
+			candidate.RequestID = newSessionID()
+			res, err := call(candidate)
+			attempts <- attempt{candidate, res, err}
+		})
+	}
+	group.Wait()
+	close(attempts)
+	var accepted []attempt
+	for a := range attempts {
+		if a.err == nil {
+			accepted = append(accepted, a)
+		} else if !errors.Is(a.err, leases.ErrConflict) {
+			t.Fatalf("competing session returned %v", a.err)
+		}
+	}
+	if len(accepted) != 1 {
+		t.Fatalf("accepted %d concurrent starts", len(accepted))
+	}
+	first := accepted[0]
+	permit := first.res.Command
+	if first.res.FreeRemaining != 3585 || first.res.BillingBasis != "free" {
+		t.Fatalf("incorrect or duplicated debit: %+v", first.res)
+	}
+	repeated, err := call(first.req)
+	if err != nil || repeated.Command.SessionID != permit.SessionID || repeated.Command.Sequence != permit.Sequence ||
+		repeated.FreeRemaining != first.res.FreeRemaining {
+		t.Fatalf("request retry changed outcome: %+v %v", repeated, err)
+	}
+	changed := first.req
+	changed.PaidUntil = &profileEnd
+	if _, err := call(changed); !errors.Is(err, leases.ErrConflict) {
+		t.Fatalf("reused request with changed input returned %v", err)
+	}
+
+	id := leases.Identity{AccountID: account, DeviceID: device, SessionID: permit.SessionID}
+	expectState := func(want string) {
+		t.Helper()
+		got, err := r.LeaseStatus(ctx, id)
+		if err != nil || got.State != want {
+			t.Fatalf("state = %+v, error = %v, want %s", got, err, want)
+		}
+	}
+	expectState("prepared")
+	receipt := leases.Receipt{SessionID: permit.SessionID, Sequence: permit.Sequence,
+		PolicySHA256: permit.PolicySHA256, Action: "grant"}
+	if err := r.RecordLeaseReceipt(ctx, "wrong-node", receipt); !errors.Is(err, leases.ErrConflict) {
+		t.Fatalf("wrong relay receipt returned %v", err)
+	}
+	if err := r.RecordLeaseReceipt(ctx, scope.Node, receipt); err != nil {
+		t.Fatal(err)
+	}
+	expectState("ready")
+
+	renew := first.req
+	renew.Action, renew.SessionID, renew.RequestID = "renew", id.SessionID, newSessionID()
+	renew.PaidUntil = &profileEnd
+	renewed, err := call(renew)
+	if err != nil || renewed.FreeRemaining != 3585 || renewed.BillingBasis != "paid" ||
+		renewed.Command.Sequence <= permit.Sequence {
+		t.Fatalf("paid renewal: %+v %v", renewed, err)
+	}
+
+	stop := leases.Request{Action: "stop", AccountID: account, DeviceID: device,
+		SessionID: permit.SessionID, RequestID: newSessionID()}
+	closed, err := call(stop)
+	if err != nil || closed.Command.Action != "revoke" || closed.Command.Sequence <= renewed.Command.Sequence {
+		t.Fatalf("stop: %+v %v", closed, err)
+	}
+	expectState("stop_prepared")
+	if err := r.RecordLeaseReceipt(ctx, scope.Node, receipt); !errors.Is(err, leases.ErrConflict) {
+		t.Fatalf("grant acknowledgment after stop returned %v", err)
+	}
+	next := first.req
+	next.RequestID = newSessionID()
+	if _, err := call(next); !errors.Is(err, leases.ErrConflict) {
+		t.Fatalf("started while the previous permit could still forward: %v", err)
+	}
+	revokeReceipt := leases.Receipt{SessionID: permit.SessionID, Sequence: closed.Command.Sequence,
+		PolicySHA256: permit.PolicySHA256, Action: "revoke"}
+	if err := r.RecordLeaseReceipt(ctx, scope.Node, revokeReceipt); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.RecordLeaseReceipt(ctx, scope.Node, revokeReceipt); err != nil {
+		t.Fatalf("repeat receipt: %v", err)
+	}
+	expectState("stopped")
+	if _, err := call(first.req); !errors.Is(err, leases.ErrExpired) {
+		t.Fatalf("old command reissued after stop: %v", err)
+	}
+	second, err := call(next)
+	if err != nil || second.FreeRemaining != 3570 || second.Command.Sequence <= closed.Command.Sequence {
+		t.Fatalf("new session after fencing: %+v %v", second, err)
+	}
+}

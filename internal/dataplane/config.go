@@ -12,9 +12,9 @@ import (
 	"net/netip"
 	"os"
 	"regexp"
-
-	"flagg.app/routing/internal/control"
 )
+
+var policyName = regexp.MustCompile(`^[a-z][a-z0-9-]{0,31}$`)
 
 var interfaceName = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9_.-]{0,14}$`)
 
@@ -109,7 +109,7 @@ func LoadConfig(path string) (Config, error) {
 }
 
 func (c Config) validate() error {
-	if !control.ApprovedID(c.Node) || !control.ApprovedID(c.PolicyRevision) ||
+	if !policyName.MatchString(c.Node) || !policyName.MatchString(c.PolicyRevision) ||
 		!interfaceName.MatchString(c.WireGuard) || !interfaceName.MatchString(c.Egress) ||
 		c.WireGuard == c.Egress || c.Egress == "lo" {
 		return errors.New("invalid node, policy revision or interface names")
@@ -129,7 +129,7 @@ func (c Config) validate() error {
 	}
 	poolStart := address.As4()
 	for id, targets := range c.Profiles {
-		if !control.ApprovedID(id) || len(targets) == 0 || len(targets) > 64 {
+		if !policyName.MatchString(id) || len(targets) == 0 || len(targets) > 64 {
 			return fmt.Errorf("invalid profile %q or target count", id)
 		}
 		seen := make(map[Target]bool, len(targets))

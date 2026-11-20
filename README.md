@@ -52,6 +52,10 @@ RELAY_NODE_ID=in-01 RELAY_TOKEN="$IN_01_TOKEN" \
 
 The Go API exposes a platform-filtered [game catalog and route planner](docs/game-routing.md). Candidate relays require a signed game profile approval, a matching policy digest and fresh end-to-end forwarding readiness. Pre-match planning compares direct and approved relay paths for the same target.
 
+## Session authority
+
+The [private session API](docs/session-authority.md) uses PostgreSQL for device binding, session ownership, free-time reservations and command receipts. It issues short signed WireGuard permits and revocations after the relevant game approval and readiness checks. The relay applies the command locally and acknowledges it before a session becomes ready.
+
 ## Forwarding readiness and recovery
 
 Use a dedicated forwarding tester with an OS route or namespace that sends traffic through the candidate tunnel and to a controlled target beyond the relay. `route-probe` authenticates each UDP request and reply, including its fresh nonce. Set `FLAGG_PATH_PROBE_KEY` to the same 32-byte hexadecimal key on that tester and its controlled target. The responder accepts only authenticated requests of the expected size.

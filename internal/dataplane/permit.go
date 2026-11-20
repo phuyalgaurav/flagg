@@ -12,9 +12,11 @@ import (
 )
 
 const maxLease = 60 * time.Second
-const deadlineGuard = 3 * time.Second
+const DeadlineGuard = 3 * time.Second
 
 type Permit struct {
+	Action         string     `json:"action,omitempty"`
+	SessionID      string     `json:"sessionId,omitempty"`
 	PolicySHA256   string     `json:"policySha256"`
 	Version        int        `json:"version"`
 	Node           string     `json:"node"`
@@ -30,6 +32,10 @@ type Permit struct {
 // VerifyPermit authenticates the serialized payload before parsing it. The
 // dedicated authority key is never shared with WireGuard or website auth.
 func VerifyPermit(config Config, token string, now time.Time) (Permit, error) {
+	return verifyCommand(config, token, now, false)
+}
+
+func verifyCommand(config Config, token string, now time.Time, revoke bool) (Permit, error) {
 	raw, signature, ok := strings.Cut(strings.TrimSpace(token), ".")
 	if !ok || len(token) > 4096 {
 		return Permit{}, errors.New("invalid permit envelope")
@@ -51,8 +57,15 @@ func VerifyPermit(config Config, token string, now time.Time) (Permit, error) {
 		permit.PolicySHA256 != config.Digest || permit.Sequence == 0 {
 		return Permit{}, errors.New("permit does not match the node, policy revision or protocol")
 	}
+	if (revoke && permit.Action != "revoke") || (!revoke && permit.Action != "" && permit.Action != "grant") {
+		return Permit{}, errors.New("signed command is for a different action")
+	}
+	guard := DeadlineGuard
+	if revoke {
+		guard = 0
+	}
 	if permit.NotBefore.IsZero() || now.Before(permit.NotBefore) ||
-		permit.Expires.Sub(permit.NotBefore) > maxLease || permit.Expires.Sub(now) <= deadlineGuard {
+		permit.Expires.Sub(permit.NotBefore) > maxLease || permit.Expires.Sub(now) <= guard {
 		return Permit{}, errors.New("permit is outside its allowable forwarding window")
 	}
 	for _, peer := range config.Peers {

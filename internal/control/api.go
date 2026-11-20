@@ -36,6 +36,7 @@ type API struct {
 	nodes   []Node
 	store   Presence
 	catalog *games.Catalog
+	leases  *leaseEndpoint
 }
 
 func New(nodes []Node, store Presence, catalog *games.Catalog) *API {
@@ -58,6 +59,11 @@ func (a *API) Management() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /internal/v1/nodes/{id}/heartbeat", a.heartbeat)
 	mux.HandleFunc("POST /internal/v1/nodes/{id}/forwarding", a.forwarding)
+	if a.leases != nil {
+		mux.HandleFunc("POST /internal/v1/leases/{action}", a.issueLease)
+		mux.HandleFunc("GET /internal/v1/leases/{session}", a.leaseStatus)
+		mux.HandleFunc("POST /internal/v1/nodes/{id}/lease-receipts", a.leaseReceipt)
+	}
 	return mux
 }
 

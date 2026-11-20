@@ -52,11 +52,21 @@ func run() error {
 		return store.Migrate(migrationContext)
 	}
 
-	nodes, err := control.LoadInventory(*inventory, os.Getenv("FLAGG_DEV") == "1")
+	dev := os.Getenv("FLAGG_DEV") == "1"
+	nodes, err := control.LoadInventory(*inventory, dev)
 	if err != nil {
 		return err
 	}
 	api := control.New(nodes, store, catalog)
+	leaseToken := os.Getenv("FLAGG_LEASE_BROKER_TOKEN")
+	leaseKey := os.Getenv("FLAGG_LEASE_KEY_FILE")
+	leasePolicies := os.Getenv("FLAGG_RELAY_POLICY_DIR")
+	if leaseToken != "" || leaseKey != "" || leasePolicies != "" {
+		if err := api.ConfigureLeases(leaseToken, leaseKey, leasePolicies,
+			os.Getenv("FLAGG_COMMERCE_ORIGIN"), os.Getenv("FLAGG_ROUTING_ACCESS_TOKEN"), dev, store); err != nil {
+			return err
+		}
+	}
 	publicListener, err := httpserver.Bind(*public, api.Public())
 	if err != nil {
 		return err

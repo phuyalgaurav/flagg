@@ -11,6 +11,20 @@ jobs:
   routing:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: flagg_test
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: flagg_test
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U flagg_test -d flagg_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -19,6 +33,8 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Run Go tests and vet
+        env:
+          FLAGG_TEST_DATABASE_URL: postgres://flagg_test:local-ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/flagg_test?sslmode=disable
         run: |
           go test -race ./...
           go vet ./...
