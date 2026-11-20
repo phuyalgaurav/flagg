@@ -86,6 +86,8 @@ jobs:
       group: flagg-platform-production
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
       - name: Advance the shared production release branch
         run: |
           tip=$(git ls-remote origin refs/heads/main | cut -f1)
