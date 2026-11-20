@@ -27,7 +27,7 @@ type publicNode struct {
 	ID              string `json:"id"`
 	Region          string `json:"region"`
 	Label           string `json:"label"`
-	ProbeURL        string `json:"probeUrl"`
+	ProbeURL        string `json:"probeUrl,omitempty"`
 	AgentReporting  bool   `json:"agentReporting"`
 	ForwardingReady bool   `json:"forwardingReady"`
 }

@@ -21,7 +21,7 @@ type Node struct {
 	ID               string `json:"id"`
 	Region           string `json:"region"`
 	Label            string `json:"label"`
-	ProbeURL         string `json:"probeUrl"`
+	ProbeURL         string `json:"probeUrl,omitempty"`
 	TokenEnv         string `json:"tokenEnv"`
 	GamePolicySHA256 string `json:"gamePolicySha256,omitempty"`
 	ProbeTokenEnv    string `json:"probeTokenEnv,omitempty"`
@@ -64,8 +64,10 @@ func LoadInventory(path string, dev bool) ([]Node, error) {
 		if node.GamePolicySHA256 != "" && !games.ValidPolicySHA256(node.GamePolicySHA256) {
 			return nil, fmt.Errorf("invalid game policy digest for %s", node.ID)
 		}
-		if _, err := ValidateURL(node.ProbeURL, dev); err != nil {
-			return nil, fmt.Errorf("invalid probe URL for %s: %w", node.ID, err)
+		if node.ProbeURL != "" {
+			if _, err := ValidateURL(node.ProbeURL, dev); err != nil {
+				return nil, fmt.Errorf("invalid probe URL for %s: %w", node.ID, err)
+			}
 		}
 		node.token = os.Getenv(node.TokenEnv)
 		if !ValidToken(node.token) || seenTokens[node.token] {
