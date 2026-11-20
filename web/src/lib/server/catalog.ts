@@ -25,7 +25,7 @@ function isWallet(value: unknown): value is Wallet {
 export async function checkoutCatalog(): Promise<{ plans: Plan[]; wallets: Wallet[] }> {
   try {
     const response = await fetch(new URL("/platform/api/v1/catalog/", backend), {
-      headers: platformHeaders(),
+      headers: await platformHeaders(),
       redirect: "error",
       cache: "no-store",
       signal: AbortSignal.timeout(2500),

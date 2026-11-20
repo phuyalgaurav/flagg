@@ -4,7 +4,7 @@
     @health path /platform/healthz /platform/readyz
     @flaggEdge {
         path /platform/*
-        header X-Flagg-Edge-Token {$FLAGG_EDGE_TOKEN}
+        header X-Flagg-Vercel-Token *
     }
 
     handle @health {
@@ -14,7 +14,6 @@
     handle @flaggEdge {
         reverse_proxy 127.0.0.1:8000 {
             header_up X-Forwarded-Host {$FLAGG_SITE_HOST}
-            header_up -X-Flagg-Edge-Token
         }
     }
 

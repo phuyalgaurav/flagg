@@ -36,6 +36,7 @@ INSTALLED_APPS = [
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "flagg.edge.VercelOIDCMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -102,3 +103,6 @@ ACCOUNT_EMAIL_VERIFICATION = "none"
 SECURE_SSL_REDIRECT = not DEBUG
 SECURE_REDIRECT_EXEMPT = [r"^platform/(healthz|readyz)$"]
 SECURE_HSTS_SECONDS = 0 if DEBUG else 31_536_000
+
+VERCEL_TEAM_SLUG = os.getenv("FLAGG_VERCEL_TEAM_SLUG", "")
+VERCEL_PROJECT_NAME = os.getenv("FLAGG_VERCEL_PROJECT_NAME", "")

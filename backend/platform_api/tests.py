@@ -162,3 +162,38 @@ class CommerceTests(TestCase):
         ])
         self.assertNotContains(response, "test-secret")
         self.assertNotContains(response, "test-key")
+
+
+class VercelEdgeTests(TestCase):
+    def test_only_the_production_deployment_can_reach_private_routes(self):
+        from types import SimpleNamespace
+
+        import jwt
+        from cryptography.hazmat.primitives.asymmetric import rsa
+
+        private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        key = SimpleNamespace(key_id="test-key", key=private_key.public_key())
+        now = timezone.now()
+        payload = {
+            "iss": "https://oidc.vercel.com/example-team",
+            "aud": "https://vercel.com/example-team",
+            "sub": "owner:example-team:project:flagg-platform:environment:production",
+            "iat": now,
+            "exp": now + timedelta(minutes=10),
+        }
+        with override_settings(VERCEL_TEAM_SLUG="example-team", VERCEL_PROJECT_NAME="flagg-platform"):
+            with patch("jwt.PyJWKClient.get_signing_keys", return_value=[key]) as signing_keys:
+                path = reverse("catalog")
+                client = Client()
+                self.assertEqual(client.get("/platform/readyz").status_code, 200)
+                self.assertEqual(client.get(path).status_code, 404)
+                signing_keys.assert_not_called()
+
+                for overrides, expected in [
+                    ({}, 200),
+                    ({"sub": payload["sub"].replace("production", "preview")}, 404),
+                    ({"aud": "https://vercel.com/different-team"}, 404),
+                    ({"exp": now - timedelta(seconds=1)}, 404),
+                ]:
+                    token = jwt.encode(payload | overrides, private_key, algorithm="RS256", headers={"kid": "test-key"})
+                    self.assertEqual(client.get(path, headers={"X-Flagg-Vercel-Token": token}).status_code, expected)

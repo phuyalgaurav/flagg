@@ -30,12 +30,12 @@ async function forward(request: Request) {
   const destination = new URL(backend);
   destination.pathname = incoming.pathname;
   destination.search = incoming.search;
-  const headers = platformHeaders();
-  for (const name of requestHeaders) {
-    const value = request.headers.get(name);
-    if (value !== null) headers.set(name, value);
-  }
   try {
+    const headers = await platformHeaders();
+    for (const name of requestHeaders) {
+      const value = request.headers.get(name);
+      if (value !== null) headers.set(name, value);
+    }
     const response = await fetch(destination, {
       method: request.method,
       headers,

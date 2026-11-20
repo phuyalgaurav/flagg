@@ -12,9 +12,9 @@ cp .env.example .env.local
 pnpm dev
 ```
 
-Open http://127.0.0.1:3000. The landing and pricing pages render independently of Django. Choose a pass to continue through Django sign-in and checkout. See the backend README to create a development user and enable Google or wallet sandbox credentials.
+Open http://127.0.0.1:3000. The landing page and fallback pricing are available during backend outages. Choose a pass to continue through Django sign-in and checkout. See the backend README to create a development user and enable Google or wallet sandbox credentials.
 
-For deployment, set `FLAGG_SITE_ORIGIN` to the same public HTTPS origin as Django and `FLAGG_BACKEND_ORIGIN` to its private listener. Keep the service on the same public origin so the browser can use Django session cookies and CSRF protections. Terminate TLS at the site edge.
+For deployment, point `FLAGG_BACKEND_ORIGIN` at the HTTPS gateway. The Git-connected Vercel production build uses its assigned production domain and sends a short-lived OIDC token to the backend. The browser sees the same site origin for login, checkout and receipts.
 
 ```sh
 pnpm typecheck

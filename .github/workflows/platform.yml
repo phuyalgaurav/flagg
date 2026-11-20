@@ -92,31 +92,3 @@ jobs:
           if [[ $tip == "$GITHUB_SHA" ]]; then
             git push origin HEAD:refs/heads/deploy/backend
           fi
-
-  deploy-website:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.VERCEL_PROJECT_ID != ''
-    needs: [backend, website]
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    concurrency:
-      group: flagg-vercel-production
-    defaults:
-      run:
-        working-directory: web
-    env:
-      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
-        with:
-          node-version: "24"
-      - name: Deploy the checked revision to Vercel
-        run: |
-          tip=$(git ls-remote origin refs/heads/main | cut -f1)
-          if [[ $tip == "$GITHUB_SHA" ]]; then
-            : "${VERCEL_TOKEN:?Set VERCEL_TOKEN in GitHub Actions secrets}"
-            : "${VERCEL_ORG_ID:?Set VERCEL_ORG_ID in GitHub Actions variables}"
-            npx --yes vercel@66.5.0 deploy --prod --yes
-          fi
