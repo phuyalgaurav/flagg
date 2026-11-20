@@ -40,6 +40,7 @@ type Config struct {
 	PolicyRevision string              `json:"policyRevision"`
 	Profiles       map[string][]Target `json:"profiles"`
 	Peers          []Peer              `json:"peers"`
+	ManagedPeers   bool                `json:"managedPeers,omitempty"`
 }
 
 var privatePrefixes = prefixes("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
@@ -124,8 +125,9 @@ func (c Config) validate() error {
 		c.Pool.Bits() > 30 || !contains(address, privatePrefixes) {
 		return errors.New("pool must be a canonical RFC 1918 IPv4 prefix between /16 and /30")
 	}
-	if len(c.Profiles) == 0 || len(c.Profiles) > 64 || len(c.Peers) == 0 || len(c.Peers) > 256 {
-		return errors.New("policy requires 1–64 profiles and 1–256 peers")
+	if len(c.Profiles) == 0 || len(c.Profiles) > 64 || len(c.Peers) > 256 ||
+		(c.ManagedPeers && len(c.Peers) != 0) || (!c.ManagedPeers && len(c.Peers) == 0) {
+		return errors.New("policy requires 1–64 profiles and either managed peers or 1–256 static peers")
 	}
 	poolStart := address.As4()
 	for id, targets := range c.Profiles {
@@ -161,4 +163,19 @@ func (c Config) validate() error {
 		keys[peer.PublicKey], addresses[peer.Address] = true, true
 	}
 	return nil
+}
+
+func ValidPeerKey(value string) bool {
+	_, err := decodeKey(value)
+	return err == nil
+}
+
+func (c Config) ManagedAddress(address netip.Addr) bool {
+	if !address.Is4() || !c.Pool.Contains(address) {
+		return false
+	}
+	first := c.Pool.Addr().As4()
+	value := address.As4()
+	offset := (uint16(value[2])<<8 | uint16(value[3])) - (uint16(first[2])<<8 | uint16(first[3]))
+	return offset >= 2 && uint32(offset) < (1<<(32-c.Pool.Bits()))-1
 }

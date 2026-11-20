@@ -28,6 +28,7 @@ type controller struct {
 	origin *url.URL
 	token  string
 	client *http.Client
+	policy string
 }
 
 func (c controller) request(ctx context.Context, method, route string, body []byte) (*http.Response, error) {
@@ -37,6 +38,7 @@ func (c controller) request(ctx context.Context, method, route string, body []by
 		return nil, err
 	}
 	req.Header.Set("Authorization", "Bearer "+c.token)
+	req.Header.Set("X-Flagg-Relay-Policy", c.policy)
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
@@ -95,7 +97,7 @@ func pull(config dataplane.Config, statePath string) error {
 	if err != nil {
 		return err
 	}
-	c := controller{origin: origin, token: token, client: &http.Client{
+	c := controller{origin: origin, token: token, policy: config.Digest, client: &http.Client{
 		Timeout: 3 * time.Second, Transport: transport,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}}
@@ -119,23 +121,31 @@ func pull(config dataplane.Config, statePath string) error {
 func managementOrigin(transport *http.Transport) (*url.URL, error) {
 	origin := os.Getenv("ROUTING_MANAGEMENT_ORIGIN")
 	if socket := os.Getenv("ROUTING_MANAGEMENT_SOCKET"); socket != "" {
-		if origin != "" || !filepath.IsAbs(socket) {
-			return nil, errors.New("set one management transport and use an absolute Unix socket path")
+		if !filepath.IsAbs(socket) {
+			return nil, errors.New("use an absolute Unix socket path")
 		}
 		dialer := net.Dialer{Timeout: 2 * time.Second}
 		transport.DialContext = func(ctx context.Context, _, _ string) (net.Conn, error) {
 			return dialer.DialContext(ctx, "unix", socket)
 		}
-		return &url.URL{Scheme: "http", Host: "localhost"}, nil
+		if origin == "" {
+			return &url.URL{Scheme: "http", Host: "localhost"}, nil
+		}
+		return control.ValidateURL(origin, false)
 	}
 	value, err := control.ValidateURL(origin, os.Getenv("FLAGG_DEV") == "1")
-	if err != nil || (value.Path != "" && value.Path != "/") {
+	if err != nil {
 		return nil, errors.New("configure the private routing management origin")
 	}
 	return value, nil
 }
 
 func applyDeliveries(ctx context.Context, c controller, config dataplane.Config, statePath string) error {
+	if config.ManagedPeers {
+		if err := dataplane.PolicyReady(config); err != nil {
+			return err
+		}
+	}
 	batch, err := c.fetch(ctx, config.Node)
 	if err != nil {
 		return err

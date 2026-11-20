@@ -170,6 +170,20 @@ func (a *API) routes(w http.ResponseWriter, r *http.Request, game games.Game, re
 		for _, node := range a.nodes {
 			if node.ID == approval.RelayID && node.GamePolicySHA256 == approval.PolicySHA256 &&
 				node.forwardingReady(fresh, forwarding) && (preference == "" || preference == "auto" || preference == node.Region) {
+				if node.TunnelEndpoint != "" {
+					store, exists := a.store.(policyPresence)
+					if !exists {
+						continue
+					}
+					ready, err := store.PolicyReady(ctx, node.ID, approval.PolicySHA256)
+					if err != nil {
+						gameError(w, http.StatusServiceUnavailable, "REGISTRY_UNAVAILABLE")
+						return nil, "", false
+					}
+					if !ready {
+						continue
+					}
+				}
 				candidates = append(candidates, games.Candidate{
 					RelayID: node.ID, RelayRegion: node.Region, ProfileID: approval.ProfileID,
 					PolicySHA256: approval.PolicySHA256, ComparableTarget: approval.ComparableTarget,

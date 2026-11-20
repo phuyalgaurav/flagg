@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
+	"net/netip"
 	"time"
 
 	"flagg.app/routing/internal/dataplane"
@@ -44,6 +45,12 @@ func (r *Registry) IssueLease(ctx context.Context, request leases.Request, bindi
 	hash := request.Fingerprint()
 	if cached, exists, err := existingLease(ctx, tx, request, hash); err != nil || exists {
 		return cached, err
+	}
+	if request.Action != "stop" && binding.Pool.IsValid() {
+		binding.Address, err = allocatePeer(ctx, tx, binding)
+		if err != nil {
+			return leases.Result{}, err
+		}
 	}
 
 	var current session
@@ -123,6 +130,40 @@ func (r *Registry) IssueLease(ctx context.Context, request leases.Request, bindi
 		return leases.Result{}, err
 	}
 	return result, nil
+}
+
+func allocatePeer(ctx context.Context, tx pgx.Tx, binding leases.Binding) (netip.Addr, error) {
+	var address netip.Addr
+	read := func() error {
+		return tx.QueryRow(ctx, "SELECT peer_address FROM relay_peer_allocations WHERE relay_id=$1 AND peer_key=$2",
+			binding.Node, binding.PeerKey).Scan(&address)
+	}
+	if err := read(); !errors.Is(err, pgx.ErrNoRows) {
+		if err == nil && !binding.Pool.Contains(address) {
+			err = leases.ErrProfile
+		}
+		return address, err
+	}
+	if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(hashtextextended($1, 48659))", binding.Node); err != nil {
+		return netip.Addr{}, err
+	}
+	if err := read(); !errors.Is(err, pgx.ErrNoRows) {
+		if err == nil && !binding.Pool.Contains(address) {
+			err = leases.ErrProfile
+		}
+		return address, err
+	}
+	last := (1 << (32 - binding.Pool.Bits())) - 2
+	err := tx.QueryRow(ctx, `
+		INSERT INTO relay_peer_allocations (relay_id,peer_key,peer_address)
+		SELECT $1,$2,$3::inet + candidate FROM generate_series(2::bigint, $4::bigint) AS candidate
+		WHERE NOT EXISTS (SELECT 1 FROM relay_peer_allocations a WHERE a.relay_id=$1 AND a.peer_address=$3::inet + candidate)
+		ORDER BY candidate LIMIT 1 RETURNING peer_address
+	`, binding.Node, binding.Pool.Addr(), last).Scan(&address)
+	if errors.Is(err, pgx.ErrNoRows) {
+		err = leases.ErrRelayFull
+	}
+	return address, err
 }
 
 func existingLease(ctx context.Context, tx pgx.Tx, request leases.Request, hash string) (leases.Result, bool, error) {

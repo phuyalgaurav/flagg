@@ -91,6 +91,7 @@ type Binding struct {
 	Platform       games.Platform `json:"platform"`
 	GameRegion     string         `json:"gameRegion"`
 	Canary         bool           `json:"canary,omitempty"`
+	Pool           netip.Prefix   `json:"pool,omitempty,omitzero"`
 }
 
 type Result struct {
@@ -143,6 +144,11 @@ func (a *Authority) Bind(request Request, approval games.Approval) (Binding, err
 	if config.Node != request.RelayID || config.Digest != approval.PolicySHA256 || config.AuthorityKey != expected {
 		return Binding{}, errors.New("relay policy or signer differs from the approved release")
 	}
+	if config.ManagedPeers && dataplane.ValidPeerKey(request.PeerKey) && len(config.Profiles[approval.ProfileID]) != 0 {
+		return Binding{Node: config.Node, PolicyRevision: config.PolicyRevision, PolicySHA256: config.Digest,
+			PeerKey: request.PeerKey, Profile: approval.ProfileID, GameID: request.GameID, Platform: request.Platform,
+			GameRegion: request.GameRegion, Canary: request.Canary, Pool: config.Pool}, nil
+	}
 	for _, peer := range config.Peers {
 		if peer.Profile == approval.ProfileID && peer.PublicKey == request.PeerKey {
 			return Binding{Node: config.Node, PolicyRevision: config.PolicyRevision, PolicySHA256: config.Digest,
@@ -162,6 +168,14 @@ func (a *Authority) Sign(permit dataplane.Permit) (string, error) {
 	return encode(payload) + "." + encode(ed25519.Sign(a.key, payload)), nil
 }
 
+func (a *Authority) Destinations(node, profile, digest string) []dataplane.Target {
+	config, err := dataplane.LoadConfig(filepath.Join(a.directory, node+".json"))
+	if err != nil || config.Digest != digest {
+		return nil
+	}
+	return config.Profiles[profile]
+}
+
 var (
 	ErrConflict    = errors.New("session, peer, or request conflicts with existing state")
 	ErrExpired     = errors.New("session or permit window expired")
@@ -169,6 +183,7 @@ var (
 	ErrDeviceLimit = errors.New("registered device limit reached")
 	ErrNotDue      = errors.New("nothing to extend in this renewal")
 	ErrProfile     = errors.New("game profile unavailable")
+	ErrRelayFull   = errors.New("relay has no available peer addresses")
 )
 
 // Window charges only the extension beyond the interval already reserved.

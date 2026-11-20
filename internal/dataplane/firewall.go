@@ -3,11 +3,13 @@
 package dataplane
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/netip"
 	"os"
 	"os/exec"
@@ -19,6 +21,10 @@ import (
 
 const table = "flagg_relay"
 
+func PolicyReady(config Config) error {
+	return nft(fmt.Sprintf("list set inet %s %s\n", table, activeSet(config)), time.Second)
+}
+
 func activeSet(config Config) string {
 	return "active_" + config.Digest[:24]
 }
@@ -28,10 +34,16 @@ func activeSet(config Config) string {
 func baseline(config Config) string {
 	var out strings.Builder
 	active := activeSet(config)
+	maxPeers := len(config.Peers)
+	tupleOptions := ""
+	if config.ManagedPeers {
+		maxPeers = (1 << (32 - config.Pool.Bits())) - 3
+		tupleOptions = " flags timeout;"
+	}
 	fmt.Fprintf(&out, "destroy table inet %s\ntable inet %s {\n", table, table)
-	fmt.Fprintf(&out, "set %s { type ipv4_addr; flags timeout; size %d; }\n", active, len(config.Peers))
+	fmt.Fprintf(&out, "set %s { type ipv4_addr; flags timeout; size %d; }\n", active, maxPeers)
 	for _, protocol := range []string{"udp", "tcp"} {
-		fmt.Fprintf(&out, "set allowed_%s { type ipv4_addr . ipv4_addr . inet_service;\n", protocol)
+		fmt.Fprintf(&out, "set allowed_%s { type ipv4_addr . ipv4_addr . inet_service;%s\n", protocol, tupleOptions)
 		var tuples []string
 		for _, peer := range config.Peers {
 			for _, target := range config.Profiles[peer.Profile] {
@@ -100,6 +112,9 @@ func verifyWireGuard(config Config) error {
 	if err != nil {
 		return fmt.Errorf("read WireGuard allowed addresses: %w", err)
 	}
+	if config.ManagedPeers && len(bytes.TrimSpace(output)) == 0 {
+		return nil
+	}
 	lines := strings.Split(strings.TrimSpace(string(output)), "\n")
 	if len(lines) != len(config.Peers) {
 		return errors.New("WireGuard peer count does not match relay policy")
@@ -119,6 +134,9 @@ func verifyWireGuard(config Config) error {
 }
 
 func Grant(config Config, statePath string, reader io.Reader) error {
+	if config.ManagedPeers {
+		return errors.New("managed peer policies accept grants through lease delivery")
+	}
 	data, err := io.ReadAll(io.LimitReader(reader, 4097))
 	if err != nil || len(data) > 4096 {
 		return errors.New("could not read permit within its size limit")
@@ -144,9 +162,45 @@ func installPermit(config Config, permit Permit) error {
 		return errors.New("permit expired before installation")
 	}
 	active := activeSet(config)
-	script := fmt.Sprintf("destroy element inet %s %s { %s }\nadd element inet %s %s { %s timeout %dms }\n",
+	var script strings.Builder
+	if config.ManagedPeers {
+		writeTupleRemoval(&script, config, permit.Address)
+		for _, target := range config.Profiles[permit.Profile] {
+			fmt.Fprintf(&script, "add element inet %s allowed_%s { %s . %s . %d timeout %dms }\n",
+				table, target.Protocol, permit.Address, target.Address, target.Port, timeout)
+		}
+	}
+	fmt.Fprintf(&script, "destroy element inet %s %s { %s }\nadd element inet %s %s { %s timeout %dms }\n",
 		table, active, permit.Address, table, active, permit.Address, timeout)
-	return nft(script, time.Second)
+	return nft(script.String(), time.Second)
+}
+
+func writeTupleRemoval(script *strings.Builder, config Config, address netip.Addr) {
+	seen := make(map[Target]bool)
+	for targets := range maps.Values(config.Profiles) {
+		for _, target := range targets {
+			if !seen[target] {
+				seen[target] = true
+				fmt.Fprintf(script, "destroy element inet %s allowed_%s { %s . %s . %d }\n",
+					table, target.Protocol, address, target.Address, target.Port)
+			}
+		}
+	}
+}
+
+func wireGuardPeer(config Config, permit Permit, remove bool) error {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	args := []string{"set", config.WireGuard, "peer", permit.PeerKey}
+	if remove {
+		args = append(args, "remove")
+	} else {
+		args = append(args, "allowed-ips", netip.PrefixFrom(permit.Address, 32).String())
+	}
+	if err := exec.CommandContext(ctx, "wg", args...).Run(); err != nil {
+		return fmt.Errorf("update managed WireGuard peer: %w", err)
+	}
+	return nil
 }
 
 // ApplySignedRevoke fences issued grants for the addressed peer before removing
@@ -180,7 +234,7 @@ func ApplyManaged(config Config, statePath, token string, revoke bool) (Permit, 
 		if permit.SessionID == "" {
 			return errors.New("managed command requires a session identity")
 		}
-		if !revoke {
+		if !revoke && !config.ManagedPeers {
 			if err := verifyWireGuard(config); err != nil {
 				return err
 			}
@@ -197,7 +251,7 @@ func ApplyManaged(config Config, statePath, token string, revoke bool) (Permit, 
 				return errors.New("permit application needs a fresh signed sequence")
 			}
 			if revoke {
-				if err := removePermit(config, permit.Address); err != nil {
+				if err := revokeManaged(config, permit); err != nil {
 					return err
 				}
 			} else {
@@ -213,8 +267,13 @@ func ApplyManaged(config Config, statePath, token string, revoke bool) (Permit, 
 			return err
 		}
 		if revoke {
-			err = removePermit(config, permit.Address)
+			err = revokeManaged(config, permit)
 		} else {
+			if config.ManagedPeers {
+				if err := wireGuardPeer(config, permit, false); err != nil {
+					return err
+				}
+			}
 			err = installPermit(config, permit)
 		}
 		if err != nil {
@@ -229,9 +288,23 @@ func ApplyManaged(config Config, statePath, token string, revoke bool) (Permit, 
 	return applied, err
 }
 
+func revokeManaged(config Config, permit Permit) error {
+	if err := removePermit(config, permit.Address); err != nil {
+		return err
+	}
+	if config.ManagedPeers {
+		return wireGuardPeer(config, permit, true)
+	}
+	return nil
+}
+
 func removePermit(config Config, address netip.Addr) error {
-	script := fmt.Sprintf("destroy element inet %s %s { %s }\n", table, activeSet(config), address)
-	return nft(script, time.Second)
+	var script strings.Builder
+	if config.ManagedPeers {
+		writeTupleRemoval(&script, config, address)
+	}
+	fmt.Fprintf(&script, "destroy element inet %s %s { %s }\n", table, activeSet(config), address)
+	return nft(script.String(), time.Second)
 }
 
 func Revoke(config Config, statePath, rawAddress string) error {

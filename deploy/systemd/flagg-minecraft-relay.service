@@ -1,0 +1,23 @@
+[Unit]
+Description=Flagg production Minecraft relay
+Wants=network-online.target
+Requires=flagg-minecraft-relay.socket
+After=network-online.target flagg-minecraft-relay.socket
+
+[Service]
+EnvironmentFile=/etc/flagg/game-relay/worker.env
+RuntimeDirectory=flagg-game-relay
+RuntimeDirectoryMode=0700
+StateDirectory=flagg-game-relay
+StateDirectoryMode=0700
+ExecStart=/usr/local/libexec/flagg-minecraft-relay up
+ExecStopPost=/usr/local/libexec/flagg-minecraft-relay down
+UMask=0077
+Restart=on-failure
+RestartSec=4
+MemoryMax=96M
+TasksMax=32
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

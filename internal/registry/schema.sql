@@ -9,6 +9,12 @@ CREATE TABLE IF NOT EXISTS relay_forwarding (
     reported_at timestamptz NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS relay_policy_presence (
+    node_id text PRIMARY KEY,
+    policy_hash text NOT NULL,
+    reported_at timestamptz NOT NULL
+);
+
 CREATE SEQUENCE IF NOT EXISTS relay_permit_sequence AS bigint;
 
 CREATE TABLE IF NOT EXISTS lease_accounts (
@@ -27,6 +33,14 @@ CREATE TABLE IF NOT EXISTS lease_peer_locks (
     relay_id text NOT NULL,
     peer_address inet NOT NULL,
     PRIMARY KEY (relay_id, peer_address)
+);
+
+CREATE TABLE IF NOT EXISTS relay_peer_allocations (
+    relay_id text NOT NULL,
+    peer_key text NOT NULL,
+    peer_address inet NOT NULL,
+    PRIMARY KEY (relay_id, peer_key),
+    UNIQUE (relay_id, peer_address)
 );
 
 CREATE TABLE IF NOT EXISTS route_sessions (

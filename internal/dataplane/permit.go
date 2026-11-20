@@ -68,6 +68,10 @@ func verifyCommand(config Config, token string, now time.Time, revoke bool) (Per
 		permit.Expires.Sub(permit.NotBefore) > maxLease || permit.Expires.Sub(now) <= guard {
 		return Permit{}, errors.New("permit is outside its allowable forwarding window")
 	}
+	if config.ManagedPeers && permit.SessionID != "" && config.ManagedAddress(permit.Address) &&
+		ValidPeerKey(permit.PeerKey) && len(config.Profiles[permit.Profile]) != 0 {
+		return permit, nil
+	}
 	for _, peer := range config.Peers {
 		if peer.PublicKey == permit.PeerKey && peer.Address == permit.Address && peer.Profile == permit.Profile {
 			return permit, nil

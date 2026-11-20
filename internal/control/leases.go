@@ -9,6 +9,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"net/netip"
 	"strings"
 	"time"
 
@@ -22,6 +23,11 @@ type leaseStore interface {
 	LeaseStatus(context.Context, leases.Identity) (leases.Status, error)
 	RecordLeaseReceipt(context.Context, string, leases.Receipt) error
 	PendingLeaseCommands(context.Context, string) ([]leases.QueuedCommand, error)
+}
+
+type policyPresence interface {
+	RecordPolicy(context.Context, string, string) error
+	PolicyReady(context.Context, string, string) (bool, error)
 }
 
 type leaseEndpoint struct {
@@ -142,13 +148,26 @@ func (a *API) issueLease(w http.ResponseWriter, r *http.Request) {
 		gameError(w, http.StatusServiceUnavailable, "SIGNING_UNAVAILABLE")
 		return
 	}
-	httpserver.JSON(w, http.StatusOK, map[string]any{
+	payload := map[string]any{
 		"state":     map[string]string{"start": "prepared", "renew": "renewal_prepared", "stop": "stop_prepared"}[request.Action],
 		"sessionId": result.Command.SessionID, "relayId": result.Command.Node,
 		"action": result.Command.Action, "sequence": result.Command.Sequence,
 		"validUntil": result.Command.Expires, "signedCommand": token,
 		"freeRemaining": result.FreeRemaining, "billingBasis": result.BillingBasis,
-	})
+	}
+	if request.Action != "stop" {
+		for _, node := range a.nodes {
+			if node.ID == result.Command.Node && node.TunnelEndpoint != "" {
+				payload["tunnel"] = map[string]any{
+					"address":  netip.PrefixFrom(result.Command.Address, 32).String(),
+					"endpoint": node.TunnelEndpoint, "relayPublicKey": node.TunnelPublicKey,
+					"destinations": a.leases.signer.Destinations(node.ID, result.Command.Profile, result.Command.PolicySHA256),
+				}
+				break
+			}
+		}
+	}
+	httpserver.JSON(w, http.StatusOK, payload)
 }
 
 func (a *API) leaseApproval(request leases.Request, candidates []games.Candidate) (games.Approval, bool) {
@@ -176,6 +195,8 @@ func leaseError(w http.ResponseWriter, err error) {
 		gameError(w, http.StatusConflict, "RENEWAL_NOT_DUE")
 	case errors.Is(err, leases.ErrProfile):
 		gameError(w, http.StatusConflict, "PROFILE_UNAVAILABLE")
+	case errors.Is(err, leases.ErrRelayFull):
+		gameError(w, http.StatusConflict, "RELAY_FULL")
 	case errors.Is(err, leases.ErrDeviceLimit):
 		gameError(w, http.StatusForbidden, "DEVICE_LIMIT")
 	case errors.Is(err, leases.ErrExhausted):
@@ -249,17 +270,33 @@ func (a *API) leaseCommands(w http.ResponseWriter, r *http.Request) {
 	nodeID := r.PathValue("id")
 	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 	defer cancel()
-	commands, err := a.leases.store.PendingLeaseCommands(ctx, nodeID)
-	if err != nil {
-		leaseError(w, err)
-		return
-	}
 	var active Node
 	for _, node := range a.nodes {
 		if node.ID == nodeID {
 			active = node
 			break
 		}
+	}
+	if active.TunnelEndpoint != "" {
+		digest := r.Header.Get("X-Flagg-Relay-Policy")
+		if digest != active.GamePolicySHA256 {
+			gameError(w, http.StatusConflict, "POLICY_MISMATCH")
+			return
+		}
+		store, ok := a.leases.store.(policyPresence)
+		if !ok {
+			gameError(w, http.StatusServiceUnavailable, "REGISTRY_UNAVAILABLE")
+			return
+		}
+		if err := store.RecordPolicy(ctx, nodeID, digest); err != nil {
+			leaseError(w, err)
+			return
+		}
+	}
+	commands, err := a.leases.store.PendingLeaseCommands(ctx, nodeID)
+	if err != nil {
+		leaseError(w, err)
+		return
 	}
 	var ready bool
 	if len(commands) != 0 {

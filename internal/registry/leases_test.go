@@ -14,6 +14,40 @@ import (
 	"flagg.app/routing/internal/leases"
 )
 
+func TestManagedPoolAllocation(t *testing.T) {
+	dsn := os.Getenv("FLAGG_TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("requires a disposable PostgreSQL database")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	store, err := Open(ctx, dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if err := store.Migrate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	tx, err := store.db.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback(ctx)
+	binding := leases.Binding{Node: newSessionID(), PeerKey: newSessionID(), Pool: netip.MustParsePrefix("10.78.0.0/30")}
+	want := netip.MustParseAddr("10.78.0.2")
+	for range 2 {
+		address, err := allocatePeer(ctx, tx, binding)
+		if err != nil || address != want {
+			t.Fatalf("address = %s, err = %v", address, err)
+		}
+	}
+	binding.PeerKey = newSessionID()
+	if _, err := allocatePeer(ctx, tx, binding); !errors.Is(err, leases.ErrRelayFull) {
+		t.Fatalf("depleted addresses returned %v", err)
+	}
+}
+
 func TestLeaseAuthorityPostgres(t *testing.T) {
 	dsn := os.Getenv("FLAGG_TEST_DATABASE_URL")
 	if dsn == "" {

@@ -4,12 +4,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/netip"
 	"net/url"
 	"os"
 	"regexp"
 	"slices"
 	"strings"
 
+	"flagg.app/routing/internal/dataplane"
 	"flagg.app/routing/internal/games"
 )
 
@@ -25,6 +27,8 @@ type Node struct {
 	TokenEnv         string `json:"tokenEnv"`
 	GamePolicySHA256 string `json:"gamePolicySha256,omitempty"`
 	ProbeTokenEnv    string `json:"probeTokenEnv,omitempty"`
+	TunnelEndpoint   string `json:"tunnelEndpoint,omitempty"`
+	TunnelPublicKey  string `json:"tunnelPublicKey,omitempty"`
 	token            string
 	probeToken       string
 }
@@ -63,6 +67,13 @@ func LoadInventory(path string, dev bool) ([]Node, error) {
 		}
 		if node.GamePolicySHA256 != "" && !games.ValidPolicySHA256(node.GamePolicySHA256) {
 			return nil, fmt.Errorf("invalid game policy digest for %s", node.ID)
+		}
+		if node.TunnelEndpoint != "" || node.TunnelPublicKey != "" {
+			endpoint, err := netip.ParseAddrPort(node.TunnelEndpoint)
+			if err != nil || !endpoint.Addr().Is4() || !endpoint.Addr().IsGlobalUnicast() ||
+				endpoint.Port() == 0 || !dataplane.ValidPeerKey(node.TunnelPublicKey) || node.GamePolicySHA256 == "" {
+				return nil, fmt.Errorf("invalid WireGuard endpoint or relay key for %s", node.ID)
+			}
 		}
 		if node.ProbeURL != "" {
 			if _, err := ValidateURL(node.ProbeURL, dev); err != nil {

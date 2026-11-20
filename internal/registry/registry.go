@@ -72,6 +72,25 @@ func (r *Registry) FreshForwarding(ctx context.Context) (map[string]bool, error)
 	`)
 }
 
+func (r *Registry) RecordPolicy(ctx context.Context, id, digest string) error {
+	_, err := r.db.Exec(ctx, `
+		INSERT INTO relay_policy_presence (node_id,policy_hash,reported_at) VALUES ($1,$2,clock_timestamp())
+		ON CONFLICT (node_id) DO UPDATE SET policy_hash=EXCLUDED.policy_hash, reported_at=EXCLUDED.reported_at
+		WHERE relay_policy_presence.policy_hash<>EXCLUDED.policy_hash OR
+			relay_policy_presence.reported_at<clock_timestamp()-interval '2 seconds'
+	`, id, digest)
+	return err
+}
+
+func (r *Registry) PolicyReady(ctx context.Context, id, digest string) (bool, error) {
+	var ready bool
+	err := r.db.QueryRow(ctx, `
+		SELECT EXISTS (SELECT 1 FROM relay_policy_presence WHERE node_id=$1 AND policy_hash=$2
+			AND reported_at>=clock_timestamp()-interval '8 seconds')
+	`, id, digest).Scan(&ready)
+	return ready, err
+}
+
 func (r *Registry) recentNodes(ctx context.Context, query string) (map[string]bool, error) {
 	rows, err := r.db.Query(ctx, query)
 	if err != nil {
