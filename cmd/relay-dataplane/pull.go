@@ -10,10 +10,12 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
@@ -83,13 +85,16 @@ func (c controller) acknowledge(ctx context.Context, permit dataplane.Permit) er
 
 func pull(config dataplane.Config, statePath string) error {
 	token := os.Getenv("RELAY_TOKEN")
-	origin, err := control.ValidateURL(os.Getenv("ROUTING_MANAGEMENT_ORIGIN"), os.Getenv("FLAGG_DEV") == "1")
-	if err != nil || !control.ValidToken(token) || (origin.Path != "" && origin.Path != "/") {
+	if !control.ValidToken(token) {
 		return errors.New("configure the relay credential and private routing management origin")
 	}
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.Proxy = nil
 	defer transport.CloseIdleConnections()
+	origin, err := managementOrigin(transport)
+	if err != nil {
+		return err
+	}
 	c := controller{origin: origin, token: token, client: &http.Client{
 		Timeout: 3 * time.Second, Transport: transport,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
@@ -109,6 +114,25 @@ func pull(config dataplane.Config, statePath string) error {
 		case <-ticker.C:
 		}
 	}
+}
+
+func managementOrigin(transport *http.Transport) (*url.URL, error) {
+	origin := os.Getenv("ROUTING_MANAGEMENT_ORIGIN")
+	if socket := os.Getenv("ROUTING_MANAGEMENT_SOCKET"); socket != "" {
+		if origin != "" || !filepath.IsAbs(socket) {
+			return nil, errors.New("set one management transport and use an absolute Unix socket path")
+		}
+		dialer := net.Dialer{Timeout: 2 * time.Second}
+		transport.DialContext = func(ctx context.Context, _, _ string) (net.Conn, error) {
+			return dialer.DialContext(ctx, "unix", socket)
+		}
+		return &url.URL{Scheme: "http", Host: "localhost"}, nil
+	}
+	value, err := control.ValidateURL(origin, os.Getenv("FLAGG_DEV") == "1")
+	if err != nil || (value.Path != "" && value.Path != "/") {
+		return nil, errors.New("configure the private routing management origin")
+	}
+	return value, nil
 }
 
 func applyDeliveries(ctx context.Context, c controller, config dataplane.Config, statePath string) error {

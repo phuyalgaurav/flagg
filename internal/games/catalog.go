@@ -225,9 +225,17 @@ func ValidPolicySHA256(value string) bool {
 }
 
 func (c *Catalog) PublicApprovals(now time.Time, gameID string, platform Platform, gameRegion string) []Approval {
+	return c.Approvals(now, gameID, platform, gameRegion, false)
+}
+
+func (c *Catalog) Approvals(now time.Time, gameID string, platform Platform, gameRegion string, canary bool) []Approval {
+	visibility := "public"
+	if canary {
+		visibility = "canary"
+	}
 	var matches []Approval
 	for _, approval := range c.approvalRelease.Approvals {
-		if approval.Visibility == "public" && approval.GameID == gameID &&
+		if approval.Visibility == visibility && approval.GameID == gameID &&
 			(platform == "" || approval.Platform == platform) && (gameRegion == "" || approval.GameRegion == gameRegion) &&
 			!now.Before(approval.NotBefore) && now.Before(approval.ExpiresAt) {
 			matches = append(matches, approval)

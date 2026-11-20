@@ -61,4 +61,7 @@ func TestGameApprovalScopeAndExpiry(t *testing.T) {
 	if len(catalog.PublicApprovals(now, "valorant", Windows, "sg")) != 0 {
 		t.Fatal("canary appeared in the public catalog")
 	}
+	if got := catalog.Approvals(now, "valorant", Windows, "sg", true); len(got) != 1 || got[0].Visibility != "canary" {
+		t.Fatal("an authorized private canary must be selectable")
+	}
 }

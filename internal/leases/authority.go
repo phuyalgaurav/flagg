@@ -39,6 +39,7 @@ type Request struct {
 	RelayID    string         `json:"relayId,omitempty"`
 	PeerKey    string         `json:"peerKey,omitempty"`
 	PaidUntil  *time.Time     `json:"paidUntil,omitempty"`
+	Canary     bool           `json:"canary,omitempty"`
 }
 
 func (r Request) Valid() bool {
@@ -52,7 +53,7 @@ func (r Request) Valid() bool {
 		return uuid.MatchString(r.SessionID) && r.hasRoute()
 	case "stop":
 		return uuid.MatchString(r.SessionID) && r.PaidUntil == nil && r.GameID == "" &&
-			r.Platform == "" && r.GameRegion == "" && r.RelayID == "" && r.PeerKey == ""
+			r.Platform == "" && r.GameRegion == "" && r.RelayID == "" && r.PeerKey == "" && !r.Canary
 	default:
 		return false
 	}
@@ -80,6 +81,7 @@ type Binding struct {
 	GameID         string         `json:"gameId"`
 	Platform       games.Platform `json:"platform"`
 	GameRegion     string         `json:"gameRegion"`
+	Canary         bool           `json:"canary,omitempty"`
 }
 
 type Result struct {
@@ -120,7 +122,8 @@ func LoadAuthority(keyPath, directory string) (*Authority, error) {
 
 func (a *Authority) Bind(request Request, approval games.Approval) (Binding, error) {
 	if !request.Valid() || request.Action == "stop" || request.RelayID != approval.RelayID ||
-		request.GameID != approval.GameID || request.Platform != approval.Platform || request.GameRegion != approval.GameRegion {
+		request.GameID != approval.GameID || request.Platform != approval.Platform || request.GameRegion != approval.GameRegion ||
+		request.Canary != (approval.Visibility == "canary") {
 		return Binding{}, errors.New("invalid relay binding request")
 	}
 	config, err := dataplane.LoadConfig(filepath.Join(a.directory, request.RelayID+".json"))
@@ -135,7 +138,7 @@ func (a *Authority) Bind(request Request, approval games.Approval) (Binding, err
 		if peer.Profile == approval.ProfileID && peer.PublicKey == request.PeerKey {
 			return Binding{Node: config.Node, PolicyRevision: config.PolicyRevision, PolicySHA256: config.Digest,
 				PeerKey: peer.PublicKey, Address: peer.Address, Profile: peer.Profile,
-				GameID: request.GameID, Platform: request.Platform, GameRegion: request.GameRegion}, nil
+				GameID: request.GameID, Platform: request.Platform, GameRegion: request.GameRegion, Canary: request.Canary}, nil
 		}
 	}
 	return Binding{}, errors.New("relay policy has no matching provisioned device peer")

@@ -68,6 +68,7 @@ type routeRequest struct {
 	Platform        games.Platform `json:"platform"`
 	GameRegion      string         `json:"gameRegion"`
 	RelayPreference string         `json:"relayPreference"`
+	canary          bool
 }
 
 func (a *API) gameRoutes(w http.ResponseWriter, r *http.Request) {
@@ -149,7 +150,7 @@ func (a *API) routes(w http.ResponseWriter, r *http.Request, game games.Game, re
 		return nil, "", false
 	}
 	candidates := make([]games.Candidate, 0)
-	approvals := a.catalog.PublicApprovals(time.Now(), game.ID, request.Platform, request.GameRegion)
+	approvals := a.catalog.Approvals(time.Now(), game.ID, request.Platform, request.GameRegion, request.canary)
 	if len(approvals) == 0 {
 		return candidates, "PROFILE_UNAVAILABLE", true
 	}

@@ -20,6 +20,8 @@ Run `route-control -migrate` on the routing database. The PostgreSQL sequence fe
 
 Use the same UUID and body when retrying a mutation. The transaction commits the reservation and the response together. A changed body under an existing request ID conflicts. Expired commands and grants for stopped sessions cannot be fetched through retries. Free intervals are debited conservatively at issuance. Early stop currently releases the account slot after acknowledgment. Automatic partial free-time refunds require additional timing evidence from the relay.
 
+Trusted operators can set `canary: true` on start and renew for a signed private canary profile. Public discovery, public route planning, and ordinary lease requests consider only public profiles. The delivered grant must still match the signed canary profile and relay policy. A relay using private SSH transport can set `ROUTING_MANAGEMENT_SOCKET` to the protected local Unix socket for that tunnel instead of `ROUTING_MANAGEMENT_ORIGIN`.
+
 Initialize the relay firewall before starting the worker and retain its private state directory across restarts. A lost acknowledgment retries without extending the kernel deadline. After a reset clears the kernel permit, an old command cannot reopen it. An ambiguous local application without a durable receipt needs a fresh signed sequence. The local grant and revoke commands remain available for operator maintenance.
 
 Public operation requires connecting the account and device broker and the Windows, Android and iOS adapters to these session states. Profile qualification remains specific to game, platform and destination region.

@@ -92,7 +92,7 @@ func (a *API) issueLease(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		candidates, reason, ok := a.routes(w, r, game, routeRequest{
-			Platform: request.Platform, GameRegion: request.GameRegion,
+			Platform: request.Platform, GameRegion: request.GameRegion, canary: request.Canary,
 		})
 		if !ok {
 			return
@@ -156,7 +156,7 @@ func (a *API) leaseApproval(request leases.Request, candidates []games.Candidate
 		if candidate.RelayID != request.RelayID {
 			continue
 		}
-		for _, approval := range a.catalog.PublicApprovals(time.Now(), request.GameID, request.Platform, request.GameRegion) {
+		for _, approval := range a.catalog.Approvals(time.Now(), request.GameID, request.Platform, request.GameRegion, request.Canary) {
 			if approval.RelayID == candidate.RelayID && approval.PolicySHA256 == candidate.PolicySHA256 &&
 				approval.ProfileID == candidate.ProfileID {
 				return approval, true
@@ -287,7 +287,7 @@ func (a *API) approvedDelivery(node Node, item leases.QueuedCommand) bool {
 	if binding.PolicySHA256 != node.GamePolicySHA256 {
 		return false
 	}
-	for _, approval := range a.catalog.PublicApprovals(time.Now(), binding.GameID, binding.Platform, binding.GameRegion) {
+	for _, approval := range a.catalog.Approvals(time.Now(), binding.GameID, binding.Platform, binding.GameRegion, binding.Canary) {
 		if approval.RelayID == node.ID && approval.PolicySHA256 == binding.PolicySHA256 &&
 			approval.ProfileID == binding.Profile && !item.Command.Expires.After(approval.ExpiresAt) {
 			return true
