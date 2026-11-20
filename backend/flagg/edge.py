@@ -49,6 +49,8 @@ class VercelOIDCMiddleware:
                 if settings.ADMIN_HOST and request.get_host().split(":", 1)[0].lower() == settings.ADMIN_HOST
                 else HttpResponseNotFound()
             )
+        if request.path_info.startswith("/internal/routing/v1/access/"):
+            return self.get_response(request)
         public_health = request.path_info in ("/platform/healthz", "/platform/readyz")
         if self.jwks and not public_health and not self.accepts(request.headers.get("X-Flagg-Vercel-Token")):
             return HttpResponseNotFound()

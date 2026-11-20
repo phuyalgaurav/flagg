@@ -58,3 +58,7 @@ uv run --locked --env-file .env python manage.py test
 Build the Dockerfile as a private Django service behind the Next.js site or its reverse proxy. Set `FLAGG_SITE_ORIGIN` to the public HTTPS origin, generate a strong `DJANGO_SECRET_KEY`, and configure a separate PostgreSQL database and credentials using `POSTGRES_*`. Configure certificate validation with `POSTGRES_SSLMODE=verify-full` and the managed database CA. Run the migrations once before starting workers. Keep the backend listener private and set forwarded host and scheme at the trusted site proxy.
 
 The implemented adapters target UAT and sandbox. Enabling live commerce requires approved merchant configurations, tests with each provider, an operations workflow for ambiguous initiations and partial refunds, and a migration plan if existing sandbox identities or orders need to be carried over.
+
+## Routing entitlement lookup
+
+The Go session authority reads production paid access from `GET /internal/routing/v1/access/<account UUID>/` on Django's loopback listener. Set the same dedicated `FLAGG_ROUTING_ACCESS_TOKEN` on both services. The check requires loopback and the bearer credential. It returns only the active live pass expiry for an active account.

@@ -98,9 +98,10 @@ def reconcile(order, cooldown=timedelta(seconds=30)):
         raise wallets.WalletError("Wallet transaction is already bound to another order.") from error
 
 
-def access_until(account):
-    access_mode = Order.Mode.SANDBOX if settings.DEBUG and settings.PAYMENT_MODE == Order.Mode.SANDBOX else Order.Mode.LIVE
-    paid = account.orders.filter(mode=access_mode, status=Order.Status.PAID, settled_at__isnull=False).order_by("settled_at", "id")
+def access_until(account, *, mode=None):
+    if mode is None:
+        mode = Order.Mode.SANDBOX if settings.DEBUG and settings.PAYMENT_MODE == Order.Mode.SANDBOX else Order.Mode.LIVE
+    paid = account.orders.filter(mode=mode, status=Order.Status.PAID, settled_at__isnull=False).order_by("settled_at", "id")
     end = None
     for settled, days in paid.values_list("settled_at", "duration_days"):
         end = max(end or settled, settled) + timedelta(days=days)

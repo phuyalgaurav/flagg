@@ -131,7 +131,8 @@ SOCIALACCOUNT_ONLY = True
 ACCOUNT_EMAIL_VERIFICATION = "none"
 
 SECURE_SSL_REDIRECT = not DEBUG
-SECURE_REDIRECT_EXEMPT = [r"^platform/(healthz|readyz)$"]
+SECURE_REDIRECT_EXEMPT = [r"^platform/(healthz|readyz)$", r"^internal/routing/v1/access/[0-9a-f-]{36}/$"]
+ROUTING_ACCESS_TOKEN = os.getenv("FLAGG_ROUTING_ACCESS_TOKEN", "")
 SECURE_HSTS_SECONDS = 0 if DEBUG else 31_536_000
 
 VERCEL_TEAM_SLUG = os.getenv("FLAGG_VERCEL_TEAM_SLUG", "")
