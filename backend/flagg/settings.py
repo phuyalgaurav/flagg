@@ -1,4 +1,5 @@
 import os
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -19,6 +20,12 @@ if (
     raise ImproperlyConfigured("FLAGG_SITE_ORIGIN must be a site origin with no path.")
 ALLOWED_HOSTS = [site.hostname, *os.getenv("DJANGO_INTERNAL_HOSTS", "127.0.0.1,localhost,backend").split(",")]
 CSRF_TRUSTED_ORIGINS = [SITE_ORIGIN]
+ADMIN_HOST = os.getenv("FLAGG_ADMIN_HOST", "").strip().lower()
+if ADMIN_HOST:
+    if not re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+", ADMIN_HOST) or ADMIN_HOST == site.hostname:
+        raise ImproperlyConfigured("FLAGG_ADMIN_HOST must be a separate hostname.")
+    ALLOWED_HOSTS.append(ADMIN_HOST)
+    CSRF_TRUSTED_ORIGINS.append("https://" + ADMIN_HOST)
 SESSION_COOKIE_SECURE = site.scheme == "https"
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
 SESSION_COOKIE_NAME = "flagg_session"
@@ -29,7 +36,7 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
 
 INSTALLED_APPS = [
-    "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.sessions",
+    "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.sessions",
     "django.contrib.messages", "django.contrib.staticfiles",
     "allauth", "allauth.account", "allauth.socialaccount", "allauth.socialaccount.providers.google",
     "platform_api",
@@ -89,7 +96,8 @@ else:
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_TZ = True
-STATIC_URL = "/platform/static/"
+STATIC_URL = "/quadmin/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 DATA_UPLOAD_MAX_MEMORY_SIZE = 16_384
 PAYMENT_MODE = os.getenv("FLAGG_PAYMENT_MODE", "sandbox" if DEBUG else "live")

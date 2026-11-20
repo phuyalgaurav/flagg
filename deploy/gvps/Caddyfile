@@ -21,3 +21,23 @@
         respond 404
     }
 }
+
+backend.flagg.dankey.tech {
+    encode gzip
+    redir /quadmin /quadmin/ 308
+
+    handle_path /quadmin/static/* {
+        root * /opt/flagg/current/backend/staticfiles
+        file_server
+    }
+
+    handle /quadmin/* {
+        reverse_proxy 127.0.0.1:8000 {
+            header_up X-Forwarded-Host backend.flagg.dankey.tech
+        }
+    }
+
+    handle {
+        respond 404
+    }
+}

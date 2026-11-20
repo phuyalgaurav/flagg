@@ -5,7 +5,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from . import wallets
+from . import promos, wallets
 from .models import Account, Order, PaymentEvent
 
 
@@ -14,22 +14,41 @@ class CheckoutConflict(Exception):
 
 
 @transaction.atomic
-def reserve(account, attempt, plan, provider, mode=Order.Mode.SANDBOX, payment_method=""):
+def reserve(
+    account, attempt, plan, provider, mode=Order.Mode.SANDBOX, payment_method="",
+    promo_code="", expected_minor=None,
+):
     Account.objects.select_for_update().get(pk=account.pk)
     order = Order.objects.filter(account=account, attempt=attempt).first()
     if order:
-        if (order.plan_id, order.provider, order.mode, order.payment_method) != (plan["id"], provider, mode, payment_method):
+        if (order.plan_id, order.provider, order.mode, order.payment_method, order.promo_label) != (
+            plan["id"], provider, mode, payment_method, promo_code,
+        ):
             raise CheckoutConflict("This checkout attempt already belongs to another plan, payment method or environment.")
         return order, False
 
     recent = timezone.now() - timedelta(minutes=10)
     if Order.objects.filter(account=account, created_at__gte=recent).count() >= 10:
         raise CheckoutConflict("Too many recent checkouts. Try again in a few minutes.")
+    quote = promos.quote(account, mode, plan, promo_code, lock=True)
+    if promo_code and expected_minor != quote.total_minor:
+        raise promos.PromoError("The price changed. Apply the code again to review the new total.")
+    redeem = provider == Order.Provider.PROMO
+    if redeem != (quote.total_minor == 0) or (redeem and mode not in Order.Mode.values):
+        raise promos.PromoError("Review the total and payment method before continuing.")
+    if provider == Order.Provider.KHALTI and quote.total_minor < 1000:
+        raise promos.PromoError("Khalti requires at least NPR 10. Choose another payment method.")
+
     order = Order.objects.create(
         account=account, attempt=attempt, provider=provider, mode=mode, payment_method=payment_method,
         plan_id=plan["id"], plan_name=plan["name"],
-        duration_days=plan["days"], amount_minor=plan["amountMinor"], currency=plan["currency"],
+        duration_days=plan["days"], amount_minor=quote.total_minor, currency=plan["currency"],
+        promo=quote.promo, promo_label=promo_code, discount_minor=quote.discount_minor,
+        status=Order.Status.PAID if redeem else Order.Status.PENDING,
+        settled_at=timezone.now() if redeem else None,
     )
+    if redeem:
+        PaymentEvent.objects.create(order=order, status=Order.Status.PAID)
     return order, True
 
 

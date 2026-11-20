@@ -6,6 +6,7 @@
 <section aria-labelledby="order">
   <h2 id="order">{{ order.plan_name }}</h2>
   <p>{{ order.currency }} {{ order.total|floatformat:2 }} · {{ order.payment_label }}{% if order.mode == "sandbox" %} · Test{% endif %}</p>
+  {% if order.promo_label %}<p class="muted">{{ order.promo_label }} applied · {{ order.currency }} {{ order.discount|floatformat:2 }} off</p>{% endif %}
   <p class="muted order-id">Order {{ order.id }}</p>
   {% if error %}<p role="alert">{{ error }}</p>{% endif %}
   {% if order.status == "pending" %}

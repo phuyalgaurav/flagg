@@ -41,6 +41,12 @@ systemd-run --quiet --wait --collect --unit=flagg-migrate --uid=flagg --slice=fl
     --property=EnvironmentFile=/etc/flagg/backend.env --working-directory="$release/backend" \
     "$release/venv/bin/python" manage.py migrate --noinput
 
+install -d -o flagg -g flagg -m 0755 "$release/backend/staticfiles"
+systemd-run --quiet --wait --collect --unit=flagg-static --uid=flagg --slice=flagg.slice \
+    --property=EnvironmentFile=/etc/flagg/backend.env --property=UMask=0022 --working-directory="$release/backend" \
+    "$release/venv/bin/python" manage.py collectstatic --noinput
+
+
 activate() {
     ln -s "$1" "$base/.current.$$"
     mv -Tf "$base/.current.$$" "$base/current"

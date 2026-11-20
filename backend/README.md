@@ -20,6 +20,14 @@ The local account can sign in through the website when `FLAGG_DEMO_LOGIN=1` and 
 - `GET /platform/api/v1/catalog/` returns the plan catalog. `GET /platform/api/v1/account/` uses the browser session.
 - `/platform/account/` shows pass access and recent orders. The Orders and Receipts tabs open the full payment history and verified receipts. `/platform/checkout/?plan=weekly` opens checkout.
 
+## Promo codes and staff admin
+
+The staff admin at `https://backend.flagg.dankey.tech/quadmin/` manages promo codes and can inspect orders. The production setting is `FLAGG_ADMIN_HOST=backend.flagg.dankey.tech`. Create a restricted staff login with `manage.py provision_promo_staff <username>` in the backend service environment. The command prompts for a password without echoing it.
+
+A promo can be a percentage or an NPR amount. It can apply to one plan or every plan, with optional start and end dates, a total reservation limit, and a per-account limit. New codes are disabled until a staff member enables them. Use counts are reserved when checkout starts, including abandoned attempts, because an outstanding provider session can settle later. Sandbox and live reservations count separately.
+
+Checkout recalculates the quote server-side and saves the promo and pre-discount amount with the order. A code covering the whole price can activate access without a wallet transaction. Positive totals follow the existing provider verification. Sandbox redemptions do not activate production access.
+
 ## Payment providers
 
 | Provider | Sandbox settings | Live settings |

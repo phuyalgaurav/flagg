@@ -19,7 +19,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
-from . import commerce, wallets
+from . import commerce, promos, wallets
 from .catalog import CONTRACT, PLANS
 from .models import Order
 
@@ -51,6 +51,7 @@ def ready(request):
 def catalog(request):
     public_catalog = {key: CONTRACT[key] for key in ("version", "plans", "freeSeconds", "maxDevices")}
     public_catalog["paymentMode"] = settings.PAYMENT_MODE
+    public_catalog["promoAvailable"] = settings.PAYMENT_MODE in Order.Mode.values and promos.active_codes().exists()
     public_catalog["wallets"] = [
         {"id": provider.value, "label": provider.label}
         for provider, enabled in wallets.available_wallets().items() if enabled
@@ -142,15 +143,18 @@ def receipt(request, order_id):
     return render_page(request, "receipt", order=order)
 
 
-def checkout_page(request, plan, attempt, availability, methods, error=None):
+def checkout_page(request, plan, attempt, availability, methods, error=None, quote=None, draft_code=""):
+    quote = quote or promos.Quote(plan["amountMinor"], 0)
     options = [
         (provider.value, provider.label)
         for provider, enabled in availability.items() if enabled and provider != Order.Provider.CELLPAY
-    ]
-    options.extend((f"cellpay:{code}", label + " via CellPay") for code, label in methods.items())
+        and (provider != Order.Provider.KHALTI or quote.total_minor >= 1000)
+    ] if quote.total_minor else []
+    if quote.total_minor:
+        options.extend((f"cellpay:{code}", label + " via CellPay") for code, label in methods.items())
     return render(request, "platform_api/checkout.html", {
-        "plan": plan, "attempt": attempt, "wallets": options, "cellpay": bool(methods),
-        "mode": settings.PAYMENT_MODE, "error": error,
+        "plan": plan, "attempt": attempt, "wallets": options, "cellpay": bool(methods and quote.total_minor),
+        "mode": settings.PAYMENT_MODE, "error": error, "quote": quote, "draft_code": draft_code,
     }, status=400 if error else 200)
 
 
@@ -165,17 +169,18 @@ def checkout(request):
     mode = settings.PAYMENT_MODE
     availability = wallets.available_wallets()
     provider, _, method = data.get("provider", "").partition(":")
+    applying = request.method == "POST" and data.get("action") == "apply_promo"
     methods = {}
-    if request.method == "GET" or provider == Order.Provider.CELLPAY:
+    if availability[Order.Provider.CELLPAY] and (
+        request.method == "GET" or applying or provider == Order.Provider.CELLPAY
+    ):
         try:
-            methods = wallets.cellpay_methods(mode) if availability[Order.Provider.CELLPAY] else {}
+            methods = wallets.cellpay_methods(mode)
         except wallets.WalletError:
             pass
     if request.method == "GET":
         return checkout_page(request, plan, uuid4(), availability, methods)
 
-    if not availability.get(provider) or (provider != Order.Provider.CELLPAY and method):
-        return JsonResponse({"error": "wallet_unavailable"}, status=503)
     if data.get("mode", Order.Mode.SANDBOX) != mode:
         return JsonResponse({"error": "checkout_mode_changed"}, status=409)
     try:
@@ -183,17 +188,44 @@ def checkout(request):
     except ValueError:
         return JsonResponse({"error": "invalid_checkout_attempt"}, status=400)
 
+    code = promos.normalize(data.get("promo_code", ""))[:33]
+    if applying and mode in Order.Mode.values:
+        try:
+            quote = promos.quote(request.user, mode, plan, code)
+        except promos.PromoError as error:
+            return checkout_page(request, plan, attempt, availability, methods, str(error), draft_code=code)
+        return checkout_page(request, plan, attempt, availability, methods, quote=quote, draft_code=code)
+
+    redeem = provider == Order.Provider.PROMO and mode in Order.Mode.values
+    if not (availability.get(provider) or redeem) or (provider != Order.Provider.CELLPAY and method):
+        return JsonResponse({"error": "wallet_unavailable"}, status=503)
+
+    expected_minor = None
+    if code:
+        try:
+            expected_minor = int(data.get("quoted_minor", ""))
+        except ValueError:
+            return checkout_page(request, plan, attempt, availability, methods, "Apply the promo code to review your total.")
     phone = data.get("cellpay_phone", "").strip()
+    validation_error = None
     if provider == Order.Provider.CELLPAY:
         if method not in methods:
-            return checkout_page(request, plan, attempt, availability, methods, "This CellPay method is currently unavailable.")
-        if not wallets.CELLPAY_PHONE.fullmatch(phone):
-            return checkout_page(request, plan, attempt, availability, methods, "Enter a 10-digit phone number for CellPay.")
+            validation_error = "This CellPay method is currently unavailable."
+        elif not wallets.CELLPAY_PHONE.fullmatch(phone):
+            validation_error = "Enter a 10-digit phone number for CellPay."
+    if validation_error:
+        try:
+            quote = promos.quote(request.user, mode, plan, code)
+        except promos.PromoError:
+            quote = None
+        return checkout_page(request, plan, attempt, availability, methods, validation_error, quote, code)
 
     try:
-        order, created = commerce.reserve(request.user, attempt, plan, provider, mode, method)
+        order, created = commerce.reserve(request.user, attempt, plan, provider, mode, method, code, expected_minor)
     except commerce.CheckoutConflict as error:
         return JsonResponse({"error": str(error)}, status=409)
+    except promos.PromoError as error:
+        return checkout_page(request, plan, attempt, availability, methods, str(error), draft_code=code)
 
     if order.status != Order.Status.PENDING:
         return redirect("payment_return", order_id=order.id)

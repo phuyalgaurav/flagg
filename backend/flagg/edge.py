@@ -42,6 +42,13 @@ class VercelOIDCMiddleware:
             return False
 
     def __call__(self, request):
+        admin_path = request.path_info == "/quadmin" or request.path_info.startswith("/quadmin/")
+        if admin_path:
+            return (
+                self.get_response(request)
+                if settings.ADMIN_HOST and request.get_host().split(":", 1)[0].lower() == settings.ADMIN_HOST
+                else HttpResponseNotFound()
+            )
         public_health = request.path_info in ("/platform/healthz", "/platform/readyz")
         if self.jwks and not public_health and not self.accepts(request.headers.get("X-Flagg-Vercel-Token")):
             return HttpResponseNotFound()

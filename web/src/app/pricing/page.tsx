@@ -14,14 +14,15 @@ const amountFormat = new Intl.NumberFormat("en-NP");
 const freeHours = contract.freeSeconds / 3600;
 
 export default async function PricingPage() {
-  const { plans, wallets, paymentMode } = await checkoutCatalog();
+  const { plans, wallets, paymentMode, promoAvailable } = await checkoutCatalog();
   const checkoutEnabled = wallets.length > 0 && paymentMode !== "disabled";
+  const canCheckout = checkoutEnabled || promoAvailable;
   const paymentHeading = checkoutEnabled
     ? paymentMode === "sandbox" ? "Test checkout" : "Payment options"
-    : "Online checkout is currently unavailable";
+    : promoAvailable ? "Have a promo code?" : "Online checkout is currently unavailable";
   const paymentDetails = checkoutEnabled
     ? wallets.map(({ label }) => label).join(" · ") + (paymentMode === "sandbox" ? " · Test credentials required" : "")
-    : "Existing orders and receipts are in your account.";
+    : promoAvailable ? "Choose a pass to apply your code." : "Existing orders and receipts are in your account.";
 
   return (
     <div className="container interior-page">
@@ -47,8 +48,8 @@ export default async function PricingPage() {
               <h2 id={"pass-" + plan.id}>{plan.name}</h2>
               <p className="price-amount"><span>{plan.currency}</span><strong>{amountFormat.format(plan.amountMinor / 100)}</strong></p>
               <p>{plan.days} days · One-time payment</p>
-              {checkoutEnabled ? (
-                <a className={buttonStyle} href={"/platform/checkout/?plan=" + plan.id}>Choose {plan.days} days</a>
+              {canCheckout ? (
+                <a className={buttonStyle} href={"/platform/checkout/?plan=" + plan.id}>{checkoutEnabled ? "Choose " + plan.days + " days" : "Apply promo code"}</a>
               ) : null}
             </section>
           );

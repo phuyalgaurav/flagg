@@ -2,12 +2,72 @@ import uuid
 from decimal import Decimal
 
 from django.contrib.auth.models import AbstractUser
+from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
+
+from .catalog import PLANS
 
 
 class Account(AbstractUser):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+
+class PromoCode(models.Model):
+    class Kind(models.TextChoices):
+        PERCENT = "percent", "Percentage"
+        FIXED = "fixed", "Fixed amount (NPR)"
+
+    code = models.CharField(
+        max_length=32, unique=True,
+        validators=[RegexValidator(r"^[A-Za-z0-9][A-Za-z0-9_-]{2,31}\Z", "Use 3–32 letters, numbers, hyphens or underscores.")],
+    )
+    kind = models.CharField(max_length=7, choices=Kind)
+    value = models.DecimalField(max_digits=9, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))])
+    plan_id = models.CharField(
+        "Eligible plan", max_length=32, blank=True,
+        choices=[(plan_id, plan["name"]) for plan_id, plan in PLANS.items()],
+        help_text="Leave blank to apply to all plans.",
+    )
+    enabled = models.BooleanField(default=False)
+    starts_at = models.DateTimeField(null=True, blank=True)
+    ends_at = models.DateTimeField(null=True, blank=True)
+    max_uses = models.PositiveIntegerField(null=True, blank=True, validators=[MinValueValidator(1)])
+    max_uses_per_account = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)])
+
+    def clean_fields(self, exclude=None):
+        self.code = self.code.strip().upper()
+        super().clean_fields(exclude=exclude)
+
+    def clean(self):
+        if self.kind == self.Kind.PERCENT and self.value is not None and self.value > 100:
+            raise ValidationError({"value": "Percentage discounts must be at most 100."})
+        if self.starts_at and self.ends_at and self.ends_at <= self.starts_at:
+            raise ValidationError({"ends_at": "The end must follow the start."})
+
+    def save(self, *args, **kwargs):
+        self.code = self.code.strip().upper()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.code
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(value__gt=0) & (~Q(kind="percent") | Q(value__lte=100)),
+                name="valid_promo_value",
+            ),
+            models.CheckConstraint(condition=Q(max_uses_per_account__gt=0), name="positive_promo_account_limit"),
+            models.CheckConstraint(
+                condition=Q(max_uses__isnull=True) | Q(max_uses__gt=0), name="positive_promo_limit",
+            ),
+            models.CheckConstraint(
+                condition=Q(starts_at__isnull=True) | Q(ends_at__isnull=True) | Q(ends_at__gt=F("starts_at")),
+                name="valid_promo_window",
+            ),
+        ]
 
 
 class Order(models.Model):
@@ -15,6 +75,7 @@ class Order(models.Model):
         ESEWA = "esewa", "eSewa"
         KHALTI = "khalti", "Khalti"
         CELLPAY = "cellpay", "CellPay"
+        PROMO = "promo", "Promo redemption"
 
     class Mode(models.TextChoices):
         SANDBOX = "sandbox", "Sandbox"
@@ -38,6 +99,9 @@ class Order(models.Model):
     duration_days = models.PositiveSmallIntegerField()
     currency = models.CharField(max_length=3)
     amount_minor = models.PositiveIntegerField()
+    promo = models.ForeignKey(PromoCode, on_delete=models.PROTECT, null=True, blank=True, related_name="orders")
+    promo_label = models.CharField(max_length=32, blank=True)
+    discount_minor = models.PositiveIntegerField(default=0)
     status = models.CharField(max_length=16, choices=Status, default=Status.PENDING)
     checkout_reference = models.CharField(max_length=128, null=True)
     checkout_url = models.URLField(max_length=1024, blank=True)
@@ -53,6 +117,14 @@ class Order(models.Model):
         return self.get_provider_display()
 
     @property
+    def subtotal(self):
+        return Decimal(self.amount_minor + self.discount_minor) / 100
+
+    @property
+    def discount(self):
+        return Decimal(self.discount_minor) / 100
+
+    @property
     def total(self):
         return Decimal(self.amount_minor) / 100
 
@@ -61,7 +133,12 @@ class Order(models.Model):
             models.UniqueConstraint(fields=["account", "attempt"], name="unique_account_attempt"),
             models.UniqueConstraint(fields=["provider", "mode", "checkout_reference"], name="unique_provider_checkout"),
             models.UniqueConstraint(fields=["provider", "mode", "transaction_reference"], name="unique_provider_transaction"),
-            models.CheckConstraint(condition=Q(amount_minor__gt=0, duration_days__gt=0), name="positive_order_snapshot"),
+            models.CheckConstraint(condition=Q(duration_days__gt=0), name="positive_order_duration"),
+            models.CheckConstraint(
+                condition=Q(amount_minor__gt=0) & ~Q(provider="promo") |
+                    Q(amount_minor=0, provider="promo", discount_minor__gt=0, promo__isnull=False),
+                name="valid_order_total",
+            ),
         ]
         indexes = [models.Index(fields=["account", "status", "settled_at"])]
 

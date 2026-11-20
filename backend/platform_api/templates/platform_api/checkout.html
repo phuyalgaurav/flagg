@@ -5,28 +5,59 @@
 <h1>Checkout</h1>
 <section aria-labelledby="plan">
   <h2 id="plan">{{ plan.name }}</h2>
-  <p>{{ plan.label }} for {{ plan.days }} days · One-time payment</p>
+  <p>{{ plan.days }} days · One-time purchase</p>
+  <dl>
+    <dt>Subtotal</dt><dd>{{ plan.currency }} {{ quote.subtotal|floatformat:2 }}</dd>
+    {% if quote.promo %}
+      <dt>Discount</dt><dd>−{{ plan.currency }} {{ quote.discount|floatformat:2 }} · {{ quote.promo.code }}</dd>
+    {% endif %}
+    <dt>Total</dt><dd><strong>{{ plan.currency }} {{ quote.total|floatformat:2 }}</strong></dd>
+  </dl>
   {% if mode == "sandbox" %}<p class="muted">Sandbox checkout. Use test credentials.</p>{% endif %}
   {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-  {% if wallets %}
-    <form method="post">
+
+  {% if mode != "disabled" %}
+    <form method="post" class="promo-form">
       {% csrf_token %}
       <input type="hidden" name="attempt" value="{{ attempt }}">
       <input type="hidden" name="plan" value="{{ plan.id }}">
       <input type="hidden" name="mode" value="{{ mode }}">
-      <fieldset>
-        <legend>Choose a payment method</legend>
-        {% for id, label in wallets %}
-        <label><input type="radio" name="provider" value="{{ id }}" required {% if forloop.first %}checked{% endif %}> {{ label }}</label>
-        {% endfor %}
-      </fieldset>
-      {% if cellpay %}
-        <p><label for="cellpay-phone">Phone number for CellPay methods</label></p>
-        <input id="cellpay-phone" type="tel" inputmode="numeric" name="cellpay_phone" autocomplete="tel-national" maxlength="10" aria-describedby="cellpay-note">
-        <p id="cellpay-note" class="muted">Enter 10 digits for Fonepay QR and other methods marked “via CellPay”.</p>
-      {% endif %}
-      <button type="submit">Continue to payment</button>
+      <label for="promo-code">Promo code</label>
+      <div class="actions">
+        <input id="promo-code" name="promo_code" value="{{ draft_code }}" maxlength="32" autocapitalize="characters" autocomplete="off" spellcheck="false">
+        <button class="secondary" type="submit" name="action" value="apply_promo">Apply code</button>
+      </div>
     </form>
+  {% endif %}
+
+  {% if wallets or quote.promo and quote.total_minor == 0 %}
+    <form method="post" class="checkout-form">
+      {% csrf_token %}
+      <input type="hidden" name="attempt" value="{{ attempt }}">
+      <input type="hidden" name="plan" value="{{ plan.id }}">
+      <input type="hidden" name="mode" value="{{ mode }}">
+      <input type="hidden" name="promo_code" value="{{ quote.promo.code }}">
+      <input type="hidden" name="quoted_minor" value="{{ quote.total_minor }}">
+      {% if quote.total_minor == 0 %}
+        <input type="hidden" name="provider" value="promo">
+        <button type="submit">Redeem {{ plan.days }} days</button>
+      {% else %}
+        <fieldset>
+          <legend>Choose a payment method</legend>
+          {% for id, label in wallets %}
+          <label><input type="radio" name="provider" value="{{ id }}" required {% if forloop.first %}checked{% endif %}> {{ label }}</label>
+          {% endfor %}
+        </fieldset>
+        {% if cellpay %}
+          <p><label for="cellpay-phone">Phone number for CellPay methods</label></p>
+          <input id="cellpay-phone" type="tel" inputmode="numeric" name="cellpay_phone" autocomplete="tel-national" maxlength="10" aria-describedby="cellpay-note">
+          <p id="cellpay-note" class="muted">Enter 10 digits for Fonepay QR and other methods marked “via CellPay”.</p>
+        {% endif %}
+        <button type="submit">Continue to payment</button>
+      {% endif %}
+    </form>
+  {% elif quote.promo %}
+    <p role="status">Your discount is applied. Online payment is currently unavailable.</p>
   {% else %}
     <p role="status">Online payment is currently unavailable.</p>
   {% endif %}
