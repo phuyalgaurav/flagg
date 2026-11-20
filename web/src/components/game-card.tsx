@@ -18,11 +18,10 @@ export function GameCard({ game }: { game: Game }) {
           <div>
             <h3>{game.title}</h3>
             <p>{game.platforms.map((id) => platforms[id].name).join(" · ")}</p>
-            {game.routingStatus ? (
-              <span className={game.routingStatus === "profile_approved" ? "game-status game-status-approved" : "game-status"}>
-                {game.routingStatus === "profile_approved" ? "Profile approved" : "In qualification"}
-              </span>
-            ) : null}
+            <span className={game.routingStatus === "profile_approved" ? "game-status game-status-approved" : "game-status"}>
+              {game.routingStatus === "profile_approved" ? "Relay profile approved" :
+                game.routingStatus === "planned" ? "Planned routing profile" : "Profile status unavailable"}
+            </span>
           </div>
           <ArrowUpRight size={18} aria-hidden="true" />
         </div>

@@ -5,8 +5,8 @@ import { Check, ChevronDown, ChevronRight } from "lucide-react";
 import { useState } from "react";
 
 const examples = [
-  { title: "VALORANT", cover: "valorant", region: "Singapore", direct: 84, relay: 58 },
-  { title: "Mobile Legends", cover: "mobile-legends", region: "Southeast Asia", direct: 80, relay: 52 },
+  { title: "Apex Legends", cover: "apex-legends", region: "Singapore", direct: 84, relay: 58 },
+  { title: "Destiny 2", cover: "destiny-2", region: "Singapore", direct: 80, relay: 52 },
   { title: "Counter-Strike 2", cover: "counter-strike-2", region: "India", direct: 43, relay: 55 },
 ] as const;
 
@@ -23,7 +23,7 @@ export function RoutePreview({ children }: { children: React.ReactNode }) {
   const directWins = game.direct <= game.relay;
   const best = Math.min(game.direct, game.relay);
   const delta = Math.abs(game.direct - game.relay);
-  const scale = Math.max(game.direct, game.relay) + 10;
+  const scale = Math.max(game.direct, game.relay) + 6;
 
   return (
     <section className="route-preview" aria-label="Interactive sample route comparison">
@@ -69,16 +69,23 @@ export function RoutePreview({ children }: { children: React.ReactNode }) {
             <div><strong>{best}</strong> <span>ms {directWins ? "direct" : "via Flagg"}</span></div>
             <span className="preview-delta">−{delta} ms</span>
           </div>
-          <p className="preview-baseline">{directWins ? `Via Flagg · ${game.relay} ms` : `Direct connection · ${game.direct} ms`}</p>
+          <p className="preview-outcome">{directWins ? "Direct is faster in this example" : "Relay is faster in this example"}</p>
+          <dl className="preview-values">
+            <div className={directWins ? "preview-value is-faster" : "preview-value"}>
+              <dt>Direct</dt><dd>{game.direct} ms</dd>
+            </div>
+            <div className={directWins ? "preview-value" : "preview-value is-faster"}>
+              <dt>Via Bengaluru</dt><dd>{game.relay} ms</dd>
+            </div>
+          </dl>
           <div className="preview-chart">
-            <p>Sample RTT over 30 seconds</p>
+            <p>Sample latency over 30 seconds</p>
             <svg viewBox="0 0 320 84" preserveAspectRatio="none" aria-hidden="true">
               <path className="chart-grid" d="M0 20H320 M0 42H320 M0 64H320" />
               <polyline className={directWins ? "chart-selected" : "chart-baseline"} points={tracePoints(game.direct, directVariation, scale)} />
               <polyline className={directWins ? "chart-baseline" : "chart-selected"} points={tracePoints(game.relay, relayVariation, scale)} />
             </svg>
           </div>
-          <p className="preview-foot">Results vary by game and network.</p>
         </div>
       </div>
     </section>

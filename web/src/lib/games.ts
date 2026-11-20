@@ -35,7 +35,29 @@ export const games: readonly Game[] = [
   { slug: "mobile-legends", title: "Mobile Legends", genre: "MOBA", platforms: mobile },
 ];
 
-const titlesWithArtwork = new Set(games.map(({ slug }) => slug));
+const titlesWithArtwork = new Set([
+  ...games.map(({ slug }) => slug),
+  "apex-legends",
+  "bgmi",
+  "brawl-stars",
+  "call-of-duty-mobile",
+  "call-of-duty-warzone",
+  "clash-royale",
+  "destiny-2",
+  "fortnite",
+  "free-fire-max",
+  "honor-of-kings",
+  "league-of-legends",
+  "marvel-rivals",
+  "overwatch",
+  "pubg-battlegrounds",
+  "rainbow-six-siege",
+  "roblox",
+  "rocket-league",
+  "the-finals",
+  "warframe",
+  "wild-rift",
+]);
 
 export function gameArt(game: Game) {
   return titlesWithArtwork.has(game.slug) ? `/art/games/${game.slug}.webp` : null;

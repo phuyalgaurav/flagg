@@ -13,9 +13,9 @@ export default async function GamesPage() {
   const games = await getGameCatalog();
   return (
     <div className="container interior-page">
-      <header className="page-heading">
+      <header className="page-heading library-heading">
         <h1>Find your game.</h1>
-        <p>Check each title’s platforms and routing profile before you install.</p>
+        <p>Find your title by platform or check which relay profiles are approved. For installers, see <Link href="/downloads">app availability</Link>.</p>
       </header>
       <GameLibrary games={games} />
       <Link href="/pricing" className="button button-primary library-plans">Compare prepaid passes</Link>

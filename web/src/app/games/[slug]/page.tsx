@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { downloadFor } from "@/lib/server/releases";
 import { getGameCatalog } from "@/lib/game-catalog";
 import { gameArt, gameHref, games, platforms } from "@/lib/games";
 
@@ -45,7 +46,7 @@ export default async function GamePage({ params }: Props) {
             {game.platforms.map((id) => (
               <section key={id} className="profile-row">
                 <h2>{platforms[id].name}</h2>
-                <p>{platforms[id].description}</p>
+                <p>{downloadFor(id) ? "Flagg app available" : "Flagg app in development"}</p>
               </section>
             ))}
           </div>
