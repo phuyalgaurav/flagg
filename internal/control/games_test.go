@@ -20,9 +20,9 @@ func TestDiscoveryAndRoutePlan(t *testing.T) {
 	now := time.Now().UTC()
 	policyHash := strings.Repeat("1", 64)
 	catalog := signedCatalog(t, games.Approval{
-		GameID: "minecraft-java", Platform: games.Windows, GameRegion: "sg",
-		RelayID: "in-blr-01", ProfileID: "minecraft-test", PolicySHA256: policyHash,
-		ComparableTarget: "minecraft-sg-test", AuthorizationRef: "owned-fixture",
+		GameID: "valorant", Platform: games.Windows, GameRegion: "sg",
+		RelayID: "in-blr-01", ProfileID: "valorant-test", PolicySHA256: policyHash,
+		ComparableTarget: "valorant-sg-test", AuthorizationRef: "owned-fixture",
 		QualificationRef: "lab-fixture", Visibility: "public",
 		NotBefore: now.Add(-time.Hour), ExpiresAt: now.Add(time.Hour),
 	})
@@ -56,14 +56,14 @@ func TestDiscoveryAndRoutePlan(t *testing.T) {
 	send(http.MethodGet, "/v1/games/no-such-game", "", 404)
 	send(http.MethodGet, "/v1/games/valorant/routes?platform=ios&gameRegion=sg", "", 422)
 
-	minecraft := "/v1/games/minecraft-java"
+	valorant := "/v1/games/valorant"
 	query := "/routes?platform=windows&gameRegion=sg"
 	for _, scenario := range []struct {
 		path, reason string
 	}{
-		{minecraft + query, "READY_FOR_MEASUREMENT"},
-		{minecraft + query + "&relayPreference=sg", "RELAY_UNAVAILABLE"},
-		{strings.ReplaceAll(minecraft+query, "gameRegion=sg", "gameRegion=in"), "PROFILE_UNAVAILABLE"},
+		{valorant + query, "READY_FOR_MEASUREMENT"},
+		{valorant + query + "&relayPreference=sg", "RELAY_UNAVAILABLE"},
+		{strings.ReplaceAll(valorant+query, "gameRegion=sg", "gameRegion=in"), "PROFILE_UNAVAILABLE"},
 		{"/v1/games/counter-strike-2" + query, "PROFILE_UNAVAILABLE"},
 	} {
 		result := send(http.MethodGet, scenario.path, "", 200)
@@ -72,14 +72,14 @@ func TestDiscoveryAndRoutePlan(t *testing.T) {
 		}
 	}
 	api.nodes[0].GamePolicySHA256 = strings.Repeat("0", 64)
-	if got := send(http.MethodGet, minecraft+query, "", 200); !strings.Contains(got, "RELAY_UNAVAILABLE") {
+	if got := send(http.MethodGet, valorant+query, "", 200); !strings.Contains(got, "RELAY_UNAVAILABLE") {
 		t.Fatalf("mismatched policy was eligible: %s", got)
 	}
 	api.nodes[0].GamePolicySHA256 = policyHash
 
 	body, err := json.Marshal(map[string]any{
 		"revision": catalog.Revision(), "platform": "windows", "gameRegion": "sg",
-		"measurement": games.Measurement{ComparableTarget: "minecraft-sg-test", MeasuredAt: now,
+		"measurement": games.Measurement{ComparableTarget: "valorant-sg-test", MeasuredAt: now,
 			WindowMS: 5300, PayloadBytes: 48, DeadlineMS: 225,
 			Direct: games.Samples{RTTMS: slices.Repeat([]uint16{76}, 24)},
 			Relays: map[string]games.Samples{"in-blr-01": {RTTMS: slices.Repeat([]uint16{45}, 24)}},
@@ -88,7 +88,7 @@ func TestDiscoveryAndRoutePlan(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	plan := minecraft + "/route-plan"
+	plan := valorant + "/route-plan"
 	if got := send(http.MethodPost, plan, string(body), 200); !strings.Contains(got, "MEASURED_IMPROVEMENT") {
 		t.Fatalf("wrong route plan: %s", got)
 	}

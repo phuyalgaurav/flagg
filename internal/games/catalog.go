@@ -19,7 +19,7 @@ import (
 //go:embed catalog.json
 var listedGames []byte
 
-const CatalogRevision = "2026-11-20.1"
+const CatalogRevision = "2026-11-20.2"
 
 var slug = regexp.MustCompile(`^[a-z][a-z0-9-]{0,47}$`)
 var regionID = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,31}$`)

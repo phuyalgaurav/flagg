@@ -18,8 +18,6 @@
   {"id":"the-finals","name":"THE FINALS","genre":"Shooter","platforms":["windows"]},
   {"id":"destiny-2","name":"Destiny 2","genre":"Shooter","platforms":["windows"]},
   {"id":"warframe","name":"Warframe","genre":"Action","platforms":["windows","android","ios"]},
-  {"id":"minecraft-java","name":"Minecraft: Java Edition","genre":"Sandbox","platforms":["windows"]},
-  {"id":"minecraft-bedrock","name":"Minecraft: Bedrock Edition","genre":"Sandbox","platforms":["windows","android","ios"]},
   {"id":"roblox","name":"Roblox","genre":"Sandbox","platforms":["windows","android","ios"]},
   {"id":"free-fire-max","name":"Free Fire MAX","genre":"Battle royale","platforms":["android","ios"]},
   {"id":"bgmi","name":"BATTLEGROUNDS MOBILE INDIA","genre":"Battle royale","platforms":["android","ios"]},
