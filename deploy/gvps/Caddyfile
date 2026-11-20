@@ -37,6 +37,12 @@ backend.flagg.dankey.tech {
         reverse_proxy 127.0.0.1:8081
     }
 
+    handle /routing/v1/sessions/* {
+        reverse_proxy 127.0.0.1:8000 {
+            header_up X-Forwarded-Host backend.flagg.dankey.tech
+        }
+    }
+
     handle /quadmin/* {
         reverse_proxy 127.0.0.1:8000 {
             header_up X-Forwarded-Host backend.flagg.dankey.tech

@@ -14,6 +14,20 @@ class Account(AbstractUser):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 
 
+class RoutingDevice(models.Model):
+    class Platform(models.TextChoices):
+        WINDOWS = "windows", "Windows"
+        ANDROID = "android", "Android"
+        IOS = "ios", "iOS"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name="routing_devices")
+    platform = models.CharField(max_length=7, choices=Platform)
+    peer_key = models.CharField(max_length=44, unique=True)
+    credential_digest = models.CharField(max_length=64, unique=True, editable=False)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+
 class PromoCode(models.Model):
     class Kind(models.TextChoices):
         PERCENT = "percent", "Percentage"
