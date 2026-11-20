@@ -15,6 +15,12 @@ CREATE TABLE IF NOT EXISTS relay_policy_presence (
     reported_at timestamptz NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS relay_destination_snapshots (
+    node_id text PRIMARY KEY,
+    observed_at timestamptz NOT NULL,
+    envelope bytea NOT NULL
+);
+
 CREATE SEQUENCE IF NOT EXISTS relay_permit_sequence AS bigint;
 
 CREATE TABLE IF NOT EXISTS lease_accounts (

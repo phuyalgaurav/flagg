@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -23,7 +24,14 @@ const table = "flagg_relay"
 
 // HostEgress adds a second destination fence outside the WireGuard namespace.
 // The host sees the egress interface's source after the namespace masquerade.
-func HostEgress(config Config, uplink, outbound, source string) error {
+type EgressScope struct {
+	Prefix   netip.Prefix
+	Protocol string
+	MinPort  uint16
+	MaxPort  uint16
+}
+
+func HostEgress(config Config, uplink, outbound, source string, scopes ...EgressScope) error {
 	addr, err := netip.ParseAddr(source)
 	if err != nil || !addr.Is4() || !contains(addr, privatePrefixes) ||
 		!interfaceName.MatchString(uplink) || !interfaceName.MatchString(outbound) || uplink == outbound {
@@ -51,6 +59,26 @@ func HostEgress(config Config, uplink, outbound, source string) error {
 		}
 		rules.WriteString("}\n")
 	}
+	for _, protocol := range []string{"udp", "tcp"} {
+		elements := make(map[string]bool)
+		for _, scope := range scopes {
+			if scope.Protocol != protocol {
+				continue
+			}
+			if !ValidPublicIPv4(scope.Prefix.Addr()) || scope.Prefix != scope.Prefix.Masked() ||
+				scope.Prefix.Bits() < 24 || scope.MinPort < 1024 || scope.MaxPort < scope.MinPort ||
+				scope.MaxPort-scope.MinPort > 255 {
+				return errors.New("invalid managed egress boundary")
+			}
+			ports := Target{Port: scope.MinPort, PortEnd: scope.MaxPort}
+			elements[fmt.Sprintf("%s . %s", scope.Prefix, ports.ports())] = true
+		}
+		fmt.Fprintf(&rules, "set feed_%s { type ipv4_addr . inet_service; flags interval;\n", protocol)
+		if len(elements) != 0 {
+			fmt.Fprintf(&rules, "elements = { %s }\n", strings.Join(slices.Sorted(maps.Keys(elements)), ", "))
+		}
+		rules.WriteString("}\n")
+	}
 	fmt.Fprintf(&rules, `chain input {
 		type filter hook input priority -20; policy accept;
 		iifname %q counter drop
@@ -60,10 +88,12 @@ func HostEgress(config Config, uplink, outbound, source string) error {
 		iifname %q ct status dnat counter drop
 	`, uplink, uplink)
 	for _, protocol := range []string{"udp", "tcp"} {
-		fmt.Fprintf(&rules, "iifname %q oifname %q ip saddr %s ip daddr . %s dport @game_%s counter accept\n",
-			uplink, outbound, addr, protocol, protocol)
-		fmt.Fprintf(&rules, "iifname %q oifname %q ip daddr %s meta l4proto %s ct state established ct direction reply ct original ip daddr . ct original proto-dst @game_%s counter accept\n",
-			outbound, uplink, addr, protocol, protocol)
+		for _, set := range []string{"game_" + protocol, "feed_" + protocol} {
+			fmt.Fprintf(&rules, "iifname %q oifname %q ip saddr %s ip daddr . %s dport @%s counter accept\n",
+				uplink, outbound, addr, protocol, set)
+			fmt.Fprintf(&rules, "iifname %q oifname %q ip daddr %s meta l4proto %s ct state established ct direction reply ct original ip daddr . ct original proto-dst @%s counter accept\n",
+				outbound, uplink, addr, protocol, set)
+		}
 	}
 	fmt.Fprintf(&rules, `iifname %q counter drop
 		oifname %q counter drop
@@ -72,8 +102,10 @@ func HostEgress(config Config, uplink, outbound, source string) error {
 		type nat hook postrouting priority srcnat; policy accept;
 	`, uplink, uplink)
 	for _, protocol := range []string{"udp", "tcp"} {
-		fmt.Fprintf(&rules, "iifname %q oifname %q ip saddr %s ip daddr . %s dport @game_%s masquerade\n",
-			uplink, outbound, addr, protocol, protocol)
+		for _, set := range []string{"game_" + protocol, "feed_" + protocol} {
+			fmt.Fprintf(&rules, "iifname %q oifname %q ip saddr %s ip daddr . %s dport @%s masquerade\n",
+				uplink, outbound, addr, protocol, set)
+		}
 	}
 	rules.WriteString("}\n}\n")
 	return nft(rules.String(), 5*time.Second)
@@ -210,11 +242,11 @@ func Grant(config Config, statePath string, reader io.Reader) error {
 		if err := advanceSequence(statePath, permit); err != nil {
 			return err
 		}
-		return installPermit(config, permit)
+		return installPermit(config, permit, statePath)
 	})
 }
 
-func installPermit(config Config, permit Permit) error {
+func installPermit(config Config, permit Permit, statePath string) error {
 	timeout := time.Until(permit.Expires).Milliseconds() - DeadlineGuard.Milliseconds()
 	if timeout <= 0 {
 		return errors.New("permit expired before installation")
@@ -222,28 +254,76 @@ func installPermit(config Config, permit Permit) error {
 	active := activeSet(config)
 	var script strings.Builder
 	if config.ManagedPeers {
-		writeTupleRemoval(&script, config, permit.Address)
-		for _, target := range config.Profiles[permit.Profile] {
-			fmt.Fprintf(&script, "add element inet %s allowed_%s { %s . %s . %s timeout %dms }\n",
-				table, target.Protocol, permit.Address, target.Address, target.ports(), timeout)
+		targets := permit.Destinations
+		if targets == nil {
+			targets = config.Profiles[permit.Profile]
 		}
+		return programManaged(config, statePath, permit.Address, targets, timeout)
 	}
 	fmt.Fprintf(&script, "destroy element inet %s %s { %s }\nadd element inet %s %s { %s timeout %dms }\n",
 		table, active, permit.Address, table, active, permit.Address, timeout)
 	return nft(script.String(), time.Second)
 }
 
-func writeTupleRemoval(script *strings.Builder, config Config, address netip.Addr) {
-	seen := make(map[Target]bool)
-	for targets := range maps.Values(config.Profiles) {
-		for _, target := range targets {
-			if !seen[target] {
-				seen[target] = true
-				fmt.Fprintf(script, "destroy element inet %s allowed_%s { %s . %s . %s }\n",
-					table, target.Protocol, address, target.Address, target.ports())
-			}
+func programManaged(config Config, statePath string, address netip.Addr, targets []Target, timeout int64) error {
+	path := filepath.Join(statePath, address.String()+".destinations")
+	var previous []Target
+	raw, err := os.ReadFile(path)
+	if err == nil {
+		if len(raw) > 32*1024 || json.Unmarshal(raw, &previous) != nil ||
+			len(previous) > 256 || ValidateTargets(previous) != nil {
+			return errors.New("managed destination journal is unreadable")
 		}
+	} else if errors.Is(err, os.ErrNotExist) {
+		for profile := range maps.Values(config.Profiles) {
+			previous = append(previous, profile...)
+		}
+	} else {
+		return err
 	}
+	touched := make(map[Target]bool)
+	for _, target := range previous {
+		touched[target] = true
+	}
+	old := slices.Collect(maps.Keys(touched))
+	for _, target := range targets {
+		touched[target] = true
+	}
+	if len(touched) > 256 {
+		return errors.New("managed destination journal exceeds limit")
+	}
+	// Record the union so a failed or interrupted kernel transaction leaves
+	// enough information to remove either version on the next command.
+	pending, err := json.Marshal(slices.Collect(maps.Keys(touched)))
+	if err != nil {
+		return err
+	}
+	if err := saveState(path, string(pending)); err != nil {
+		return err
+	}
+	var script strings.Builder
+	for _, target := range old {
+		fmt.Fprintf(&script, "destroy element inet %s allowed_%s { %s . %s . %s }\n",
+			table, target.Protocol, address, target.Address, target.ports())
+	}
+	active := activeSet(config)
+	fmt.Fprintf(&script, "destroy element inet %s %s { %s }\n", table, active, address)
+	if timeout > 0 {
+		for _, target := range targets {
+			fmt.Fprintf(&script, "add element inet %s allowed_%s { %s . %s . %s timeout %dms }\n",
+				table, target.Protocol, address, target.Address, target.ports(), timeout)
+		}
+		fmt.Fprintf(&script, "add element inet %s %s { %s timeout %dms }\n",
+			table, active, address, timeout)
+	}
+	if err := nft(script.String(), time.Second); err != nil {
+		return err
+	}
+	applied, err := json.Marshal(targets)
+	if err != nil {
+		return err
+	}
+	return saveState(path, string(applied))
 }
 
 func wireGuardPeer(config Config, permit Permit) error {
@@ -272,7 +352,7 @@ func ApplySignedRevoke(config Config, statePath string, reader io.Reader) error 
 		if err := advanceSequence(statePath, permit); err != nil {
 			return err
 		}
-		return removePermit(config, permit.Address)
+		return removePermit(config, permit.Address, statePath)
 	})
 }
 
@@ -305,7 +385,7 @@ func ApplyManaged(config Config, statePath, token string, revoke bool) (Permit, 
 				return errors.New("permit application needs a fresh signed sequence")
 			}
 			if revoke {
-				if err := removePermit(config, permit.Address); err != nil {
+				if err := removePermit(config, permit.Address, statePath); err != nil {
 					return err
 				}
 			} else {
@@ -325,14 +405,14 @@ func ApplyManaged(config Config, statePath, token string, revoke bool) (Permit, 
 			// Keep the WireGuard association so a different game can start
 			// immediately with the same handshake. The firewall closes all
 			// forwarding for the peer until a new signed grant.
-			err = removePermit(config, permit.Address)
+			err = removePermit(config, permit.Address, statePath)
 		} else {
 			if config.ManagedPeers {
 				if err := wireGuardPeer(config, permit); err != nil {
 					return err
 				}
 			}
-			err = installPermit(config, permit)
+			err = installPermit(config, permit, statePath)
 		}
 		if err != nil {
 			return err
@@ -346,13 +426,11 @@ func ApplyManaged(config Config, statePath, token string, revoke bool) (Permit, 
 	return applied, err
 }
 
-func removePermit(config Config, address netip.Addr) error {
-	var script strings.Builder
+func removePermit(config Config, address netip.Addr, statePath string) error {
 	if config.ManagedPeers {
-		writeTupleRemoval(&script, config, address)
+		return programManaged(config, statePath, address, nil, 0)
 	}
-	fmt.Fprintf(&script, "destroy element inet %s %s { %s }\n", table, activeSet(config), address)
-	return nft(script.String(), time.Second)
+	return nft(fmt.Sprintf("destroy element inet %s %s { %s }\n", table, activeSet(config), address), time.Second)
 }
 
 func Revoke(config Config, statePath, rawAddress string) error {
@@ -363,7 +441,7 @@ func Revoke(config Config, statePath, rawAddress string) error {
 	for _, peer := range config.Peers {
 		if address == peer.Address {
 			return withLock(statePath, func() error {
-				return removePermit(config, address)
+				return removePermit(config, address, statePath)
 			})
 		}
 	}

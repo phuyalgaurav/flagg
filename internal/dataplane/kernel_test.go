@@ -359,7 +359,7 @@ func TestManagedSessionSwitch(t *testing.T) {
 	}
 	l.relayOK("", "init")
 	l.in(l.relay, "sysctl", "-w", "net.ipv4.ip_forward=1")
-	first, second := gameAddress+":27015", otherAddress+":27016"
+	first, second := gameAddress+":27013", otherAddress+":27016"
 	l.startEcho(l.game, first)
 	l.startEcho(l.game, second)
 	apply := func(action, profile, session string, sequence uint64) {
@@ -368,6 +368,9 @@ func TestManagedSessionSwitch(t *testing.T) {
 		permit := Permit{Version: 1, SessionID: session, Action: action, Node: config.Node, PolicyRevision: config.PolicyRevision,
 			PolicySHA256: config.Digest, PeerKey: peer.PublicKey, Address: peer.Address, Profile: profile, Sequence: sequence,
 			NotBefore: now, Expires: now.Add(20 * time.Second)}
+		if profile == "fixture-game" && action == "grant" {
+			permit.Destinations = []Target{{Address: netip.MustParseAddr(gameAddress), Protocol: "udp", Port: 27013, PortEnd: 27014}}
+		}
 		cmd := l.helper(l.relay, "managed", l.policyFile, l.state, action)
 		cmd.Stdin = strings.NewReader(signedPermit(t, signer, permit))
 		if output, err := cmd.CombinedOutput(); err != nil {

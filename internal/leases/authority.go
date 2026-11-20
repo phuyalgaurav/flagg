@@ -81,17 +81,25 @@ func (r Request) EffectivePaidUntil() *time.Time {
 }
 
 type Binding struct {
-	Node           string         `json:"node"`
-	PolicyRevision string         `json:"policyRevision"`
-	PolicySHA256   string         `json:"policySha256"`
-	PeerKey        string         `json:"peerKey"`
-	Address        netip.Addr     `json:"address"`
-	Profile        string         `json:"profile"`
-	GameID         string         `json:"gameId"`
-	Platform       games.Platform `json:"platform"`
-	GameRegion     string         `json:"gameRegion"`
-	Canary         bool           `json:"canary,omitempty"`
-	Pool           netip.Prefix   `json:"pool,omitempty,omitzero"`
+	Node               string         `json:"node"`
+	PolicyRevision     string         `json:"policyRevision"`
+	PolicySHA256       string         `json:"policySha256"`
+	PeerKey            string         `json:"peerKey"`
+	Address            netip.Addr     `json:"address"`
+	Profile            string         `json:"profile"`
+	GameID             string         `json:"gameId"`
+	Platform           games.Platform `json:"platform"`
+	GameRegion         string         `json:"gameRegion"`
+	Canary             bool           `json:"canary,omitempty"`
+	Pool               netip.Prefix   `json:"pool,omitempty,omitzero"`
+	PinnedDestinations string         `json:"pinnedDestinations,omitempty"`
+	PinnedUntil        time.Time      `json:"pinnedUntil,omitzero"`
+}
+
+func (b Binding) SameRoute(other Binding) bool {
+	b.PinnedDestinations, other.PinnedDestinations = "", ""
+	b.PinnedUntil, other.PinnedUntil = time.Time{}, time.Time{}
+	return b == other
 }
 
 type Result struct {
@@ -177,13 +185,14 @@ func (a *Authority) Destinations(node, profile, digest string) []dataplane.Targe
 }
 
 var (
-	ErrConflict    = errors.New("session, peer, or request conflicts with existing state")
-	ErrExpired     = errors.New("session or permit window expired")
-	ErrExhausted   = errors.New("routing access exhausted")
-	ErrDeviceLimit = errors.New("registered device limit reached")
-	ErrNotDue      = errors.New("nothing to extend in this renewal")
-	ErrProfile     = errors.New("game profile unavailable")
-	ErrRelayFull   = errors.New("relay has no available peer addresses")
+	ErrConflict        = errors.New("session, peer, or request conflicts with existing state")
+	ErrExpired         = errors.New("session or permit window expired")
+	ErrExhausted       = errors.New("routing access exhausted")
+	ErrDeviceLimit     = errors.New("registered device limit reached")
+	ErrNotDue          = errors.New("nothing to extend in this renewal")
+	ErrProfile         = errors.New("game profile unavailable")
+	ErrRelayFull       = errors.New("relay has no available peer addresses")
+	ErrDestinationFeed = errors.New("verified destinations are unavailable")
 )
 
 // Window charges only the extension beyond the interval already reserved.

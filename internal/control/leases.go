@@ -99,7 +99,7 @@ func (a *API) issueLease(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		candidates, reason, ok := a.routes(w, r, game, routeRequest{
-			Platform: request.Platform, GameRegion: request.GameRegion, canary: request.Canary,
+			Platform: request.Platform, GameRegion: request.GameRegion, canary: request.Canary, renewal: request.Action == "renew",
 		})
 		if !ok {
 			return
@@ -139,6 +139,12 @@ func (a *API) issueLease(w http.ResponseWriter, r *http.Request) {
 
 	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 	defer cancel()
+	if request.Action == "start" && binding.Pool.IsValid() {
+		if err := a.feed.pin(ctx, &binding, time.Now().UTC()); err != nil {
+			leaseError(w, err)
+			return
+		}
+	}
 	result, err := a.leases.store.IssueLease(ctx, request, binding, notBefore, profileExpiry)
 	if err != nil {
 		leaseError(w, err)
@@ -160,10 +166,14 @@ func (a *API) issueLease(w http.ResponseWriter, r *http.Request) {
 	if request.Action != "stop" {
 		for _, node := range a.nodes {
 			if node.ID == result.Command.Node && node.TunnelEndpoint != "" {
+				destinations := result.Command.Destinations
+				if len(destinations) == 0 {
+					destinations = a.leases.signer.Destinations(node.ID, result.Command.Profile, result.Command.PolicySHA256)
+				}
 				tunnel := map[string]any{
 					"address":  netip.PrefixFrom(result.Command.Address, 32).String(),
 					"endpoint": node.TunnelEndpoint, "relayPublicKey": node.TunnelPublicKey,
-					"destinations": a.leases.signer.Destinations(node.ID, result.Command.Profile, result.Command.PolicySHA256),
+					"destinations": destinations,
 				}
 				if trafficScope != "" {
 					tunnel["trafficScope"] = trafficScope
@@ -203,6 +213,8 @@ func leaseError(w http.ResponseWriter, err error) {
 		gameError(w, http.StatusConflict, "PROFILE_UNAVAILABLE")
 	case errors.Is(err, leases.ErrRelayFull):
 		gameError(w, http.StatusConflict, "RELAY_FULL")
+	case errors.Is(err, leases.ErrDestinationFeed):
+		gameError(w, http.StatusServiceUnavailable, "DESTINATION_FEED_UNAVAILABLE")
 	case errors.Is(err, leases.ErrDeviceLimit):
 		gameError(w, http.StatusForbidden, "DEVICE_LIMIT")
 	case errors.Is(err, leases.ErrExhausted):

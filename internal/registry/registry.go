@@ -3,6 +3,7 @@ package registry
 import (
 	"context"
 	_ "embed"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -89,6 +90,23 @@ func (r *Registry) PolicyReady(ctx context.Context, id, digest string) (bool, er
 			AND reported_at>=clock_timestamp()-interval '8 seconds')
 	`, id, digest).Scan(&ready)
 	return ready, err
+}
+
+func (r *Registry) PublishDestinations(ctx context.Context, node string, observed time.Time, envelope []byte) error {
+	_, err := r.db.Exec(ctx, `
+		INSERT INTO relay_destination_snapshots (node_id, observed_at, envelope) VALUES ($1, $2, $3)
+		ON CONFLICT (node_id) DO UPDATE SET observed_at=EXCLUDED.observed_at, envelope=EXCLUDED.envelope
+		WHERE EXCLUDED.observed_at > relay_destination_snapshots.observed_at
+	`, node, observed, envelope)
+	return err
+}
+
+func (r *Registry) DestinationSnapshot(ctx context.Context, node string) ([]byte, error) {
+	var envelope []byte
+	err := r.db.QueryRow(ctx, `
+		SELECT (SELECT envelope FROM relay_destination_snapshots WHERE node_id=$1)
+	`, node).Scan(&envelope)
+	return envelope, err
 }
 
 func (r *Registry) recentNodes(ctx context.Context, query string) (map[string]bool, error) {

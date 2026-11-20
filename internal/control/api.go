@@ -37,6 +37,7 @@ type API struct {
 	store   Presence
 	catalog *games.Catalog
 	leases  *leaseEndpoint
+	feed    *destinationEndpoint
 }
 
 func New(nodes []Node, store Presence, catalog *games.Catalog) *API {
@@ -64,6 +65,9 @@ func (a *API) Management() http.Handler {
 		mux.HandleFunc("GET /internal/v1/leases/{session}", a.leaseStatus)
 		mux.HandleFunc("POST /internal/v1/nodes/{id}/lease-receipts", a.leaseReceipt)
 		mux.HandleFunc("GET /internal/v1/nodes/{id}/lease-commands", a.leaseCommands)
+		if a.feed != nil {
+			mux.HandleFunc("POST /internal/v1/nodes/{id}/lease-commands", a.publishDestinations)
+		}
 	}
 	return mux
 }

@@ -9,11 +9,13 @@ import (
 	"os"
 
 	"flagg.app/routing/internal/dataplane"
+	"flagg.app/routing/internal/destinationfeed"
 )
 
 func run() error {
 	configPath := flag.String("policy", "/etc/flagg/relay-policy.json", "local relay policy file")
 	statePath := flag.String("state", "/var/lib/flagg/relay", "private persistent sequence directory")
+	feedPath := flag.String("feed-config", "", "optional permitted boundaries for managed game destinations")
 	flag.Parse()
 	if flag.NArg() == 0 {
 		return errors.New("expected init, pull, grant, revoke-signed (signed commands on stdin), or revoke <peer address>")
@@ -24,7 +26,26 @@ func run() error {
 	}
 	switch {
 	case flag.Arg(0) == "host-egress" && flag.NArg() == 4:
-		return dataplane.HostEgress(config, flag.Arg(1), flag.Arg(2), flag.Arg(3))
+		var scopes []dataplane.EgressScope
+		if *feedPath != "" {
+			feed, err := destinationfeed.Load(*feedPath)
+			if err != nil {
+				return err
+			}
+			if feed.Node != config.Node || !config.ManagedPeers {
+				return errors.New("destination network boundaries require the matching managed relay")
+			}
+			for profile, rule := range feed.Rules {
+				if len(config.Profiles[profile]) == 0 {
+					return errors.New("destination network boundary needs a configured relay profile")
+				}
+				for _, prefix := range rule.Prefixes {
+					scopes = append(scopes, dataplane.EgressScope{Prefix: prefix, Protocol: rule.Protocol,
+						MinPort: rule.MinPort, MaxPort: rule.MaxPort})
+				}
+			}
+		}
+		return dataplane.HostEgress(config, flag.Arg(1), flag.Arg(2), flag.Arg(3), scopes...)
 	case flag.Arg(0) == "pull" && flag.NArg() == 1:
 		return pull(config, *statePath)
 	case flag.Arg(0) == "init" && flag.NArg() == 1:

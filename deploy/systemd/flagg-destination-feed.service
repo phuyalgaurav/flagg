@@ -1,0 +1,27 @@
+[Unit]
+Description=Flagg publisher destination collector
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=flagg-destinations
+StateDirectoryMode=0700
+LoadCredential=publisher-seed:/etc/flagg-destinations/publisher.seed
+EnvironmentFile=/etc/flagg-destinations/collector.env
+ExecStart=/opt/flagg-destinations/current/destination-feed -seed ${CREDENTIALS_DIRECTORY}/publisher-seed -controller ${FLAGG_DESTINATION_CONTROLLER}
+Restart=on-failure
+RestartSec=15
+MemoryMax=64M
+TasksMax=24
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

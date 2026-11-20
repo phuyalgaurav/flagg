@@ -3,6 +3,7 @@ package registry
 import (
 	"context"
 	"crypto/rand"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/netip"
@@ -63,7 +64,7 @@ func (r *Registry) IssueLease(ctx context.Context, request leases.Request, bindi
 		if err != nil {
 			return leases.Result{}, err
 		}
-		if request.Action == "renew" && binding != current.binding {
+		if request.Action == "renew" && !binding.SameRoute(current.binding) {
 			return leases.Result{}, leases.ErrConflict
 		}
 	}
@@ -100,6 +101,14 @@ func (r *Registry) IssueLease(ctx context.Context, request leases.Request, bindi
 			return leases.Result{}, err
 		}
 	} else {
+		if current.binding.PinnedDestinations != "" {
+			if err := json.Unmarshal([]byte(current.binding.PinnedDestinations), &result.Command.Destinations); err != nil {
+				return leases.Result{}, err
+			}
+			if current.binding.PinnedUntil.Before(profileExpiry) {
+				profileExpiry = current.binding.PinnedUntil
+			}
+		}
 		if now.Before(notBefore) || !now.Before(profileExpiry) {
 			return leases.Result{}, leases.ErrProfile
 		}

@@ -83,6 +83,24 @@ func contains(address netip.Addr, ranges []netip.Prefix) bool {
 	return false
 }
 
+func ValidPublicIPv4(address netip.Addr) bool {
+	return address.Is4() && address.IsGlobalUnicast() &&
+		!contains(address, privatePrefixes) && !contains(address, deniedTargets)
+}
+
+func ValidateTargets(targets []Target) error {
+	seen := make(map[Target]bool, len(targets))
+	for _, target := range targets {
+		if !ValidPublicIPv4(target.Address) || (target.Protocol != "udp" && target.Protocol != "tcp") ||
+			target.Port == 0 || (target.PortEnd != 0 && (target.PortEnd <= target.Port || target.PortEnd-target.Port > 255)) ||
+			(target.Port <= 53 && target.lastPort() >= 53) || (target.Port <= 853 && target.lastPort() >= 853) || seen[target] {
+			return errors.New("invalid or duplicate destination")
+		}
+		seen[target] = true
+	}
+	return nil
+}
+
 func decodeKey(value string) ([]byte, error) {
 	key, err := base64.StdEncoding.Strict().DecodeString(value)
 	if err != nil || len(key) != 32 || base64.StdEncoding.EncodeToString(key) != value ||
@@ -149,16 +167,10 @@ func (c Config) validate() error {
 		if !policyName.MatchString(id) || len(targets) == 0 || len(targets) > 64 {
 			return fmt.Errorf("invalid profile %q or target count", id)
 		}
-		seen := make(map[Target]bool, len(targets))
+		if err := ValidateTargets(targets); err != nil {
+			return fmt.Errorf("invalid targets in profile %q: %w", id, err)
+		}
 		for _, target := range targets {
-			if !target.Address.Is4() || !target.Address.IsGlobalUnicast() ||
-				contains(target.Address, privatePrefixes) || contains(target.Address, deniedTargets) ||
-				(target.Protocol != "udp" && target.Protocol != "tcp") ||
-				target.Port == 0 || (target.PortEnd != 0 && (target.PortEnd <= target.Port || target.PortEnd-target.Port > 255)) ||
-				(target.Port <= 53 && target.lastPort() >= 53) || (target.Port <= 853 && target.lastPort() >= 853) || seen[target] {
-				return fmt.Errorf("invalid or duplicate target in profile %q", id)
-			}
-			seen[target] = true
 			unique[target] = true
 		}
 	}

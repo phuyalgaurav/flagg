@@ -3,6 +3,7 @@ package control
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"slices"
@@ -11,6 +12,7 @@ import (
 
 	"flagg.app/routing/internal/games"
 	"flagg.app/routing/internal/httpserver"
+	"flagg.app/routing/internal/leases"
 )
 
 type gameEntry struct {
@@ -69,6 +71,7 @@ type routeRequest struct {
 	GameRegion      string         `json:"gameRegion"`
 	RelayPreference string         `json:"relayPreference"`
 	canary          bool
+	renewal         bool
 }
 
 func (a *API) gameRoutes(w http.ResponseWriter, r *http.Request) {
@@ -166,6 +169,7 @@ func (a *API) routes(w http.ResponseWriter, r *http.Request, game games.Game, re
 		gameError(w, http.StatusServiceUnavailable, "REGISTRY_UNAVAILABLE")
 		return nil, "", false
 	}
+	feedUnavailable := false
 	for _, approval := range approvals {
 		for _, node := range a.nodes {
 			if node.ID == approval.RelayID && node.GamePolicySHA256 == approval.PolicySHA256 &&
@@ -184,6 +188,17 @@ func (a *API) routes(w http.ResponseWriter, r *http.Request, game games.Game, re
 						continue
 					}
 				}
+				if !request.canary && !request.renewal && a.feed.manages(node.ID, approval.ProfileID) {
+					_, err := a.feed.available(ctx, approval.ProfileID, time.Now().UTC())
+					if errors.Is(err, leases.ErrDestinationFeed) {
+						feedUnavailable = true
+						continue
+					}
+					if err != nil {
+						gameError(w, http.StatusServiceUnavailable, "REGISTRY_UNAVAILABLE")
+						return nil, "", false
+					}
+				}
 				candidates = append(candidates, games.Candidate{
 					RelayID: node.ID, RelayRegion: node.Region, ProfileID: approval.ProfileID,
 					PolicySHA256: approval.PolicySHA256, ComparableTarget: approval.ComparableTarget,
@@ -197,6 +212,9 @@ func (a *API) routes(w http.ResponseWriter, r *http.Request, game games.Game, re
 	reason := "READY_FOR_MEASUREMENT"
 	if len(candidates) == 0 {
 		reason = "RELAY_UNAVAILABLE"
+		if feedUnavailable {
+			reason = "DESTINATION_FEED_UNAVAILABLE"
+		}
 	}
 	return candidates, reason, true
 }

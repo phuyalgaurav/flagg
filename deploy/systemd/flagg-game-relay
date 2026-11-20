@@ -36,7 +36,8 @@ ip -n "$namespace" link set "$tunnel" mtu 1420 up
 ip link add "$uplink" type veth peer name egress0 netns "$namespace"
 ip addr add 10.164.78.1/30 dev "$uplink"
 ip -n "$namespace" addr add 10.164.78.2/30 dev egress0
-"$dataplane" -policy "$policy" host-egress "$uplink" "$FLAGG_EGRESS_INTERFACE" 10.164.78.2
+"$dataplane" -policy "$policy" -feed-config "${FLAGG_DESTINATION_FEED_CONFIG:-}" \
+    host-egress "$uplink" "$FLAGG_EGRESS_INTERFACE" 10.164.78.2
 touch "$runtime/firewall"
 ip link set "$uplink" up
 ip -n "$namespace" link set egress0 up

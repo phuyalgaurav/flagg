@@ -54,7 +54,7 @@ func (c controller) fetch(ctx context.Context, node string) ([]leases.Delivery, 
 	if res.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("lease queue returned %d", res.StatusCode)
 	}
-	const maxQueue = 96 * 1024
+	const maxQueue = 216 * 1024
 	raw, err := io.ReadAll(io.LimitReader(res.Body, maxQueue+1))
 	if err != nil || len(raw) > maxQueue {
 		return nil, errors.New("invalid size for relay lease queue")

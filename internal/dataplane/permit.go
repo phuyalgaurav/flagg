@@ -13,6 +13,7 @@ import (
 
 const maxLease = 60 * time.Second
 const DeadlineGuard = 3 * time.Second
+const MaxPermitSize = 12 * 1024
 
 type Permit struct {
 	Action         string     `json:"action,omitempty"`
@@ -27,6 +28,7 @@ type Permit struct {
 	Sequence       uint64     `json:"sequence"`
 	NotBefore      time.Time  `json:"notBefore"`
 	Expires        time.Time  `json:"expires"`
+	Destinations   []Target   `json:"destinations,omitempty"`
 }
 
 // VerifyPermit authenticates the serialized payload before parsing it. The
@@ -37,7 +39,7 @@ func VerifyPermit(config Config, token string, now time.Time) (Permit, error) {
 
 func verifyCommand(config Config, token string, now time.Time, revoke bool) (Permit, error) {
 	raw, signature, ok := strings.Cut(strings.TrimSpace(token), ".")
-	if !ok || len(token) > 4096 {
+	if !ok || len(token) > MaxPermitSize {
 		return Permit{}, errors.New("invalid permit envelope")
 	}
 	payload, err := base64.RawURLEncoding.Strict().DecodeString(raw)
@@ -67,6 +69,10 @@ func verifyCommand(config Config, token string, now time.Time, revoke bool) (Per
 	if permit.NotBefore.IsZero() || now.Before(permit.NotBefore) ||
 		permit.Expires.Sub(permit.NotBefore) > maxLease || permit.Expires.Sub(now) <= guard {
 		return Permit{}, errors.New("permit is outside its allowable forwarding window")
+	}
+	if permit.Destinations != nil && (!config.ManagedPeers || revoke || len(permit.Destinations) == 0 ||
+		len(permit.Destinations) > 32 || ValidateTargets(permit.Destinations) != nil) {
+		return Permit{}, errors.New("invalid signed session destinations")
 	}
 	if config.ManagedPeers && permit.SessionID != "" && config.ManagedAddress(permit.Address) &&
 		ValidPeerKey(permit.PeerKey) && len(config.Profiles[permit.Profile]) != 0 {

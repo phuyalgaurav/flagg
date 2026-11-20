@@ -67,6 +67,13 @@ func run() error {
 			return err
 		}
 	}
+	feedConfig := os.Getenv("FLAGG_DESTINATION_FEED_CONFIG")
+	feedKey := os.Getenv("FLAGG_DESTINATION_FEED_KEY")
+	if feedConfig != "" || feedKey != "" {
+		if err := api.ConfigureDestinationFeed(feedConfig, feedKey, store); err != nil {
+			return err
+		}
+	}
 	publicListener, err := httpserver.Bind(*public, api.Public())
 	if err != nil {
 		return err

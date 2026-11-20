@@ -68,6 +68,8 @@ func TestLeaseAuthorityPostgres(t *testing.T) {
 		Node: "in-fixture-01", PolicyRevision: "fixture", PolicySHA256: strings.Repeat("9", 64),
 		PeerKey: newSessionID(), Address: netip.MustParseAddr("10.231.77.2"), Profile: "minecraft-java-test",
 		GameID: "minecraft-java", Platform: games.Windows, GameRegion: "in",
+		PinnedDestinations: `[{"address":"11.28.0.10","protocol":"udp","port":27015}]`,
+		PinnedUntil:        time.Now().Add(time.Hour).UTC(),
 	}
 	request := leases.Request{Action: "start", AccountID: account, DeviceID: device, GameID: scope.GameID,
 		PeerKey: scope.PeerKey, Platform: scope.Platform, GameRegion: scope.GameRegion, RelayID: scope.Node,
@@ -156,12 +158,16 @@ func TestLeaseAuthorityPostgres(t *testing.T) {
 	queue(0, "")
 
 	renew := first.req
+	scope.PinnedDestinations = `[{"address":"11.28.0.11","protocol":"udp","port":27015}]`
 	renew.Action, renew.SessionID, renew.RequestID = "renew", id.SessionID, newSessionID()
 	renew.PaidUntil = &profileEnd
 	renewed, err := call(renew)
 	if err != nil || renewed.FreeRemaining != 3585 || renewed.BillingBasis != "paid" ||
 		renewed.Command.Sequence <= permit.Sequence {
 		t.Fatalf("paid renewal: %+v %v", renewed, err)
+	}
+	if len(renewed.Command.Destinations) != 1 || renewed.Command.Destinations[0].Address.String() != "11.28.0.10" {
+		t.Fatal("renewal switched an active session to the new feed version")
 	}
 
 	stop := leases.Request{Action: "stop", AccountID: account, DeviceID: device,
@@ -196,5 +202,8 @@ func TestLeaseAuthorityPostgres(t *testing.T) {
 	second, err := call(next)
 	if err != nil || second.FreeRemaining != 3570 || second.Command.Sequence <= closed.Command.Sequence {
 		t.Fatalf("new session after fencing: %+v %v", second, err)
+	}
+	if len(second.Command.Destinations) != 1 || second.Command.Destinations[0].Address.String() != "11.28.0.11" {
+		t.Fatal("new session did not pick up the latest destination snapshot")
 	}
 }

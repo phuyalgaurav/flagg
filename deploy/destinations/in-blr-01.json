@@ -1,0 +1,109 @@
+{
+  "node": "in-blr-01",
+  "profiles": {
+    "counter-strike-2-in": {
+      "steamAppId": 730,
+      "pops": [
+        "bom2",
+        "maa2"
+      ],
+      "prefixes": [
+        "155.133.224.0/24",
+        "155.133.225.0/24"
+      ],
+      "protocol": "udp",
+      "minPort": 27015,
+      "maxPort": 27078
+    },
+    "counter-strike-2-sg": {
+      "steamAppId": 730,
+      "pops": [
+        "sgp"
+      ],
+      "prefixes": [
+        "103.10.124.0/24"
+      ],
+      "protocol": "udp",
+      "minPort": 27015,
+      "maxPort": 27060
+    },
+    "dota-2-in": {
+      "steamAppId": 570,
+      "pops": [
+        "bom2",
+        "maa2"
+      ],
+      "prefixes": [
+        "155.133.224.0/24",
+        "155.133.225.0/24"
+      ],
+      "protocol": "udp",
+      "minPort": 27015,
+      "maxPort": 27078
+    },
+    "dota-2-sg": {
+      "steamAppId": 570,
+      "pops": [
+        "sgp"
+      ],
+      "prefixes": [
+        "103.10.124.0/24"
+      ],
+      "protocol": "udp",
+      "minPort": 27015,
+      "maxPort": 27060
+    },
+    "destiny-2-in": {
+      "steamAppId": 1085660,
+      "pops": [
+        "bom2",
+        "maa2"
+      ],
+      "prefixes": [
+        "155.133.224.0/24",
+        "155.133.225.0/24"
+      ],
+      "protocol": "udp",
+      "minPort": 27015,
+      "maxPort": 27078
+    },
+    "destiny-2-sg": {
+      "steamAppId": 1085660,
+      "pops": [
+        "sgp"
+      ],
+      "prefixes": [
+        "103.10.124.0/24"
+      ],
+      "protocol": "udp",
+      "minPort": 27015,
+      "maxPort": 27060
+    },
+    "apex-legends-in": {
+      "steamAppId": 1172470,
+      "pops": [
+        "bom2",
+        "maa2"
+      ],
+      "prefixes": [
+        "155.133.224.0/24",
+        "155.133.225.0/24"
+      ],
+      "protocol": "udp",
+      "minPort": 27015,
+      "maxPort": 27078
+    },
+    "apex-legends-sg": {
+      "steamAppId": 1172470,
+      "pops": [
+        "sgp"
+      ],
+      "prefixes": [
+        "103.10.124.0/24"
+      ],
+      "protocol": "udp",
+      "minPort": 27015,
+      "maxPort": 27060
+    }
+  }
+}
