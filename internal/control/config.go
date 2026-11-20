@@ -16,12 +16,14 @@ var envKey = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
 var tokenFormat = regexp.MustCompile(`^[A-Za-z0-9_-]{32,128}$`)
 
 type Node struct {
-	ID       string `json:"id"`
-	Region   string `json:"region"`
-	Label    string `json:"label"`
-	ProbeURL string `json:"probeUrl"`
-	TokenEnv string `json:"tokenEnv"`
-	token    string
+	ID            string `json:"id"`
+	Region        string `json:"region"`
+	Label         string `json:"label"`
+	ProbeURL      string `json:"probeUrl"`
+	TokenEnv      string `json:"tokenEnv"`
+	ProbeTokenEnv string `json:"probeTokenEnv,omitempty"`
+	token         string
+	probeToken    string
 }
 
 func ApprovedID(id string) bool    { return slug.MatchString(id) }
@@ -64,6 +66,13 @@ func LoadInventory(path string, dev bool) ([]Node, error) {
 			return nil, fmt.Errorf("set a distinct 32–128 character URL-safe token in %s", node.TokenEnv)
 		}
 		seenIDs[node.ID], seenTokens[node.token] = true, true
+		if node.ProbeTokenEnv != "" {
+			node.probeToken = os.Getenv(node.ProbeTokenEnv)
+			if !envKey.MatchString(node.ProbeTokenEnv) || !ValidToken(node.probeToken) || seenTokens[node.probeToken] {
+				return nil, fmt.Errorf("set a distinct 32–128 character URL-safe probe token in %s", node.ProbeTokenEnv)
+			}
+			seenTokens[node.probeToken] = true
+		}
 	}
 	slices.SortFunc(nodes, func(a, b Node) int { return strings.Compare(a.ID, b.ID) })
 	return nodes, nil

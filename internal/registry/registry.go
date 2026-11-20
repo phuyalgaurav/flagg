@@ -50,9 +50,30 @@ func (r *Registry) Record(ctx context.Context, nodeID string) error {
 }
 
 func (r *Registry) Fresh(ctx context.Context) (map[string]bool, error) {
-	rows, err := r.db.Query(ctx, `
+	return r.recentNodes(ctx, `
 		SELECT node_id FROM relay_presence WHERE last_seen >= clock_timestamp() - interval '15 seconds'
 	`)
+}
+
+func (r *Registry) RecordForwarding(ctx context.Context, nodeID string, ready bool) error {
+	_, err := r.db.Exec(ctx, `
+		INSERT INTO relay_forwarding (node_id, is_ready, reported_at)
+		VALUES ($1, $2, clock_timestamp())
+		ON CONFLICT (node_id) DO UPDATE SET is_ready = EXCLUDED.is_ready, reported_at = EXCLUDED.reported_at
+		WHERE relay_forwarding.reported_at <= EXCLUDED.reported_at
+	`, nodeID, ready)
+	return err
+}
+
+func (r *Registry) FreshForwarding(ctx context.Context) (map[string]bool, error) {
+	return r.recentNodes(ctx, `
+		SELECT node_id FROM relay_forwarding
+		WHERE is_ready AND reported_at >= clock_timestamp() - interval '10 seconds'
+	`)
+}
+
+func (r *Registry) recentNodes(ctx context.Context, query string) (map[string]bool, error) {
+	rows, err := r.db.Query(ctx, query)
 	if err != nil {
 		return nil, err
 	}
