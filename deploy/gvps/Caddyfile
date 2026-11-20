@@ -31,6 +31,12 @@ backend.flagg.dankey.tech {
         file_server
     }
 
+    @routingPublic path /routing/healthz /routing/readyz /routing/v1/regions /routing/v1/games /routing/v1/games/*
+    handle @routingPublic {
+        uri strip_prefix /routing
+        reverse_proxy 127.0.0.1:8081
+    }
+
     handle /quadmin/* {
         reverse_proxy 127.0.0.1:8000 {
             header_up X-Forwarded-Host backend.flagg.dankey.tech
