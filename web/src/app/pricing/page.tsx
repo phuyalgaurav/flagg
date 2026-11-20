@@ -5,8 +5,8 @@ import { checkoutCatalog } from "@/lib/server/catalog";
 import contract from "@/lib/product-contract.json";
 
 export const metadata: Metadata = {
-  title: "Plans & downloads",
-  description: "Compare prepaid Flagg passes and check release availability for Windows, Android, and iOS.",
+  title: "Plans",
+  description: "Compare Flagg’s free allowance and prepaid passes. Check release availability for Windows, Android, and iOS.",
   alternates: { canonical: "/pricing" },
 };
 
@@ -25,43 +25,48 @@ export default async function PricingPage() {
     : promoAvailable ? "Choose a pass to apply your code." : "Existing orders and receipts are in your account.";
 
   return (
-    <div className="container interior-page">
+    <div className="container interior-page pricing-page">
       <header className="page-heading">
-        <h1>A pass for every kind of player.</h1>
-        <p>Start with {freeHours === 1 ? "one free hour" : freeHours + " free hours"} at launch. Use the same account across Windows, Android and iOS. Renew when you need more time.</p>
+        <h1>Flagg plans</h1>
+        <p>Start with {freeHours === 1 ? "one lifetime hour" : freeHours + " lifetime hours"} of optimized play. Prepaid passes renew when you choose.</p>
       </header>
 
-      <section className="checkout-note" aria-labelledby="wallet-heading">
-        <div>
-          <h2 id="wallet-heading">{paymentHeading}</h2>
-          <p>{paymentDetails}</p>
+      <section aria-label="Free tier and prepaid passes" className="plan-list">
+        <div className="plan-row">
+          <div><h2>Free tier</h2><p>Lifetime optimized play allowance</p></div>
+          <div className="plan-cost"><span>NPR</span><strong>0</strong></div>
+          <a className="button button-secondary" href="/platform/account/">My account</a>
         </div>
-        <a href="/platform/account/" className="button button-secondary">My account</a>
+        {plans.map((plan) => (
+          <section className="plan-row" key={plan.id} aria-labelledby={"pass-" + plan.id}>
+            <div><h2 id={"pass-" + plan.id}>{plan.name}</h2><p>{plan.days} days · One-time payment</p></div>
+            <div className="plan-cost"><span>{plan.currency}</span><strong>{amountFormat.format(plan.amountMinor / 100)}</strong></div>
+            {canCheckout && (
+              <a className="button button-primary" href={"/platform/checkout/?plan=" + plan.id} aria-label={checkoutEnabled ? "Choose " + plan.name : "Apply promo code for " + plan.name}>
+                {checkoutEnabled ? "Choose pass" : "Apply promo code"}
+              </a>
+            )}
+          </section>
+        ))}
       </section>
 
-      <div className="pricing-grid">
-        {plans.map((plan) => {
-          const featured = plan.id === "monthly";
-          const buttonStyle = "button " + (featured ? "button-primary" : "button-secondary");
-          return (
-            <section className={featured ? "panel price-card price-featured" : "panel price-card"} key={plan.id} aria-labelledby={"pass-" + plan.id}>
-              <h2 id={"pass-" + plan.id}>{plan.name}</h2>
-              <p className="price-amount"><span>{plan.currency}</span><strong>{amountFormat.format(plan.amountMinor / 100)}</strong></p>
-              <p>{plan.days} days · One-time payment</p>
-              {canCheckout ? (
-                <a className={buttonStyle} href={"/platform/checkout/?plan=" + plan.id}>{checkoutEnabled ? "Choose " + plan.days + " days" : "Apply promo code"}</a>
-              ) : null}
-            </section>
-          );
-        })}
+      <div className="pricing-information">
+        <section aria-labelledby="limits-heading">
+          <h2 id="limits-heading">Account limits</h2>
+          <p>{contract.maxDevices} registered devices · {contract.maxOptimizedSessions} optimized session at a time</p>
+        </section>
+        <section aria-labelledby="wallet-heading">
+          <h2 id="wallet-heading">{paymentHeading}</h2>
+          <p>{paymentDetails}</p>
+        </section>
       </div>
 
       <section className="release-section" id="downloads" aria-labelledby="downloads-heading">
-        <h2 id="downloads-heading">Get your setup ready.</h2>
+        <h2 id="downloads-heading">App availability</h2>
         <ReleaseList />
       </section>
 
-      <p className="pricing-help"><Link href="/support#billing">Pass and payment questions</Link></p>
+      <Link className="pricing-help text-link" href="/support#billing">Pass and payment questions</Link>
     </div>
   );
 }

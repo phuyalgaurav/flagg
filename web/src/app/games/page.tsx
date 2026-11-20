@@ -14,8 +14,8 @@ export default async function GamesPage() {
   return (
     <div className="container interior-page">
       <header className="page-heading library-heading">
-        <h1>Find your game.</h1>
-        <p>Find your title by platform or check which relay profiles are approved. For installers, see <Link href="/downloads">app availability</Link>.</p>
+        <h1>Game library</h1>
+        <p>Search by title or filter by platform and relay profile status. For installers, see <Link href="/downloads">app availability</Link>.</p>
       </header>
       <GameLibrary games={games} />
       <Link href="/pricing" className="button button-primary library-plans">Compare prepaid passes</Link>

@@ -17,8 +17,7 @@ export function SiteNavigation() {
   }
 
   function isCurrent(href: string) {
-    return pathname === href || (href !== "/" && pathname.startsWith(href + "/")) ||
-      (href === "/pricing" && pathname === "/downloads");
+    return pathname === href || (href !== "/" && pathname.startsWith(href + "/"));
   }
 
   return (

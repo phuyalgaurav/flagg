@@ -39,43 +39,41 @@ main.portal {
 .portal-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
-  gap: 1rem;
+  gap: clamp(1.25rem, 4vw, 3rem);
+  border-block: 1px solid var(--border);
 }
 
 .portal .portal-access {
   margin: 0;
   position: relative;
-  background: var(--surface);
-  border-radius: .55rem;
-  padding: clamp(1rem, 3vw, 1.75rem);
-  border-top: 3px solid var(--accent);
+  background: transparent;
+  border: 0;
+  padding: 1.4rem 0;
 }
 
-.portal .portal-access-active { background: #20251a; border-color: #56663b; border-top-color: var(--accent); }
 .portal-label { font: 600 .75rem/1.2 var(--font-mono, monospace); color: var(--accent); letter-spacing: .05em; text-transform: uppercase; }
 .portal-access-title { display: block; margin-top: .65rem; font: 800 clamp(2.35rem, 4.5vw, 3.65rem)/1 var(--font-display); }
 .portal-access p { margin: .45rem 0; }
 .portal-access p.access-time { color: var(--text); font-weight: 650; }
 .portal-access p.portal-note { margin-top: .8rem; font-size: .81rem; }
 
-.portal-links { display: grid; gap: .65rem; align-content: start; }
+.portal-links { display: grid; align-content: start; padding-block: .45rem; }
 
 .portal-links a {
   position: relative;
   display: grid;
   gap: .25rem;
   min-height: 75px;
-  padding: .65rem 2.6rem .65rem .9rem;
-  border: 1px solid var(--border);
-  border-radius: .45rem;
-  background: var(--surface);
+  padding: .65rem 1.6rem .65rem 0;
+  border-bottom: 1px solid var(--border);
   color: var(--text);
 }
 
-.portal-links a:hover { text-decoration: none; border-color: var(--accent); background: var(--surface-raised); }
+.portal-links a:last-child { border-bottom: 0; }
+.portal-links a:hover { text-decoration: none; color: var(--accent); }
 .portal-links span { color: var(--muted); font-size: .84rem; }
-.portal-links .portal-arrow { position: absolute; inset: .75rem .9rem auto auto; color: var(--accent); font-size: 1rem; }
-.portal .portal-ledger { padding: 0; margin-top: 1.25rem; }
+.portal-links .portal-arrow { position: absolute; inset: .75rem .1rem auto auto; color: var(--accent); font-size: 1rem; }
+.portal .portal-ledger { padding: 0; margin-top: 1.65rem; background: transparent; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; }
 
 .ledger-header {
   display: flex;
@@ -129,7 +127,8 @@ main.portal {
 @media (max-width: 740px) {
   main.portal { width: calc(100% - 2rem); }
   .portal-grid { grid-template-columns: 1fr; }
-  .portal-links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .portal-grid { gap: 0; }
+  .portal-links { border-top: 1px solid var(--border); }
   .order-rows li { grid-template-columns: minmax(0, 1fr) auto; }
   .order-total { text-align: right; }
 }
