@@ -80,6 +80,9 @@ func TestPublisherRotationAndDNSFreshness(t *testing.T) {
 
 func TestReadSignerWithProtectedSystemdCredential(t *testing.T) {
 	directory := t.TempDir()
+	if err := os.Chmod(directory, 0750); err != nil {
+		t.Fatal(err)
+	}
 	keyPath := filepath.Join(directory, "publisher-seed")
 	key := base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{1}, ed25519.SeedSize))
 	if err := os.WriteFile(keyPath, []byte(key), 0440); err != nil {
