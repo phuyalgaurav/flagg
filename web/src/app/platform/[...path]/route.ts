@@ -1,6 +1,6 @@
 import { backend, platformHeaders } from "@/lib/server/platform";
 
-const requestHeaders = ["cookie", "content-type", "origin", "referer", "accept", "accept-language"];
+const requestHeaders = ["cookie", "content-type", "origin", "referer", "accept", "accept-language", "x-csrftoken"];
 const responseHeaders = [
   "allow", "cache-control", "content-type", "cross-origin-opener-policy", "location",
   "referrer-policy", "strict-transport-security", "vary", "x-content-type-options", "x-frame-options",
