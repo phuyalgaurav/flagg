@@ -1,6 +1,6 @@
 [Unit]
 Description=Recheck Flagg wallet orders
-ConditionPathIsExecutable=/opt/flagg/current/venv/bin/python
+ConditionFileIsExecutable=/opt/flagg/current/venv/bin/python
 Requires=postgresql@16-main.service
 After=postgresql@16-main.service
 
