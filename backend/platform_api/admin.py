@@ -1,7 +1,9 @@
+from ipaddress import AddressValueError, IPv4Address
+
 from django.contrib import admin
 from django.db.models import Count, Q
 
-from .models import Order, PromoCode
+from .models import MatchDestination, MatchDestinationCapture, MatchDestinationReview, Order, PromoCode
 
 admin.site.site_header = "Flagg administration"
 admin.site.site_title = "Flagg Admin"
@@ -45,3 +47,51 @@ class OrderAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+class MatchDestinationLogAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(MatchDestination)
+class MatchDestinationAdmin(MatchDestinationLogAdmin):
+    list_display = ("id", "address", "protocol", "port", "capture", "match_count", "shared_service_port")
+    list_filter = ("capture__platform", "capture__game_region", "protocol", "shared_service_port")
+    list_select_related = ("capture",)
+    search_fields = ("capture__game_id",)
+    search_help_text = "Search by game ID or exact IPv4 address."
+    ordering = ("-id",)
+
+    def get_search_results(self, request, queryset, search_term):
+        try:
+            address = IPv4Address(search_term.strip())
+        except AddressValueError:
+            return super().get_search_results(request, queryset, search_term)
+        return queryset.filter(address=str(address)), False
+
+    @admin.display(description="Matches")
+    def match_count(self, destination):
+        return len(destination.matches)
+
+
+@admin.register(MatchDestinationCapture)
+class MatchDestinationCaptureAdmin(MatchDestinationLogAdmin):
+    list_display = ("id", "game_id", "platform", "game_region", "captured_at", "imported_at")
+    list_filter = ("platform", "game_region")
+    search_fields = ("game_id",)
+    ordering = ("-captured_at",)
+
+
+@admin.register(MatchDestinationReview)
+class MatchDestinationReviewAdmin(MatchDestinationLogAdmin):
+    list_display = ("profile", "revision", "capture", "verified_at", "valid_until")
+    list_select_related = ("capture",)
+    search_fields = ("profile", "capture__game_id")
+    ordering = ("-verified_at",)

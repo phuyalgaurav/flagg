@@ -81,3 +81,23 @@ On the backend API host, the device sends its credential as `Authorization: Bear
 Retry a mutation with the same request UUID and payload. A prepared result means the controller queued the action. The status endpoint returns the relay-acknowledged forwarding deadline when the permit reaches the kernel. Device credentials can use approved public profiles. Private canary operations use the separate internal operator credential.
 
 When the selected relay publishes WireGuard connection details, a successful start or renewal returns `tunnel.address`, `tunnel.endpoint`, `tunnel.relayPublicKey`, and `tunnel.destinations`. Route only the returned destinations through that interface. The relay also enforces the protocol and port of each destination.
+
+## Match destination logs
+
+The [Relay match analyzer](https://github.com/phuyalgaurav/flagg-routing/blob/main/tools/match-destinations.py) extracts remote IPv4 addresses, exact ports, and TCP or UDP from opt-in QA matches. Compare lobby and active match traffic and keep the raw traces on the QA device. Import the analyzer's JSON into Django under the backend service environment.
+
+```sh
+python manage.py match_destinations import report.json
+```
+
+Use `import -` to read the report from stdin. Importing an equivalent report twice returns the original capture and destination IDs. Match destinations can be searched by IP or game ID in Django admin. The log also has the game-server region, platform, capture time, observed match IDs, and packet counts by direction.
+
+Confirm the exact destination carried gameplay and that the profile's publisher network, protocol, and port bounds cover it. Use the destination IDs from the import output. Add one `--endpoint` per verified destination.
+
+```sh
+python manage.py match_destinations approve "$CAPTURE_ID" --profile "$PROFILE" \
+  --endpoint "$ENDPOINT_ID" --evidence "$MATCH_VERIFICATION_REF"
+python manage.py match_destinations export "$PROFILE" > reviewed.json
+```
+
+The default review lasts 24 hours. The export expires no later than seven days after the capture. On the relay hosting the profile, install the exported JSON as a root-owned, mode-0644 file in the protected collector directory `/etc/flagg-destinations/observations/`. Stage it under a temporary filename in that directory, then rename it to `<profile>.json` atomically. The existing collector validates the exact endpoints, handles publication, and leaves established sessions on their pinned destinations. This handoff uses the profile's existing signed approval and publisher scope.
