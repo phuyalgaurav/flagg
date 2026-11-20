@@ -5,6 +5,8 @@ import { Brand } from "@/components/brand";
 import { navigation, publicOrigin } from "@/lib/site";
 import "./globals.css";
 
+const socialImage = { url: "/brand/flagg-social.png", width: 1200, height: 630, alt: "Flagg" };
+
 export const metadata: Metadata = {
   metadataBase: new URL(publicOrigin),
   title: { default: "Flagg · Game Routing for Nepal", template: "%s · Flagg" },
@@ -12,7 +14,9 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Flagg",
+    images: [socialImage],
   },
+  twitter: { card: "summary_large_image", images: [socialImage] },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -119,17 +119,9 @@ p { color: var(--muted); }
   min-height: 72px;
 }
 
-.wordmark {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: .6rem;
-  color: var(--text);
-  font: 800 1.08rem/1 var(--font-text);
-  text-transform: uppercase;
-}
+.wordmark { display: inline-flex; flex: 0 0 auto; align-items: center; }
+.wordmark img { display: block; }
 
-.wordmark:hover { text-decoration: none; }
 .site-nav { display: flex; gap: .55rem; margin-left: auto; }
 .header-actions { display: flex; align-items: center; gap: .5rem; }
 .header-signin { white-space: nowrap; }

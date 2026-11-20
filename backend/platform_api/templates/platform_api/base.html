@@ -7,12 +7,14 @@
 <title>{% block title %}Account{% endblock %} · Flagg</title>
 <link rel="stylesheet" href="/flagg-tokens.css">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-icon.png">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; color-scheme: dark; background: var(--canvas, #101113); color: var(--text, #eef0f3); font: 400 1rem/1.6 var(--font-text, system-ui); }
   .site-head { background: #101113; border-bottom: 1px solid var(--border, #343539); }
   .site-head nav { width: min(74rem, calc(100% - 2rem)); min-height: 75px; margin: auto; display: flex; gap: clamp(.75rem, 3vw, 1.5rem); align-items: center; }
-  .brand { display: inline-flex; gap: .6rem; align-items: center; margin-right: auto; color: var(--text, #eef0f3); font: 800 1.08rem/1 var(--font-text, system-ui); text-transform: uppercase; }
+  .print-brand { display: none; }
+  .brand { display: inline-flex; flex: 0 0 auto; align-items: center; margin-right: auto; }
   .site-head a:not(.brand) { color: var(--muted, #adb0b5); font-size: .94rem; font-weight: 550; }
   main { width: min(46rem, calc(100% - 2rem)); margin: auto; min-height: 65vh; padding-block: clamp(2.4rem, 6vw, 5rem); }
   main.panel-wide { width: min(74rem, calc(100% - 2rem)); }
@@ -68,6 +70,7 @@
     body { background: #fff; color: #000; }
     .site-head, .page-foot, .screen-only { display: none; }
     main { padding-block: 0; }
+    .print-brand { display: block; margin-bottom: 1rem; }
     section { background: #fff; border-color: #bbb; }
     dt, p, p.muted { color: #444; }
   }
@@ -76,7 +79,7 @@
 <body>
 <header class="site-head">
   <nav aria-label="Main navigation">
-    <a href="/" class="brand" aria-label="Flagg home"><img src="/icon.svg" alt="" width="30" height="30"> Flagg</a>
+    <a href="/" class="brand" aria-label="Flagg home"><img src="/brand/flagg-logo.svg" alt="" width="108" height="30"></a>
     <a href="/pricing">Plans &amp; downloads</a><a href="{% url 'account' %}">Account</a>
   </nav>
 </header>

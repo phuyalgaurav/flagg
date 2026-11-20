@@ -2,6 +2,7 @@
 {% load tz %}
 {% block title %}Wallet receipt{% endblock %}
 {% block content %}
+<img class="print-brand" src="/brand/flagg-logo-black.svg" alt="Flagg" width="108" height="30">
 <a class="screen-only back-link" href="{% url 'receipts' %}">All receipts</a>
 <h1>Wallet receipt</h1>
 <p class="muted">Flagg sandbox · {{ order.get_status_display }}</p>
