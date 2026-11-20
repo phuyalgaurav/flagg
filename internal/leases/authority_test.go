@@ -40,3 +40,13 @@ func TestPaidLeaseRespectsBothExpiryBoundaries(t *testing.T) {
 		t.Fatalf("profile expiry: %v %d %s %v", end, debit, basis, err)
 	}
 }
+
+func TestRefreshedEntitlementPreservesRequestFingerprint(t *testing.T) {
+	request := Request{Action: "renew", RequestID: "id"}
+	fingerprint := request.Fingerprint()
+	paidUntil := time.Now().Add(time.Hour)
+	request.AccessUntil = &paidUntil
+	if request.Fingerprint() != fingerprint || request.EffectivePaidUntil() != &paidUntil {
+		t.Fatal("trusted access must affect the lease window without changing retry identity")
+	}
+}

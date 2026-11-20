@@ -40,6 +40,8 @@ type Request struct {
 	PeerKey    string         `json:"peerKey,omitempty"`
 	PaidUntil  *time.Time     `json:"paidUntil,omitempty"`
 	Canary     bool           `json:"canary,omitempty"`
+	// AccessUntil comes from the entitlement service and is not part of a retry's fingerprint.
+	AccessUntil *time.Time `json:"-"`
 }
 
 func (r Request) Valid() bool {
@@ -69,6 +71,13 @@ func (r Request) Fingerprint() string {
 	joined := append([]byte(r.Action+":"), body...)
 	sum := sha256.Sum256(joined)
 	return hex.EncodeToString(sum[:])
+}
+
+func (r Request) EffectivePaidUntil() *time.Time {
+	if r.AccessUntil != nil {
+		return r.AccessUntil
+	}
+	return r.PaidUntil
 }
 
 type Binding struct {

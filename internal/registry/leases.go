@@ -96,7 +96,7 @@ func (r *Registry) IssueLease(ctx context.Context, request leases.Request, bindi
 		if now.Before(notBefore) || !now.Before(profileExpiry) {
 			return leases.Result{}, leases.ErrProfile
 		}
-		end, debit, basis, err := leases.Window(now, current.until, profileExpiry, request.PaidUntil, remaining)
+		end, debit, basis, err := leases.Window(now, current.until, profileExpiry, request.EffectivePaidUntil(), remaining)
 		if err != nil {
 			return leases.Result{}, err
 		}

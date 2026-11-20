@@ -117,7 +117,7 @@ func (a *API) issueLease(w http.ResponseWriter, r *http.Request) {
 				gameError(w, http.StatusBadRequest, "PAID_ACCESS_IS_SERVER_MANAGED")
 				return
 			}
-			request.PaidUntil, err = a.leases.access.PaidUntil(r.Context(), request.AccountID)
+			request.AccessUntil, err = a.leases.access.PaidUntil(r.Context(), request.AccountID)
 			if errors.Is(err, leases.ErrUnknownAccount) {
 				gameError(w, http.StatusForbidden, "ACCOUNT_ACCESS_UNAVAILABLE")
 				return
