@@ -1,52 +1,52 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDownRight, CircleCheck, Crosshair, Gamepad2, Radio, Route } from "lucide-react";
+import { Activity, Crosshair, Radio, Route } from "lucide-react";
 
 const examples = [
-  { title: "Valorant", platform: "PC", signal: "V", direct: 102, selected: 78, variant: "violet" },
-  { title: "PUBG MOBILE", platform: "Mobile", signal: "P", direct: 116, selected: 91, variant: "amber" },
-  { title: "Counter-Strike 2", platform: "PC", signal: "C", direct: 43, selected: 43, variant: "blue" },
+  { title: "VALORANT", direct: 102, relay: 78, via: "Singapore" },
+  { title: "PUBG MOBILE", direct: 116, relay: 91, via: "India" },
+  { title: "Counter-Strike 2", direct: 43, relay: 55, via: "India" },
 ] as const;
 
 export function RoutePreview() {
   const [selected, setSelected] = useState(0);
   const game = examples[selected];
-  const directWins = game.direct === game.selected;
+  const directWins = game.direct <= game.relay;
+
   return (
-    <section className="route-preview" aria-label="Interactive example route test">
-      <div className="preview-title">
-        <span><Route size={17} aria-hidden="true" /> Route check</span>
-        <span className="preview-label"><span /> Example data</span>
+    <section className="route-preview" aria-label="Interactive route preview">
+      <header className="preview-head">
+        <span><Activity size={19} aria-hidden="true" /> Route comparison</span>
+        <span className="data-label">Example data</span>
+      </header>
+      <div className="preview-controls" role="group" aria-label="Choose a game to preview">
+        {examples.map((option, index) => (
+          <button key={option.title} type="button" aria-pressed={index === selected} onClick={() => setSelected(index)}>
+            {option.title}
+          </button>
+        ))}
       </div>
-      <div className="preview-body">
-        <div className="preview-game-list" aria-label="Try an example game">
-          {examples.map((option, index) => (
-            <button key={option.title} aria-pressed={index === selected} onClick={() => setSelected(index)} className="preview-game">
-              <span className={`game-emblem ${option.variant}`} aria-hidden="true">{option.signal}</span>
-              <span><strong>{option.title}</strong><small>{option.platform}</small></span>
-            </button>
-          ))}
-        </div>
-        <div className="preview-reading" aria-live="polite">
-          <div className="reading-top">
-            <p>{game.title}</p>
-            <span className="status"><CircleCheck size={13} aria-hidden="true" />{directWins ? "Direct is best" : "Route ready"}</span>
+      <div className="preview-results" aria-live="polite">
+        <div className="preview-metrics">
+          <div className={directWins ? "metric metric-selected" : "metric"}>
+            <span>Direct path</span>
+            <strong>{game.direct} <small>ms</small></strong>
           </div>
-          <div className="reading-number"><strong>{game.selected}</strong><span>ms</span></div>
-          <p className="metric-label">Route test latency</p>
-          <div className="route-track" aria-hidden="true">
-            <span className="route-dot"><Radio size={14} /></span><span className="route-segment" />
-            {!directWins && <><span className="route-dot route-relay"><Route size={14} /></span><span className="route-segment" /></>}
-            <span className="route-dot"><Crosshair size={14} /></span>
-          </div>
-          <div className="reading-bottom">
-            <span>Direct test <strong>{game.direct} ms</strong></span>
-            {!directWins && <span className="savings"><ArrowDownRight size={15} aria-hidden="true" /> {game.direct - game.selected} ms on this test</span>}
+          <div className={directWins ? "metric" : "metric metric-selected"}>
+            <span>{game.via} relay</span>
+            <strong>{game.relay} <small>ms</small></strong>
           </div>
         </div>
+        <div className="preview-path">
+          <Radio size={19} aria-hidden="true" />
+          <span className="path-segment" />
+          {!directWins && <><Route size={18} aria-hidden="true" /><span className="path-segment" /></>}
+          <Crosshair size={19} aria-hidden="true" />
+        </div>
+        <p>{directWins ? "Direct is faster in this example." : game.direct - game.relay + " ms lower on the relay in this example."}</p>
       </div>
-      <div className="preview-foot"><Gamepad2 size={15} aria-hidden="true" /> In-game ping can differ from a route test.</div>
+      <p className="preview-foot">Round-trip time to the same destination.</p>
     </section>
   );
 }

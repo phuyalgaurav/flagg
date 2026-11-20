@@ -1,51 +1,79 @@
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, Gamepad2, Monitor, Route, Smartphone, Wallet } from "lucide-react";
+import { Crosshair, Globe, Radio, Route } from "lucide-react";
+import { GameCard } from "@/components/game-card";
 import { RoutePreview } from "@/components/route-preview";
+import { games } from "@/lib/games";
+import contract from "@/lib/product-contract.json";
 
-const platforms = [
-  { title: "Desktop games", games: "Valorant · Counter-Strike 2 · Dota 2", view: "PC", icon: Monitor },
-  { title: "Mobile games", games: "PUBG MOBILE · Mobile Legends", view: "Android & iOS", icon: Smartphone },
-];
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+const featured = games.filter((game) => ["valorant", "pubg-mobile", "mobile-legends"].includes(game.slug));
 
 export default function Home() {
   return (
     <>
       <section className="hero">
+        <Image className="hero-art" src="/art/route-night.webp" alt="" fill preload sizes="100vw" />
         <div className="container hero-grid">
           <div className="hero-copy">
-            <div className="eyebrow hero-kicker"><span /> Made for players in Nepal</div>
-            <h1>Pick your game.<br /><em>Find a better route.</em></h1>
-            <p>Preview how Flagg will compare game routes and browse prepaid passes.</p>
-            <div className="hero-actions">
-              <Link href="/pricing" className="button button-primary">See plans <ArrowRight size={17} aria-hidden="true" /></Link>
-              <Link href="#games" className="button button-secondary">Explore games <ArrowDown size={15} aria-hidden="true" /></Link>
+            <p className="eyebrow hero-kicker"><Radio size={16} aria-hidden="true" /> Game routing preview</p>
+            <h1>Game routing<br />built for <em>Nepal.</em></h1>
+            <p>See how Flagg will compare direct and regional relay paths for the games you play.</p>
+            <div className="actions">
+              <Link href="/games" className="button button-primary">Explore games</Link>
+              <Link href="/downloads" className="button button-secondary">Get Flagg</Link>
             </div>
+            <p className="hero-platforms">Windows · Android · iOS</p>
           </div>
           <RoutePreview />
         </div>
       </section>
-      <section id="games" className="section container">
+
+      <section className="section container" aria-labelledby="games-heading">
         <div className="section-heading">
-          <div><p className="eyebrow">Game library</p><h2>Find what you play.</h2></div>
-          <p>Games featured in the Flagg preview.</p>
+          <div>
+            <h2 id="games-heading">Find your game.</h2>
+            <p>Explore the game profiles planned for desktop and mobile.</p>
+          </div>
+          <Link href="/games" className="button button-secondary">See all games</Link>
         </div>
-        <div className="platform-grid">
-          {platforms.map(({ title, games, view, icon: Icon }) => (
-            <article key={title} className="platform-card panel">
-              <span className="platform-icon"><Icon size={23} aria-hidden="true" /></span>
-              <div><p className="eyebrow">{view}</p><h3>{title}</h3><p>{games}</p></div>
-            </article>
-          ))}
+        <div className="game-grid">
+          {featured.map((game) => <GameCard game={game} key={game.slug} />)}
         </div>
       </section>
-      <section className="section section-steps">
-        <div className="container">
-          <h2>How routing will work</h2>
-          <div className="steps-grid">
-            <article><Gamepad2 aria-hidden="true" /><h3>Pick a game</h3><p>Open Flagg on the device you play on and choose your game.</p></article>
-            <article><Route aria-hidden="true" /><h3>Check the route</h3><p>Flagg compares available routes and shows the result before you play.</p></article>
-            <article><Wallet aria-hidden="true" /><h3>Buy on either device</h3><p>Try wallet checkout from your computer or phone. Test passes appear under Account.</p></article>
+
+      <section className="section network-section" aria-labelledby="network-heading">
+        <div className="container network-grid">
+          <div className="network-copy">
+            <h2 id="network-heading">How Flagg compares routes</h2>
+            <ul className="feature-lines">
+              <li><Crosshair size={21} aria-hidden="true" /><div><h3>Pick a game and server region</h3><p>Each comparison uses the same game destination.</p></div></li>
+              <li><Route size={21} aria-hidden="true" /><div><h3>Compare direct and relay paths</h3><p>Flagg tests the direct connection and a regional relay with the same method.</p></div></li>
+              <li><Radio size={21} aria-hidden="true" /><div><h3>Use the better path</h3><p>When direct is faster, your normal connection stays in use.</p></div></li>
+            </ul>
           </div>
+          <div className="panel region-panel">
+            <Globe size={29} aria-hidden="true" />
+            <h3>Planned relay locations</h3>
+            <div className="region-list">
+              {contract.regions.map((region) => (
+                <div key={region.id}><span>{region.label}</span></div>
+              ))}
+            </div>
+            <p>Relay location and game-server region are separate choices.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="container section" aria-labelledby="home-pass-heading">
+        <div className="pass-banner">
+          <div>
+            <h2 id="home-pass-heading">Prepaid passes</h2>
+            <p>Compare 7-, 30-, and 180-day passes. Renew when you need more time.</p>
+          </div>
+          <Link href="/pricing" className="button button-primary">Compare passes</Link>
         </div>
       </section>
     </>

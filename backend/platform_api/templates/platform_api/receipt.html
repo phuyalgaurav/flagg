@@ -2,7 +2,7 @@
 {% load tz %}
 {% block title %}Wallet receipt{% endblock %}
 {% block content %}
-<a class="screen-only" href="{% url 'receipts' %}">All receipts</a>
+<a class="screen-only back-link" href="{% url 'receipts' %}">All receipts</a>
 <h1>Wallet receipt</h1>
 <p class="muted">Flagg sandbox · {{ order.get_status_display }}</p>
 <section aria-label="Receipt details">

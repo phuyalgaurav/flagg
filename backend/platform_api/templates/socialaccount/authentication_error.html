@@ -1,0 +1,9 @@
+{% extends "platform_api/base.html" %}
+{% block title %}Google sign-in interrupted{% endblock %}
+{% block content %}
+<section class="auth-card" aria-labelledby="signin-error">
+  <h1 id="signin-error">Google sign-in interrupted</h1>
+  <p>Return to Flagg to try again with your Google account.</p>
+  <div class="actions"><a href="{% url 'sign_in' %}" class="button">Back to sign-in</a></div>
+</section>
+{% endblock %}

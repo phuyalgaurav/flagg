@@ -1,0 +1,8 @@
+{% extends "platform_api/base.html" %}
+{% block title %}Sign-in cancelled{% endblock %}
+{% block content %}
+<section class="auth-card" aria-labelledby="signin-cancelled">
+  <h1 id="signin-cancelled">Sign-in cancelled</h1>
+  <div class="actions"><a href="{% url 'sign_in' %}" class="button">Back to sign-in</a></div>
+</section>
+{% endblock %}

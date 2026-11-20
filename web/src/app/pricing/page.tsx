@@ -1,33 +1,59 @@
 import type { Metadata } from "next";
-import styles from "../checkout/checkout.module.css";
+import Link from "next/link";
+import { Check, Clock, Wallet } from "lucide-react";
+import contract from "@/lib/product-contract.json";
 import { checkoutCatalog } from "@/lib/server/catalog";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "See the planned Flagg passes and explore the wallet checkout sandbox.",
+  description: "Compare prepaid Flagg passes priced in Nepalese rupees.",
+  alternates: { canonical: "/pricing" },
 };
+
+const freeMinutes = Math.floor(contract.freeSeconds / 60);
 
 export default async function PricingPage() {
   const { plans, wallets } = await checkoutCatalog();
+  const checkoutEnabled = wallets.length > 0;
   return (
-    <div className="container narrow-page">
-      <h1>Flagg passes</h1>
-      <p className={styles.lede}>{wallets.length ? `Sandbox checkout available with ${wallets.map(wallet => wallet.label).join(" and ")}.` : "Wallet checkout is currently unavailable."}</p>
-      <section className={`panel ${styles.stack}`} aria-labelledby="free-hour-heading">
-        <h2 id="free-hour-heading">Planned free hour</h2>
-        <p>Each account will receive one hour of optimized routing. The allowance applies only while an optimized route is active.</p>
-        <p>A prepaid pass extends access after the free hour.</p>
+    <div className="container interior-page">
+      <header className="page-heading">
+        <h1>Flagg passes</h1>
+        <p>Choose the amount of access you need. Each pass is a one-time purchase.</p>
+      </header>
+
+      <section className="free-panel" aria-labelledby="free-heading">
+        <div className="free-icon"><Clock size={26} aria-hidden="true" /></div>
+        <div>
+          <h2 id="free-heading">{freeMinutes} free minutes</h2>
+          <p>The planned free allowance is shared across your account and applies during an active optimized session.</p>
+        </div>
       </section>
-      {plans.map((paidPlan) => <section key={paidPlan.id} className={`panel ${styles.stack}`} aria-labelledby={`pass-${paidPlan.id}`} style={{ marginTop: 16 }}>
-        <h2 id={`pass-${paidPlan.id}`}>{paidPlan.name}</h2>
-        <p className={styles.price}><strong>{paidPlan.label}</strong> per pass</p>
-        <ul className={styles.details}>
-          <li>Renew when you want another {paidPlan.days} days.</li>
-        </ul>
-        {wallets.length > 0 && <div className={styles.actions}>
-          <a className="button button-primary" href={`/platform/checkout/?plan=${paidPlan.id}`}>Try {paidPlan.days}-day checkout</a>
-        </div>}
-      </section>)}
+
+      <div className="pricing-grid">
+        {plans.map((plan) => (
+          <section className={plan.id === "monthly" ? "panel price-card price-featured" : "panel price-card"} key={plan.id} aria-labelledby={"pass-" + plan.id}>
+            <p className="price-duration">{plan.days} days</p>
+            <h2 id={"pass-" + plan.id}>{plan.name}</h2>
+            <p className="price-amount"><span>{plan.currency}</span> <strong>{new Intl.NumberFormat("en-NP").format(plan.amountMinor / 100)}</strong></p>
+            <ul>
+              <li><Check size={17} aria-hidden="true" /> {plan.days} days of access</li>
+              <li><Check size={17} aria-hidden="true" /> Renew manually</li>
+            </ul>
+            {checkoutEnabled && <a className="button button-primary" href={"/platform/checkout/?plan=" + plan.id}>{"Try " + plan.days + "-day checkout"}</a>}
+          </section>
+        ))}
+      </div>
+
+      <div className="checkout-note">
+        <Wallet size={23} aria-hidden="true" />
+        <div>
+          <h2>{checkoutEnabled ? "Sandbox checkout" : "Wallet checkout is currently closed"}</h2>
+          <p>{checkoutEnabled ? "Use a test account with " + wallets.map(({ label }) => label).join(" or ") + "." : "Your account and any existing receipts are available."}</p>
+        </div>
+        <a href="/platform/account/" className="button button-secondary">Your account</a>
+      </div>
+      <p className="pricing-help"><Link href="/support#billing">Pass and payment questions</Link></p>
     </div>
   );
 }

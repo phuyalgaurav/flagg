@@ -1,7 +1,7 @@
 {% extends "platform_api/base.html" %}
 {% block title %}Payment status{% endblock %}
 {% block content %}
-<a href="{% url 'account' %}">Back to account</a>
+<a class="back-link" href="{% url 'account' %}">Back to account</a>
 <h1>{{ order.get_status_display }}</h1>
 <section aria-labelledby="order">
   <h2 id="order">{{ order.plan_name }}</h2>
