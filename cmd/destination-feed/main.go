@@ -27,8 +27,17 @@ func run() error {
 	state := flag.String("state", "/var/lib/flagg-destinations", "private persistent snapshot directory")
 	seed := flag.String("seed", "", "private Ed25519 key for destination updates")
 	control := flag.String("controller", "", "HTTPS management origin")
+	reviewOrigin := flag.String("review-origin", os.Getenv("FLAGG_DESTINATION_REVIEW_ORIGIN"), "Django review HTTPS origin")
+	reviewToken := flag.String("review-token-file", "", "private Django review reader credential")
 	once := flag.Bool("once", false, "refresh once and exit")
 	flag.Parse()
+	if *reviewToken == "" && *reviewOrigin != "" && os.Getenv("CREDENTIALS_DIRECTORY") != "" {
+		*reviewToken = filepath.Join(os.Getenv("CREDENTIALS_DIRECTORY"), "review-reader")
+	}
+	reviewAPI, err := destinationfeed.LoadReviewAPI(*reviewOrigin, *reviewToken)
+	if err != nil {
+		return err
+	}
 	config, err := destinationfeed.Load(*configPath)
 	if err != nil {
 		return err
@@ -68,7 +77,7 @@ func run() error {
 
 	force := *once
 	for {
-		next, signed, failures, err := refresh(ctx, client, config, last, key, path, force)
+		next, signed, failures, err := refresh(ctx, client, reviewAPI, config, last, key, path, force)
 		if err != nil {
 			return err
 		}
@@ -121,10 +130,11 @@ func nextDelay(config destinationfeed.Config, snapshot destinationfeed.Snapshot,
 	return max(5*time.Second, delay)
 }
 
-func refresh(ctx context.Context, client *http.Client, config destinationfeed.Config, last destinationfeed.Snapshot, key ed25519.PrivateKey, path string, force bool) (destinationfeed.Snapshot, []byte, bool, error) {
+func refresh(ctx context.Context, client *http.Client, reviewAPI *destinationfeed.ReviewAPI, config destinationfeed.Config, last destinationfeed.Snapshot, key ed25519.PrivateKey, path string, force bool) (destinationfeed.Snapshot, []byte, bool, error) {
 	now := time.Now().UTC()
 	next := destinationfeed.Snapshot{Node: config.Node, ObservedAt: now, Profiles: make(map[string]destinationfeed.Entry)}
 	collector := destinationfeed.NewCollector(client)
+	collector.ReviewAPI = reviewAPI
 	failures := false
 	changed := false
 	refreshed := 0

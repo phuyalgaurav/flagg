@@ -8,7 +8,7 @@ The Bengaluru configuration covers eight Windows Steam SDR profiles for Counter-
 
 An operator can also configure a verified gameplay `hostname`, one `protocol`, equal `minPort` and `maxPort`, and narrow IPv4 `prefixes`. The collector uses the A records reached by the hostname's DNS chain. It refreshes before the earliest accepted alias or address TTL and rejects answers outside the configured network boundary. Production currently uses only Valve.
 
-Titles with matchmaking-assigned endpoints can use [reviewed match destinations](match-destinations.md) as a source. The collector reads a protected review file for each configured profile and publishes its exact IPv4 addresses and ports within the approved egress scope.
+Titles with matchmaking-assigned endpoints can use [reviewed match destinations](match-destinations.md) as a source. The collector queries Django for each configured profile and publishes its exact IPv4 addresses and ports within the approved egress scope.
 
 ## Publication
 
@@ -23,3 +23,7 @@ The controller pins exact destinations when a session starts. Renewals use those
 - Install the same read-only source configuration on the relay and controller. Large scope changes require reviewing both and updating the relay's outer firewall boundaries.
 - Store the publisher seed on the relay as root-only. The controller receives the corresponding public key through `FLAGG_DESTINATION_FEED_KEY` and the configuration path through `FLAGG_DESTINATION_FEED_CONFIG`.
 - Keep the initial signed catalog release valid for the period in which a profile should be public. Source refreshes extend the lifetime of a destination observation and leave catalog approval expiry in force.
+
+## Django review reader
+
+In the collector's systemd drop-in, set `FLAGG_DESTINATION_REVIEW_ORIGIN` to the Django backend HTTPS origin and set `LoadCredential=review-reader:/etc/flagg-destinations/review-reader.token`. Protect the credential file with root ownership and mode 0600. Django uses the SHA-256 hex digest of the dedicated bearer token through `FLAGG_DESTINATION_READ_TOKEN_SHA256`. The reader checks the destination scope, review expiry and maximum response size. With no review origin, the collector supports a protected local JSON file for offline deployments.

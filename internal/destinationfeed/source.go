@@ -49,11 +49,12 @@ type dnsResponse struct {
 }
 
 type Collector struct {
-	Client   *http.Client
-	valve    map[uint32]valveResult
-	valveURL string
-	dnsURL   string
-	reviews  string
+	Client    *http.Client
+	ReviewAPI *ReviewAPI
+	valve     map[uint32]valveResult
+	valveURL  string
+	dnsURL    string
+	reviews   string
 }
 
 type valveResult struct {
@@ -96,7 +97,7 @@ func (c *Collector) Fetch(ctx context.Context, rule Rule, now time.Time) (Entry,
 	case rule.AppID != 0:
 		entry, err = c.steam(ctx, rule, now)
 	case rule.ReviewedCapture != "":
-		entry, err = c.reviewedTargets(rule.ReviewedCapture, now)
+		entry, err = c.reviewedTargets(ctx, rule.ReviewedCapture, now)
 	default:
 		entry, err = c.dns(ctx, rule, now)
 	}

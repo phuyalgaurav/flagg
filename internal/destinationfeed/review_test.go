@@ -3,9 +3,13 @@ package destinationfeed
 import (
 	"context"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"net/netip"
 	"os"
 	"path/filepath"
+	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -78,5 +82,61 @@ func TestReviewedCaptureScopeRotationAndExpiry(t *testing.T) {
 	save()
 	if _, err := fetch(); err == nil {
 		t.Fatal("expired review was refreshed")
+	}
+}
+
+func TestReviewAPIAuthenticatesAndRejectsRedirects(t *testing.T) {
+	const token = "test-destination-reader-abcd123456"
+	const profile = "valorant-in"
+	now := time.Now().UTC()
+	var visitedRedirect atomic.Bool
+	var redirect atomic.Bool
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/redirect" {
+			visitedRedirect.Store(true)
+			return
+		}
+		if r.Method != http.MethodGet || r.URL.Path != "/routing/v1/destinations/"+profile+"/" ||
+			r.Header.Get("Authorization") != "Bearer "+token {
+			t.Error("unexpected destination reader request")
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		if redirect.Load() {
+			http.Redirect(w, r, "/redirect", http.StatusFound)
+			return
+		}
+		review := reviewedObservation{
+			Profile: profile, Revision: "test-v1", CapturedAt: now.Add(-time.Hour), VerifiedAt: now,
+			ValidUntil: now.Add(20 * time.Minute), Evidence: "test-match-proof",
+			Targets: []dataplane.Target{{Address: netip.MustParseAddr("11.28.0.10"), Protocol: "udp", Port: 7400}},
+		}
+		if err := json.NewEncoder(w).Encode(review); err != nil {
+			t.Error(err)
+		}
+	}))
+	defer server.Close()
+	tokenFile := filepath.Join(t.TempDir(), "token")
+	if err := os.WriteFile(tokenFile, []byte(token+"\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	api, err := LoadReviewAPI(server.URL, tokenFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := LoadReviewAPI(strings.Replace(server.URL, "https:", "http:", 1), tokenFile); err == nil {
+		t.Fatal("accepted insecure destination API origin")
+	}
+	collector := NewCollector(server.Client())
+	collector.ReviewAPI = api
+	rule := Rule{ReviewedCapture: profile, Protocol: "udp", MinPort: 7000, MaxPort: 8000,
+		Prefixes: []netip.Prefix{netip.MustParsePrefix("11.28.0.0/24")}}
+	entry, err := collector.Fetch(context.Background(), rule, now)
+	if err != nil || len(entry.Targets) != 1 || !entry.FreshUntil.Equal(now.Add(20*time.Minute)) {
+		t.Fatalf("unexpected destination API response: %v %v", entry, err)
+	}
+	redirect.Store(true)
+	if _, err := collector.Fetch(context.Background(), rule, now); err == nil || visitedRedirect.Load() {
+		t.Fatal("collector followed or accepted a redirected response")
 	}
 }
