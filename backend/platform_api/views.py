@@ -1,4 +1,6 @@
 from datetime import timedelta
+from hmac import compare_digest
+import json
 from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
@@ -7,13 +9,14 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.paginator import Paginator
-from django.db import DatabaseError, connection
+from django.db import DatabaseError, IntegrityError, connection
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
 from . import commerce, wallets
@@ -47,6 +50,7 @@ def ready(request):
 @require_GET
 def catalog(request):
     public_catalog = {key: CONTRACT[key] for key in ("version", "plans", "freeSeconds", "maxDevices")}
+    public_catalog["paymentMode"] = settings.PAYMENT_MODE
     public_catalog["wallets"] = [
         {"id": provider.value, "label": provider.label}
         for provider, enabled in wallets.available_wallets().items() if enabled
@@ -97,7 +101,8 @@ def sign_out(request):
 def account(request):
     until = commerce.access_until(request.user)
     return render_page(request, "account", until=until, active=bool(until and until > timezone.now()),
-                       orders=request.user.orders.order_by("-created_at", "-id")[:10])
+                       orders=request.user.orders.order_by("-created_at", "-id")[:10],
+                       sandbox=settings.DEBUG and settings.PAYMENT_MODE == Order.Mode.SANDBOX)
 
 
 @never_cache
@@ -117,6 +122,18 @@ def receipt(request, order_id):
     return render_page(request, "receipt", order=order)
 
 
+def checkout_page(request, plan, attempt, availability, methods, error=None):
+    options = [
+        (provider.value, provider.label)
+        for provider, enabled in availability.items() if enabled and provider != Order.Provider.CELLPAY
+    ]
+    options.extend((f"cellpay:{code}", label + " via CellPay") for code, label in methods.items())
+    return render(request, "platform_api/checkout.html", {
+        "plan": plan, "attempt": attempt, "wallets": options, "cellpay": bool(methods),
+        "mode": settings.PAYMENT_MODE, "error": error,
+    }, status=400 if error else 200)
+
+
 @never_cache
 @login_required
 @require_http_methods(["GET", "POST"])
@@ -125,19 +142,36 @@ def checkout(request):
     plan = PLANS.get(data.get("plan", "monthly"))
     if plan is None:
         raise Http404
+    mode = settings.PAYMENT_MODE
     availability = wallets.available_wallets()
+    provider, _, method = data.get("provider", "").partition(":")
+    methods = {}
+    if request.method == "GET" or provider == Order.Provider.CELLPAY:
+        try:
+            methods = wallets.cellpay_methods(mode) if availability[Order.Provider.CELLPAY] else {}
+        except wallets.WalletError:
+            pass
     if request.method == "GET":
-        enabled = [(provider, provider.label) for provider, available in availability.items() if available]
-        return render_page(request, "checkout", plan=plan, attempt=uuid4(), wallets=enabled)
+        return checkout_page(request, plan, uuid4(), availability, methods)
 
-    provider = data.get("provider")
-    if not availability.get(provider):
+    if not availability.get(provider) or (provider != Order.Provider.CELLPAY and method):
         return JsonResponse({"error": "wallet_unavailable"}, status=503)
+    if data.get("mode", Order.Mode.SANDBOX) != mode:
+        return JsonResponse({"error": "checkout_mode_changed"}, status=409)
     try:
         attempt = UUID(data.get("attempt", ""))
-        order, created = commerce.reserve(request.user, attempt, plan, provider)
     except ValueError:
         return JsonResponse({"error": "invalid_checkout_attempt"}, status=400)
+
+    phone = data.get("cellpay_phone", "").strip()
+    if provider == Order.Provider.CELLPAY:
+        if method not in methods:
+            return checkout_page(request, plan, attempt, availability, methods, "This CellPay method is currently unavailable.")
+        if not wallets.CELLPAY_PHONE.fullmatch(phone):
+            return checkout_page(request, plan, attempt, availability, methods, "Enter a 10-digit phone number for CellPay.")
+
+    try:
+        order, created = commerce.reserve(request.user, attempt, plan, provider, mode, method)
     except commerce.CheckoutConflict as error:
         return JsonResponse({"error": str(error)}, status=409)
 
@@ -145,12 +179,17 @@ def checkout(request):
         return redirect("payment_return", order_id=order.id)
     if provider == Order.Provider.ESEWA:
         return redirect("esewa_handoff", order_id=order.id)
+    if provider == Order.Provider.CELLPAY:
+        if not created:
+            return redirect("payment_return", order_id=order.id)
+        action, fields = wallets.cellpay_form(order, phone)
+        return render_page(request, "handoff", order=order, action=action, fields=fields, multipart=True)
     try:
         if created:
             order.checkout_reference, order.checkout_url = wallets.start_khalti(order)
             order.save(update_fields=["checkout_reference", "checkout_url"])
         if order.checkout_url:
-            return redirect(wallets.khalti_url(order.checkout_url, order.checkout_reference))
+            return redirect(wallets.khalti_url(order.checkout_url, order.checkout_reference, order.mode))
     except (wallets.WalletError, DatabaseError):
         # An uncertain initiate cannot safely be replayed with this attempt ID.
         pass
@@ -162,11 +201,11 @@ def checkout(request):
 @require_GET
 def esewa_handoff(request, order_id):
     order = owned_order(request, order_id)
-    if order.provider != Order.Provider.ESEWA or not wallets.available_wallets()[Order.Provider.ESEWA]:
+    if order.provider != Order.Provider.ESEWA or not wallets.available_wallets(order.mode)[Order.Provider.ESEWA]:
         raise Http404
     if order.status != Order.Status.PENDING:
         return redirect("payment_return", order_id=order.id)
-    return render_page(request, "esewa", order=order, action=wallets.ESEWA_FORM, fields=wallets.esewa_form(order))
+    return render_page(request, "handoff", order=order, action=wallets.esewa_action(order), fields=wallets.esewa_form(order))
 
 
 @never_cache
@@ -182,8 +221,7 @@ def payment_return(request, order_id):
             error = "The wallet status is unavailable. Try again in a moment."
         else:
             return redirect("payment_return", order_id=order.id)
-    wallet_enabled = wallets.available_wallets()[order.provider]
-    can_check = wallet_enabled and (order.provider == Order.Provider.ESEWA or bool(order.checkout_reference))
+    can_check = wallets.can_check(order)
     can_resume = order.status == Order.Status.PENDING and can_check and (
         order.provider == Order.Provider.ESEWA or bool(order.checkout_url)
     )
@@ -195,12 +233,61 @@ def payment_return(request, order_id):
 @require_GET
 def resume_wallet(request, order_id):
     order = owned_order(request, order_id)
-    if order.status == Order.Status.PENDING and wallets.available_wallets()[order.provider]:
+    if order.status == Order.Status.PENDING and wallets.available_wallets(order.mode).get(order.provider):
         if order.provider == Order.Provider.ESEWA:
             return redirect("esewa_handoff", order_id=order.id)
-        if order.checkout_url and order.checkout_reference:
+        if order.provider == Order.Provider.KHALTI and order.checkout_url and order.checkout_reference:
             try:
-                return redirect(wallets.khalti_url(order.checkout_url, order.checkout_reference))
+                return redirect(wallets.khalti_url(order.checkout_url, order.checkout_reference, order.mode))
             except wallets.WalletError:
                 pass
     return redirect("payment_return", order_id=order.id)
+
+
+@never_cache
+@csrf_exempt
+@require_http_methods(["GET", "POST"])
+def cellpay_return(request, token):
+    if not wallets.CALLBACK_TOKEN.fullmatch(token):
+        raise Http404
+    modes = [
+        mode for mode in Order.Mode
+        if (config := wallets.cellpay_config(mode)) and compare_digest(token, config["callback_token"])
+    ]
+    if len(modes) != 1:
+        raise Http404
+    mode = modes[0]
+    payload = request.GET if request.method == "GET" else request.POST
+    if request.method == "POST" and request.content_type == "application/json":
+        try:
+            payload = json.loads(request.body)
+        except (ValueError, UnicodeDecodeError):
+            return JsonResponse({"error": "invalid_payment_notice"}, status=400)
+    reference = payload.get("transaction_id") if isinstance(payload, dict) else None
+    if not isinstance(reference, str) or not wallets.CELLPAY_REFERENCE.fullmatch(reference):
+        return JsonResponse({"error": "invalid_payment_reference"}, status=400)
+
+    # The notice provides only a lookup key. The gateway must return the stored
+    # merchant order ID, matching NPR amount, and an authoritative status.
+    orders = Order.objects.filter(provider=Order.Provider.CELLPAY, mode=mode)
+    order = orders.filter(checkout_reference=reference).first()
+    try:
+        if order:
+            order = commerce.reconcile(order)
+        else:
+            details = wallets.cellpay_lookup(mode, reference)
+            try:
+                order_id = UUID(details.get("orderId", ""))
+            except (ValueError, AttributeError, TypeError):
+                raise Http404
+            order = get_object_or_404(orders, id=order_id)
+            status = wallets.cellpay_verification(order, reference, details)
+            order = commerce.record_verification(order, status, checkout_reference=reference)
+    except (wallets.WalletError, IntegrityError):
+        return JsonResponse({"error": "payment_verification_unavailable"}, status=503)
+
+    if request.method == "POST":
+        return JsonResponse({"received": True})
+    response = redirect("payment_return", order_id=order.id) if request.user.pk == order.account_id else redirect("account")
+    response["Referrer-Policy"] = "no-referrer"
+    return response

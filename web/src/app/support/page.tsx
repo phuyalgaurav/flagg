@@ -51,8 +51,8 @@ const groups = [
         answer: <>Passes are one-time purchases. Choose another pass when you want more time. See <Link href="/pricing">pricing</Link> for durations and wallet availability.</>,
       },
       {
-        question: "What should I do if a wallet order is pending?",
-        answer: <>Open the order in <a href="/platform/account/">your account</a> and select <strong>Check wallet status</strong>. The pass appears after Flagg verifies the payment with the wallet provider.</>,
+        question: "What should I do if a payment is pending?",
+        answer: <>Open the order in <a href="/platform/account/">your account</a> and select <strong>Check wallet status</strong>. The pass appears after Flagg verifies the payment with the provider. If your bank or wallet shows a debit and the order stays pending, contact support with your order ID before paying again.</>,
       },
       {
         question: "Where are my receipts?",

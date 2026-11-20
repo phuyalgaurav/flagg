@@ -1,0 +1,13 @@
+{% extends "platform_api/base.html" %}
+{% block title %}Continue to payment{% endblock %}
+{% block content %}
+<h1>Continue to {{ order.payment_label }}</h1>
+<section>
+  <p>{{ order.plan_name }} · {{ order.currency }} {{ order.total|floatformat:2 }}</p>
+  {% if order.mode == "sandbox" %}<p class="muted">Sandbox payment</p>{% endif %}
+  <form method="post" action="{{ action }}"{% if multipart %} enctype="multipart/form-data"{% endif %}>
+    {% for key, value in fields.items %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    <button type="submit">Open payment page</button>
+  </form>
+</section>
+{% endblock %}

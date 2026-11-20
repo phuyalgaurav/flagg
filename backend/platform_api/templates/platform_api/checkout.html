@@ -6,22 +6,29 @@
 <section aria-labelledby="plan">
   <h2 id="plan">{{ plan.name }}</h2>
   <p>{{ plan.label }} for {{ plan.days }} days · One-time payment</p>
-  <p class="muted">Sandbox checkout. Use test wallet credentials.</p>
+  {% if mode == "sandbox" %}<p class="muted">Sandbox checkout. Use test credentials.</p>{% endif %}
+  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
   {% if wallets %}
     <form method="post">
       {% csrf_token %}
       <input type="hidden" name="attempt" value="{{ attempt }}">
       <input type="hidden" name="plan" value="{{ plan.id }}">
+      <input type="hidden" name="mode" value="{{ mode }}">
       <fieldset>
-        <legend>Choose a wallet</legend>
+        <legend>Choose a payment method</legend>
         {% for id, label in wallets %}
         <label><input type="radio" name="provider" value="{{ id }}" required {% if forloop.first %}checked{% endif %}> {{ label }}</label>
         {% endfor %}
       </fieldset>
-      <button type="submit">Continue to wallet</button>
+      {% if cellpay %}
+        <p><label for="cellpay-phone">Phone number for CellPay methods</label></p>
+        <input id="cellpay-phone" type="tel" inputmode="numeric" name="cellpay_phone" autocomplete="tel-national" maxlength="10" aria-describedby="cellpay-note">
+        <p id="cellpay-note" class="muted">Enter 10 digits for Fonepay QR and other methods marked “via CellPay”.</p>
+      {% endif %}
+      <button type="submit">Continue to payment</button>
     </form>
   {% else %}
-    <p role="status">Wallet testing is currently unavailable.</p>
+    <p role="status">Online payment is currently unavailable.</p>
   {% endif %}
 </section>
 {% endblock %}

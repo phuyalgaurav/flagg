@@ -20,7 +20,7 @@ export default function PrivacyPage() {
         </section>
         <section>
           <h2>Checkout</h2>
-          <p>The test checkout uses a wallet provider’s hosted page. Flagg records the wallet order, amount, currency, and verification result. Enter payment details on the provider’s page.</p>
+          <p>Flagg records your order, amount, currency, and verification result. CellPay methods require a phone number, which Flagg sends to CellPay for checkout. Enter card and wallet credentials on the provider’s payment page.</p>
         </section>
         <section>
           <h2>Your account</h2>

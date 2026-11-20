@@ -11,7 +11,7 @@ from .catalog import PLANS
 from .models import Account, Order, PaymentEvent
 
 
-@override_settings(ESEWA_CODE="TEST", ESEWA_SECRET="test-secret", KHALTI_KEY="test-key")
+@override_settings(DEBUG=True, PAYMENT_MODE="sandbox", ESEWA_CODE="TEST", ESEWA_SECRET="test-secret", KHALTI_KEY="test-key")
 class CommerceTests(TestCase):
     def setUp(self):
         self.owner = Account.objects.create_user("owner")

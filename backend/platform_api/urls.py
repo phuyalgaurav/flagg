@@ -12,6 +12,7 @@ urlpatterns = [
     path("account/", views.account, name="account"),
     path("account/receipts/", views.receipts, name="receipts"),
     path("account/receipts/<uuid:order_id>/", views.receipt, name="receipt"),
+    path("payments/cellpay/return/<str:token>/", views.cellpay_return, name="cellpay_return"),
     path("checkout/", views.checkout, name="checkout"),
     path("checkout/<uuid:order_id>/esewa/", views.esewa_handoff, name="esewa_handoff"),
     path("checkout/<uuid:order_id>/wallet/", views.resume_wallet, name="resume_wallet"),

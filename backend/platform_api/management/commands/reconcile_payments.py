@@ -12,9 +12,12 @@ class Command(BaseCommand):
     help = "Check a bounded batch of recent pending and paid wallet orders."
 
     def handle(self, *args, **options):
-        enabled = [provider for provider, available in wallets.available_wallets().items() if available]
+        enabled = Q(pk__in=[])
+        for mode in Order.Mode:
+            providers = [provider for provider, available in wallets.available_wallets(mode).items() if available]
+            enabled |= Q(mode=mode, provider__in=providers)
         orders = Order.objects.filter(
-            provider__in=enabled, status__in=[Order.Status.PENDING, Order.Status.PAID],
+            enabled, status__in=[Order.Status.PENDING, Order.Status.PAID],
             created_at__gte=timezone.now() - timedelta(days=200),
         ).filter(Q(provider=Order.Provider.ESEWA) | Q(checkout_reference__isnull=False))
         orders = orders.order_by(F("checked_at").asc(nulls_first=True), "created_at")[:50]

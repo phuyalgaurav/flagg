@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -13,28 +14,34 @@ class CheckoutConflict(Exception):
 
 
 @transaction.atomic
-def reserve(account, attempt, plan, provider):
+def reserve(account, attempt, plan, provider, mode=Order.Mode.SANDBOX, payment_method=""):
     Account.objects.select_for_update().get(pk=account.pk)
     order = Order.objects.filter(account=account, attempt=attempt).first()
     if order:
-        if (order.plan_id, order.provider) != (plan["id"], provider):
-            raise CheckoutConflict("This checkout attempt already belongs to another plan or wallet.")
+        if (order.plan_id, order.provider, order.mode, order.payment_method) != (plan["id"], provider, mode, payment_method):
+            raise CheckoutConflict("This checkout attempt already belongs to another plan, payment method or environment.")
         return order, False
 
     recent = timezone.now() - timedelta(minutes=10)
     if Order.objects.filter(account=account, created_at__gte=recent).count() >= 10:
         raise CheckoutConflict("Too many recent checkouts. Try again in a few minutes.")
     order = Order.objects.create(
-        account=account, attempt=attempt, provider=provider, plan_id=plan["id"], plan_name=plan["name"],
+        account=account, attempt=attempt, provider=provider, mode=mode, payment_method=payment_method,
+        plan_id=plan["id"], plan_name=plan["name"],
         duration_days=plan["days"], amount_minor=plan["amountMinor"], currency=plan["currency"],
     )
     return order, True
 
 
 @transaction.atomic
-def record_verification(order, result):
+def record_verification(order, result, checkout_reference=None):
     Account.objects.select_for_update().get(pk=order.account_id)
     current = Order.objects.select_for_update().get(pk=order.pk)
+    if checkout_reference:
+        if current.checkout_reference not in (None, checkout_reference):
+            raise wallets.WalletError("Conflicting checkout reference.")
+        current.checkout_reference = checkout_reference
+        current.checked_at = timezone.now()
     status = result.status
     if status == Order.Status.PAID:
         if current.status == Order.Status.REFUNDED:
@@ -51,7 +58,7 @@ def record_verification(order, result):
 
     updated = current.status != status
     current.status = status
-    current.save(update_fields=["status", "transaction_reference", "settled_at"])
+    current.save(update_fields=["status", "transaction_reference", "settled_at", "checkout_reference", "checked_at"])
     if updated:
         PaymentEvent.objects.create(order=current, status=status)
     return current
@@ -73,7 +80,8 @@ def reconcile(order, cooldown=timedelta(seconds=30)):
 
 
 def access_until(account):
-    paid = account.orders.filter(status=Order.Status.PAID, settled_at__isnull=False).order_by("settled_at", "id")
+    access_mode = Order.Mode.SANDBOX if settings.DEBUG and settings.PAYMENT_MODE == Order.Mode.SANDBOX else Order.Mode.LIVE
+    paid = account.orders.filter(mode=access_mode, status=Order.Status.PAID, settled_at__isnull=False).order_by("settled_at", "id")
     end = None
     for settled, days in paid.values_list("settled_at", "duration_days"):
         end = max(end or settled, settled) + timedelta(days=days)

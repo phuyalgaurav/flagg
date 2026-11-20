@@ -19,8 +19,14 @@ const amountFormat = new Intl.NumberFormat("en-NP");
 const freeHours = contract.freeSeconds / 3600;
 
 export default async function PricingPage() {
-  const { plans, wallets } = await checkoutCatalog();
-  const checkoutEnabled = wallets.length > 0;
+  const { plans, wallets, paymentMode } = await checkoutCatalog();
+  const checkoutEnabled = wallets.length > 0 && paymentMode !== "disabled";
+  const paymentHeading = checkoutEnabled
+    ? paymentMode === "sandbox" ? "Test checkout" : "Payment options"
+    : "Online checkout is currently unavailable";
+  const paymentDetails = checkoutEnabled
+    ? wallets.map(({ label }) => label).join(" · ") + (paymentMode === "sandbox" ? " · Test credentials required" : "")
+    : "Existing orders and receipts are in your account.";
 
   return (
     <div className="container interior-page">
@@ -57,8 +63,8 @@ export default async function PricingPage() {
 
       <section className="checkout-note" aria-labelledby="wallet-heading">
         <div>
-          <h2 id="wallet-heading">{checkoutEnabled ? "Sandbox wallet checkout" : "Wallet checkout is currently closed"}</h2>
-          <p>{checkoutEnabled ? "Use a test account with " + wallets.map(({ label }) => label).join(" or ") + "." : "Prepaid access renews manually. Existing receipts are in your account."}</p>
+          <h2 id="wallet-heading">{paymentHeading}</h2>
+          <p>{paymentDetails}</p>
         </div>
         <a href="/platform/account/" className="button button-secondary">Your account</a>
       </section>

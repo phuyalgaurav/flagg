@@ -20,9 +20,21 @@ The local account can sign in through the website when `FLAGG_DEMO_LOGIN=1` and 
 - `GET /platform/api/v1/catalog/` returns the plan catalog. `GET /platform/api/v1/account/` uses the browser session.
 - `/platform/account/` shows the pass and wallet order history. `/platform/checkout/?plan=weekly` opens checkout.
 
-## Wallet sandbox
+## Payment providers
 
-Set the eSewa UAT and Khalti sandbox variables in `.env` to enable those adapters. Use the website origin for the wallet return URLs. A browser return displays the owned order. The **Check wallet status** action asks the provider directly and verifies the stored reference and amount. Fonepay requires merchant onboarding. [eSewa ePay](https://developer.esewa.com.np/pages/Epay), [Khalti Web Checkout](https://docs.khalti.com/khalti-epayment/)
+| Provider | Sandbox settings | Live settings |
+| --- | --- | --- |
+| eSewa ePay | `ESEWA_UAT_PRODUCT_CODE`, `ESEWA_UAT_SECRET_KEY` | `ESEWA_LIVE_PRODUCT_CODE`, `ESEWA_LIVE_SECRET_KEY` |
+| Khalti ePayment | `KHALTI_SANDBOX_SECRET_KEY` | `KHALTI_LIVE_SECRET_KEY` |
+| CellPay UPG | `CELLPAY_SANDBOX_MERCHANT_ID`, `CELLPAY_SANDBOX_MERCHANT_NAME`, `CELLPAY_SANDBOX_SECRET_KEY`, `CELLPAY_SANDBOX_CALLBACK_TOKEN` | The corresponding `CELLPAY_LIVE_*` values and the merchant-issued `CELLPAY_LIVE_API_URL` ending in `/api` |
+
+Khalti hosts the available wallet, connectIPS, banking and card options for the merchant. Flagg lists the CellPay categories returned for that merchant, which can include Fonepay QR, NEPALPAY QR, banking and wallets. [eSewa ePay](https://developer.esewa.com.np/pages/Epay), [Khalti gateway](https://docs.khalti.com/), [CellPay payment methods](https://upgdocs.cellpay.com.np/docs/getting-started/supported-payment-methods/)
+
+Set `FLAGG_PAYMENT_MODE=sandbox` on a test install. The default is sandbox in local debug and live outside debug. Use `disabled` to close new checkout while preserving reconciliation for existing orders. Install approved live credentials on gvps through its protected backend environment before enabling real payments. Older orders are classified as sandbox because the previous integration used only sandbox endpoints. Production pass access counts live settlements.
+
+Create a separate random URL-safe callback token per CellPay environment and register `<FLAGG_SITE_ORIGIN>/platform/payments/cellpay/return/<token>/` in that merchant portal. The callback accepts the `transaction_id` as a query parameter or POST field. Django looks it up on the matching CellPay environment and checks the returned order ID, transaction reference and NPR amount. The customer phone is sent on the hosted handoff and is absent from Flagg's order records. Confirm the signing and callback contract with the merchant sandbox before enabling the live configuration. [CellPay onboarding](https://upgdocs.cellpay.com.np/docs/integration-guide/prerequisites/), [signature](https://upgdocs.cellpay.com.np/docs/api-reference/generate-signature/), [status lookup](https://upgdocs.cellpay.com.np/docs/api-reference/check-transaction-status/)
+
+eSewa and Khalti return the customer to their order. **Check wallet status** asks the provider directly. The scheduled reconciler also checks eligible orders. CellPay reconciliation requires the provider transaction ID from the return or notification. CellPay refund status and any payment without a provider reference require merchant-dashboard reconciliation with the payment provider.
 
 At order creation, Django snapshots the price in paisa, currency and duration. Checkout attempts are idempotent per account. A provider transaction can settle one order. Full refunds remove the affected order from the access calculation and paid passes stack in settlement order. The event table records status transitions. A failed Khalti initiation can leave an order without a hosted URL. That attempt is recoverable through merchant reconciliation or a fresh checkout.
 

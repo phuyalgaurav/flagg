@@ -16,10 +16,10 @@
   <section class="pass-panel" aria-labelledby="pass">
     <h2 id="pass">Pass access</h2>
     {% if active %}
-    <p class="pass-status">Active test pass</p>
+    <p class="pass-status">Active {% if sandbox %}test {% endif %}pass</p>
     <p>Expires {{ until|timezone:"Asia/Kathmandu"|date:"j M Y, H:i" }} NPT</p>
     {% elif until %}
-    <p class="pass-status">Test pass expired</p>
+    <p class="pass-status">{% if sandbox %}Test pass{% else %}Pass{% endif %} expired</p>
     <p>Expired {{ until|timezone:"Asia/Kathmandu"|date:"j M Y, H:i" }} NPT</p>
     {% else %}
     <p class="pass-status">No active pass</p>
@@ -28,12 +28,12 @@
     <div class="actions"><a class="button" href="/pricing">View plans</a></div>
   </section>
   <section aria-labelledby="history">
-    <h2 id="history">Recent wallet orders</h2>
+    <h2 id="history">Recent orders</h2>
     {% if orders %}
       <ul class="records">{% for order in orders %}
         <li>
           <div><a href="{% url 'payment_return' order.id %}">{{ order.plan_name }}</a>
-            <span class="muted">{{ order.get_provider_display }} · {{ order.created_at|timezone:"Asia/Kathmandu"|date:"j M Y" }}</span>
+            <span class="muted">{{ order.payment_label }}{% if order.mode == "sandbox" %} · Test{% endif %} · {{ order.created_at|timezone:"Asia/Kathmandu"|date:"j M Y" }}</span>
           </div>
           <div><strong>{{ order.currency }} {{ order.total|floatformat:2 }}</strong>
             <span class="muted">{{ order.get_status_display }}</span>

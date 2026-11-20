@@ -21,7 +21,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open http://127.0.0.1:3000. Pricing reads Django's catalog and shows checkout buttons when sandbox wallets are configured. The account area offers order recovery and printable receipts for verified payments, including payments later refunded.
+Open http://127.0.0.1:3000. Pricing reads Django's catalog and shows checkout buttons when providers are configured for the active environment. The account area offers order recovery and printable receipts for verified payments, including payments later refunded.
 
 ## CI and delivery
 
@@ -31,4 +31,4 @@ Vercel tracks `deploy/backend` for production and builds the GitHub-connected Ne
 
 The GVPS files in `deploy/gvps/` target Ubuntu 24.04. Django, PostgreSQL and the Caddy gateway share a 2 GiB systemd slice, and Django and PostgreSQL use local listeners. Caddy presents HTTPS on the Azure DNS name. The public readiness route is `/platform/readyz`. Account and checkout traffic passes through the authenticated website proxy. The systemd deploy log is available with `journalctl -u flagg-deploy`.
 
-Google OAuth needs a client with `<FLAGG_SITE_ORIGIN>/platform/oauth/google/login/callback/` registered as a redirect URI. Wallet checkout uses sandbox credentials. Configure those settings in `/etc/flagg/backend.env` on the backend host.
+Google OAuth needs a client with `<FLAGG_SITE_ORIGIN>/platform/oauth/google/login/callback/` registered as a redirect URI. Payment provider credentials and the checkout environment are configured in `/etc/flagg/backend.env` on the backend host. See the [payment provider settings](backend/README.md#payment-providers).

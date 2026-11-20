@@ -4,6 +4,8 @@ import { backend, platformHeaders } from "./platform";
 
 type Plan = (typeof contract.plans)[number];
 type Wallet = { id: string; label: string };
+type PaymentMode = "sandbox" | "live" | "disabled";
+const walletIds = new Set(["esewa", "khalti", "cellpay"]);
 
 function isPlan(value: unknown): value is Plan {
   if (!value || typeof value !== "object") return false;
@@ -19,10 +21,10 @@ function isPlan(value: unknown): value is Plan {
 function isWallet(value: unknown): value is Wallet {
   if (!value || typeof value !== "object") return false;
   const wallet = value as Partial<Wallet>;
-  return (wallet.id === "esewa" || wallet.id === "khalti") && typeof wallet.label === "string";
+  return typeof wallet.id === "string" && walletIds.has(wallet.id) && typeof wallet.label === "string";
 }
 
-export async function checkoutCatalog(): Promise<{ plans: Plan[]; wallets: Wallet[] }> {
+export async function checkoutCatalog(): Promise<{ plans: Plan[]; wallets: Wallet[]; paymentMode: PaymentMode }> {
   try {
     const response = await fetch(new URL("/platform/api/v1/catalog/", backend), {
       headers: await platformHeaders(),
@@ -31,13 +33,15 @@ export async function checkoutCatalog(): Promise<{ plans: Plan[]; wallets: Walle
       signal: AbortSignal.timeout(2500),
     });
     if (!response.ok) throw new Error("Catalog unavailable");
-    const data = await response.json() as { plans?: unknown; wallets?: unknown };
+    const data = await response.json() as { plans?: unknown; wallets?: unknown; paymentMode?: unknown };
     if (!Array.isArray(data.plans) || !data.plans.length || !data.plans.every(isPlan) ||
         !Array.isArray(data.wallets) || !data.wallets.every(isWallet)) {
       throw new Error("Invalid catalog response");
     }
-    return { plans: data.plans, wallets: data.wallets };
+    const paymentMode = data.paymentMode === "live" || data.paymentMode === "disabled"
+      ? data.paymentMode : "sandbox";
+    return { plans: data.plans, wallets: data.wallets, paymentMode };
   } catch {
-    return { plans: contract.plans, wallets: [] };
+    return { plans: contract.plans, wallets: [], paymentMode: "disabled" };
   }
 }

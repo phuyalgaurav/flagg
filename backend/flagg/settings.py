@@ -92,9 +92,29 @@ USE_TZ = True
 STATIC_URL = "/platform/static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 DATA_UPLOAD_MAX_MEMORY_SIZE = 16_384
+PAYMENT_MODE = os.getenv("FLAGG_PAYMENT_MODE", "sandbox" if DEBUG else "live")
+if PAYMENT_MODE not in ("sandbox", "live", "disabled"):
+    raise ImproperlyConfigured("FLAGG_PAYMENT_MODE must be sandbox, live or disabled.")
+
 ESEWA_CODE = os.getenv("ESEWA_UAT_PRODUCT_CODE", "")
 ESEWA_SECRET = os.getenv("ESEWA_UAT_SECRET_KEY", "")
 KHALTI_KEY = os.getenv("KHALTI_SANDBOX_SECRET_KEY", "")
+ESEWA_LIVE_CODE = os.getenv("ESEWA_LIVE_PRODUCT_CODE", "")
+ESEWA_LIVE_SECRET = os.getenv("ESEWA_LIVE_SECRET_KEY", "")
+KHALTI_LIVE_KEY = os.getenv("KHALTI_LIVE_SECRET_KEY", "")
+CELLPAY = {
+    mode: {
+        "merchant_id": os.getenv(f"CELLPAY_{mode.upper()}_MERCHANT_ID", ""),
+        "merchant_name": os.getenv(f"CELLPAY_{mode.upper()}_MERCHANT_NAME", ""),
+        "secret": os.getenv(f"CELLPAY_{mode.upper()}_SECRET_KEY", ""),
+        "callback_token": os.getenv(f"CELLPAY_{mode.upper()}_CALLBACK_TOKEN", ""),
+        "api": (
+            "https://uatupgapi.cellpay.com.np/api" if mode == "sandbox"
+            else os.getenv("CELLPAY_LIVE_API_URL", "").rstrip("/")
+        ),
+    }
+    for mode in ("sandbox", "live")
+}
 
 # The same-origin site proxy supplies this header on the private listener.
 USE_X_FORWARDED_HOST = True

@@ -5,14 +5,14 @@
 <h1>{{ order.get_status_display }}</h1>
 <section aria-labelledby="order">
   <h2 id="order">{{ order.plan_name }}</h2>
-  <p>{{ order.currency }} {{ order.total|floatformat:2 }} · {{ order.get_provider_display }}</p>
+  <p>{{ order.currency }} {{ order.total|floatformat:2 }} · {{ order.payment_label }}{% if order.mode == "sandbox" %} · Test{% endif %}</p>
   <p class="muted order-id">Order {{ order.id }}</p>
   {% if error %}<p role="alert">{{ error }}</p>{% endif %}
   {% if order.status == "pending" %}
     {% if can_check %}
-      <p>Already paid? Check with {{ order.get_provider_display }} to confirm your pass.</p>
+      <p>Already paid? Check with {{ order.payment_label }} to confirm your pass.</p>
     {% else %}
-      <p>The wallet session is unavailable for this attempt. You can start a new checkout.</p>
+      <p>Flagg is waiting for a confirmation for this attempt. If your bank or wallet shows a debit, contact support with your order ID before starting another payment.</p>
     {% endif %}
   {% endif %}
   <div class="actions">
@@ -24,7 +24,7 @@
       </form>
     {% endif %}
     {% if order.settled_at %}<a class="button secondary" href="{% url 'receipt' order.id %}">View receipt</a>{% endif %}
-    {% if not can_resume and order.status != "paid" %}
+    {% if order.status == "canceled" or order.status == "expired" or order.status == "refunded" %}
       <a class="button secondary" href="{% url 'checkout' %}?plan={{ order.plan_id|urlencode }}">Start a new checkout</a>
     {% endif %}
   </div>
