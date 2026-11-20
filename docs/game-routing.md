@@ -30,3 +30,9 @@ Only the separately authenticated session authority can issue a forwarding permi
 5. Put the same reviewed policy hash in the relay's inventory entry as `gamePolicySha256`. Deploy the bundle with `-game-approvals` and the provisioned standard-base64 public key file with `-game-approval-key`. For the systemd service, set the equivalent `FLAGG_GAME_APPROVAL_BUNDLE` and `FLAGG_GAME_APPROVAL_KEY_FILE` paths in its environment file. The service needs read access to the signed bundle and public key. Use `route-control -check-game-catalog` with those arguments to validate a release before starting the service. An empty release removes approvals on restart. Expired entries stop qualifying immediately.
 
 The repository ships catalog metadata and an empty approval state. Start qualification with privately controlled Minecraft Java and CS2 servers, then verify additional publisher and region combinations individually. See the [route quality test plan](route-quality.md) for the evidence to collect.
+
+## Minecraft Java private pilot
+
+On 20 November 2026, an operator-only WireGuard peer on `gvps` forwarded through `svps` to the owned Minecraft Java 26.3 server's public TCP endpoint. The server-list status, pong and Login Success passed. The same destination on TCP 443 was blocked, and revoking the signed permit blocked the game port again. The temporary peer listener and firewall rules were removed after the check.
+
+Use [the Minecraft smoke command](../tests/minecraft_java_smoke.py) from a tunnel's network namespace to repeat the protocol check against an owned server. The default is a read-only status and pong query. Optional login stops at Login Success before entering the world and is intended for an owned server configured for offline test clients.
