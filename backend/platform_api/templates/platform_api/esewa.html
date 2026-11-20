@@ -1,0 +1,12 @@
+{% extends "platform_api/base.html" %}
+{% block title %}Continue to eSewa{% endblock %}
+{% block content %}
+<h1>Continue to eSewa</h1>
+<section>
+  <p>{{ order.plan_name }} · NPR {{ fields.total_amount }}</p>
+  <form method="post" action="{{ action }}">
+    {% for key, value in fields.items %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    <button type="submit">Open eSewa sandbox</button>
+  </form>
+</section>
+{% endblock %}

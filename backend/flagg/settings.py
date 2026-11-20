@@ -1,0 +1,104 @@
+import os
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from django.core.exceptions import ImproperlyConfigured
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+DEBUG = os.getenv("FLAGG_DEBUG") == "1"
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY") or ("flagg-development-only" if DEBUG else "")
+if not DEBUG and len(SECRET_KEY) < 50:
+    raise ImproperlyConfigured("Set a strong DJANGO_SECRET_KEY (at least 50 characters).")
+
+SITE_ORIGIN = os.getenv("FLAGG_SITE_ORIGIN", "http://127.0.0.1:3000").rstrip("/")
+site = urlsplit(SITE_ORIGIN)
+if (
+    site.scheme not in ({"https", "http"} if DEBUG else {"https"})
+    or not site.hostname or site.path or site.query or site.fragment or site.username or site.password
+):
+    raise ImproperlyConfigured("FLAGG_SITE_ORIGIN must be a site origin with no path.")
+ALLOWED_HOSTS = [site.hostname, *os.getenv("DJANGO_INTERNAL_HOSTS", "127.0.0.1,localhost,backend").split(",")]
+CSRF_TRUSTED_ORIGINS = [SITE_ORIGIN]
+SESSION_COOKIE_SECURE = site.scheme == "https"
+CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
+SESSION_COOKIE_NAME = "flagg_session"
+CSRF_COOKIE_NAME = "flagg_csrf"
+CSRF_COOKIE_HTTPONLY = True
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = "DENY"
+
+INSTALLED_APPS = [
+    "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.sessions",
+    "django.contrib.messages", "django.contrib.staticfiles",
+    "allauth", "allauth.account", "allauth.socialaccount", "allauth.socialaccount.providers.google",
+    "platform_api",
+]
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
+]
+ROOT_URLCONF = "flagg.urls"
+TEMPLATES = [{
+    "BACKEND": "django.template.backends.django.DjangoTemplates", "APP_DIRS": True,
+    "OPTIONS": {"context_processors": [
+        "django.template.context_processors.request", "django.contrib.auth.context_processors.auth",
+        "django.contrib.messages.context_processors.messages",
+    ]},
+}]
+WSGI_APPLICATION = "flagg.wsgi.application"
+AUTH_USER_MODEL = "platform_api.Account"
+AUTHENTICATION_BACKENDS = ["django.contrib.auth.backends.ModelBackend", "allauth.account.auth_backends.AuthenticationBackend"]
+LOGIN_URL = "/platform/sign-in/"
+LOGIN_REDIRECT_URL = "/platform/account/"
+ACCOUNT_LOGOUT_REDIRECT_URL = "/"
+ACCOUNT_ADAPTER = "platform_api.identity.AccountAdapter"
+SOCIALACCOUNT_LOGIN_ON_GET = False
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = False
+SOCIALACCOUNT_AUTO_SIGNUP = True
+SOCIALACCOUNT_STORE_TOKENS = False
+GOOGLE_ENABLED = bool(os.getenv("GOOGLE_CLIENT_ID") and os.getenv("GOOGLE_CLIENT_SECRET"))
+SOCIALACCOUNT_PROVIDERS = {"google": {
+    "OAUTH_PKCE_ENABLED": True,
+    "APPS": [{"client_id": os.environ["GOOGLE_CLIENT_ID"], "secret": os.environ["GOOGLE_CLIENT_SECRET"]}]
+    if GOOGLE_ENABLED else [],
+}}
+DEMO_LOGIN = DEBUG and os.getenv("FLAGG_DEMO_LOGIN") == "1"
+
+if os.getenv("POSTGRES_HOST"):
+    DATABASES = {"default": {
+        "ENGINE": "django.db.backends.postgresql", "HOST": os.environ["POSTGRES_HOST"],
+        "PORT": os.getenv("POSTGRES_PORT", "5432"), "NAME": os.getenv("POSTGRES_DB", "flagg"),
+        "USER": os.getenv("POSTGRES_USER", "flagg"), "PASSWORD": os.getenv("POSTGRES_PASSWORD", ""),
+        "OPTIONS": {"sslmode": os.getenv("POSTGRES_SSLMODE", "require")},
+    }}
+elif DEBUG:
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
+else:
+    raise ImproperlyConfigured("Set POSTGRES_HOST for a shared PostgreSQL deployment.")
+
+LANGUAGE_CODE = "en-us"
+TIME_ZONE = "UTC"
+USE_TZ = True
+STATIC_URL = "/platform/static/"
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+DATA_UPLOAD_MAX_MEMORY_SIZE = 16_384
+ESEWA_CODE = os.getenv("ESEWA_UAT_PRODUCT_CODE", "")
+ESEWA_SECRET = os.getenv("ESEWA_UAT_SECRET_KEY", "")
+KHALTI_KEY = os.getenv("KHALTI_SANDBOX_SECRET_KEY", "")
+
+# The same-origin site proxy supplies this header on the private listener.
+USE_X_FORWARDED_HOST = True
+SOCIALACCOUNT_ADAPTER = "platform_api.identity.SocialAccountAdapter"
+SOCIALACCOUNT_ONLY = True
+ACCOUNT_EMAIL_VERIFICATION = "none"
+
+SECURE_SSL_REDIRECT = not DEBUG
+SECURE_REDIRECT_EXEMPT = [r"^platform/(healthz|readyz)$"]
+SECURE_HSTS_SECONDS = 0 if DEBUG else 31_536_000

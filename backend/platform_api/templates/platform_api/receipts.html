@@ -1,0 +1,33 @@
+{% extends "platform_api/base.html" %}
+{% load tz %}
+{% block title %}Receipts{% endblock %}
+{% block content %}
+<a href="{% url 'account' %}">Back to account</a>
+<h1>Receipts</h1>
+<p class="muted">Verified sandbox payments and their current refund status.</p>
+<section aria-label="Payment receipts">
+  {% if page.object_list %}
+    <ul class="records">
+    {% for order in page %}
+      <li>
+        <div><a href="{% url 'receipt' order.id %}">{{ order.plan_name }}</a>
+          <span class="muted">{{ order.get_provider_display }} · {{ order.settled_at|timezone:"Asia/Kathmandu"|date:"j M Y" }}</span>
+        </div>
+        <div><strong>{{ order.currency }} {{ order.total|floatformat:2 }}</strong>
+          <span class="muted">{{ order.get_status_display }}</span>
+        </div>
+      </li>
+    {% endfor %}
+    </ul>
+  {% else %}
+    <p>Receipts appear here after the wallet verifies a payment.</p>
+  {% endif %}
+</section>
+{% if page.has_other_pages %}
+<div class="actions" role="navigation" aria-label="Receipt pages">
+  {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

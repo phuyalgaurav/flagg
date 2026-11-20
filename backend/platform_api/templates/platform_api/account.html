@@ -1,0 +1,38 @@
+{% extends "platform_api/base.html" %}
+{% load tz %}
+{% block content %}
+<h1>Account</h1>
+<p class="muted">{{ user.email|default:user.username }}</p>
+<section aria-labelledby="pass">
+  <h2 id="pass">Test pass</h2>
+  {% if active %}
+  <p>Active until {{ until|timezone:"Asia/Kathmandu"|date:"j M Y, H:i" }} NPT</p>
+  {% elif until %}
+  <p>Expired on {{ until|timezone:"Asia/Kathmandu"|date:"j M Y, H:i" }} NPT</p>
+  {% else %}
+  <p>You don’t have a test pass yet.</p>
+  {% endif %}
+  <div class="actions"><a class="button" href="/pricing">View plans</a><a class="button secondary" href="{% url 'receipts' %}">View receipts</a></div>
+</section>
+<section aria-labelledby="history">
+  <h2 id="history">Recent wallet orders</h2>
+  {% if orders %}
+    <ul class="records">{% for order in orders %}
+      <li>
+        <div><a href="{% url 'payment_return' order.id %}">{{ order.plan_name }}</a>
+          <span class="muted">{{ order.get_provider_display }} · {{ order.created_at|timezone:"Asia/Kathmandu"|date:"j M Y" }}</span>
+        </div>
+        <div><strong>{{ order.currency }} {{ order.total|floatformat:2 }}</strong>
+          <span class="muted">{{ order.get_status_display }}</span>
+        </div>
+      </li>
+    {% endfor %}</ul>
+  {% else %}
+    <p>Your wallet orders will appear here.</p>
+  {% endif %}
+</section>
+<form method="post" action="{% url 'sign_out' %}">
+  {% csrf_token %}
+  <button type="submit">Sign out</button>
+</form>
+{% endblock %}

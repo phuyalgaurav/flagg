@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{% block title %}Account{% endblock %} · Flagg</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui,sans-serif; background:#0b1220; color:#f4f7fb; }
+  * { box-sizing:border-box; }
+  body { margin:0; }
+  header { border-bottom:1px solid #2b3b52; }
+  nav { max-width:60rem; margin:auto; padding:1rem 1.5rem; display:flex; gap:1.25rem; align-items:center; }
+  nav a:first-child { margin-right:auto; font-size:1.25rem; font-weight:750; text-decoration:none; color:#f4f7fb; }
+  main { max-width:40rem; margin:3rem auto; padding:0 1.5rem; }
+  h1 { font-size:clamp(2rem,7vw,3.25rem); letter-spacing:-.05em; margin:0 0 .7rem; }
+  h2 { font-size:1.3rem; margin-top:0; }
+  p, li, label { line-height:1.55; }
+  a { color:#77c7ff; }
+  section { background:#141e30; border:1px solid #2b3b52; border-radius:1rem; margin:1.3rem 0; padding:1.4rem; }
+  button, .button { border:0; border-radius:.6rem; padding:.7rem 1rem; background:#77c7ff; color:#0b1220; font:inherit; font-weight:700; cursor:pointer; text-decoration:none; display:inline-block; }
+  button:hover, .button:hover { background:#a2d9ff; }
+  :focus-visible { outline:2px solid #efedff; outline-offset:4px; }
+  input:not([type=radio]) { font:inherit; display:block; padding:.5rem; border-radius:.4rem; border:1px solid #797786; max-width:100%; }
+  fieldset { border:0; margin:1.2rem 0; padding:0; }
+  fieldset label { display:block; padding:.5rem 0; }
+  ul { padding-left:1.3rem; }
+  .actions { display:flex; flex-wrap:wrap; gap:.8rem; align-items:center; }
+  .secondary { background:transparent; color:#f4f7fb; border:1px solid #2b3b52; }
+  .secondary:hover { background:#1a2940; }
+  .records { padding:0; margin:0; list-style:none; }
+  .records li { display:flex; justify-content:space-between; gap:.8rem; padding:.8rem 0; }
+  .records li + li { border-top:1px solid #2b3b52; }
+  .records li div { min-width:0; overflow-wrap:anywhere; }
+  .records li div:last-child { text-align:right; }
+  .records span { display:block; font-size:.88rem; }
+  dl { display:grid; grid-template-columns:minmax(5rem,max-content) minmax(0,1fr); gap:.65rem 1rem; }
+  dt { color:#b7c3d6; }
+  dd { margin:0; overflow-wrap:anywhere; }
+  .order-id { overflow-wrap:anywhere; }
+  @media print {
+    :root { color-scheme:light; background:#fff; color:#000; }
+    header, .screen-only { display:none; }
+    section { background:#fff; border-color:#bbb; }
+    dt, p.muted { color:#444; }
+  }
+  .muted { color:#b7c3d6; }
+  .errorlist, [role=alert] { color:#ffb9b3; }
+</style>
+</head>
+<body>
+<header><nav aria-label="Main"><a href="/">Flagg</a><a href="/pricing">Pricing</a><a href="{% url 'account' %}">Account</a></nav></header>
+<main>{% block content %}{% endblock %}</main>
+</body>
+</html>

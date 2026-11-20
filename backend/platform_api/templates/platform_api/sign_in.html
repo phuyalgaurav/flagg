@@ -1,0 +1,28 @@
+{% extends "platform_api/base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<h1>Sign in</h1>
+<p class="muted">Open your account or continue to checkout.</p>
+{% if google_enabled %}
+<section aria-label="Google sign-in">
+  <form method="post" action="{% url 'google_login' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ destination }}">
+    <button type="submit">Continue with Google</button>
+  </form>
+</section>
+{% endif %}
+{% if form %}
+<section aria-labelledby="local-login">
+  <h2 id="local-login">Development sign-in</h2>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ destination }}">
+    {{ form.as_p }}
+    <button type="submit">Sign in</button>
+  </form>
+</section>
+{% elif not google_enabled %}
+<p role="status">Sign-in is currently unavailable.</p>
+{% endif %}
+{% endblock %}

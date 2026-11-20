@@ -1,0 +1,10 @@
+[Unit]
+Description=Poll the Flagg backend release branch
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=2min
+Unit=flagg-deploy.service
+
+[Install]
+WantedBy=timers.target

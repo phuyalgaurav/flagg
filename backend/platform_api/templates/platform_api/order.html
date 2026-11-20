@@ -1,0 +1,32 @@
+{% extends "platform_api/base.html" %}
+{% block title %}Payment status{% endblock %}
+{% block content %}
+<a href="{% url 'account' %}">Back to account</a>
+<h1>{{ order.get_status_display }}</h1>
+<section aria-labelledby="order">
+  <h2 id="order">{{ order.plan_name }}</h2>
+  <p>{{ order.currency }} {{ order.total|floatformat:2 }} · {{ order.get_provider_display }}</p>
+  <p class="muted order-id">Order {{ order.id }}</p>
+  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+  {% if order.status == "pending" %}
+    {% if can_check %}
+      <p>Already paid? Check with {{ order.get_provider_display }} to confirm your pass.</p>
+    {% else %}
+      <p>The wallet session is unavailable for this attempt. You can start a new checkout.</p>
+    {% endif %}
+  {% endif %}
+  <div class="actions">
+    {% if can_resume %}<a class="button secondary" href="{% url 'resume_wallet' order.id %}">Resume wallet checkout</a>{% endif %}
+    {% if can_check and order.status != "refunded" %}
+      <form method="post" action="{% url 'payment_return' order.id %}">
+        {% csrf_token %}
+        <button type="submit">Check wallet status</button>
+      </form>
+    {% endif %}
+    {% if order.settled_at %}<a class="button secondary" href="{% url 'receipt' order.id %}">View receipt</a>{% endif %}
+    {% if not can_resume and order.status != "paid" %}
+      <a class="button secondary" href="{% url 'checkout' %}?plan={{ order.plan_id|urlencode }}">Start a new checkout</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

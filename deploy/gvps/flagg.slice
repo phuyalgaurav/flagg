@@ -1,0 +1,7 @@
+[Unit]
+Description=Flagg website backend resource budget
+
+[Slice]
+MemoryAccounting=yes
+MemoryHigh=1792M
+MemoryMax=2G

@@ -1,0 +1,27 @@
+{% extends "platform_api/base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<h1>Checkout</h1>
+<section aria-labelledby="plan">
+  <h2 id="plan">{{ plan.name }}</h2>
+  <p>{{ plan.label }} for {{ plan.days }} days · One-time payment</p>
+  <p class="muted">Sandbox checkout. Use test wallet credentials.</p>
+  {% if wallets %}
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="attempt" value="{{ attempt }}">
+      <input type="hidden" name="plan" value="{{ plan.id }}">
+      <fieldset>
+        <legend>Choose a wallet</legend>
+        {% for id, label in wallets %}
+        <label><input type="radio" name="provider" value="{{ id }}" required {% if forloop.first %}checked{% endif %}> {{ label }}</label>
+        {% endfor %}
+      </fieldset>
+      <button type="submit">Continue to wallet</button>
+    </form>
+  {% else %}
+    <p role="status">Wallet testing is currently unavailable.</p>
+  {% endif %}
+</section>
+<a href="/pricing">Change plan</a>
+{% endblock %}

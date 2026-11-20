@@ -1,0 +1,126 @@
+.lede {
+  margin-top: -8px;
+  margin-bottom: 24px;
+  max-width: 58ch;
+}
+
+.stack {
+  display: grid;
+  gap: 16px;
+}
+
+.stack h2 {
+  font-size: 1.35rem;
+}
+
+.price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+}
+
+.price strong {
+  color: var(--text);
+  font-size: clamp(1.9rem, 6vw, 2.9rem);
+  letter-spacing: -.05em;
+  line-height: 1.05;
+}
+
+.details {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--muted);
+}
+
+.details li + li {
+  margin-top: 6px;
+}
+
+.wallets {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.wallets legend {
+  color: var(--text);
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.wallet {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  min-height: 52px;
+  color: var(--text);
+  background: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.wallet:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--surface-raised);
+}
+
+.wallet:has(input:disabled) {
+  cursor: default;
+  opacity: .7;
+}
+
+.wallet input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.wallet small {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.notice {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  background: var(--ink);
+  border-radius: 9px;
+}
+
+.orderDetails {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 7px 14px;
+  margin: 0;
+}
+
+.orderDetails dt {
+  color: var(--muted);
+}
+
+.orderDetails dd {
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  .actions,
+  .actions > a,
+  .actions > button,
+  .actions > form,
+  .actions > form > button {
+    width: 100%;
+  }
+}
