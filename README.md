@@ -4,7 +4,7 @@ Go services for a regional game routing network. The control binary serves the r
 
 ## Run locally
 
-Requires Go 1.25.6 or newer and PostgreSQL. For an isolated development database with Docker:
+Requires Go 1.27.4 or newer and PostgreSQL. For an isolated development database with Docker:
 
 ```sh
 docker run --rm --name flagg-routing-postgres \
@@ -48,10 +48,36 @@ RELAY_NODE_ID=in-01 RELAY_TOKEN="$IN_01_TOKEN" \
 - Publish the public control listener on 8081 and probe listener on 8083 through HTTPS. Keep management on 8082 local to the host or expose it only on an authenticated private HTTPS network. In production, point `ROUTING_MANAGEMENT_ORIGIN` at that private TLS endpoint. Use different tokens for each node, and store environment files with restrictive access.
 - Provision the routing database independently of Django's commerce schema. Apply `route-control -migrate` once before starting replicas. Copy `deploy/nodes.example.json` to `/etc/flagg/nodes.json` and set actual probe origins. Additional nodes use new identities, unique credentials and an inventory update deployed to each control replica.
 
-## Next routing layers
+## Verify the packet path
 
-The current relay agent reports presence. The planned data plane uses Linux kernel WireGuard for encrypted traffic and nftables to enforce game destination ranges, protocols and ports. It installs per-session peer permissions with short expiries. Each relay owns a non-overlapping tunnel address pool and must expire permissions during control-plane outages.
+`relay-dataplane` is the Linux operator command for a dedicated WireGuard interface. It configures nftables with an IPv4 allowlist of exact destinations, protocols, and ports per peer. A locally provisioned WireGuard peer needs a signed permit to forward. Kernel timeouts close forwarding in both directions, including established flows. The relay owns the source NAT mapping and blocks tunneled access to local services.
 
-The next Go coordinator will resolve game and destination-region profiles, compare direct and relayed measurements to the same target, and retain direct networking when measurement or authorization fails. Durable PostgreSQL admission records will enforce one active optimization per account across regions and fence stale renewals. Django will supply identity and paid access through a private service interface. Session admission, free-time accounting, peer installation and traffic forwarding are pending.
+On a Linux host with kernel WireGuard and the `ip`, `wg`, and `nft` tools, run:
 
-[WireGuard documentation](https://www.wireguard.com/quickstart/)
+```sh
+mkdir -p bin
+go build -o bin/relay-dataplane ./cmd/relay-dataplane
+go test -c -o bin/dataplane.test ./internal/dataplane
+sudo tests/kernel.sh "$PWD/bin/relay-dataplane" "$PWD/bin/dataplane.test"
+```
+
+The test runs two relays in isolated network namespaces. It checks encrypted UDP and TCP to an authorized destination, NAT, rejection of unapproved destinations and relay-local services, lease expiry, revocation and replay rejection. It uses controlled echo servers. Use [the research and field test plan](docs/route-quality.md) to qualify real games and networks.
+
+### Data-plane operation
+
+Keep `relay-dataplane` separate from the unprivileged HTTP services. It takes a local policy file and uses a private persistent directory for permit sequences. The policy contains `node`, `wireGuardInterface`, `egressInterface`, a canonical RFC 1918 IPv4 `pool`, the `authorityKey` as standard base64 Ed25519 public key, and a `policyRevision`. The `profiles` object maps each profile ID to a list of `address`, `protocol`, and `port` objects. The `peers` array binds each WireGuard `publicKey` to a unique tunnel `address` and a `profile`. Provision each WireGuard peer with exactly one corresponding /32. Give each relay its own tunnel pool.
+
+Keep forwarding denied at boot and initialize the policy before enabling IPv4 forwarding. The dedicated tunnel must stay out of flow offload or any separate forwarding path. Keep the local policy, WireGuard configuration and state directory under operator control. The state directory must persist across restarts. `init` replaces only the Flagg firewall table, atomically clears grants, and preserves consumed sequences.
+
+```sh
+sudo install -d -m 0700 /var/lib/flagg/relay
+sudo relay-dataplane init
+sudo relay-dataplane grant < signed-permit.txt
+sudo relay-dataplane revoke 10.22.50.2
+```
+
+The permit envelope is unpadded base64url for the JSON payload, a period, and unpadded base64url for the Ed25519 signature over the original payload bytes. Version 1 binds the `node`, `peerKey`, `address`, `profile`, `policyRevision`, and SHA-256 of the exact policy file as `policySha256`. It also includes `version`, strictly increasing per-address `sequence`, RFC 3339 `notBefore`, and `expires`. The maximum signed interval is 60 seconds. The relay subtracts three seconds from the remaining lifetime before programming the kernel. Qualify clock synchronization and monitor uncertainty before using timed access with customers. Reserve a new sequence to retry any ambiguous installation.
+
+This first slice uses statically provisioned test peers. Production needs authenticated device and session admission, signed permit issuance, clock health gating, authorized game profiles, native clients, and qualified regional nodes.
+
+[WireGuard documentation](https://www.wireguard.com/quickstart/) · [nftables reference](https://netfilter.org/projects/nftables/manpage.html)

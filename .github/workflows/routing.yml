@@ -1,0 +1,33 @@
+name: Routing verification
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  routing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+      - name: Run Go tests and vet
+        run: |
+          go test -race ./...
+          go vet ./...
+      - name: Install Linux packet-forwarding test dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends iproute2 nftables wireguard-tools
+      - name: Verify WireGuard and nftables with two isolated relays
+        run: |
+          go build -o "$RUNNER_TEMP/relay-dataplane" ./cmd/relay-dataplane
+          go test -c -o "$RUNNER_TEMP/dataplane.test" ./internal/dataplane
+          sudo tests/kernel.sh "$RUNNER_TEMP/relay-dataplane" "$RUNNER_TEMP/dataplane.test"
