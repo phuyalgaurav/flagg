@@ -12,5 +12,5 @@ exec unshare --mount --net --propagation private bash -c '
     set -euo pipefail
     mount -t tmpfs tmpfs /run
     export FLAGG_KERNEL_TEST_BINARY="$1"
-    exec "$2" -test.v -test.run "^(TestKernelForwarding|TestPermitAuthority)$" -test.timeout=45s
+    exec "$2" -test.v -test.run "^(TestKernelForwarding|TestPermitAuthority|TestManagedSessionSwitch)$" -test.timeout=45s
 ' _ "$@"

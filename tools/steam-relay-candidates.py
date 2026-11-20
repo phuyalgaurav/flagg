@@ -7,13 +7,13 @@ from datetime import datetime, timezone
 from urllib.request import Request, urlopen
 
 
-TITLES = {"counter-strike-2": 730, "dota-2": 570}
+TITLES = {"counter-strike-2": 730, "dota-2": 570, "destiny-2": 1085660, "apex-legends": 1172470}
 POINTS_OF_PRESENCE = {"bom2": "in", "maa2": "in", "sgp": "sg"}
 MAX_BYTES = 512 * 1024
 
 
 def fetch(app_id):
-    url = f"https://api.steampowered.com/ISteamApps/GetSDRConfig/v1?appid={app_id}&partner=valve"
+    url = f"https://api.steampowered.com/ISteamApps/GetSDRConfig/v1?appid={app_id}"
     with urlopen(Request(url, headers={"Accept": "application/json"}), timeout=12) as response:
         payload = response.read(MAX_BYTES + 1)
         if len(payload) > MAX_BYTES or response.geturl() != url:
@@ -49,7 +49,7 @@ def main():
         entries.append({"gameId": game_id, "steamAppId": app_id, "source": source,
                         "sourceRevision": config["revision"], "destinations": candidate_records(config)})
     print(json.dumps({"capturedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                      "stage": "match-validation", "titles": entries}, indent=2))
+                      "transport": "steam-sdr", "titles": entries}, indent=2))
 
 
 if __name__ == "__main__":

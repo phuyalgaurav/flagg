@@ -73,6 +73,7 @@ type Candidate struct {
 	ProfileID        string `json:"profileId"`
 	PolicySHA256     string `json:"policySha256"`
 	ComparableTarget string `json:"comparableTarget"`
+	TrafficScope     string `json:"trafficScope,omitempty"`
 }
 
 type Decision struct {

@@ -187,6 +187,7 @@ func (a *API) routes(w http.ResponseWriter, r *http.Request, game games.Game, re
 				candidates = append(candidates, games.Candidate{
 					RelayID: node.ID, RelayRegion: node.Region, ProfileID: approval.ProfileID,
 					PolicySHA256: approval.PolicySHA256, ComparableTarget: approval.ComparableTarget,
+					TrafficScope: approval.TrafficScope,
 				})
 				break
 			}

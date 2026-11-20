@@ -65,6 +65,7 @@ type Approval struct {
 	ProfileID        string    `json:"profileId"`
 	PolicySHA256     string    `json:"policySha256"`
 	ComparableTarget string    `json:"comparableTarget"`
+	TrafficScope     string    `json:"trafficScope,omitempty"`
 	AuthorizationRef string    `json:"authorizationRef"`
 	QualificationRef string    `json:"qualificationRef"`
 	Visibility       string    `json:"visibility"`
@@ -191,6 +192,7 @@ func (c *Catalog) verify(envelope []byte, key ed25519.PublicKey) error {
 			!digest.MatchString(approval.PolicySHA256) || !slug.MatchString(approval.ComparableTarget) ||
 			strings.TrimSpace(approval.AuthorizationRef) == "" || strings.TrimSpace(approval.QualificationRef) == "" ||
 			(approval.Visibility != "public" && approval.Visibility != "canary") ||
+			(approval.TrafficScope != "" && (approval.TrafficScope != "steam-sdr" || approval.Platform != Windows)) ||
 			approval.NotBefore.IsZero() || !approval.ExpiresAt.After(approval.NotBefore) || seen[k] {
 			return fmt.Errorf("invalid or duplicate approval for %s, %s, %s on %s", k.game, k.platform, k.region, k.relay)
 		}

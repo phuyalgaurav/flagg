@@ -90,6 +90,7 @@ func (a *API) issueLease(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var binding leases.Binding
+	var trafficScope string
 	var notBefore, profileExpiry time.Time
 	if request.Action != "stop" {
 		game, exists := a.catalog.Game(request.GameID)
@@ -118,6 +119,7 @@ func (a *API) issueLease(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		notBefore, profileExpiry = approved.NotBefore, approved.ExpiresAt
+		trafficScope = approved.TrafficScope
 		if a.leases.access != nil {
 			if request.PaidUntil != nil {
 				gameError(w, http.StatusBadRequest, "PAID_ACCESS_IS_SERVER_MANAGED")
@@ -158,11 +160,15 @@ func (a *API) issueLease(w http.ResponseWriter, r *http.Request) {
 	if request.Action != "stop" {
 		for _, node := range a.nodes {
 			if node.ID == result.Command.Node && node.TunnelEndpoint != "" {
-				payload["tunnel"] = map[string]any{
+				tunnel := map[string]any{
 					"address":  netip.PrefixFrom(result.Command.Address, 32).String(),
 					"endpoint": node.TunnelEndpoint, "relayPublicKey": node.TunnelPublicKey,
 					"destinations": a.leases.signer.Destinations(node.ID, result.Command.Profile, result.Command.PolicySHA256),
 				}
+				if trafficScope != "" {
+					tunnel["trafficScope"] = trafficScope
+				}
+				payload["tunnel"] = tunnel
 				break
 			}
 		}

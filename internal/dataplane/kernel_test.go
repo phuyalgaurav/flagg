@@ -314,12 +314,74 @@ func TestKernelHelper(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := ApplyManaged(config, args[2], string(payload), false); err != nil {
+		if _, err := ApplyManaged(config, args[2], string(payload), len(args) > 3 && args[3] == "revoke"); err != nil {
 			t.Fatal(err)
 		}
 	default:
 		t.Fatal("unknown lab process")
 	}
+}
+
+func TestManagedSessionSwitch(t *testing.T) {
+	binary := os.Getenv("FLAGG_KERNEL_TEST_BINARY")
+	if binary == "" {
+		t.Skip("run tests/kernel.sh to exercise real kernel forwarding")
+	}
+	dir := t.TempDir()
+	l := lab{t, "in-managed", "managed-client", "managed-relay", "managed-game",
+		filepath.Join(dir, "policy.json"), filepath.Join(dir, "state"), binary}
+	if err := os.Mkdir(l.state, 0700); err != nil {
+		t.Fatal(err)
+	}
+	config := l.wirePair("27")
+	peer := config.Peers[0]
+	l.in(l.relay, "wg", "set", config.WireGuard, "peer", peer.PublicKey, "remove")
+	config.Peers = nil
+	config.ManagedPeers = true
+	config.Profiles["second-game"] = []Target{
+		{Address: netip.MustParseAddr(otherAddress), Protocol: "udp", Port: 27015, PortEnd: 27016},
+	}
+	pub, signer, err := ed25519.GenerateKey(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	config.AuthorityKey = base64.StdEncoding.EncodeToString(pub)
+	raw, err := json.Marshal(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(l.policyFile, raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	config, err = LoadConfig(l.policyFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	l.relayOK("", "init")
+	l.in(l.relay, "sysctl", "-w", "net.ipv4.ip_forward=1")
+	first, second := gameAddress+":27015", otherAddress+":27016"
+	l.startEcho(l.game, first)
+	l.startEcho(l.game, second)
+	apply := func(action, profile, session string, sequence uint64) {
+		t.Helper()
+		now := time.Now().UTC()
+		permit := Permit{Version: 1, SessionID: session, Action: action, Node: config.Node, PolicyRevision: config.PolicyRevision,
+			PolicySHA256: config.Digest, PeerKey: peer.PublicKey, Address: peer.Address, Profile: profile, Sequence: sequence,
+			NotBefore: now, Expires: now.Add(20 * time.Second)}
+		cmd := l.helper(l.relay, "managed", l.policyFile, l.state, action)
+		cmd.Stdin = strings.NewReader(signedPermit(t, signer, permit))
+		if output, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("%s %s: %v %s", action, profile, err, output)
+		}
+	}
+	apply("grant", "fixture-game", "session-one", 1)
+	l.probe("udp", first, true)
+	l.probe("udp", second, false)
+	apply("revoke", "fixture-game", "session-one", 2)
+	l.probe("udp", first, false)
+	apply("grant", "second-game", "session-two", 3)
+	l.probe("udp", second, true)
+	l.probe("udp", first, false)
 }
 
 func serveEcho(address string) error {

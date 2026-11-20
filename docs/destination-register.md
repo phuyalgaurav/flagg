@@ -4,12 +4,12 @@ The register tracks evidence for the 26 game entries. An exact address, protocol
 
 | Game | Destination evidence and coverage |
 | --- | --- |
-| Counter-Strike 2 and Dota 2 | Valve publishes exact IPv4 addresses and UDP port ranges in the game-specific SDR feeds. The intake tool records Mumbai, Chennai, and Singapore ingress points. Validate the ingress actually used by official matchmaking and keep custom server profiles separate. [Valve SDR](https://partner.steamgames.com/doc/features/multiplayer/steamdatagramrelay) |
+| Counter-Strike 2 and Dota 2 | Public Windows Steam Datagram Relay routes use Valve's per-app IPv4 addresses and UDP port ranges for Mumbai, Chennai, and Singapore. Custom servers have separate destinations. [Valve SDR](https://partner.steamgames.com/doc/features/multiplayer/steamdatagramrelay) |
 | VALORANT | Riot publishes peering communities for VALORANT and regional troubleshooting endpoints. Confirm the observed gameplay tuple for Mumbai and Singapore in an actual session. [Riot peering](https://www.riotgames.com/en/peering-information) |
 | League of Legends | Riot publishes League-specific peering communities and confirms a unified Singapore-based Southeast Asia server. Confirm the actual match flows for each supported server region. [Riot network support](https://support-leagueoflegends.riotgames.com/hc/en-us/sections/115002164588-Network-logs-peering-partners-other-tech) |
 | Wild Rift | Riot publishes a connection test and a Wild Rift peering community. Capture actual match flows on both mobile platforms before releasing a destination policy. [Wild Rift support](https://support-wildrift.riotgames.com/hc/en-us/sections/360010846313-Technical-Information) |
 | Fortnite | Epic publishes regional latency hosts and explains that actual server placement varies by experience. Use those hosts for diagnostics and obtain exact gameplay addresses by platform and experience. [Epic latency guide](https://www.epicgames.com/help/c-34254770/c-38015632/a22355516) |
-| Apex Legends | EA documents data-center selection and measurement. Verify the destination used by the actual match. [EA support](https://help.ea.com/en/articles/apex-legends/troubleshoot-ping-packet-loss-lag/) |
+| Apex Legends | The public Windows route covers the Steam Datagram Relay destinations in Valve's Apex-specific feed. That feed also describes cloud data centers with no Valve UDP entry points. EA documents in-game data-center selection and measurement. [Valve Apex feed](https://api.steampowered.com/ISteamApps/GetSDRConfig/v1?appid=1172470) · [EA support](https://help.ea.com/en/articles/apex-legends/troubleshoot-ping-packet-loss-lag/) |
 | PUBG MOBILE | Official troubleshooting confirms network and app requirements. Exact gameplay hosts and ports still need match verification on Android and iOS. [PUBG MOBILE support](https://pubgmobile.helpshift.com/hc/en/3-pubg-mobile/) |
 | BATTLEGROUNDS MOBILE INDIA | Use a BGMI session and retain the game's own regional constraints. Verify separately on Android and iOS. [BGMI support](https://bgmi.helpshift.com/hc/en/6-bgmi/) |
 | PUBG: BATTLEGROUNDS | Verify PC match flows separately from PUBG MOBILE and BGMI. |
@@ -21,10 +21,12 @@ The register tracks evidence for the 26 game entries. An exact address, protocol
 | Rainbow Six Siege | Verify the assigned gameplay hosts for the selected Ubisoft data center. |
 | Rocket League | Verify the assigned match host separately from Epic login and content services. |
 | THE FINALS | Verify the region, gameplay transport and actual match destinations. |
-| Destiny 2 | Validate hosted gameplay paths and keep player-to-player traffic out of the shared destination policy. [Bungie network guide](https://help.bungie.net/hc/en-us/articles/360049496531-Network-Troubleshooting-Guide) |
+| Destiny 2 | The public Windows route covers the exact Steam Datagram Relay destinations in Valve's Destiny-specific feed. Direct connections remain outside the profile. [Valve Destiny feed](https://api.steampowered.com/ISteamApps/GetSDRConfig/v1?appid=1085660) |
 | Warframe | Validate dedicated gameplay destinations for each supported platform. Player-hosted sessions require separate handling. |
 | Roblox | Verify the gameplay host assigned to a specific experience. A broad client UDP port range does not identify the destination addresses. [Roblox connection support](https://en.help.roblox.com/hc/en-us/articles/203312880-General-Connection-Problems) |
 | Honor of Kings | Verify official regional matchmaking on both mobile platforms. Keep tournament and ordinary matchmaking policies distinct. |
 | Brawl Stars and Clash Royale | Verify gameplay destinations per title on Android and iOS. |
 
 Refresh the Valve evidence with `python3 tools/steam-relay-candidates.py`. A returned POP identifies the entry point into Valve's network. The match server's game region remains an independent field in the Flagg approval.
+
+The deployed Bengaluru relay enforces each signed profile in the WireGuard namespace and again at host egress. The India profile includes Mumbai and Chennai, and the Singapore profile includes Singapore ingress. Tests send bounded UDP datagrams to actual publisher endpoints and observe relay egress. In-game latency, loss, and match compatibility need native tests.
