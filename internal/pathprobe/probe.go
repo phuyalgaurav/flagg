@@ -16,7 +16,7 @@ const WindowSamples = 20
 const RequiredSamples = 2 * WindowSamples
 const maxGap = 3 * Interval
 const nonceSize = 16
-const packetSize = nonceSize + sha256.Size
+const WireBytes = nonceSize + sha256.Size
 
 type Gate struct {
 	successes int
@@ -72,23 +72,23 @@ func authenticate(key Key, direction byte, nonce []byte) []byte {
 // Serve responds only to authenticated probes and never sends a larger
 // datagram than it received. Use a private socket inside the test topology.
 func Serve(socket *net.UDPConn, key Key) error {
-	var packet [packetSize + 1]byte
+	var packet [WireBytes + 1]byte
 	for {
 		size, client, err := socket.ReadFromUDPAddrPort(packet[:])
 		if err != nil {
 			return err
 		}
-		if size != packetSize || !hmac.Equal(packet[nonceSize:size], authenticate(key, 0, packet[:nonceSize])) {
+		if size != WireBytes || !hmac.Equal(packet[nonceSize:size], authenticate(key, 0, packet[:nonceSize])) {
 			continue
 		}
 		copy(packet[nonceSize:], authenticate(key, 1, packet[:nonceSize]))
 		// A delivery failure for a probe must not take down the responder.
-		_, _ = socket.WriteToUDPAddrPort(packet[:packetSize], client)
+		_, _ = socket.WriteToUDPAddrPort(packet[:WireBytes], client)
 	}
 }
 
 func RoundTrip(socket *net.UDPConn, key Key) (time.Duration, error) {
-	var packet [packetSize + 1]byte
+	var packet [WireBytes + 1]byte
 	nonce := make([]byte, nonceSize)
 	rand.Read(nonce)
 	copy(packet[:nonceSize], nonce)
@@ -98,7 +98,7 @@ func RoundTrip(socket *net.UDPConn, key Key) (time.Duration, error) {
 	if err := socket.SetDeadline(start.Add(Timeout)); err != nil {
 		return 0, err
 	}
-	if _, err := socket.Write(packet[:packetSize]); err != nil {
+	if _, err := socket.Write(packet[:WireBytes]); err != nil {
 		return 0, err
 	}
 	expected := authenticate(key, 1, nonce)
@@ -107,7 +107,7 @@ func RoundTrip(socket *net.UDPConn, key Key) (time.Duration, error) {
 		if err != nil {
 			return 0, err
 		}
-		if size == packetSize && hmac.Equal(packet[:nonceSize], nonce) && hmac.Equal(packet[nonceSize:size], expected) {
+		if size == WireBytes && hmac.Equal(packet[:nonceSize], nonce) && hmac.Equal(packet[nonceSize:size], expected) {
 			return time.Since(start), nil
 		}
 	}

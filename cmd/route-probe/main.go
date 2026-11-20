@@ -52,7 +52,7 @@ func report(ctx context.Context, client *http.Client, address *url.URL, token st
 	return nil
 }
 
-func runCheck(ctx context.Context, target netip.AddrPort, source netip.Addr, key pathprobe.Key, address *url.URL, token string, count int) error {
+func runCheck(ctx context.Context, target netip.AddrPort, source netip.Addr, key pathprobe.Key, address *url.URL, token string, count int, includeSamples bool) error {
 	socket, err := net.DialUDP("udp4", net.UDPAddrFromAddrPort(netip.AddrPortFrom(source, 0)), net.UDPAddrFromAddrPort(target))
 	if err != nil {
 		return err
@@ -87,6 +87,8 @@ func runCheck(ctx context.Context, target netip.AddrPort, source netip.Addr, key
 		}()
 	}
 	var samples []time.Duration
+	var ordered []uint16
+	started := time.Now()
 	var lastReport time.Time
 	var before pathprobe.Readiness
 	for sent := 1; ; sent++ {
@@ -95,6 +97,13 @@ func runCheck(ctx context.Context, target netip.AddrPort, source netip.Addr, key
 		state := gate.Observe(now, probeErr == nil)
 		if count > 0 && probeErr == nil {
 			samples = append(samples, rtt)
+		}
+		if includeSamples {
+			ms := uint16(0)
+			if probeErr == nil && rtt <= pathprobe.Timeout {
+				ms = uint16(max(1, rtt.Round(time.Millisecond)/time.Millisecond))
+			}
+			ordered = append(ordered, ms)
 		}
 		changed := before.ForwardingReady != state.ForwardingReady
 		// Signal the initial unready state and state changes immediately.
@@ -120,12 +129,25 @@ func runCheck(ctx context.Context, target netip.AddrPort, source netip.Addr, key
 		if sent == count {
 			slices.Sort(samples)
 			result := struct {
-				Sent  int     `json:"sent"`
-				Lost  int     `json:"lost"`
-				P50MS float64 `json:"p50Ms,omitempty"`
-				P95MS float64 `json:"p95Ms,omitempty"`
+				Sent         int        `json:"sent"`
+				Lost         int        `json:"lost"`
+				P50MS        float64    `json:"p50Ms,omitempty"`
+				P95MS        float64    `json:"p95Ms,omitempty"`
+				RTTMS        []uint16   `json:"rttMs,omitempty"`
+				WindowMS     int64      `json:"windowMs,omitempty"`
+				DeadlineMS   int64      `json:"deadlineMs,omitempty"`
+				PayloadBytes int        `json:"payloadBytes,omitempty"`
+				MeasuredAt   *time.Time `json:"measuredAt,omitempty"`
 				pathprobe.Readiness
 			}{Sent: sent, Lost: sent - len(samples), Readiness: gate.State(time.Now())}
+			if includeSamples {
+				result.RTTMS = ordered
+				result.WindowMS = now.Sub(started).Milliseconds()
+				result.DeadlineMS = pathprobe.Timeout.Milliseconds()
+				result.PayloadBytes = pathprobe.WireBytes
+				end := now.UTC()
+				result.MeasuredAt = &end
+			}
 			if len(samples) != 0 {
 				result.P50MS = float64(samples[(len(samples)-1)/2]) / float64(time.Millisecond)
 				result.P95MS = float64(samples[(95*len(samples)+99)/100-1]) / float64(time.Millisecond)
@@ -153,8 +175,9 @@ func run() error {
 	node := flag.String("node", "", "relay ID for optional management reporting")
 	origin := flag.String("management", "", "private routing management origin for status reports")
 	count := flag.Int("count", 0, "stop checking after this many probes (zero runs continuously)")
+	includeSamples := flag.Bool("samples", false, "include chronological RTTs and measurement metadata in a finite check")
 	flag.Parse()
-	if flag.NArg() != 1 || *count < 0 || *count > 10000 {
+	if flag.NArg() != 1 || *count < 0 || *count > 10000 || (*includeSamples && *count == 0) {
 		return errors.New("expected serve or check with valid options")
 	}
 	key, err := pathprobe.ParseKey(os.Getenv("FLAGG_PATH_PROBE_KEY"))
@@ -194,7 +217,7 @@ func run() error {
 		}
 		ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer cancel()
-		return runCheck(ctx, addr, local, key, address, token, *count)
+		return runCheck(ctx, addr, local, key, address, token, *count, *includeSamples)
 	default:
 		return errors.New("expected serve or check")
 	}

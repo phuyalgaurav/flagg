@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"flagg.app/routing/internal/control"
+	"flagg.app/routing/internal/games"
 	"flagg.app/routing/internal/httpserver"
 	"flagg.app/routing/internal/registry"
 )
@@ -20,7 +21,19 @@ func run() error {
 	public := flag.String("listen", "127.0.0.1:8081", "public API bind address")
 	management := flag.String("management", "127.0.0.1:8082", "relay management bind address")
 	inventory := flag.String("inventory", "nodes.local.json", "relay inventory JSON")
+	approvalPath := flag.String("game-approvals", os.Getenv("FLAGG_GAME_APPROVAL_BUNDLE"), "signed game approval release")
+	approvalKey := flag.String("game-approval-key", os.Getenv("FLAGG_GAME_APPROVAL_KEY_FILE"), "base64 Ed25519 verification key for game approvals")
+	checkCatalog := flag.Bool("check-game-catalog", false, "validate the game catalog and approvals, then exit")
 	flag.Parse()
+
+	catalog, err := games.Load(*approvalPath, *approvalKey)
+	if err != nil {
+		return err
+	}
+	if *checkCatalog {
+		log.Printf("game catalog %s contains %d games", catalog.Revision(), len(catalog.List()))
+		return nil
+	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -43,7 +56,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	api := control.New(nodes, store)
+	api := control.New(nodes, store, catalog)
 	publicListener, err := httpserver.Bind(*public, api.Public())
 	if err != nil {
 		return err

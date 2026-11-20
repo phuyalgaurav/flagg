@@ -7,6 +7,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"flagg.app/routing/internal/games"
 )
 
 type memoryPresence struct {
@@ -34,7 +36,11 @@ func TestDirectoryNeedsIndependentForwardingReport(t *testing.T) {
 	heartbeat := strings.Repeat("h", 32)
 	probe := strings.Repeat("p", 32)
 	store := &memoryPresence{}
-	api := New([]Node{{ID: "in-blr-01", token: heartbeat, probeToken: probe}}, store)
+	catalog, err := games.Load("", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	api := New([]Node{{ID: "in-blr-01", token: heartbeat, probeToken: probe}}, store, catalog)
 	management := api.Management()
 	submit := func(path, token, body string, status int) {
 		t.Helper()

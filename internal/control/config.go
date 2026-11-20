@@ -9,6 +9,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"flagg.app/routing/internal/games"
 )
 
 var slug = regexp.MustCompile(`^[a-z][a-z0-9-]{0,31}$`)
@@ -16,14 +18,15 @@ var envKey = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
 var tokenFormat = regexp.MustCompile(`^[A-Za-z0-9_-]{32,128}$`)
 
 type Node struct {
-	ID            string `json:"id"`
-	Region        string `json:"region"`
-	Label         string `json:"label"`
-	ProbeURL      string `json:"probeUrl"`
-	TokenEnv      string `json:"tokenEnv"`
-	ProbeTokenEnv string `json:"probeTokenEnv,omitempty"`
-	token         string
-	probeToken    string
+	ID               string `json:"id"`
+	Region           string `json:"region"`
+	Label            string `json:"label"`
+	ProbeURL         string `json:"probeUrl"`
+	TokenEnv         string `json:"tokenEnv"`
+	GamePolicySHA256 string `json:"gamePolicySha256,omitempty"`
+	ProbeTokenEnv    string `json:"probeTokenEnv,omitempty"`
+	token            string
+	probeToken       string
 }
 
 func ApprovedID(id string) bool    { return slug.MatchString(id) }
@@ -57,6 +60,9 @@ func LoadInventory(path string, dev bool) ([]Node, error) {
 		if !ApprovedID(node.ID) || !ApprovedID(node.Region) || seenIDs[node.ID] ||
 			strings.TrimSpace(node.Label) == "" || !envKey.MatchString(node.TokenEnv) {
 			return nil, fmt.Errorf("invalid inventory entry %d", i)
+		}
+		if node.GamePolicySHA256 != "" && !games.ValidPolicySHA256(node.GamePolicySHA256) {
+			return nil, fmt.Errorf("invalid game policy digest for %s", node.ID)
 		}
 		if _, err := ValidateURL(node.ProbeURL, dev); err != nil {
 			return nil, fmt.Errorf("invalid probe URL for %s: %w", node.ID, err)

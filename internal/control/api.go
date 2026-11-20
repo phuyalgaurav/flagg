@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"flagg.app/routing/internal/games"
 	"flagg.app/routing/internal/httpserver"
 	"flagg.app/routing/internal/pathprobe"
 )
@@ -32,12 +33,13 @@ type publicNode struct {
 }
 
 type API struct {
-	nodes []Node
-	store Presence
+	nodes   []Node
+	store   Presence
+	catalog *games.Catalog
 }
 
-func New(nodes []Node, store Presence) *API {
-	return &API{nodes: nodes, store: store}
+func New(nodes []Node, store Presence, catalog *games.Catalog) *API {
+	return &API{nodes: nodes, store: store, catalog: catalog}
 }
 
 func (a *API) Public() http.Handler {
@@ -45,6 +47,10 @@ func (a *API) Public() http.Handler {
 	mux.HandleFunc("GET /healthz", httpserver.Health)
 	mux.HandleFunc("GET /readyz", a.ready)
 	mux.HandleFunc("GET /v1/regions", a.regions)
+	mux.HandleFunc("GET /v1/games", a.listGames)
+	mux.HandleFunc("GET /v1/games/{id}", a.gameDetails)
+	mux.HandleFunc("GET /v1/games/{id}/routes", a.gameRoutes)
+	mux.HandleFunc("POST /v1/games/{id}/route-plan", a.gameRoutePlan)
 	return mux
 }
 
@@ -83,7 +89,7 @@ func (a *API) regions(w http.ResponseWriter, r *http.Request) {
 		nodes = append(nodes, publicNode{
 			ID: node.ID, Region: node.Region, Label: node.Label,
 			ProbeURL: node.ProbeURL, AgentReporting: fresh[node.ID],
-			ForwardingReady: node.probeToken != "" && fresh[node.ID] && forwarding[node.ID],
+			ForwardingReady: node.forwardingReady(fresh, forwarding),
 		})
 	}
 	httpserver.JSON(w, http.StatusOK, map[string]any{"nodes": nodes})
