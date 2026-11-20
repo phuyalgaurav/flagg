@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { Search } from "lucide-react";
-import { games, platforms, type Platform } from "@/lib/games";
+import { gameArt, platforms, type Game, type Platform } from "@/lib/games";
 import { GameCard } from "./game-card";
 
 const platformOptions = Object.keys(platforms) as Platform[];
 
-export function GameLibrary() {
+export function GameLibrary({ games }: { games: readonly Game[] }) {
   const [search, setSearch] = useState("");
   const [platform, setPlatform] = useState<Platform | "all">("all");
   const query = search.trim().toLowerCase();
@@ -16,13 +16,16 @@ export function GameLibrary() {
     (game.title.toLowerCase().includes(query) || game.genre.toLowerCase().includes(query)),
   );
 
+  const illustrated = filtered.filter(gameArt);
+  const additional = filtered.filter((game) => !gameArt(game));
+
   function reset() {
     setSearch("");
     setPlatform("all");
   }
 
   return (
-    <section aria-label="Game library">
+    <section className="game-library" aria-label="Game library">
       <div className="filter-bar">
         <div className="filter-options" role="group" aria-label="Filter by platform">
           <button type="button" aria-pressed={platform === "all"} onClick={() => setPlatform("all")}>All games</button>
@@ -38,9 +41,16 @@ export function GameLibrary() {
           <input type="search" autoComplete="off" placeholder="Search games" value={search} onChange={(event) => setSearch(event.target.value)} />
         </label>
       </div>
-      <p className="sr-only" role="status">{filtered.length} {filtered.length === 1 ? "game" : "games"} found</p>
+      <p className="library-count" role="status">{filtered.length} {filtered.length === 1 ? "game" : "games"} found</p>
       {filtered.length ? (
-        <div className="game-grid">{filtered.map((game) => <GameCard game={game} key={game.slug} />)}</div>
+        <>
+          {illustrated.length > 0 && (
+            <div className="game-grid illustrated-games">{illustrated.map((game) => <GameCard game={game} key={game.slug} />)}</div>
+          )}
+          {additional.length > 0 && (
+            <div className="game-grid additional-games">{additional.map((game) => <GameCard game={game} key={game.slug} />)}</div>
+          )}
+        </>
       ) : (
         <div className="panel empty-state">
           <h2>No games found</h2>

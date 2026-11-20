@@ -14,11 +14,13 @@ export const platforms = {
 } as const;
 
 export type Platform = keyof typeof platforms;
+export type RoutingStatus = "profile_approved" | "planned";
 export type Game = {
   slug: string;
   title: string;
   genre: string;
   platforms: readonly Platform[];
+  routingStatus?: RoutingStatus;
 };
 
 const pc = ["windows"] as const;
@@ -33,8 +35,10 @@ export const games: readonly Game[] = [
   { slug: "mobile-legends", title: "Mobile Legends", genre: "MOBA", platforms: mobile },
 ];
 
+const titlesWithArtwork = new Set(games.map(({ slug }) => slug));
+
 export function gameArt(game: Game) {
-  return "/art/games/" + game.slug + ".webp";
+  return titlesWithArtwork.has(game.slug) ? `/art/games/${game.slug}.webp` : null;
 }
 
 export function gameHref(game: Game) {
