@@ -223,7 +223,7 @@ function drawAccessFlows(d) {
         flow: 'Account and settings', note: ['Signed in as', account], actions: [go('Back to settings', 'Account and settings')],
       });
       open(buy, 'Finish checkout in your browser', 'Buy a pass with the same Google account. Return here after the website confirms payment.', {
-        flow: 'Web purchase handoff', badge: 'Checkout on the website', note: ['One prepaid pass', 'NPR 399 · 30 days · Example price · No automatic renewal'],
+        flow: 'Web purchase handoff', badge: 'Checkout on the website', note: ['One prepaid pass', 'NPR 299 · 30 days · Example price · No automatic renewal'],
         actions: [go('Open browser checkout', 'Waiting for web purchase'), go('I already have a pass', 'Check existing access'), go('Back', 'No active pass')],
       });
       open('Waiting for web purchase', 'Waiting for payment confirmation', 'Keep the order in your browser. Once it’s verified, check access here and return to your game.', {
@@ -336,7 +336,7 @@ function drawAccessFlows(d) {
       flow: 'Sign-in', actions: [go('Continue with Google', 'Account Google handoff', 'google'), ['Back to website', home.name]],
     });
     const purchaseSignIn = open('Checkout Google handoff', 'Finish Google sign-in', 'When you return, you’ll continue to the same 30-day pass checkout.', {
-      flow: 'Sign-in', note: ['Saved purchase', 'Flagg Plus · 30 days · NPR 399 sample price'],
+      flow: 'Sign-in', note: ['Saved purchase', 'Flagg Plus · 30 days · NPR 299 sample price'],
       actions: [['Continue after sign-in', checkout.name], go('Cancel sign-in', 'Checkout sign-in canceled')],
     });
     open('Checkout sign-in canceled', 'Sign-in canceled', 'Your plan is saved. Sign in again when you’re ready to continue checkout.', {
@@ -367,11 +367,11 @@ function drawAccessFlows(d) {
     });
     open('Free hour used', 'Your free hour is used', 'Buy a pass to use optimized routes again on devices signed in to this Flagg account.', {
       flow: 'Free hour and paywall', badge: '0m free left', color: c.amber,
-      note: ['Flagg Plus', '30 days · NPR 399 example price · One-time payment'],
+      note: ['Flagg Plus', '30 days · NPR 299 example price · One-time payment'],
       actions: [['Buy a 30-day pass', checkout.name], go('Check an existing order', 'Order sign in'), ['Back to website', home.name]],
     });
     open('Refunded order', 'Payment refunded', 'This order was refunded. Access provided by this order has ended.', {
-      flow: 'Payment recovery', badge: 'Refunded', color: c.amber, note: ['Refund details', 'NPR 399 · Example verified refund'],
+      flow: 'Payment recovery', badge: 'Refunded', color: c.amber, note: ['Refund details', 'NPR 299 · Example verified refund'],
       actions: [go('Check access status', 'Free hour used'), go('View orders', 'Order sign in')],
     });
     for (const alternate of [false, true]) {
@@ -381,11 +381,11 @@ function drawAccessFlows(d) {
       const status = find(new RegExp('· Checking payment' + suffix + '$'));
       const verifying = open('Verifying payment' + suffix, 'Verifying payment', 'Flagg is checking the wallet’s response. Keep your order reference if you close this page.', {
         flow: alternate ? 'Khalti checkout' : 'eSewa checkout', badge: 'Verification in progress',
-        note: ['Waiting for ' + wallet, 'NPR 399 · Example order'], actions: [[ 'Check status', status.name ]],
+        note: ['Waiting for ' + wallet, 'NPR 299 · Example order'], actions: [[ 'Check status', status.name ]],
       });
       d.auto(verifying, status.name, 2000);
       const handoff = open('Wallet handoff' + suffix, 'Approve payment in ' + wallet, 'After authorizing the payment, return to Flagg. Access is added when the payment is verified.', {
-        flow: alternate ? 'Khalti checkout' : 'eSewa checkout', badge: 'Hosted wallet handoff', note: ['Payment summary', 'NPR 399 · Flagg Plus 30-day pass · Example order'],
+        flow: alternate ? 'Khalti checkout' : 'eSewa checkout', badge: 'Hosted wallet handoff', note: ['Payment summary', 'NPR 299 · Flagg Plus 30-day pass · Example order'],
         actions: [['Return from wallet', verifying.name], ['Choose another method', method.name]],
       });
       retarget(method, `Continue to ${wallet}`, handoff.name);

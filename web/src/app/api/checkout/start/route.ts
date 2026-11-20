@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getSiteOrigin } from "@/lib/supabase/config";
 import { getVerifiedUser } from "@/lib/supabase/server";
 import { initiateKhalti, khaltiPaymentUrl } from "@/app/checkout/khalti-server";
-import { isEnabledProvider, paidPlan, uuid } from "@/app/checkout/plan";
+import { isEnabledProvider, getPaidPlan, uuid } from "@/app/checkout/plan";
 import {
   checkoutAvailability,
   checkoutDatabase,
@@ -25,21 +25,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unexpected checkout origin." }, { status: 403 });
   }
 
-  const user = await getVerifiedUser();
-  if (!user) return NextResponse.redirect(new URL("/auth/sign-in?next=%2Fcheckout", site), 303);
-
   const form = await readCheckoutForm(request);
   const provider = form?.get("provider") ?? "";
+  const paidPlan = getPaidPlan(form?.get("plan"));
+  if (!paidPlan) return NextResponse.redirect(new URL("/pricing", site), 303);
+  const retryPath = (state: string) => `/checkout?plan=${paidPlan.id}&state=${state}`;
+  const user = await getVerifiedUser();
+  if (!user) return NextResponse.redirect(new URL(`/auth/sign-in?next=${encodeURIComponent(`/checkout?plan=${paidPlan.id}`)}`, site), 303);
   const id = form?.get("attempt") ?? "";
   if (!isEnabledProvider(provider) || !uuid.test(id)) {
-    return NextResponse.redirect(new URL("/checkout?state=retry", site), 303);
+    return NextResponse.redirect(new URL(retryPath("retry"), site), 303);
   }
   if (!checkoutAvailability()[provider]) {
-    return NextResponse.redirect(new URL("/checkout?state=unavailable", site), 303);
+    return NextResponse.redirect(new URL(retryPath("unavailable"), site), 303);
   }
 
   const resume = (order: OwnedOrder) => {
-    if (order.provider === provider && order.status === "pending") {
+    if (order.plan_id === paidPlan.id && order.provider === provider && order.status === "pending") {
       if (provider === "esewa" && order.provider_reference === id) {
         return NextResponse.redirect(new URL("/checkout/esewa/" + id, site), 303);
       }
@@ -54,14 +56,14 @@ export async function POST(request: Request) {
   };
 
   try {
-    const reservation = await database.rpc("reserve_flagg_test_checkout", {
+    const reservation = await database.rpc("reserve_flagg_test_checkout_v41", {
       p_id: id,
       p_user_id: user.id,
       p_provider: provider,
-      p_amount_minor: paidPlan.amountMinor,
+      p_plan_id: paidPlan.id,
     });
     if (reservation.error?.code === "P0001") {
-      return NextResponse.redirect(new URL("/checkout?state=limit", site), 303);
+      return NextResponse.redirect(new URL(retryPath("limit"), site), 303);
     }
     if (reservation.error) throw new Error("Unable to reserve the test order.");
 
@@ -74,6 +76,7 @@ export async function POST(request: Request) {
     const result = await initiateKhalti({
       orderId: id,
       amountMinor: paidPlan.amountMinor,
+      purchaseName: `${paidPlan.name} / ${paidPlan.days} days`,
       returnUrl: new URL(checkoutProviderReturnPath(provider, id), site).href,
       siteUrl: site.href,
     });
@@ -88,6 +91,6 @@ export async function POST(request: Request) {
     if (error) throw new Error("Unable to store the Khalti session.");
     return NextResponse.redirect(result.url, 303);
   } catch {
-    return NextResponse.redirect(new URL("/checkout?state=retry", site), 303);
+    return NextResponse.redirect(new URL(retryPath("retry"), site), 303);
   }
 }

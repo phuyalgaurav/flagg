@@ -1,12 +1,21 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Flag } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "Flagg — Game Route Optimizer", template: "%s · Flagg" },
   description: "Check the connection for your favorite game. Manage Flagg access on your computer or phone.",
 };
+
+function Brand() {
+  return (
+    <Link href="/" className="wordmark" aria-label="Flagg home">
+      <Image src="/brand/flagg-logo.svg" alt="" width={108} height={30} unoptimized />
+    </Link>
+  );
+}
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -15,10 +24,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a className="skip-link" href="#main">Skip to content</a>
         <header className="site-header">
           <div className="container site-header-inner">
-            <Link href="/" className="wordmark" aria-label="Flagg home">
-              <span className="wordmark-icon"><Flag size={19} fill="currentColor" strokeWidth={1.75} aria-hidden="true" /></span>
-              FLAGG
-            </Link>
+            <Brand />
             <nav aria-label="Main navigation" className="site-nav">
               <Link href="/#games">Games</Link>
               <Link href="/pricing">Pricing</Link>
@@ -31,7 +37,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <main id="main">{children}</main>
         <footer className="site-footer">
           <div className="container footer-inner">
-            <Link href="/" className="wordmark" aria-label="Flagg home">FLAGG</Link>
+            <Brand />
             <p>Game route optimization for Nepal.</p>
             <nav aria-label="Footer navigation">
               <Link href="/pricing">Pricing</Link>

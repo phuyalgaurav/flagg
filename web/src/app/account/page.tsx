@@ -61,7 +61,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
       .maybeSingle(),
     supabase
       .from("checkout_orders")
-      .select("id, provider, currency, amount_minor, status, created_at, settled_at, revoked_at")
+      .select("id, provider, currency, amount_minor, duration_seconds, status, created_at, settled_at, revoked_at")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(20),
@@ -123,7 +123,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
               <li key={purchase.id}>
                 <div>
                   <strong>
-                    {providerNames[purchase.provider] ?? "Wallet"} sandbox purchase
+                    {purchase.duration_seconds / 86400}-day pass · {providerNames[purchase.provider] ?? "Wallet"} sandbox
                   </strong>
                   <PurchaseDate value={purchase.settled_at ?? purchase.created_at} />
                 </div>

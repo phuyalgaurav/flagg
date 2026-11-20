@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { randomUUID } from "node:crypto";
 import { getSupabaseConfig, getSiteOrigin } from "@/lib/supabase/config";
 import { getVerifiedUser } from "@/lib/supabase/server";
 import { checkoutAvailability } from "./orders-server";
-import { paidPlan, providerNames, type Provider } from "./plan";
+import { getPaidPlan, providerNames, type Provider } from "./plan";
 import styles from "./checkout.module.css";
 
 export const dynamic = "force-dynamic";
@@ -21,11 +22,14 @@ const errors: Record<string, string> = {
 };
 
 type CheckoutProps = {
-  searchParams: Promise<{ state?: string | string[] }>;
+  searchParams: Promise<{ state?: string | string[]; plan?: string | string[] }>;
 };
 
 export default async function CheckoutPage({ searchParams }: CheckoutProps) {
-  const { state } = await searchParams;
+  const { state, plan } = await searchParams;
+  const paidPlan = getPaidPlan(plan ?? "monthly");
+  if (!paidPlan) redirect("/pricing");
+  const returnPath = `/checkout?plan=${paidPlan.id}`;
   const user = await getVerifiedUser();
   const availability = checkoutAvailability();
   const providers = Object.keys(providerNames) as Provider[];
@@ -37,8 +41,8 @@ export default async function CheckoutPage({ searchParams }: CheckoutProps) {
       <h1>Checkout</h1>
       <p className={styles.lede}>Pay from your PC or phone with a Nepalese digital wallet.</p>
       <section className={`panel ${styles.stack}`} aria-labelledby="summary-heading">
-        <h2 id="summary-heading">{paidPlan.name} · {paidPlan.days}-day pass</h2>
-        <p className={styles.price}><strong>{paidPlan.label}</strong> one-time payment</p>
+        <h2 id="summary-heading">{paidPlan.name}</h2>
+        <p className={styles.price}><strong>{paidPlan.label}</strong> for {paidPlan.days} days · one-time payment</p>
         <p>Sandbox checkout. Use test wallet credentials.</p>
         {typeof state === "string" && Object.hasOwn(errors, state) && (
           <p className={styles.notice} role="alert">{errors[state]}</p>
@@ -48,7 +52,7 @@ export default async function CheckoutPage({ searchParams }: CheckoutProps) {
             <p>Sign in with Google to link the pass to your Flagg account.</p>
             {loginConfigured ? (
               <div className={styles.actions}>
-                <Link className="button button-primary" href="/auth/sign-in?next=%2Fcheckout">
+                <Link className="button button-primary" href={`/auth/sign-in?next=${encodeURIComponent(returnPath)}`}>
                   Sign in with Google
                 </Link>
               </div>
@@ -58,6 +62,7 @@ export default async function CheckoutPage({ searchParams }: CheckoutProps) {
           </>
         ) : (
           <form className={styles.stack} method="post" action="/api/checkout/start">
+            <input type="hidden" name="plan" value={paidPlan.id} />
             <input type="hidden" name="attempt" value={randomUUID()} />
             <fieldset className={styles.wallets}>
               <legend>Choose a wallet</legend>

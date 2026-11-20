@@ -2,8 +2,24 @@
   "name": "Flagg Design Kit",
   "id": "1753891733088051200",
   "api": "1.0.0",
-  "editorType": ["figma"],
+  "editorType": [
+    "figma"
+  ],
   "main": "code.js",
   "documentAccess": "dynamic-page",
-  "networkAccess": { "allowedDomains": ["none"] }
+  "networkAccess": {
+    "allowedDomains": [
+      "none"
+    ]
+  },
+  "menu": [
+    {
+      "name": "Replace Flagg logos only",
+      "command": "brand"
+    },
+    {
+      "name": "Import product layouts",
+      "command": "import"
+    }
+  ]
 }

@@ -1,6 +1,6 @@
 # Flagg website
 
-The Next.js website includes a game-route demo, pricing, Google sign-in with Supabase Auth, a protected account, and an NPR 399 sample 30-day pass in a sandbox checkout. It uses a responsive layout for PC and phone browsers. The route demo uses illustrative measurements.
+The Next.js website includes a game-route demo, pricing, Google sign-in with Supabase Auth, a protected account, and the contract v4.1 passes (NPR 149 / 7 days, NPR 299 / 30 days, NPR 999 / 180 days) in a sandbox checkout. It uses a responsive layout for PC and phone browsers. The route demo uses illustrative measurements.
 
 ## Run locally
 
@@ -17,7 +17,7 @@ Open `http://127.0.0.1:3000`. The landing page and pricing are available before 
 1. Create or use a Flagg development Supabase project. Set its URL and publishable key in `.env.local`.
 2. Configure its Google provider. Set the Google OAuth client's authorized redirect URI to the callback URL shown by Supabase, typically `https://<project-ref>.supabase.co/auth/v1/callback`.
 3. Set the Supabase Site URL to the exact public origin and allowlist that origin's `/auth/callback`. For local testing use `http://127.0.0.1:3000/auth/callback` and use the same origin when opening the app.
-4. Apply the migration under `supabase/migrations/` to the isolated development project. If using `supabase db push`, first confirm the CLI is linked to that project.
+4. Apply all migrations under `supabase/migrations/` to the isolated development project. If using `supabase db push`, first confirm the CLI is linked to that project.
 5. Supply the server-only `SUPABASE_SECRET_KEY` for this development project. Leave it out of public environment variables and client code.
 
 [Supabase Google Auth setup](https://supabase.com/docs/guides/auth/social-login/auth-google)
@@ -38,3 +38,9 @@ Live commerce needs merchant approvals, provider contracts and the production Go
 pnpm typecheck
 pnpm build
 ```
+
+## Contract v4.1 reconciliation
+
+Shared plans come from `src/lib/product-contract.json`, generated from `../product/contract.json`. A selected plan survives Google sign-in and checkout retry. Provider handoffs use the stored order snapshot. The v4.1 migration adds immutable plan/duration snapshots, preserves historical NPR 399 orders, disables creation through the old single-price RPC, and uses the selected duration when rebuilding sandbox access after verification/refund. Apply both checked-in migrations to the isolated test project before running checkout; no hosted changes were applied during the document/UI correction. The test ledger remains separate from the production Go authority described in the specifications.
+
+Run `node tests/checkout-consistency.mjs` to apply both migrations to a disposable embedded PostgreSQL engine and verify prices, durations, duplicate requests/payments, stacking, refunds, historical-order preservation and role denial. This tests database semantics, not provider connectivity or multi-host concurrency.

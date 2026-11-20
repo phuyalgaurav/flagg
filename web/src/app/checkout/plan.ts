@@ -1,10 +1,12 @@
-export const paidPlan = {
-  name: "Flagg Plus",
-  amountMinor: 39_900,
-  currency: "NPR",
-  label: "NPR 399",
-  days: 30,
-} as const;
+import contract from "@/lib/product-contract.json";
+
+export const paidPlans = contract.plans;
+export function getPaidPlan(id: unknown) {
+  return typeof id === "string" ? paidPlans.find((plan) => plan.id === id) : undefined;
+}
+export function formatAmount(amountMinor: number) {
+  return `NPR ${amountMinor / 100}`;
+}
 
 export const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 

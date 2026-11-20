@@ -1,0 +1,16 @@
+{
+  "version": "4.2",
+  "date": "2026-11-20",
+  "productContractVersion": "4.1",
+  "documents": [
+    "01-Windows-Frontend",
+    "02-React-Native-Mobile",
+    "03-Backend-Control-Plane",
+    "04-Routing-VPS-Operations",
+    "05-Website",
+    "06-UI-UX"
+  ],
+  "masterPdf": "output/pdf/Flagg-Full-Product-Specification.pdf",
+  "combinedPdf": "output/pdf/Flagg-Production-Technical-Specifications-v4.2.pdf",
+  "status": "production specification with dated implementation evidence"
+}

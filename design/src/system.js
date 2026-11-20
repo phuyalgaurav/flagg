@@ -49,7 +49,22 @@ function makeDesign() {
     shape(a, p([[.95, .2], [1, .07], [1, .99], [.73, .99]]), `${bright}BD`);
     poly(a, p([[.11, .85], [.37, .17], [.67, .17], [.82, .07]]), `${bright}A8`, Math.max(1, w / 170));
     poly(a, p([[.26, .96], [.46, .43], [.73, .43], [.92, .14]]), `${bright}D0`, Math.max(1, w / 240));
-    text(a, x + 2, y + (h - Math.min(h * .58, 60) * 1.26) / 2, mark, Math.min(h * .58, 60), '#FFFFFF', { w: w - 4, align: 'center', weight: 800 });
+    if (h > 90) {
+      // Original editable key art: character silhouette, atmospheric planes and HUD details.
+      shape(a, p([[0,.74],[.3,.42],[.38,.48],[.1,1],[0,1]]), '#080B0C60');
+      shape(a, p([[.56,.18],[.68,.15],[.74,.23],[.72,.37],[.64,.43],[.56,.34]]), '#111519');
+      shape(a, p([[.55,.19],[.68,.16],[.75,.25],[.59,.27]]), trim);
+      shape(a, p([[.48,.43],[.61,.36],[.71,.4],[.83,.51],[.91,1],[.31,1],[.38,.59]]), '#13181D');
+      shape(a, p([[.48,.44],[.59,.4],[.54,.67],[.42,.87],[.33,.98],[.39,.59]]), '#FFFFFF20');
+      shape(a, p([[.68,.42],[.78,.49],[.84,.7],[.72,.79],[.62,.68],[.66,.59]]), trim+'B0');
+      shape(a, p([[.39,.68],[.89,.35],[.92,.4],[.47,.79],[.4,.86],[.35,.8]]), '#080D11');
+      poly(a,p([[.58,.29],[.7,.28]]),bright,Math.max(1,h*.012));
+      poly(a,p([[.06,.15],[.06,.08],[.19,.08]]),'#FFFFFF60',1);
+      poly(a,p([[.83,.08],[.95,.08],[.95,.17]]),'#FFFFFF60',1);
+      text(a,x+w*.08,y+h*.28,mark,Math.min(h*.25,39),'#FFFFFFD0',{weight:800,w:w*.4});
+    } else {
+      text(a, x + 2, y + (h - Math.min(h * .58, 60) * 1.26) / 2, mark, Math.min(h * .58, 60), '#FFFFFF', { w: w - 4, align: 'center', weight: 800 });
+    }
   }
   function label(a, x, y, value) {
     text(a, x, y, value, 11, c.accent, { weight: 600, mono: true });
@@ -59,10 +74,8 @@ function makeDesign() {
     box(a, x, y, width, 26, fill, { r: 13, name: value });
     text(a, x, y + 6, value, 11, color, { weight: 600, w: width, align: 'center' });
   }
-  function logo(a, x, y) {
-    box(a, x, y, 30, 30, c.accent, { r: 8, name: 'Flagg mark' });
-    poly(a, [[x + 10, y + 23], [x + 10, y + 8], [x + 21, y + 8], [x + 18, y + 12], [x + 21, y + 16], [x + 10, y + 16]], c.dark, 1.8);
-    text(a, x + 39, y + 4, 'FLAGG', 17, c.ink, { weight: 800 });
+  function logo(a, x, y, { size = 30, kind = 'lockup', variant = 'dark' } = {}) {
+    a.items.push({ type: 'brand', x, y, size, kind, variant });
   }
   function button(a, x, y, w, value, { kind = 'primary', h = 46, to } = {}) {
     const looks = {
@@ -134,13 +147,43 @@ function drawFoundations(d) {
   text(a, 253, 769, 'Show route, units, measurement source and whether the reading is provisional.', 14, c.muted);
 }
 
+function drawBrand(d) {
+  const { c, board, box, text, logo } = d;
+  const a = board('Flagg logo', 1000, 716, 'Design system');
+  a.flow = 'Foundations';
+  text(a, 40, 35, 'Flagg logo', 48, c.ink, { weight: 800 });
+  text(a, 42, 102, 'The forward-leaning F and trailing stroke suggest a shorter route.', 16, c.muted);
+  const tiles = [
+    ['On dark', 'dark', c.dark, c.ink],
+    ['On light', 'light', c.ink, c.dark],
+    ['White', 'white', c.dark, c.ink],
+    ['Black', 'black', c.ink, c.dark],
+  ];
+  tiles.forEach(([label, variant, background, foreground], index) => {
+    const x = 40 + (index % 2) * 470;
+    const y = 155 + Math.floor(index / 2) * 202;
+    box(a, x, y, 450, 182, background, { r: 8, stroke: c.line });
+    logo(a, x + 32, y + 45, { size: 64, variant });
+    text(a, x + 32, y + 130, label, 14, foreground, { weight: 650 });
+  });
+  [16, 24, 32, 48, 64].forEach((size, index) => {
+    const x = 46 + index * 106;
+    logo(a, x, 637 - size, { size, kind: 'mark' });
+    text(a, x, 650, size + ' px', 12, c.muted, { mono: true });
+  });
+}
+
 function getDesignBoards() {
   const design = makeDesign();
   drawFoundations(design);
+  drawBrand(design);
   drawMobile(design);
   drawDesktop(design);
   drawWebsite(design);
   drawAppearance(design);
   drawAccessFlows(design);
+  polishProduct(design);
+  drawProductUI(design);
+  reconcileDesign(design);
   return design.boards;
 }

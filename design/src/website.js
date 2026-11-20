@@ -107,7 +107,7 @@ function drawWebsite(d) {
     text(a, x + 18, y + 47, "30 days · One-time payment", 14, c.muted);
     line(a, x + 18, y + 76, x + width - 18, y + 76, c.line);
     text(a, x + 18, y + 91, "Test total", 13, c.muted);
-    text(a, x + width - 122, y + 87, "NPR 399", 20, c.ink, { weight: 750 });
+    text(a, x + width - 122, y + 87, "NPR 299", 20, c.ink, { weight: 750 });
     if (!mobile) {
       line(a, x + 18, y + 125, x + width - 18, y + 125, c.line);
       label(a, x + 18, y + 145, "SIGNED IN AS");
@@ -150,7 +150,7 @@ function drawWebsite(d) {
   box(plans, 88, 274, 520, 415, c.panel, { r: 16, stroke: c.line });
   pill(plans, 110, 296, "Sandbox price");
   text(plans, 110, 348, "Flagg Plus", 27, c.ink, { weight: 750 });
-  text(plans, 110, 393, "NPR 399", 49, c.ink, { weight: 760 });
+  text(plans, 110, 393, "NPR 299", 49, c.ink, { weight: 760 });
   text(plans, 110, 459, "30 days of prepaid access · Manual renewal", 15, c.muted);
   line(plans, 110, 498, 584, 498, c.line);
   text(plans, 110, 520, "Pay on the website using eSewa or Khalti in the test environment.", 15, c.muted, { w: 444 });
@@ -223,7 +223,7 @@ function drawWebsite(d) {
     box(a, x, cardY, w, 165, c.panel, { r: 15, stroke: c.line });
     text(a, x + 16, cardY + 16, confirmed ? "Test receipt" : "Wallet order", 19, c.ink, { weight: 730 });
     text(a, x + 16, cardY + 52, wallet, 15, c.muted);
-    text(a, x + w - 103, cardY + 52, "NPR 399", 15, c.ink, { weight: 750 });
+    text(a, x + w - 103, cardY + 52, "NPR 299", 15, c.ink, { weight: 750 });
     line(a, x + 16, cardY + 83, x + w - 16, cardY + 83, c.line);
     label(a, x + 16, cardY + 99, "EXAMPLE ORDER");
     text(a, x + 16, cardY + 125, "aea16c25-ccc9-46bb-b05a-487a55745591", isPhone ? 11 : 13, c.muted, { mono: true, w: w - 32 });
@@ -288,7 +288,7 @@ function drawWebsite(d) {
     text(a, x, 414, "Order history", 24, c.ink, { weight: 700 });
     box(a, x, 460, w, 103, c.panel, { r: 14, stroke: c.line });
     text(a, x + 16, 477, "Verified sandbox order", 16, c.ink, { weight: 650 });
-    text(a, x + 16, 513, "NPR 399 · Sample receipt", 13, c.muted);
+    text(a, x + 16, 513, "NPR 299 · Sample receipt", 13, c.muted);
     button(a, x, 600, Math.min(w, 250), "Downloads and plans", { to: isPhone ? screens.phonePlans : screens.plans });
     button(a, x, 658, Math.min(w, 250), "Appearance", { kind: "secondary", to: section + " · Appearance · Night Shift" });
 

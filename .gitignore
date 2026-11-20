@@ -1,0 +1,8 @@
+# Local dependency installs and scratch build output
+node_modules/
+/tmp/
+.DS_Store
+__pycache__/
+.env
+.env.*
+!.env.example

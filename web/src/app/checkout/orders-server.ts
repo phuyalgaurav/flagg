@@ -14,6 +14,8 @@ export type OwnedOrder = {
   provider_reference: string | null;
   provider_checkout_url: string | null;
   amount_minor: number;
+  plan_id: string;
+  duration_seconds: number;
   currency: "NPR";
   status: OrderStatus;
   last_checked_at: string;
@@ -50,7 +52,7 @@ export async function getOwnedOrder(id: string, userId: string) {
   if (!database) return null;
   const { data, error } = await database
     .from("checkout_orders")
-    .select("id,user_id,provider,provider_reference,provider_checkout_url,amount_minor,currency,status,last_checked_at")
+    .select("id,user_id,provider,provider_reference,provider_checkout_url,amount_minor,plan_id,duration_seconds,currency,status,last_checked_at")
     .eq("id", id)
     .eq("user_id", userId)
     .maybeSingle<OwnedOrder>();

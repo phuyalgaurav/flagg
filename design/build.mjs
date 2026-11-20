@@ -1,10 +1,12 @@
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import vm from 'node:vm';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const write = (path, data) => writeFileSync(new URL(path, import.meta.url), data);
-const source = ['system', 'mobile', 'desktop', 'website', 'appearance', 'access'].map((name) => read(`src/${name}.js`)).join('\n');
-const boards = vm.runInNewContext(`${source}\ngetDesignBoards()`, {}, { filename: 'flagg-artboards.js' });
+const source = ['contract', 'brand', 'system', 'mobile', 'desktop', 'website', 'appearance', 'access', 'polish', 'product-ui', 'consistency'].map((name) => read(`src/${name}.js`)).join('\n');
+const { boards, flaggLogoSvg } = vm.runInNewContext(
+  `${source}\n({ boards: getDesignBoards(), flaggLogoSvg })`, {}, { filename: 'flagg-artboards.js' },
+);
 const names = new Map(boards.map((board) => [board.name, board.section]));
 if (names.size !== boards.length) throw new Error('Artboard names must be unique.');
 const sections = [...new Set(boards.map((board) => board.section))];
@@ -48,6 +50,8 @@ function textLines(value, size, width, mono) {
 }
 function svgItem(item, interactive) {
   switch (item.type) {
+    case 'brand':
+      return `<g transform="translate(${item.x} ${item.y})" aria-label="Flagg">${flaggLogoSvg(item)}</g>`;
     case 'box':
       return `<rect x="${item.x}" y="${item.y}" width="${item.w}" height="${item.h}" rx="${item.r}" fill="${color(item.fill)}" stroke="${color(item.stroke)}"/>`;
     case 'poly':
@@ -75,18 +79,22 @@ for (const board of boards) {
   mkdirSync(new URL(folder, import.meta.url), { recursive: true });
   write(`${folder}/${id(board.name)}.svg`, artboardSvg(board));
 }
-write('figma-plugin/code.js', `${source}\n${read('src/canvas.js')}\n${read('src/figma.js')}`);
+// Remove only unreferenced generated SVGs; stable source files are untouched.
+const artRoot=new URL('preview/artboards/',import.meta.url);
+const expected=new Set(boards.map(b=>`${id(b.section)}/${id(b.name)}.svg`));
+for(const file of readdirSync(artRoot,{recursive:true}))if(file.endsWith('.svg')&&!expected.has(file))rmSync(new URL(file,artRoot));
+write('figma-plugin/code.js', `${source}\n${read('src/canvas.js')}\n${read('src/brand-figma.js')}\n${read('src/figma.js')}`);
 write('preview/design.json', JSON.stringify({ sections, count: boards.length, links: linkCount, boards: boards.map(({ name, section, flow, w, h }) => ({ name, section, flow, w, h, id: id(name) })) }, null, 2));
 
 const views = boards.map((board) => ({ id: id(board.name), name: board.name, section: board.section, w: board.w, auto: board.auto && { to: id(board.auto.to), ms: board.auto.ms }, markup: artboardSvg(board, true) }));
 const gallery = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flagg · Interactive design preview</title><style>
-:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#080e19;color:#f4f7fb}*{box-sizing:border-box}body{margin:0}header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 28px;background:#111a2b;border-bottom:1px solid #2b3b52}h1{font-size:1.06rem;margin:0}h1 span{color:#77c7ff;letter-spacing:.12em;margin-right:10px}aside{color:#b7c3d6;font-size:13px}main{display:grid;grid-template-columns:234px minmax(0,1fr);min-height:90vh}nav{padding:20px 12px 28px;border-right:1px solid #2b3b52;max-height:calc(100vh - 60px);position:sticky;top:57px;overflow:auto}details+details{margin-top:5px}summary{cursor:pointer;padding:10px 8px;font-weight:650;font-size:13px;color:#77c7ff}nav a{display:block;padding:8px 9px;margin-left:10px;border-radius:7px;text-decoration:none;color:#b7c3d6;font-size:13px}nav a[aria-current=page]{color:#f4f7fb;background:#1b3249}article{padding:25px clamp(12px,3vw,48px) 48px;min-width:0}h2{font-size:17px;margin:0 0 12px}#screen svg{display:block;width:100%;height:auto;max-width:min(100%,var(--screen));border:1px solid #2b3b52;border-radius:12px;margin:auto}#screen svg a:hover>rect,#screen svg a:focus>rect{stroke:#77c7ff;stroke-width:2}a:focus-visible,summary:focus-visible{outline:2px solid #77c7ff;outline-offset:2px}#screen{min-height:350px} @media(max-width:680px){header{padding:12px}main{display:block}nav{max-height:190px;position:static;border-right:0;border-bottom:1px solid #2b3b52}article{padding:16px 8px 28px}} </style></head>
-<body><header><h1><span>FLAGG</span> Interactive design preview</h1><aside>${boards.length} screens · Sample data · Select a screen or use its buttons</aside></header>
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#0B0C0D;color:#EEF0F3}*{box-sizing:border-box}body{margin:0}header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 28px;background:#101113;border-bottom:1px solid #343539}h1{font-size:1.06rem;margin:0}h1 span{display:inline-flex;vertical-align:middle;margin-right:10px}aside{color:#ADB0B5;font-size:13px}main{display:grid;grid-template-columns:234px minmax(0,1fr);min-height:90vh}nav{padding:20px 12px 28px;border-right:1px solid #343539;max-height:calc(100vh - 60px);position:sticky;top:57px;overflow:auto}details+details{margin-top:5px}summary{cursor:pointer;padding:10px 8px;font-weight:650;font-size:13px;color:#D8FB55}nav a{display:block;padding:8px 9px;margin-left:10px;border-radius:7px;text-decoration:none;color:#ADB0B5;font-size:13px}nav a[aria-current=page]{color:#EEF0F3;background:#2A3120}article{padding:25px clamp(12px,3vw,48px) 48px;min-width:0}h2{font-size:17px;margin:0 0 12px}#screen svg{display:block;width:100%;height:auto;max-width:min(100%,var(--screen));border:1px solid #343539;border-radius:12px;margin:auto}#screen svg a:hover>rect,#screen svg a:focus>rect{stroke:#D8FB55;stroke-width:2}a:focus-visible,summary:focus-visible{outline:2px solid #D8FB55;outline-offset:2px}#screen{min-height:350px} @media(max-width:680px){header{padding:12px}main{display:block}nav{max-height:190px;position:static;border-right:0;border-bottom:1px solid #343539}article{padding:16px 8px 28px}} </style></head>
+<body><header><h1><span aria-label="Flagg">${flaggLogoSvg({ size: 26 })}</span> Interactive design preview</h1><aside>${boards.length} screens · Sample data · Select a screen or use its buttons</aside></header>
 <main><nav aria-label="Design screens"></nav><article><h2 id="title"></h2><div id="screen"></div></article></main>
 <script>const views=${safeJson(views)};const nav=document.querySelector('nav');const screen=document.querySelector('#screen');const title=document.querySelector('#title');
-const initial=views.find(v=>v.name==='iOS · First launch')||views[1]||views[0];
+const initial=views.find(v=>v.name==='Desktop / Play hub')||views[1]||views[0];
 for(const section of [...new Set(views.map(v=>v.section))]){
   const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent=section;details.append(summary);nav.append(details);
   for(const view of views.filter(v=>v.section===section)){const a=document.createElement('a');a.href='#'+view.id;a.textContent=view.name.replace(/^[^·]+· /,'');details.append(a);}

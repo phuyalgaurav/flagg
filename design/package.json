@@ -1,0 +1,1 @@
+{"name":"flagg-design","private":true,"scripts":{"build":"node ../scripts/sync-contract.mjs && node build.mjs","check":"node check-polish.mjs && node check-expanded.mjs && node ../scripts/check-consistency.mjs","render":"node tools/render-all.cjs . && node tools/render-expanded.cjs . && node tools/export-review.cjs .."},"devDependencies":{"@resvg/resvg-js":"2.6.2"}}

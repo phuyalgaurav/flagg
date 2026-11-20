@@ -1,24 +1,27 @@
-# Flagg UI design · Night Shift
+# Flagg UI - contract v4.1
 
-Open `preview/Flagg-Design-Preview.html` in a browser for the offline prototype. The prototype opens on the iOS first-launch flow. Select Android or Windows to review their first launch, returning sign-in, purchase or access recovery branches. The game cards change selection. The Appearance screens include Night Shift, Midnight, Ember, Arcade, and custom-color examples. Start a route check to see its permission, measuring and ready screens. The design also includes direct connection, interrupted sessions, history, settings, native purchase restoration and the website purchase flow. All ping readings, checkout amounts and orders in the prototype are examples.
+The [UI/UX engineering specification](../output/pdf/production-v4/06-UI-UX.pdf) requires publisher artwork or permitted real gameplay captures for all game depictions. The current product decisions and release status are in [../CURRENT.md](../CURRENT.md) and [../product/contract.json](../product/contract.json). Run `node ../scripts/sync-contract.mjs` from this directory after changing shared product values.
 
-## Open editable screens in Figma Design
+Open `preview/Flagg-Design-Preview.html` for the clickable design-state browser. It starts with the Windows Play hub. The navigation lists iOS, Android, Windows, website and system pages, including first launch, free-hour access, paid routing, direct results, purchase recovery and support. This is a review of designed sample states, not a live login, payment system or tunnel. Each latency value is illustrative and does not certify real-game improvement.
 
-1. Extract `Flagg-Figma-Design-Kit.zip` if using the download. Sign into the Figma desktop app and open a blank **Figma Design** file.
-2. In **Plugins → Development → Import plugin from manifest**, choose `figma-plugin/manifest.json`.
-3. Run **Flagg Design Kit**. It creates a linked Start Here index, six numbered design pages, named flow sections, editable frames, native styles, and reusable components. Select a page and use **Present** to start its flow.
+## Brand assets
 
-The plugin runs locally with network access disabled. Import into a blank file. Rerunning resumes the generated Flagg pages and reconnects the prototype frames. If Figma requires a development plugin ID issued to your account, use **Plugins → Development → New plugin** to generate a manifest and copy its `id` into the included manifest. See [Figma's official import instructions](https://help.figma.com/hc/en-us/articles/38457121114263-Create-a-Figma-Design-plugin-with-the-Figma-MCP-server-and-agentic-tools).
+[Download the Flagg brand kit](../output/design/Flagg-Brand-Kit.zip) for vector, raster, print, browser and platform assets. The logo source is in `src/brand.js` and the design system includes a dedicated lockup and mark artboard.
 
-Individual SVG artboards are in `preview/artboards/` and can also be dragged into Figma. Use the plugin to preserve native text and prototype links. The package is prepared for Figma Design. The editable canvas is [Flagg — Product Design](https://www.figma.com/design/uqmZd5X10EMsQRLyTsuTFC/Flagg-%E2%80%94-Product-Design?node-id=0-1).
+## Editable Design import
 
-## Rebuild
+Import `figma-plugin/manifest.json` through Figma Desktop > Plugins > Development > Import plugin from manifest, then run Flagg Design Kit in the existing generated file or a blank Design file. Choose **Import product layouts** to build native text, vector shapes, frames, styles and prototype links on numbered platform pages. Choose **Replace Flagg logos only** to patch legacy logos and add the brand components in an existing file. Every flow group, including game-specific contexts, is retained. SVGs under `preview/artboards/` are independently editable imports. Re-running updates generated frames using their stable names/revisions.
 
-`node build.mjs` rebuilds the offline prototype, SVG artboards and the bundled Figma plugin from `src/`.
+The 20 November logo refresh replaced 338 legacy placements in [the existing Figma file](https://www.figma.com/design/uqmZd5X10EMsQRLyTsuTFC/Flagg-Product-Design?node-id=33-39). The logo components and preview are on the Design system page. The expanded v4.1 product flows are available through this local importer.
 
+## Contract and behavior
 
-## Free hour and access
+Website prices are NPR 149 / 7 days, NPR 299 / 30 days and NPR 999 / 180 days, with manual renewal. Native checkout shows store-provided terms. The prototype shows the earlier wallet configuration. Production Fonepay QR availability depends on the active CellPay merchant. The five appearance names are Night Shift, Midnight, Ember, Arcade and Custom.
 
-Each account has one 60-minute allowance. Only active optimized routing consumes it. Direct play, setup and route checks preserve the balance. A paid pass takes priority. The free-hour flows cover the picker, permission, route measurement, connected state, paused balance, five-minute warning and exhausted paywall. Canceling checkout after exhaustion returns to that same paywall.
+Ready means a route comparison finished; Connected means a forwarding session started. The selected game survives start, route details, disconnect and report. Relay preference is distinct from game-server region. The one lifetime free hour counts enabled optimized routing, including idle connected time; measurement, setup and direct play preserve the balance. Low-balance disconnect and device removal keep their updated states rather than returning to earlier example values. Appearance apply has an explicit return example reflecting the selected Midnight palette.
 
-The native `Flagg-Product-Design.fig` export contains the updated design. Figma Desktop reported a cloud sync problem during export. The downloadable file is a saved native copy. Server-enforced metering and relay cutoff are defined in specification v3.1.
+The states illustrate specific moments and approved/unavailable channel branches. Time is not simulated and successful payment/auth states are examples, not assertions that a provider has authorized a real transaction. See the backend specification for authoritative enforcement.
+
+## Rebuild and verification
+
+Use the commands in CURRENT.md. `build.mjs` emits SVGs, preview metadata, offline HTML and the native importer and removes unreferenced generated SVGs. `check-polish.mjs` verifies price/checkout and free-balance contracts. `check-expanded.mjs` verifies recovery and selected-game details. `../scripts/check-consistency.mjs` also detects stale product copy, competing action areas, ready/connected confusion, low-balance and theme regressions, and native organizer omissions. PNG previews and the 14-page UI review are regenerated from these same boards.

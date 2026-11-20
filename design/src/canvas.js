@@ -7,7 +7,7 @@ const canvasPages = [
   { key: 'Design system', title: '06 · Design system', entry: 'Foundations and components', detail: 'Night Shift palette, typography, action styles, route states and game tiles.' },
 ];
 
-const flowOrder = ['First run and access', 'Free hour and paywall', 'Sign-in', 'Sign-in recovery', 'Access recovery', 'Native purchases', 'Web purchase handoff', 'Play a game', 'Recovery', 'Sessions and activity', 'Account and settings', 'Sales and pricing', 'eSewa checkout', 'Khalti checkout', 'Payment recovery', 'Appearance', 'Foundations'];
+const flowOrder = ['Website expansion', 'Game discovery', 'Session control', 'Network diagnostics', 'Pass and devices', 'Theme studio', 'Support and recovery', 'First run and access', 'Free hour and paywall', 'Sign-in', 'Sign-in recovery', 'Access recovery', 'Native purchases', 'Web purchase handoff', 'Play a game', 'Recovery', 'Sessions and activity', 'Account and settings', 'Sales and pricing', 'Checkout · Weekly', 'Checkout · Six months', 'eSewa checkout', 'Khalti checkout', 'Payment recovery', 'Appearance', 'Foundations'];
 const gameVariants = ['Free Fire', 'Mobile Legends', 'Call of Duty: Mobile', 'Counter-Strike 2', 'Dota 2'];
 
 function canvasGroup(board) {
@@ -40,7 +40,7 @@ function organizeGroups(boards) {
     if (!groups.has(name)) groups.set(name, []);
     groups.get(name).push(board);
   }
-  return [...flowOrder, ...gameVariants].filter((name) => groups.has(name)).map((name) => [name, groups.get(name).sort((a, b) => (a.flowRank ?? 10) - (b.flowRank ?? 10))]);
+  return [...new Set([...flowOrder, ...gameVariants, ...groups.keys()])].filter((name) => groups.has(name)).map((name) => [name, groups.get(name).sort((a, b) => (a.flowRank ?? 10) - (b.flowRank ?? 10))]);
 }
 
 function canvasIntro(entries) {

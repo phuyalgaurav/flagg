@@ -31,6 +31,7 @@ async function fontCatalog() {
 }
 
 function insertItem(item, parent, getFont, links, section) {
+  if (item.type === 'brand') return place(parent, makeFlaggLogo(item), item.x, item.y);
   if (item.type === 'box') {
     const node = place(parent, figma.createRectangle(), item.x, item.y);
     node.name = item.name || 'Surface';
@@ -205,12 +206,11 @@ async function createFlaggDesign() {
           board.items.forEach((item) => insertItem(item, node, getFont, links, section));
           node.setPluginData('flaggedRevision', frameRevision);
         } else {
-          board.items.forEach((item, itemIndex) => {
-            const child = node.children[itemIndex];
-            if (item.to && child?.type === 'FRAME' && child.name === `${item.role} · ${item.name}`) {
-              links.push({ node: child, to: item.to, section });
-            }
-          });
+          const children = new Map(node.children.filter((child) => child.type === 'FRAME').map((child) => [child.name, child]));
+          for (const item of board.items) {
+            const child = children.get(`${item.role} · ${item.name}`);
+            if (item.to && child) links.push({ node: child, to: item.to, section });
+          }
         }
         frames.set(board.name, { node, section });
         if (board.auto) links.push({ node, ...board.auto, section });
@@ -237,7 +237,11 @@ async function createFlaggDesign() {
       ['Connect to check access', choose(/Access check offline$/)],
       ['Appearance', choose(/Appearance · Night Shift$/)],
     ];
-    if (section === 'Design system') addCanvasComponents(page, getFont, y);
+    replaceLegacyFlaggLogos(page);
+    if (section === 'Design system') {
+      addCanvasComponents(page, getFont, y);
+      addFlaggBrandComponents(page);
+    }
     else {
       const flowByNode = new Map();
       for (const [name, target] of shortcuts) {
@@ -280,4 +284,5 @@ async function createFlaggDesign() {
   figma.closePlugin(`${boards.length} editable screens organized on ${pages.size} pages, plus Start here.` + (fail.length ? ` ${fail.length} links failed: ${fail[0]}` : ' Prototype links saved.'));
 }
 
-createFlaggDesign().catch((error) => figma.closePlugin('Flagg import stopped: ' + (error?.message || String(error))));
+const runFlaggPlugin = figma.command === 'brand' ? updateFlaggLogosOnly : createFlaggDesign;
+runFlaggPlugin().catch((error) => figma.closePlugin('Flagg design update stopped: ' + (error?.message || String(error))));

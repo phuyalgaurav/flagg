@@ -1,5 +1,5 @@
 import "server-only";
-import { paidPlan, type Verification } from "./plan";
+import { type Verification } from "./plan";
 
 const sandboxApi = "https://dev.khalti.com/api/v2/epayment/";
 const sandboxPaymentOrigin = "https://test-pay.khalti.com";
@@ -45,12 +45,13 @@ export function khaltiPaymentUrl(raw: string, reference: string) {
 export async function initiateKhalti(input: {
   orderId: string;
   amountMinor: number;
+  purchaseName: string;
   returnUrl: string;
   siteUrl: string;
 }) {
   const data = await requestKhalti("initiate/", {
     purchase_order_id: input.orderId,
-    purchase_order_name: paidPlan.name + " / 30 days",
+    purchase_order_name: input.purchaseName,
     amount: input.amountMinor,
     return_url: input.returnUrl,
     website_url: input.siteUrl,

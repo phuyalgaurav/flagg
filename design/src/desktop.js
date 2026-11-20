@@ -153,7 +153,7 @@ function drawDesktop(d) {
   {
     const a = flow(names.ready, "VALORANT can launch on the selected route.", "Route ready", c.green);
     routePanel(a, "OPTIMIZED ROUTE", c.green, "Ready to play", "The Singapore relay had the better result in your latest route test.");
-    dataCard(a, 695, "DIRECT", "93 ms", "Sample median", c.muted);
+    dataCard(a, 695, "DIRECT", "84 ms", "Sample median", c.muted);
     dataCard(a, 937, "FLAGG RELAY", "58 ms", "Sample median", c.green);
     routeChart(a, true);
     button(a, 695, 578, 449, "Play VALORANT", { to: names.playing });
@@ -163,7 +163,7 @@ function drawDesktop(d) {
   {
     const a = flow(names.playing, "VALORANT is using the selected route.", "Game connected", c.green);
     routePanel(a, "SESSION ACTIVE", c.green, "VALORANT is connected", "Flagg keeps your selected route active while the game is open.");
-    dataCard(a, 695, "DIRECT", "93 ms", "Sample median", c.muted);
+    dataCard(a, 695, "DIRECT", "84 ms", "Sample median", c.muted);
     dataCard(a, 937, "FLAGG RELAY", "58 ms", "Sample median", c.green);
     routeChart(a, true);
     button(a, 695, 578, 219, "View route details", { kind: "secondary", to: names.ready });
