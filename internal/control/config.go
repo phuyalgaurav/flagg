@@ -1,0 +1,70 @@
+package control
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/url"
+	"os"
+	"regexp"
+	"slices"
+	"strings"
+)
+
+var slug = regexp.MustCompile(`^[a-z][a-z0-9-]{0,31}$`)
+var envKey = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
+var tokenFormat = regexp.MustCompile(`^[A-Za-z0-9_-]{32,128}$`)
+
+type Node struct {
+	ID       string `json:"id"`
+	Region   string `json:"region"`
+	Label    string `json:"label"`
+	ProbeURL string `json:"probeUrl"`
+	TokenEnv string `json:"tokenEnv"`
+	token    string
+}
+
+func ApprovedID(id string) bool    { return slug.MatchString(id) }
+func ValidToken(token string) bool { return tokenFormat.MatchString(token) }
+
+func ValidateURL(raw string, dev bool) (*url.URL, error) {
+	value, err := url.Parse(raw)
+	if err != nil || value.Hostname() == "" || value.User != nil || value.Fragment != "" ||
+		value.RawQuery != "" || (value.Scheme != "https" && !(dev && value.Scheme == "http")) {
+		return nil, errors.New("expected an HTTPS URL (HTTP requires FLAGG_DEV=1)")
+	}
+	return value, nil
+}
+
+func LoadInventory(path string, dev bool) ([]Node, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var nodes []Node
+	if err := json.Unmarshal(raw, &nodes); err != nil {
+		return nil, err
+	}
+	if len(nodes) == 0 {
+		return nil, errors.New("inventory is empty")
+	}
+	seenIDs := make(map[string]bool)
+	seenTokens := make(map[string]bool)
+	for i := range nodes {
+		node := &nodes[i]
+		if !ApprovedID(node.ID) || !ApprovedID(node.Region) || seenIDs[node.ID] ||
+			strings.TrimSpace(node.Label) == "" || !envKey.MatchString(node.TokenEnv) {
+			return nil, fmt.Errorf("invalid inventory entry %d", i)
+		}
+		if _, err := ValidateURL(node.ProbeURL, dev); err != nil {
+			return nil, fmt.Errorf("invalid probe URL for %s: %w", node.ID, err)
+		}
+		node.token = os.Getenv(node.TokenEnv)
+		if !ValidToken(node.token) || seenTokens[node.token] {
+			return nil, fmt.Errorf("set a distinct 32–128 character URL-safe token in %s", node.TokenEnv)
+		}
+		seenIDs[node.ID], seenTokens[node.token] = true, true
+	}
+	slices.SortFunc(nodes, func(a, b Node) int { return strings.Compare(a.ID, b.ID) })
+	return nodes, nil
+}

@@ -1,0 +1,69 @@
+package registry
+
+import (
+	"context"
+	_ "embed"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+//go:embed schema.sql
+var schema string
+
+type Registry struct {
+	db *pgxpool.Pool
+}
+
+func Open(ctx context.Context, databaseURL string) (*Registry, error) {
+	config, err := pgxpool.ParseConfig(databaseURL)
+	if err != nil {
+		return nil, err
+	}
+	config.MaxConns = 8
+	pool, err := pgxpool.NewWithConfig(ctx, config)
+	if err != nil {
+		return nil, err
+	}
+	return &Registry{db: pool}, nil
+}
+
+func (r *Registry) Ping(ctx context.Context) error {
+	return r.db.Ping(ctx)
+}
+
+func (r *Registry) Close() {
+	r.db.Close()
+}
+
+func (r *Registry) Migrate(ctx context.Context) error {
+	_, err := r.db.Exec(ctx, schema)
+	return err
+}
+
+func (r *Registry) Record(ctx context.Context, nodeID string) error {
+	_, err := r.db.Exec(ctx, `
+		INSERT INTO relay_presence (node_id, last_seen)
+		VALUES ($1, clock_timestamp())
+		ON CONFLICT (node_id) DO UPDATE SET last_seen = GREATEST(relay_presence.last_seen, EXCLUDED.last_seen)
+	`, nodeID)
+	return err
+}
+
+func (r *Registry) Fresh(ctx context.Context) (map[string]bool, error) {
+	rows, err := r.db.Query(ctx, `
+		SELECT node_id FROM relay_presence WHERE last_seen >= clock_timestamp() - interval '15 seconds'
+	`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	fresh := make(map[string]bool)
+	for rows.Next() {
+		var nodeID string
+		if err := rows.Scan(&nodeID); err != nil {
+			return nil, err
+		}
+		fresh[nodeID] = true
+	}
+	return fresh, rows.Err()
+}
