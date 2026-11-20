@@ -1,12 +1,14 @@
 from django.urls import path
 
 from . import views
+from .routing_sessions import routing_device_enrollment
 
 urlpatterns = [
     path("healthz", views.health),
     path("readyz", views.ready),
     path("api/v1/catalog/", views.catalog, name="catalog"),
     path("api/v1/account/", views.account_json, name="account_json"),
+    path("api/v1/routing/devices/", routing_device_enrollment),
     path("sign-in/", views.sign_in, name="sign_in"),
     path("sign-out/", views.sign_out, name="sign_out"),
     path("account/", views.account, name="account"),

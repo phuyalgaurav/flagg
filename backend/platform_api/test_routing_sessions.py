@@ -7,7 +7,7 @@ from unittest.mock import patch
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.http import JsonResponse
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 
 from .models import Account, RoutingDevice
 from .routing_sessions import control_request, credential_digest
@@ -83,6 +83,20 @@ class RoutingBrokerTests(TestCase):
         self.provision(peer_key=keys[1])
         with self.assertRaisesMessage(CommandError, "three registered"):
             self.provision(peer_key=keys[2])
+
+    def test_browser_enrollment_requires_own_account_and_csrf(self):
+        browser = Client(enforce_csrf_checks=True)
+        url = "/platform/api/v1/routing/devices/"
+        body = {"platform": "windows", "peerKey": base64.b64encode(b"x" * 32).decode()}
+        self.assertEqual(browser.get(url).status_code, 401)
+        browser.force_login(self.account)
+        token = browser.get(url).json()["csrfToken"]
+        self.assertEqual(browser.post(url, body, content_type="application/json").status_code, 403)
+        response = browser.post(url, body, content_type="application/json", headers={"X-CSRFToken": token})
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(response.json()["credential"].startswith("frt1_"))
+        update = browser.post(url, body, content_type="application/json", headers={"X-CSRFToken": token})
+        self.assertEqual(update.status_code, 409)
 
     @patch("platform_api.routing_sessions.http.client.HTTPConnection")
     def test_only_client_response_fields_cross_boundary(self, connection):

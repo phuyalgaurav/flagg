@@ -67,6 +67,8 @@ The Go session authority reads production paid access from `GET /internal/routin
 
 Set the same dedicated `FLAGG_LEASE_BROKER_TOKEN` in Django and the controller. Django uses the controller's loopback listener on port 8082. After installing a device's WireGuard public key in a relay policy, run `manage.py provision_routing_device <account UUID> <peer public key> <windows|android|ios>` under the backend service environment. Deliver the returned device token through a protected channel. Running the command again rotates the token for that peer. Add `--revoke` to disable the token. Any active kernel permit expires at its existing deadline.
 
+On a managed relay, a signed-in account can enroll a device through the website origin. `GET /platform/api/v1/routing/devices/` lists that account's devices and returns the session's CSRF token. `POST` accepts `platform` and the device-generated WireGuard `peerKey` with the `X-CSRFToken` header and returns the device bearer credential. Reissue an existing device credential with `rotate: true`. The relay allocates an address and registers the WireGuard peer when the first session is admitted.
+
 On the backend API host, the device sends its credential as `Authorization: Bearer <device token>`. The broker looks up the active account, device ID, platform, and peer key. It accepts these requests under `/routing/v1/sessions/`.
 
 | Endpoint | Fields |
@@ -77,3 +79,5 @@ On the backend API host, the device sends its credential as `Authorization: Bear
 | `GET <session UUID>` | Uses the account and device associated with the credential |
 
 Retry a mutation with the same request UUID and payload. A prepared result means the controller queued the action. The status endpoint returns the relay-acknowledged forwarding deadline when the permit reaches the kernel. Device credentials can use approved public profiles. Private canary operations use the separate internal operator credential.
+
+When the selected relay publishes WireGuard connection details, a successful start or renewal returns `tunnel.address`, `tunnel.endpoint`, `tunnel.relayPublicKey`, and `tunnel.destinations`. Route only the returned destinations through that interface. The relay also enforces the protocol and port of each destination.

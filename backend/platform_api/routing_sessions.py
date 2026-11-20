@@ -1,16 +1,20 @@
+import base64
 import hashlib
 import http.client
 import json
 import re
+import secrets
 from urllib.parse import urlencode
 
 from django.conf import settings
+from django.db import IntegrityError, transaction
 from django.http import JsonResponse
+from django.middleware.csrf import get_token
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
-from .models import RoutingDevice
+from .models import Account, RoutingDevice
 
 
 DEVICE_TOKEN = re.compile(r"frt1_[A-Za-z0-9_-]{43}")
@@ -22,7 +26,7 @@ SESSION_ACTION_FIELDS = {
 }
 PUBLIC_RESPONSE_FIELDS = {
     "error", "state", "sessionId", "relayId", "validUntil", "reservedUntil",
-    "forwardingUntil", "freeRemaining", "billingBasis",
+    "forwardingUntil", "freeRemaining", "billingBasis", "tunnel",
 }
 MAX_CONTROL_RESPONSE = 16 * 1024
 
@@ -72,6 +76,67 @@ def unavailable():
 def unauthorized():
     return JsonResponse({"error": "DEVICE_AUTH_REQUIRED"}, status=401,
                         headers={"WWW-Authenticate": 'Bearer realm="flagg-routing"'})
+
+
+class EnrollmentError(ValueError):
+    pass
+
+
+def enroll_device(account_id, peer_key, platform, *, rotate=False):
+    try:
+        key = base64.b64decode(peer_key, validate=True)
+    except (ValueError, TypeError):
+        key = b""
+    if len(key) != 32 or not any(key) or base64.b64encode(key).decode() != peer_key:
+        raise EnrollmentError("INVALID_PEER_KEY")
+    if platform not in RoutingDevice.Platform.values:
+        raise EnrollmentError("INVALID_PLATFORM")
+    try:
+        with transaction.atomic():
+            account = Account.objects.select_for_update().filter(pk=account_id, is_active=True).first()
+            if account is None:
+                raise EnrollmentError("ACCOUNT_ACCESS_UNAVAILABLE")
+            devices = RoutingDevice.objects.filter(account=account)
+            device = devices.filter(peer_key=peer_key, platform=platform).first()
+            if device is not None and not rotate:
+                raise EnrollmentError("DEVICE_ALREADY_REGISTERED")
+            if device is None and devices.count() >= 3:
+                raise EnrollmentError("DEVICE_LIMIT")
+            token = "frt1_" + secrets.token_urlsafe(32)
+            device = device or RoutingDevice(account=account, peer_key=peer_key, platform=platform)
+            device.credential_digest = credential_digest(token)
+            device.revoked_at = None
+            device.save()
+    except IntegrityError as error:
+        raise EnrollmentError("DEVICE_ALREADY_REGISTERED") from error
+    return device.pk, token
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def routing_device_enrollment(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "ACCOUNT_AUTH_REQUIRED"}, status=401)
+    if request.method == "GET":
+        devices = request.user.routing_devices.order_by("id").values("id", "platform", "peer_key", "revoked_at")
+        return JsonResponse({"devices": list(devices), "csrfToken": get_token(request)})
+    if request.content_type != "application/json" or len(request.body) > 1024:
+        return JsonResponse({"error": "INVALID_ENROLLMENT"}, status=400)
+    try:
+        body = json.loads(request.body)
+    except ValueError:
+        body = None
+    if not isinstance(body, dict) or body.keys() not in ({"platform", "peerKey"}, {"platform", "peerKey", "rotate"}) or (
+        not isinstance(body.get("rotate", False), bool)
+    ):
+        return JsonResponse({"error": "INVALID_ENROLLMENT"}, status=400)
+    try:
+        device_id, token = enroll_device(request.user.pk, body["peerKey"], body["platform"],
+                                         rotate=body.get("rotate", False))
+    except EnrollmentError as error:
+        status = 409 if str(error) in {"DEVICE_ALREADY_REGISTERED", "DEVICE_LIMIT"} else 400
+        return JsonResponse({"error": str(error)}, status=status)
+    return JsonResponse({"deviceId": str(device_id), "credential": token}, status=201)
 
 
 @csrf_exempt
