@@ -153,13 +153,18 @@ func allocatePeer(ctx context.Context, tx pgx.Tx, binding leases.Binding) (netip
 		}
 		return address, err
 	}
-	last := (1 << (32 - binding.Pool.Bits())) - 2
 	err := tx.QueryRow(ctx, `
-		INSERT INTO relay_peer_allocations (relay_id,peer_key,peer_address)
-		SELECT $1,$2,$3::inet + candidate FROM generate_series(2::bigint, $4::bigint) AS candidate
-		WHERE NOT EXISTS (SELECT 1 FROM relay_peer_allocations a WHERE a.relay_id=$1 AND a.peer_address=$3::inet + candidate)
-		ORDER BY candidate LIMIT 1 RETURNING peer_address
-	`, binding.Node, binding.Pool.Addr(), last).Scan(&address)
+        WITH pool AS (
+            SELECT set_masklen($3::cidr::inet,32) AS first_address,
+                broadcast($3::cidr) - network($3::cidr) - 1 AS last_offset
+        )
+        INSERT INTO relay_peer_allocations (relay_id,peer_key,peer_address)
+        SELECT $1,$2,pool.first_address + candidate FROM pool, generate_series(2::bigint, pool.last_offset) AS candidate
+        WHERE NOT EXISTS (
+            SELECT 1 FROM relay_peer_allocations a WHERE a.relay_id=$1 AND a.peer_address=pool.first_address + candidate
+        )
+        ORDER BY candidate LIMIT 1 RETURNING peer_address
+    `, binding.Node, binding.PeerKey, binding.Pool).Scan(&address)
 	if errors.Is(err, pgx.ErrNoRows) {
 		err = leases.ErrRelayFull
 	}
