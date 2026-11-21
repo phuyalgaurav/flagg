@@ -1,5 +1,6 @@
 import os
 import re
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -103,6 +104,15 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 16_384
 PAYMENT_MODE = os.getenv("FLAGG_PAYMENT_MODE", "sandbox" if DEBUG else "live")
 if PAYMENT_MODE not in ("sandbox", "live", "disabled"):
     raise ImproperlyConfigured("FLAGG_PAYMENT_MODE must be sandbox, live or disabled.")
+
+# A bounded production-access test. A blank setting leaves sandbox orders isolated.
+esewa_test_access_start = os.getenv("FLAGG_ESEWA_TEST_ACCESS_START", "").strip()
+try:
+    ESEWA_TEST_ACCESS_START = datetime.fromisoformat(esewa_test_access_start) if esewa_test_access_start else None
+except ValueError as error:
+    raise ImproperlyConfigured("FLAGG_ESEWA_TEST_ACCESS_START must be an ISO 8601 timestamp.") from error
+if ESEWA_TEST_ACCESS_START is not None and ESEWA_TEST_ACCESS_START.utcoffset() is None:
+    raise ImproperlyConfigured("FLAGG_ESEWA_TEST_ACCESS_START must include a time-zone offset.")
 
 ESEWA_CODE = os.getenv("ESEWA_UAT_PRODUCT_CODE", "")
 ESEWA_SECRET = os.getenv("ESEWA_UAT_SECRET_KEY", "")

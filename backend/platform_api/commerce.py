@@ -98,6 +98,15 @@ def reconcile(order, cooldown=timedelta(seconds=30)):
         raise wallets.WalletError("Wallet transaction is already bound to another order.") from error
 
 
+def esewa_test_access_expiry(now):
+    start = settings.ESEWA_TEST_ACCESS_START
+    if settings.PAYMENT_MODE == Order.Mode.SANDBOX and start is not None:
+        end = start + timedelta(hours=24)
+        if start <= now < end:
+            return end
+    return None
+
+
 def access_until(account, *, mode=None):
     if mode is None:
         mode = Order.Mode.SANDBOX if settings.DEBUG and settings.PAYMENT_MODE == Order.Mode.SANDBOX else Order.Mode.LIVE
@@ -105,4 +114,19 @@ def access_until(account, *, mode=None):
     end = None
     for settled, days in paid.values_list("settled_at", "duration_days"):
         end = max(end or settled, settled) + timedelta(days=days)
+
+    if mode == Order.Mode.LIVE:
+        now = timezone.now()
+        test_expiry = esewa_test_access_expiry(now)
+        if test_expiry and (end is None or end < test_expiry):
+            verified_test_payment = account.orders.filter(
+                mode=Order.Mode.SANDBOX,
+                provider=Order.Provider.ESEWA,
+                status=Order.Status.PAID,
+                settled_at__gte=settings.ESEWA_TEST_ACCESS_START,
+                settled_at__lte=now,
+                transaction_reference__isnull=False,
+            ).exclude(transaction_reference="").exists()
+            if verified_test_payment:
+                return test_expiry
     return end

@@ -155,6 +155,9 @@ def checkout_page(request, plan, attempt, availability, methods, error=None, quo
     return render(request, "platform_api/checkout.html", {
         "plan": plan, "attempt": attempt, "wallets": options, "cellpay": bool(methods and quote.total_minor),
         "mode": settings.PAYMENT_MODE, "error": error, "quote": quote, "draft_code": draft_code,
+        "esewa_test_access_until": (
+            commerce.esewa_test_access_expiry(timezone.now()) if availability[Order.Provider.ESEWA] else None
+        ),
     }, status=400 if error else 200)
 
 
