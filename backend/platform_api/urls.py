@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import analytics, views
 from .routing_sessions import routing_device_enrollment
 
 urlpatterns = [
@@ -12,6 +12,8 @@ urlpatterns = [
     path("sign-in/", views.sign_in, name="sign_in"),
     path("sign-out/", views.sign_out, name="sign_out"),
     path("account/", views.account, name="account"),
+    path("account/activity/", analytics.game_activity, name="game_activity"),
+    path("account/activity/<uuid:session_id>/", analytics.game_activity, name="game_session_report"),
     path("account/orders/", views.orders, name="orders"),
     path("account/receipts/", views.receipts, name="receipts"),
     path("account/receipts/<uuid:order_id>/", views.receipt, name="receipt"),

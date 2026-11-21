@@ -102,3 +102,19 @@ python manage.py match_destinations approve "$CAPTURE_ID" --profile "$PROFILE" \
 ```
 
 The default review lasts 24 hours. The review expires no later than seven days after the capture. Relay can query `GET /routing/v1/destinations/<profile>/` on the backend API host with its dedicated bearer credential. Configure Django with the credential's SHA-256 hex digest in `FLAGG_DESTINATION_READ_TOKEN_SHA256`. The API returns the current reviewed destinations and their expiry. Use `match_destinations export <profile>` for an offline install. The collector checks the profile's existing signed approval and publisher scope. Established sessions retain their pinned destinations.
+
+
+## Player game activity
+
+The signed-in web dashboard links to `/platform/account/activity/` for
+calendar-day trends, game totals and recent session reports. The native broker
+exposes `GET /routing/v1/analytics/home` and
+`GET /routing/v1/analytics/sessions/<session UUID>` to enrolled devices using
+the existing bearer credential. Both support `days=7` or `days=30` and the
+optional `zone` IANA time zone. It defaults to Asia/Kathmandu.
+
+Django derives ownership from the account session or device credential and
+reads the loopback Go controller. Forwarding duration comes from acknowledged
+relay grant windows in the routing registry. Client route comparisons and
+in-game performance measurements require their own telemetry. The endpoints
+keep accounting and routing access independent of reporting outages.

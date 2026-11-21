@@ -1,0 +1,39 @@
+{% extends "platform_api/portal.html" %}
+{% load tz %}
+{% block title %}Session report{% endblock %}
+{% block portal_content %}
+<header class="portal-heading">
+  <div>
+    <a class="back-link" href="{% url 'game_activity' %}?days={{ days }}&amp;zone={{ zone|urlencode }}">← Game activity</a>
+    <h1>{% if session %}{{ session.gameName }}{% else %}Session report{% endif %}</h1>
+    {% if session %}<p>{{ session.platformLabel }} · Last {{ days }} days · {{ zone }}</p>{% endif %}
+  </div>
+</header>
+{% if session %}
+  {% timezone zone %}
+    <div class="activity-session">
+      {% if session.art %}<img src="{{ session.art }}" alt="" width="640" height="360">{% endif %}
+      <section class="activity-session-facts" aria-labelledby="session-facts">
+        <h2 id="session-facts">Session report</h2>
+        <dl>
+          <dt>Relay-confirmed time</dt><dd>{{ session.duration }}</dd>
+          <dt>Game-server region</dt><dd>{{ session.gameRegion|upper }}</dd>
+          <dt>Relay</dt><dd>{{ session.relayLabel|default:session.relayId }}</dd>
+          <dt>First confirmed</dt><dd><time datetime="{{ session.first|date:'c' }}">{{ session.first|date:"j M Y, H:i:s" }}</time></dd>
+          <dt>Last confirmed</dt><dd><time datetime="{{ session.last|date:'c' }}">{{ session.last|date:"j M Y, H:i:s" }}</time></dd>
+          <dt>Forwarding intervals</dt><dd>{{ session.intervals }}</dd>
+        </dl>
+      </section>
+    </div>
+  {% endtimezone %}
+  <section class="activity-state" aria-labelledby="comparison-title">
+    <h2 id="comparison-title">Network comparison</h2>
+    <p>No comparable direct and Flagg route measurements were recorded for this session.</p>
+  </section>
+{% else %}
+  <section class="activity-state" aria-labelledby="session-unavailable">
+    <h2 id="session-unavailable">This session report is temporarily unavailable</h2>
+    <a class="button secondary" href="?days={{ days }}&amp;zone={{ zone|urlencode }}">Retry</a>
+  </section>
+{% endif %}
+{% endblock %}

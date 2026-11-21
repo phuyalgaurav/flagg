@@ -37,7 +37,7 @@ backend.flagg.dankey.tech {
         reverse_proxy 127.0.0.1:8081
     }
 
-    @djangoRouting path /routing/v1/sessions/* /routing/v1/destinations/*
+    @djangoRouting path /routing/v1/sessions/* /routing/v1/destinations/* /routing/v1/analytics/*
     handle @djangoRouting {
         reverse_proxy 127.0.0.1:8000 {
             header_up X-Forwarded-Host backend.flagg.dankey.tech
