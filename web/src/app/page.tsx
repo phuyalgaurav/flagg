@@ -2,18 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GameCard } from "@/components/game-card";
 import { HeroArtwork } from "@/components/hero-artwork";
+import { HeroLatency } from "@/components/hero-latency";
+import { PlanComparison } from "@/components/plan-comparison";
 import { RoutePreview } from "@/components/route-preview";
 import { getGameCatalog } from "@/lib/game-catalog";
-import contract from "@/lib/product-contract.json";
+import { checkoutCatalog } from "@/lib/server/catalog";
 import { downloadFor } from "@/lib/server/releases";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
-  const catalog = await getGameCatalog();
+  const [catalog, plans] = await Promise.all([getGameCatalog(), checkoutCatalog()]);
   const featured = catalog.filter(({ routingStatus }) => routingStatus === "profile_approved").slice(0, 4);
   const canDownload = (["windows", "android", "ios"] as const).some(downloadFor);
-  const freeHours = contract.freeSeconds / 3600;
 
   return (
     <div className="home-page">
@@ -30,7 +31,21 @@ export default async function Home() {
               <Link href="/games" className="button button-primary">Explore games</Link>
               <Link href="/downloads" className="button button-hero">{canDownload ? "Get Flagg" : "App availability"}</Link>
             </div>
+            <HeroLatency />
           </div>
+        </div>
+      </section>
+
+      <section className="home-plans" id="plans" aria-labelledby="home-plans-heading">
+        <div className="container">
+          <div className="section-heading">
+            <div>
+              <h2 id="home-plans-heading">Flagg plans</h2>
+              <p>Start free. Renew prepaid passes when you choose.</p>
+            </div>
+            <Link href="/pricing" className="text-link">Plans and app availability</Link>
+          </div>
+          <PlanComparison catalog={plans} headingLevel="h3" />
         </div>
       </section>
 
@@ -60,16 +75,6 @@ export default async function Home() {
           </div>
         </section>
       )}
-
-      <section className="home-pass" aria-labelledby="pass-heading">
-        <div className="container home-pass-inner">
-          <div>
-            <h2 id="pass-heading">Start with {freeHours === 1 ? "one free hour" : `${freeHours} free hours`}.</h2>
-            <p>When you need more optimized play time, choose a prepaid pass.</p>
-          </div>
-          <Link href="/pricing" className="button button-primary">See plans</Link>
-        </div>
-      </section>
     </div>
   );
 }

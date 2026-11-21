@@ -2,11 +2,7 @@
 
 import { useState } from "react";
 
-const examples = [
-  { id: "apex", title: "Apex Legends", region: "Singapore", direct: 84, relay: 58 },
-  { id: "destiny", title: "Destiny 2", region: "Singapore", direct: 80, relay: 52 },
-  { id: "counter-strike", title: "Counter-Strike 2", region: "India", direct: 43, relay: 55 },
-] as const;
+import { routeExamples } from "@/lib/route-examples";
 
 const directVariation = [1, 0, 0, 6, 1, 2, -4, 0, -2, 2, 1];
 const relayVariation = [-2, -1, 2, 0, 1, -1, 3, 1, 2, 0, 2];
@@ -17,7 +13,7 @@ function tracePoints(median: number, offsets: readonly number[]) {
 
 export function RoutePreview() {
   const [selected, setSelected] = useState(0);
-  const game = examples[selected];
+  const game = routeExamples[selected];
   const directWins = game.direct <= game.relay;
 
   return (
@@ -27,7 +23,7 @@ export function RoutePreview() {
         <span>Sample data</span>
       </header>
       <div className="example-tabs" role="group" aria-label="Choose a sample game">
-        {examples.map((option, index) => (
+        {routeExamples.map((option, index) => (
           <button
             type="button"
             key={option.id}
