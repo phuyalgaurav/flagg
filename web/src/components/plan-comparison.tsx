@@ -14,14 +14,13 @@ export function PlanComparison({
   const { plans, wallets, paymentMode, promoAvailable } = catalog;
   const checkoutEnabled = wallets.length > 0 && paymentMode !== "disabled";
   const paymentHeading = checkoutEnabled
-    ? paymentMode === "sandbox" ? "Test checkout" : "Payment options"
+    ? "Payment options"
     : promoAvailable ? "Have a promo code?" : "Online checkout is currently unavailable";
   const paymentDetails = checkoutEnabled
-    ? wallets.map(({ label }) => label).join(" · ") + (paymentMode === "sandbox" ? " · Test credentials required" : "")
+    ? wallets.map(({ label }) => label).join(" · ")
     : promoAvailable ? "Choose a pass to apply your code." : "Existing orders and receipts are in your account.";
   const promoOnly = !checkoutEnabled && promoAvailable;
-  const sandboxCheckout = checkoutEnabled && paymentMode === "sandbox";
-  const buttonLabel = promoOnly ? "Apply promo code" : sandboxCheckout ? "Test checkout" : "Buy pass";
+  const buttonLabel = promoOnly ? "Apply promo code" : "Buy pass";
   const Heading = headingLevel;
 
   return (
@@ -52,7 +51,7 @@ export function PlanComparison({
             <a
               className="button button-primary"
               href={"/platform/checkout/?plan=" + plan.id}
-              aria-label={promoOnly ? "Apply promo code for " + plan.name : sandboxCheckout ? "Test checkout for " + plan.name : "Buy " + plan.name}
+              aria-label={promoOnly ? "Apply promo code for " + plan.name : "Buy " + plan.name}
               aria-describedby="plan-payment-status"
             >
               {buttonLabel}

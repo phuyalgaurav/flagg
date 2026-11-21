@@ -1,0 +1,20 @@
+<aside class="checkout-summary" aria-label="Pass summary">
+  <header class="checkout-pass">
+    <img src="/brand/flagg-logo.svg" alt="Flagg" width="104" height="29">
+    <h2 id="plan">{{ pass_name }}</h2>
+    <p>{{ pass_days }} days of access</p>
+  </header>
+  <div class="checkout-breakdown">
+    {% if quote.promo or order.promo_label %}
+    <dl>
+      <dt>Subtotal</dt><dd>{{ currency }} {{ subtotal|floatformat:2 }}</dd>
+      <dt>Discount</dt><dd>−{{ currency }} {{ discount|floatformat:2 }}</dd>
+    </dl>
+    {% endif %}
+    <div class="checkout-total">
+      <span>{% if order %}Order total{% else %}Total{% endif %}</span>
+      <strong>{{ currency }} {{ total|floatformat:2 }}</strong>
+    </div>
+    <p>One-time payment</p>
+  </div>
+</aside>

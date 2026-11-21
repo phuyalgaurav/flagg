@@ -1,13 +1,33 @@
-{% extends "platform_api/base.html" %}
+{% extends "platform_api/commerce_base.html" %}
 {% block title %}Continue to payment{% endblock %}
+{% block extra_head %}{{ block.super }}{% if auto_submit %}<script src="/flagg-wallet-forward.js" defer></script>{% endif %}{% endblock %}
 {% block content %}
-<h1>Continue to {{ order.payment_label }}</h1>
-<section>
-  <p>{{ order.plan_name }} · {{ order.currency }} {{ order.total|floatformat:2 }}</p>
-  {% if order.mode == "sandbox" %}<p class="muted">Sandbox payment</p>{% endif %}
-  <form method="post" action="{{ action }}"{% if multipart %} enctype="multipart/form-data"{% endif %}>
-    {% for key, value in fields.items %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
-    <button type="submit">Open payment page</button>
-  </form>
-</section>
+<header class="checkout-heading">
+  <a class="checkout-back" href="{% url 'payment_return' order.id %}">View order</a>
+  <h1>Continue to payment</h1>
+</header>
+<div class="checkout-layout">
+  {% include "platform_api/checkout_summary.html" with pass_name=order.plan_name pass_days=order.duration_days currency=order.currency total=order.total subtotal=order.subtotal discount=order.discount %}
+  <section class="checkout-stage" aria-labelledby="handoff-heading">
+    <h2 id="handoff-heading">Continue to {{ order.payment_label }}</h2>
+    <p>Finish on the payment provider’s page, then return to Flagg to confirm the order.</p>
+    {% if order.mode == "sandbox" %}
+    <div class="checkout-notice">
+      <strong>Sandbox payment</strong>
+      <p>Use test credentials. No money will be charged.</p>
+    </div>
+    {% endif %}
+    {% if prepare_esewa %}
+    <form method="post" class="checkout-form">
+      {% csrf_token %}
+      <button class="checkout-submit" type="submit">Open eSewa</button>
+    </form>
+    {% else %}
+    <form method="post" action="{{ action }}"{% if multipart %} enctype="multipart/form-data"{% endif %}{% if auto_submit %} data-wallet-forward{% endif %} class="checkout-form">
+      {% for key, value in fields.items %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+      <button class="checkout-submit" type="submit">Open {{ order.payment_label }}</button>
+    </form>
+    {% endif %}
+  </section>
+</div>
 {% endblock %}

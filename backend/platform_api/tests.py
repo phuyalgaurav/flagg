@@ -38,6 +38,28 @@ class CommerceTests(TestCase):
         self.assertEqual(mismatch.status_code, 409)
         self.assertEqual((order.amount_minor, order.duration_days, order.currency), (99900, 180, "NPR"))
 
+    def test_esewa_opens_each_transaction_once_and_preserves_the_original_order(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.owner)
+        order = self.reserve()
+        handoff = reverse("esewa_handoff", args=[order.id])
+        status = reverse("payment_return", args=[order.id])
+        self.assertContains(client.get(handoff), "Open eSewa")
+        self.assertContains(client.get(handoff), "Open eSewa")
+        self.assertEqual(client.post(handoff).status_code, 403)
+        csrf = client.cookies["flagg_csrf"].value
+        response = client.post(handoff, headers={"X-CSRFToken": csrf})
+        self.assertContains(response, "data-wallet-forward")
+        self.assertEqual(response.context["fields"]["transaction_uuid"], str(order.id))
+        self.assertRedirects(client.get(handoff), status)
+        self.assertRedirects(client.post(handoff, headers={"X-CSRFToken": csrf}), status)
+        self.assertRedirects(client.get(reverse("resume_wallet", args=[order.id])), status)
+        self.assertContains(client.get(status), "Start a new checkout")
+        retry = self.reserve()
+        self.assertNotEqual(retry.id, order.id)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PENDING)
+
     @patch("platform_api.wallets.request_json")
     def test_browser_return_and_wrong_amount_cannot_settle(self, request_json):
         order = self.reserve()

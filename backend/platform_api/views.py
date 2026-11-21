@@ -1,7 +1,7 @@
 from datetime import timedelta
 from hmac import compare_digest
 import json
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from uuid import UUID, uuid4
 
 from django.conf import settings
@@ -84,9 +84,14 @@ def sign_in(request):
     if form and form.is_bound and form.is_valid():
         login(request, form.get_user())
         return redirect(destination)
+    target = urlsplit(destination)
+    checkout_next = target.path == reverse("checkout")
+    selected_plan = parse_qs(target.query).get("plan", ["monthly"])[0]
+    plan = PLANS.get(selected_plan) if checkout_next else None
     return render_page(
         request, "sign_in", google_enabled=settings.GOOGLE_ENABLED, form=form,
-        destination=destination, checkout_next=urlsplit(destination).path == reverse("checkout"),
+        destination=destination, checkout_next=checkout_next, plan=plan,
+        quote=promos.Quote(plan["amountMinor"], 0) if plan else None,
     )
 
 
@@ -253,14 +258,25 @@ def checkout(request):
 
 @never_cache
 @login_required
-@require_GET
+@require_http_methods(["GET", "POST"])
 def esewa_handoff(request, order_id):
     order = owned_order(request, order_id)
     if order.provider != Order.Provider.ESEWA or not wallets.available_wallets(order.mode)[Order.Provider.ESEWA]:
         raise Http404
-    if order.status != Order.Status.PENDING:
+    if order.status != Order.Status.PENDING or order.checkout_reference:
         return redirect("payment_return", order_id=order.id)
-    return render_page(request, "handoff", order=order, action=wallets.esewa_action(order), fields=wallets.esewa_form(order))
+    if request.method == "GET":
+        return render_page(request, "handoff", order=order, prepare_esewa=True)
+    # eSewa accepts a transaction UUID once. Keep the original order for status lookup.
+    claimed = Order.objects.filter(
+        pk=order.pk, status=Order.Status.PENDING, checkout_reference__isnull=True,
+    ).update(checkout_reference=str(order.id))
+    if not claimed:
+        return redirect("payment_return", order_id=order.id)
+    return render_page(
+        request, "handoff", order=order, action=wallets.esewa_action(order),
+        fields=wallets.esewa_form(order), auto_submit=True,
+    )
 
 
 @never_cache
@@ -277,10 +293,11 @@ def payment_return(request, order_id):
         else:
             return redirect("payment_return", order_id=order.id)
     can_check = wallets.can_check(order)
-    can_resume = order.status == Order.Status.PENDING and can_check and (
-        order.provider == Order.Provider.ESEWA or bool(order.checkout_url)
+    can_resume = order.status == Order.Status.PENDING and can_check and bool(order.checkout_url)
+    can_retry = order.status == Order.Status.PENDING and order.provider == Order.Provider.ESEWA
+    return render_page(
+        request, "order", order=order, error=error, can_resume=can_resume, can_check=can_check, can_retry=can_retry,
     )
-    return render_page(request, "order", order=order, error=error, can_resume=can_resume, can_check=can_check)
 
 
 @never_cache
@@ -289,8 +306,6 @@ def payment_return(request, order_id):
 def resume_wallet(request, order_id):
     order = owned_order(request, order_id)
     if order.status == Order.Status.PENDING and wallets.available_wallets(order.mode).get(order.provider):
-        if order.provider == Order.Provider.ESEWA:
-            return redirect("esewa_handoff", order_id=order.id)
         if order.provider == Order.Provider.KHALTI and order.checkout_url and order.checkout_reference:
             try:
                 return redirect(wallets.khalti_url(order.checkout_url, order.checkout_reference, order.mode))

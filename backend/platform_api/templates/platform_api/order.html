@@ -1,33 +1,46 @@
-{% extends "platform_api/base.html" %}
+{% extends "platform_api/commerce_base.html" %}
 {% block title %}Payment status{% endblock %}
 {% block content %}
-<a class="back-link" href="{% url 'account' %}">Back to account</a>
-<h1>{{ order.get_status_display }}</h1>
-<section aria-labelledby="order">
-  <h2 id="order">{{ order.plan_name }}</h2>
-  <p>{{ order.currency }} {{ order.total|floatformat:2 }} · {{ order.payment_label }}{% if order.mode == "sandbox" %} · Test{% endif %}</p>
-  {% if order.promo_label %}<p class="muted">{{ order.promo_label }} applied · {{ order.currency }} {{ order.discount|floatformat:2 }} off</p>{% endif %}
-  <p class="muted order-id">Order {{ order.id }}</p>
-  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-  {% if order.status == "pending" %}
-    {% if can_check %}
-      <p>Already paid? Check with {{ order.payment_label }} to confirm your pass.</p>
-    {% else %}
-      <p>Flagg is waiting for a confirmation for this attempt. If your bank or wallet shows a debit, contact support with your order ID before starting another payment.</p>
+<header class="checkout-heading">
+  <a class="checkout-back" href="{% url 'account' %}">Back to account</a>
+  <h1>Payment status</h1>
+</header>
+<div class="checkout-layout">
+  {% include "platform_api/checkout_summary.html" with pass_name=order.plan_name pass_days=order.duration_days currency=order.currency total=order.total subtotal=order.subtotal discount=order.discount %}
+  <section class="checkout-stage" aria-labelledby="order-status">
+    <div class="checkout-order-state checkout-order-{{ order.status }}">
+      <span aria-hidden="true"></span>
+      <h2 id="order-status">{{ order.get_status_display }}</h2>
+    </div>
+    <p>{{ order.payment_label }}{% if order.mode == "sandbox" %} · Sandbox payment{% endif %}</p>
+    {% if error %}<p class="checkout-notice checkout-error" role="alert">{{ error }}</p>{% endif %}
+    {% if order.status == "pending" %}
+      {% if can_retry %}
+      <p>If you finished at eSewa, check the status of this order first. If eSewa never opened or you left without paying, start a new checkout.</p>
+      {% elif can_check %}
+      <p>Check with {{ order.payment_label }} to confirm your pass.</p>
+      {% else %}
+      <p>Flagg is waiting for confirmation. If your bank or wallet shows a debit, contact support with your order ID before paying again.</p>
+      {% endif %}
     {% endif %}
-  {% endif %}
-  <div class="actions">
-    {% if can_resume %}<a class="button secondary" href="{% url 'resume_wallet' order.id %}">Resume wallet checkout</a>{% endif %}
-    {% if can_check and order.status != "refunded" %}
+    <div class="checkout-order-actions">
+      {% if can_resume %}<a class="button secondary" href="{% url 'resume_wallet' order.id %}">Resume wallet checkout</a>{% endif %}
+      {% if can_check and order.status != "refunded" %}
       <form method="post" action="{% url 'payment_return' order.id %}">
         {% csrf_token %}
         <button type="submit">Check wallet status</button>
       </form>
-    {% endif %}
-    {% if order.settled_at %}<a class="button secondary" href="{% url 'receipt' order.id %}">View receipt</a>{% endif %}
-    {% if order.status == "canceled" or order.status == "expired" or order.status == "refunded" %}
+      {% endif %}
+      {% if order.settled_at %}<a class="button secondary" href="{% url 'receipt' order.id %}">View receipt</a>{% endif %}
+      {% if can_retry or order.status == "canceled" or order.status == "expired" or order.status == "refunded" %}
       <a class="button secondary" href="{% url 'checkout' %}?plan={{ order.plan_id|urlencode }}">Start a new checkout</a>
-    {% endif %}
-  </div>
-</section>
+      {% endif %}
+    </div>
+    <div class="checkout-order-reference">
+      <span>Order ID</span>
+      <code>{{ order.id }}</code>
+      <a href="/support#billing">Payment help</a>
+    </div>
+  </section>
+</div>
 {% endblock %}

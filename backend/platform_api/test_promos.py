@@ -37,7 +37,7 @@ class PromoCheckoutTests(TestCase):
         order = Order.objects.get()
         self.assertEqual((order.amount_minor, order.discount_minor, order.promo_label), (11920, 2980, "WEEK-20"))
         self.assertRedirects(response, reverse("esewa_handoff", args=[order.id]))
-        self.assertEqual(self.client.get(response["Location"]).context["fields"]["total_amount"], "119.20")
+        self.assertEqual(self.client.post(response["Location"]).context["fields"]["total_amount"], "119.20")
         promo.value = 80
         promo.enabled = False
         promo.save()
