@@ -6,14 +6,33 @@ import { HeroLatency } from "@/components/hero-latency";
 import { PlanComparison } from "@/components/plan-comparison";
 import { RoutePreview } from "@/components/route-preview";
 import { getGameCatalog } from "@/lib/game-catalog";
+import { gameArt } from "@/lib/games";
 import { checkoutCatalog } from "@/lib/server/catalog";
 import { downloadFor } from "@/lib/server/releases";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
+const openingGames = ["pubg-mobile", "valorant", "counter-strike-2", "pubg-battlegrounds", "free-fire", "mobile-legends"];
+const sampleDirectRtt = [84, 76, 68, 89, 71, 78];
+const sampleImprovement = [24, 22, 25, 21, 23, 20];
+
 export default async function Home() {
   const [catalog, plans] = await Promise.all([getGameCatalog(), checkoutCatalog()]);
   const featured = catalog.filter(({ routingStatus }) => routingStatus === "profile_approved").slice(0, 4);
+  const orderedGames = [
+    ...openingGames.flatMap((slug) => catalog.filter((game) => game.slug === slug)),
+    ...catalog.filter(({ slug }) => !openingGames.includes(slug)),
+  ];
+  const examples = orderedGames.map((game, index) => {
+    const direct = sampleDirectRtt[index % sampleDirectRtt.length];
+    return {
+      slug: game.slug,
+      title: game.title,
+      artwork: gameArt(game),
+      direct,
+      relay: direct - sampleImprovement[index % sampleImprovement.length],
+    };
+  });
   const canDownload = (["windows", "android", "ios"] as const).some(downloadFor);
 
   return (
@@ -31,7 +50,7 @@ export default async function Home() {
               <Link href="/games" className="button button-primary">Explore games</Link>
               <Link href="/downloads" className="button button-hero">{canDownload ? "Get Flagg" : "App availability"}</Link>
             </div>
-            <HeroLatency />
+            <HeroLatency examples={examples} />
           </div>
         </div>
       </section>

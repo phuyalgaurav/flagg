@@ -455,12 +455,38 @@ p { color: var(--muted); }
 .button-hero:hover { border-color: #c9d2dd; background: #272d37; }
 
 .hero-latency {
-  width: min(100%, 21.5rem);
+  width: min(100%, 23rem);
   margin-top: 1.55rem;
   border-top: 1px solid #c9d2dd48;
-  padding-top: .65rem;
+  padding-top: .25rem;
 }
 .hero-latency-link { color: #e3e8ef; font-size: .82rem; text-decoration: underline; text-underline-offset: .24em; }
+.hero-latency-heading { display: flex; align-items: center; justify-content: space-between; gap: .65rem; }
+.hero-latency-controls { display: flex; align-items: center; }
+.hero-latency-controls button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  color: #e3e8ef;
+  background: transparent;
+  border: 0;
+  border-radius: .25rem;
+}
+.hero-latency-controls button:hover { color: var(--accent); background: #ffffff13; }
+.hero-latency-controls button:focus-visible { outline-offset: -3px; }
+.hero-latency-game {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2rem;
+  font-size: .82rem;
+  line-height: 1.2;
+}
+.hero-latency-game img { object-fit: cover; border-radius: .16rem; flex-shrink: 0; }
+.hero-latency-game a { color: #f4f8ff; font-weight: 650; overflow-wrap: anywhere; }
+.hero-latency-game strong { color: var(--accent); margin-inline-start: auto; white-space: nowrap; font-size: .76rem; }
 .hero-latency-comparison { display: flex; align-items: end; justify-content: space-between; gap: .8rem; }
 .hero-latency-values { display: flex; gap: 1.25rem; margin: .45rem 0 0; white-space: nowrap; }
 .hero-latency-values dt { color: #dee3eb; font-size: .74rem; line-height: 1.2; }
@@ -580,7 +606,7 @@ p { color: var(--muted); }
 }
 
 @media (max-width: 600px) {
-  .launch-hero-inner { min-height: clamp(35rem, 162vw, 43rem); }
+  .launch-hero-inner { min-height: clamp(39rem, 175vw, 47rem); }
   .plan-row { grid-template-columns: minmax(0, 1fr) auto; gap: .65rem 1rem; }
   .plan-row .button { grid-column: 1 / -1; justify-self: start; }
   .pricing-information { grid-template-columns: minmax(0, 1fr); }
