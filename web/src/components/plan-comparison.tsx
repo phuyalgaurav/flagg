@@ -19,10 +19,18 @@ export function PlanComparison({
   const paymentDetails = checkoutEnabled
     ? wallets.map(({ label }) => label).join(" · ") + (paymentMode === "sandbox" ? " · Test credentials required" : "")
     : promoAvailable ? "Choose a pass to apply your code." : "Existing orders and receipts are in your account.";
+  const promoOnly = !checkoutEnabled && promoAvailable;
+  const sandboxCheckout = checkoutEnabled && paymentMode === "sandbox";
+  const buttonLabel = promoOnly ? "Apply promo code" : sandboxCheckout ? "Test checkout" : "Buy pass";
   const Heading = headingLevel;
 
   return (
     <>
+      <div className="plan-payment-status" id="plan-payment-status">
+        <Heading>{paymentHeading}</Heading>
+        <p>{paymentDetails}</p>
+      </div>
+
       <section aria-label="Free tier and prepaid passes" className="plan-list">
         <div className="plan-row">
           <div>
@@ -41,28 +49,21 @@ export function PlanComparison({
             <div className="plan-cost">
               <span>{plan.currency}</span><strong>{amountFormat.format(plan.amountMinor / 100)}</strong>
             </div>
-            {(checkoutEnabled || promoAvailable) && (
-              <a
-                className="button button-primary"
-                href={"/platform/checkout/?plan=" + plan.id}
-                aria-label={checkoutEnabled ? "Choose " + plan.name : "Apply promo code for " + plan.name}
-              >
-                {checkoutEnabled ? "Choose pass" : "Apply promo code"}
-              </a>
-            )}
+            <a
+              className="button button-primary"
+              href={"/platform/checkout/?plan=" + plan.id}
+              aria-label={promoOnly ? "Apply promo code for " + plan.name : sandboxCheckout ? "Test checkout for " + plan.name : "Buy " + plan.name}
+              aria-describedby="plan-payment-status"
+            >
+              {buttonLabel}
+            </a>
           </div>
         ))}
       </section>
 
       <div className="pricing-information">
-        <div>
-          <Heading>Account limits</Heading>
-          <p>{contract.maxDevices} registered devices · {contract.maxOptimizedSessions} optimized session at a time</p>
-        </div>
-        <div>
-          <Heading>{paymentHeading}</Heading>
-          <p>{paymentDetails}</p>
-        </div>
+        <Heading>Account limits</Heading>
+        <p>{contract.maxDevices} registered devices · {contract.maxOptimizedSessions} optimized session at a time</p>
       </div>
     </>
   );
