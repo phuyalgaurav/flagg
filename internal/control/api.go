@@ -33,11 +33,12 @@ type publicNode struct {
 }
 
 type API struct {
-	nodes   []Node
-	store   Presence
-	catalog *games.Catalog
-	leases  *leaseEndpoint
-	feed    *destinationEndpoint
+	nodes     []Node
+	store     Presence
+	catalog   *games.Catalog
+	leases    *leaseEndpoint
+	analytics *analyticsEndpoint
+	feed      *destinationEndpoint
 }
 
 func New(nodes []Node, store Presence, catalog *games.Catalog) *API {
@@ -61,6 +62,10 @@ func (a *API) Management() http.Handler {
 	mux.HandleFunc("POST /internal/v1/nodes/{id}/heartbeat", a.heartbeat)
 	mux.HandleFunc("POST /internal/v1/nodes/{id}/forwarding", a.forwarding)
 	if a.leases != nil {
+		if a.analytics != nil {
+			mux.HandleFunc("GET /internal/v1/analytics/home", a.playerAnalytics)
+			mux.HandleFunc("GET /internal/v1/analytics/sessions/{session}", a.playerAnalytics)
+		}
 		mux.HandleFunc("POST /internal/v1/leases/{action}", a.issueLease)
 		mux.HandleFunc("GET /internal/v1/leases/{session}", a.leaseStatus)
 		mux.HandleFunc("POST /internal/v1/nodes/{id}/lease-receipts", a.leaseReceipt)

@@ -66,6 +66,7 @@ func run() error {
 			os.Getenv("FLAGG_COMMERCE_ORIGIN"), os.Getenv("FLAGG_ROUTING_ACCESS_TOKEN"), dev, store); err != nil {
 			return err
 		}
+		api.ConfigureAnalytics(store)
 	}
 	feedConfig := os.Getenv("FLAGG_DESTINATION_FEED_CONFIG")
 	feedKey := os.Getenv("FLAGG_DESTINATION_FEED_KEY")

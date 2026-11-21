@@ -105,3 +105,18 @@ The permit envelope is unpadded base64url for the JSON payload, a period, and un
 This first slice uses statically provisioned test peers. Production needs authenticated device and session admission, signed permit issuance, clock health gating, authorized game profiles, native clients, and qualified regional nodes.
 
 [WireGuard documentation](https://www.wireguard.com/quickstart/) · [nftables reference](https://netfilter.org/projects/nftables/manpage.html)
+
+
+## Player activity reports
+
+The loopback controller exposes `GET /internal/v1/analytics/home` and
+`GET /internal/v1/analytics/sessions/{session}` to the authenticated Django
+broker. The broker supplies the authenticated account UUID. Reports accept
+seven or thirty calendar days and a time zone. Session lookups use the same
+account boundary and date range as the dashboard.
+
+Reporting reads the lease registry independently of admission. It merges
+acknowledged grant windows, clips them to the firewall deadline guard and
+stop time, and excludes canary, direct and unacknowledged activity. These
+windows describe forwarding authorized and acknowledged by the relay. The
+report contains no peer address, destination, key, or packet-level data.
