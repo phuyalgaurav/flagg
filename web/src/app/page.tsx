@@ -13,8 +13,8 @@ import { downloadFor } from "@/lib/server/releases";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const openingGames = ["pubg-mobile", "valorant", "counter-strike-2", "pubg-battlegrounds", "free-fire", "mobile-legends"];
-const sampleDirectRtt = [84, 76, 68, 89, 71, 78];
-const sampleImprovement = [24, 22, 25, 21, 23, 20];
+const sampleDirectRtt = [104, 96, 88, 109, 91, 98];
+const sampleImprovementMs = 50;
 
 export default async function Home() {
   const [catalog, plans] = await Promise.all([getGameCatalog(), checkoutCatalog()]);
@@ -30,7 +30,7 @@ export default async function Home() {
       title: game.title,
       artwork: gameArt(game),
       direct,
-      relay: direct - sampleImprovement[index % sampleImprovement.length],
+      relay: direct - sampleImprovementMs,
     };
   });
   const canDownload = (["windows", "android", "ios"] as const).some(downloadFor);

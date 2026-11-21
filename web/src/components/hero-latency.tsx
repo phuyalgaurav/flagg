@@ -50,7 +50,7 @@ export function HeroLatency({ examples }: { examples: readonly LatencyExample[] 
 
   if (!example) return null;
   const improvement = example.direct - example.relay;
-  const endY = 12 + improvement;
+  const endY = 12 + Math.min(improvement / 2, 28);
 
   return (
     <section className="hero-latency" aria-label="Sample game latency comparisons">
