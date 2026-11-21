@@ -22,7 +22,9 @@ The local account can sign in through the website when `FLAGG_DEMO_LOGIN=1` and 
 
 ## Promo codes and staff admin
 
-The staff admin at `https://backend.flagg.dankey.tech/quadmin/` manages promo codes and can inspect orders. The production setting is `FLAGG_ADMIN_HOST=backend.flagg.dankey.tech`. Create a restricted staff login with `manage.py provision_promo_staff <username>` in the backend service environment. The command prompts for a password without echoing it.
+[Flagg Operations](https://backend.flagg.dankey.tech/quadmin/) shows customer accounts, routing pass expiry, devices, orders, payment events, promo codes, and captured and reviewed game destinations. The dashboard chart dates are UTC. Its payment mode filter controls the order counts and verified NPR total. The total uses currently verified wallet orders settled in the selected period and excludes refunded orders and promo-only redemptions. Relay status comes from the controller's local public status listener on port 8081.
+
+Set `FLAGG_ADMIN_HOST=backend.flagg.dankey.tech` in production. Run `manage.py provision_operations_admin <username>` in the backend service environment to create individual staff access, including promo editing. Use `manage.py provision_promo_staff <username>` for promo and order access only. Both commands prompt for a password without echoing it. Staff can change their own password from the console.
 
 A promo can be a percentage or an NPR amount. It can apply to one plan or every plan, with optional start and end dates, a total reservation limit, and a per-account limit. New codes are disabled until a staff member enables them. Use counts are reserved when checkout starts, including abandoned attempts, because an outstanding provider session can settle later. Sandbox and live reservations count separately.
 

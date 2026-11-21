@@ -1,0 +1,28 @@
+{% extends "admin/change_form.html" %}
+
+{% block content_title %}
+  {% if original %}
+    <h1>{% if opts.model_name == 'account' %}{{ original.username }}{% elif opts.model_name == 'order' %}Order {{ original.pk }}{% else %}{{ title }}{% endif %}</h1>
+  {% else %}{{ block.super }}{% endif %}
+{% endblock %}
+
+{% block object-tools-items %}
+  {% if opts.model_name == 'account' %}
+    {% if perms.platform_api.view_order %}<li><a href="{% url 'admin:platform_api_order_changelist' %}?q={{ original.pk }}">Orders</a></li>{% endif %}
+    {% if perms.platform_api.view_routingdevice %}<li><a href="{% url 'admin:platform_api_routingdevice_changelist' %}?q={{ original.pk }}">Devices</a></li>{% endif %}
+  {% elif opts.model_name == 'order' %}
+    {% if perms.platform_api.view_account %}<li><a href="{% url 'admin:platform_api_account_change' original.account_id %}">Account</a></li>{% endif %}
+    {% if perms.platform_api.view_paymentevent %}<li><a href="{% url 'admin:platform_api_paymentevent_changelist' %}?q={{ original.pk }}">Payment events</a></li>{% endif %}
+  {% elif opts.model_name == 'routingdevice' and perms.platform_api.view_account %}
+    <li><a href="{% url 'admin:platform_api_account_change' original.account_id %}">Account</a></li>
+  {% elif opts.model_name == 'paymentevent' and perms.platform_api.view_order %}
+    <li><a href="{% url 'admin:platform_api_order_change' original.order_id %}">Order</a></li>
+  {% elif opts.model_name == 'promocode' and perms.platform_api.view_order %}
+    <li><a href="{% url 'admin:platform_api_order_changelist' %}?q={{ original.code|urlencode }}">Orders</a></li>
+  {% elif opts.model_name == 'matchdestinationcapture' and perms.platform_api.view_matchdestination %}
+    <li><a href="{% url 'admin:platform_api_matchdestination_changelist' %}?capture__id__exact={{ original.pk }}">Game IPs</a></li>
+  {% elif opts.model_name == 'matchdestination' or opts.model_name == 'matchdestinationreview' %}
+    {% if perms.platform_api.view_matchdestinationcapture %}<li><a href="{% url 'admin:platform_api_matchdestinationcapture_change' original.capture_id %}">Capture</a></li>{% endif %}
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

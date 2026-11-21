@@ -13,6 +13,9 @@ from platform_api.models import Account
 class Command(BaseCommand):
     help = "Create a staff account that can manage promotions and view orders."
 
+    permissions = ("view_promocode", "add_promocode", "change_promocode", "view_order")
+    success_message = "Created a promo staff account."
+
     def add_arguments(self, parser):
         parser.add_argument("username")
         parser.add_argument("--password-stdin", action="store_true")
@@ -34,11 +37,14 @@ class Command(BaseCommand):
         user.set_password(password)
         permissions = Permission.objects.filter(
             content_type__app_label="platform_api",
-            codename__in=["view_promocode", "add_promocode", "change_promocode", "view_order"],
+            codename__in=self.permissions,
         )
+        permissions = list(permissions)
+        if len(permissions) != len(self.permissions):
+            raise CommandError("Run database migrations before provisioning staff.")
         try:
             user.save(force_insert=True)
         except IntegrityError as error:
             raise CommandError("That username already exists.") from error
         user.user_permissions.set(permissions)
-        self.stdout.write("Created a promo staff account.")
+        self.stdout.write(self.success_message)

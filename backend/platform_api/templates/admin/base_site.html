@@ -1,0 +1,30 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} · {{ site_title }}{% endblock %}
+{% block dark-mode-vars %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'flagg_admin/operations.css' %}">
+{% endblock %}
+{% block branding %}
+  <a class="ops-brand" href="{% url 'admin:index' %}" aria-label="Flagg Operations overview">
+    <img src="{% static 'flagg_admin/logo.svg' %}" width="115" height="32" alt="">
+    <span>Operations</span>
+  </a>
+{% endblock %}
+{% block welcome-msg %}<span class="ops-user">{{ user.get_username }}</span>{% endblock %}
+{% block userlinks %}
+  {% if user.has_usable_password %}<a href="{% url 'admin:password_change' %}">Change password</a>{% endif %}
+  <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+    {% csrf_token %}<button type="submit">Sign out</button>
+  </form>
+{% endblock %}
+{% block nav-sidebar %}
+  <aside class="ops-sidebar" aria-label="Operations sidebar">
+    <nav aria-label="Operations">{% include "admin/operations_navigation.html" %}</nav>
+    <details class="ops-mobile-nav">
+      <summary>Operations menu</summary>
+      <nav aria-label="Operations">{% include "admin/operations_navigation.html" %}</nav>
+    </details>
+  </aside>
+{% endblock %}

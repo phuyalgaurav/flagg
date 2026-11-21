@@ -1,0 +1,23 @@
+<section class="ops-panel ops-chart" aria-labelledby="{{ chart_id }}-heading">
+  <header class="ops-panel-header">
+    <div><h2 id="{{ chart_id }}-heading">{{ title }}</h2><p>{{ chart.total }} {{ unit }} in this period</p></div>
+    {% if chart.peak %}<p>Peak {{ chart.peak }}/day</p>{% endif %}
+  </header>
+  {% if chart.peak %}
+  <div class="ops-chart-body">
+    <div class="ops-plot ops-plot-{{ chart_id }}" aria-hidden="true">
+      {% for day, count, fill in chart.points %}
+        <div class="ops-bar-slot" title="{{ day|date:'j M Y' }} · {{ count }}"><span{% if count %} class="ops-bar-value" style="--bar: {{ fill }}%"{% endif %}></span></div>
+      {% endfor %}
+    </div>
+    <div class="ops-plot-axis" aria-hidden="true"><span>{{ overview.first_day|date:"j M" }}</span><span>{{ overview.today|date:"j M" }}</span></div>
+    <details class="ops-chart-details">
+      <summary>Daily totals</summary>
+      <table class="ops-table">
+        <thead><tr><th scope="col">Date UTC</th><th scope="col">{{ title }}</th></tr></thead>
+        <tbody>{% for day, count, fill in chart.points %}<tr><th scope="row">{{ day|date:"j M Y" }}</th><td>{{ count }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </details>
+  </div>
+  {% else %}<p class="ops-empty">No activity for this period.</p>{% endif %}
+</section>
