@@ -1,53 +1,99 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, Gamepad2, Monitor, Route, Smartphone, Wallet } from "lucide-react";
+import { GameCard } from "@/components/game-card";
+import { HeroArtwork } from "@/components/hero-artwork";
+import { HeroLatency } from "@/components/hero-latency";
+import { PlanComparison } from "@/components/plan-comparison";
 import { RoutePreview } from "@/components/route-preview";
+import { getGameCatalog } from "@/lib/game-catalog";
+import { gameArt } from "@/lib/games";
+import { checkoutCatalog } from "@/lib/server/catalog";
+import { downloadFor } from "@/lib/server/releases";
 
-const platforms = [
-  { title: "Desktop games", games: "Valorant · Counter-Strike 2 · Dota 2", view: "PC", icon: Monitor },
-  { title: "Mobile games", games: "PUBG MOBILE · Mobile Legends", view: "Android & iOS", icon: Smartphone },
-];
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-export default function Home() {
+const openingGames = ["pubg-mobile", "valorant", "counter-strike-2", "pubg-battlegrounds", "free-fire", "mobile-legends"];
+const sampleDirectRtt = [104, 96, 88, 109, 91, 98];
+const sampleImprovementMs = 50;
+
+export default async function Home() {
+  const [catalog, plans] = await Promise.all([getGameCatalog(), checkoutCatalog()]);
+  const featured = catalog.filter(({ routingStatus }) => routingStatus === "profile_approved").slice(0, 4);
+  const orderedGames = [
+    ...openingGames.flatMap((slug) => catalog.filter((game) => game.slug === slug)),
+    ...catalog.filter(({ slug }) => !openingGames.includes(slug)),
+  ];
+  const examples = orderedGames.map((game, index) => {
+    const direct = sampleDirectRtt[index % sampleDirectRtt.length];
+    return {
+      slug: game.slug,
+      title: game.title,
+      artwork: gameArt(game),
+      direct,
+      relay: direct - sampleImprovementMs,
+    };
+  });
+  const canDownload = (["windows", "android", "ios"] as const).some(downloadFor);
+
   return (
-    <>
-      <section className="hero">
-        <div className="container hero-grid">
-          <div className="hero-copy">
-            <div className="eyebrow hero-kicker"><span /> Made for players in Nepal</div>
-            <h1>Pick your game.<br /><em>Find a better route.</em></h1>
-            <p>Flagg compares routes for your game. Start with one hour of optimized routing free per account.</p>
-            <div className="hero-actions">
-              <Link href="/pricing" className="button button-primary">See plans <ArrowRight size={17} aria-hidden="true" /></Link>
-              <Link href="#games" className="button button-secondary">Explore games <ArrowDown size={15} aria-hidden="true" /></Link>
+    <div className="home-page">
+      <section className="launch-hero" aria-labelledby="hero-heading">
+        <HeroArtwork />
+        <div className="container launch-hero-inner">
+          <div className="launch-copy">
+            <h1 id="hero-heading">
+              <span>Pick your game.</span>
+              <em>Check your route.</em>
+            </h1>
+            <p>Compare your normal connection with a regional relay. Flagg keeps the better measured path to the game.</p>
+            <div className="actions">
+              <Link href="/games" className="button button-primary">Explore games</Link>
+              <Link href="/downloads" className="button button-hero">{canDownload ? "Get Flagg" : "App availability"}</Link>
             </div>
+            <HeroLatency examples={examples} />
+          </div>
+        </div>
+      </section>
+
+      <section className="home-plans" id="plans" aria-labelledby="home-plans-heading">
+        <div className="container">
+          <div className="section-heading">
+            <div>
+              <h2 id="home-plans-heading">Flagg plans</h2>
+              <p>Start free. Renew prepaid passes when you choose.</p>
+            </div>
+            <Link href="/pricing" className="text-link">Plans and app availability</Link>
+          </div>
+          <PlanComparison catalog={plans} headingLevel="h3" />
+        </div>
+      </section>
+
+      <section className="route-section" id="route-demo" aria-labelledby="route-heading">
+        <div className="container route-section-inner">
+          <div className="route-intro">
+            <h2 id="route-heading">Compare direct and relay routes.</h2>
+            <p>Flagg checks latency and packet loss on both paths. If your direct connection performs better, Flagg keeps it.</p>
           </div>
           <RoutePreview />
         </div>
       </section>
-      <section id="games" className="section container">
-        <div className="section-heading">
-          <div><p className="eyebrow">Game library</p><h2>Find what you play.</h2></div>
-          <p>Featured titles from the Flagg design. Support depends on your platform and game version.</p>
-        </div>
-        <div className="platform-grid">
-          {platforms.map(({ title, games, view, icon: Icon }) => (
-            <article key={title} className="platform-card panel">
-              <span className="platform-icon"><Icon size={23} aria-hidden="true" /></span>
-              <div><p className="eyebrow">{view}</p><h3>{title}</h3><p>{games}</p></div>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section className="section section-steps">
-        <div className="container">
-          <h2>How Flagg works</h2>
-          <div className="steps-grid">
-            <article><Gamepad2 aria-hidden="true" /><h3>Pick a game</h3><p>Open Flagg on the device you play on and choose your game.</p></article>
-            <article><Route aria-hidden="true" /><h3>Check the route</h3><p>Flagg compares available routes and shows the result before you play.</p></article>
-            <article><Wallet aria-hidden="true" /><h3>Buy on either device</h3><p>Use your Google account to buy from your computer or phone browser and find your access under Account.</p></article>
+
+      {featured.length > 0 && (
+        <section className="featured-section" aria-labelledby="game-heading">
+          <div className="container">
+            <div className="section-heading">
+              <div>
+                <h2 id="game-heading">Game library</h2>
+                <p>Explore titles with approved relay profiles.</p>
+              </div>
+              <Link href="/games" className="text-link">See all games</Link>
+            </div>
+            <div className="game-grid home-games">
+              {featured.map((game) => <GameCard key={game.slug} game={game} />)}
+            </div>
           </div>
-        </div>
-      </section>
-    </>
+        </section>
+      )}
+    </div>
   );
 }

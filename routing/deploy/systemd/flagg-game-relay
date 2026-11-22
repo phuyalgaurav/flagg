@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+namespace=flagg-game-relay
+tunnel=flaggame0
+uplink=flaggameeg0
+config=/etc/flagg/game-relay
+runtime=/run/flagg-game-relay
+state=/var/lib/flagg-game-relay
+dataplane=/opt/flagg-routing/current/relay-dataplane
+policy=$config/policy.json
+
+case "${1:-}" in
+    down)
+        if [[ -e "$runtime/tunnel" ]]; then ip link del "$tunnel" 2>/dev/null || true; fi
+        if [[ -e "$runtime/namespace" ]]; then ip netns del "$namespace" 2>/dev/null || true; fi
+        if [[ -e "$runtime/firewall" ]]; then nft destroy table inet flagg_game_egress; fi
+        exit 0
+        ;;
+    up) ;;
+    *) exit 2 ;;
+esac
+
+test "$(sysctl -n net.ipv4.ip_forward)" = 1
+ip netns add "$namespace"
+touch "$runtime/namespace"
+ip -n "$namespace" link set lo up
+ip link add "$tunnel" type wireguard
+touch "$runtime/tunnel"
+ip link set "$tunnel" netns "$namespace"
+unlink "$runtime/tunnel"
+ip -n "$namespace" addr add 10.78.0.1/24 dev "$tunnel"
+ip netns exec "$namespace" wg set "$tunnel" listen-port 51821 private-key "$config/relay.key"
+ip -n "$namespace" link set "$tunnel" mtu 1420 up
+
+ip link add "$uplink" type veth peer name egress0 netns "$namespace"
+ip addr add 10.164.78.1/30 dev "$uplink"
+ip -n "$namespace" addr add 10.164.78.2/30 dev egress0
+"$dataplane" -policy "$policy" -feed-config "${FLAGG_DESTINATION_FEED_CONFIG:-}" \
+    host-egress "$uplink" "$FLAGG_EGRESS_INTERFACE" 10.164.78.2
+touch "$runtime/firewall"
+ip link set "$uplink" up
+ip -n "$namespace" link set egress0 up
+ip -n "$namespace" route add default via 10.164.78.1
+ip netns exec "$namespace" "$dataplane" -policy "$policy" -state "$state" init
+ip netns exec "$namespace" sysctl -qw net.ipv4.ip_forward=1
+exec ip netns exec "$namespace" "$dataplane" -policy "$policy" -state "$state" pull

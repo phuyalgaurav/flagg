@@ -1,21 +1,32 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
-export const metadata: Metadata = { title: "Privacy" };
+export const metadata: Metadata = {
+  title: "Privacy",
+  description: "How Flagg uses Google sign-in, browser sessions, and wallet order information.",
+  alternates: { canonical: "/privacy" },
+};
 
 export default function PrivacyPage() {
   return (
-    <article className="container narrow-page">
-      <p className="eyebrow">Flagg account</p>
-      <h1>Privacy</h1>
+    <article className="container reading-page">
+      <header className="page-heading">
+        <h1>Privacy</h1>
+        <p>How the Flagg website handles your account and orders.</p>
+      </header>
       <div className="panel policy-copy">
-        <h2>Google sign-in</h2>
-        <p>Flagg uses Supabase Auth to sign you in with Google. Your account uses the identity returned by Google and an account identifier in Supabase.</p>
-        <h2>Checkout</h2>
-        <p>The test checkout opens a payment provider’s hosted page. Flagg records the verified result, amount, currency and purchase reference. Card details stay with the provider.</p>
-        <h2>Your account</h2>
-        <p>Visit your account to see your access and purchase history or sign out of the website.</p>
-        <Link href="/account" className="button button-secondary">Account</Link>
+        <section>
+          <h2>Google sign-in</h2>
+          <p>Flagg uses your verified email address and basic Google profile to create and identify your Flagg account. A session cookie keeps you signed in on this browser.</p>
+        </section>
+        <section>
+          <h2>Checkout</h2>
+          <p>Flagg records your order, amount, currency, and verification result. CellPay methods require a phone number, which Flagg sends to CellPay for checkout. Enter card and wallet credentials on the provider’s payment page.</p>
+        </section>
+        <section>
+          <h2>Your account</h2>
+          <p>Visit your account to see your pass access and order history or sign out.</p>
+          <a href="/platform/account/" className="button button-secondary">Your account</a>
+        </section>
       </div>
     </article>
   );

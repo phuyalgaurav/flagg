@@ -1,52 +1,64 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDownRight, CircleCheck, Crosshair, Gamepad2, Radio, Route } from "lucide-react";
 
-const examples = [
-  { title: "Valorant", platform: "PC", signal: "V", direct: 102, selected: 78, variant: "violet" },
-  { title: "PUBG MOBILE", platform: "Mobile", signal: "P", direct: 116, selected: 91, variant: "amber" },
-  { title: "Counter-Strike 2", platform: "PC", signal: "C", direct: 43, selected: 43, variant: "blue" },
-] as const;
+import { routeExamples } from "@/lib/route-examples";
+
+const directVariation = [1, 0, 0, 6, 1, 2, -4, 0, -2, 2, 1];
+const relayVariation = [-2, -1, 2, 0, 1, -1, 3, 1, 2, 0, 2];
+
+function tracePoints(median: number, offsets: readonly number[]) {
+  return offsets.map((offset, index) => `${index * 32},${100 - (median + offset)}`).join(" ");
+}
 
 export function RoutePreview() {
   const [selected, setSelected] = useState(0);
-  const game = examples[selected];
-  const directWins = game.direct === game.selected;
+  const game = routeExamples[selected];
+  const directWins = game.direct <= game.relay;
+
   return (
-    <section className="route-preview" aria-label="Interactive example route test">
-      <div className="preview-title">
-        <span><Route size={17} aria-hidden="true" /> Route check</span>
-        <span className="preview-label"><span /> Example data</span>
+    <section className="route-comparison" aria-label="Sample route check">
+      <header className="route-comparison-header">
+        <h3>Try a route check</h3>
+        <span>Sample data</span>
+      </header>
+      <div className="example-tabs" role="group" aria-label="Choose a sample game">
+        {routeExamples.map((option, index) => (
+          <button
+            type="button"
+            key={option.id}
+            aria-pressed={index === selected}
+            onClick={() => setSelected(index)}
+          >
+            {option.title}
+          </button>
+        ))}
       </div>
-      <div className="preview-body">
-        <div className="preview-game-list" aria-label="Try an example game">
-          {examples.map((option, index) => (
-            <button key={option.title} aria-pressed={index === selected} onClick={() => setSelected(index)} className="preview-game">
-              <span className={`game-emblem ${option.variant}`} aria-hidden="true">{option.signal}</span>
-              <span><strong>{option.title}</strong><small>{option.platform}</small></span>
-            </button>
-          ))}
+      <div className="route-comparison-body" aria-live="polite" aria-atomic="true">
+        <div className="route-comparison-context">
+          <p>{game.region} game region</p>
+          <p className="route-result">{directWins ? "Direct is faster" : "Bengaluru relay is faster"} in this sample</p>
         </div>
-        <div className="preview-reading" aria-live="polite">
-          <div className="reading-top">
-            <p>{game.title}</p>
-            <span className="status"><CircleCheck size={13} aria-hidden="true" />{directWins ? "Direct is best" : "Route ready"}</span>
+        <dl className="route-values" aria-label="Median probe round-trip time">
+          <div className={directWins ? "route-value is-faster" : "route-value"}>
+            <dt>Direct</dt>
+            <dd>{game.direct}<span> ms</span></dd>
           </div>
-          <div className="reading-number"><strong>{game.selected}</strong><span>ms</span></div>
-          <p className="metric-label">Route test latency</p>
-          <div className="route-track" aria-hidden="true">
-            <span className="route-dot"><Radio size={14} /></span><span className="route-segment" />
-            {!directWins && <><span className="route-dot route-relay"><Route size={14} /></span><span className="route-segment" /></>}
-            <span className="route-dot"><Crosshair size={14} /></span>
+          <div className={!directWins ? "route-value is-faster" : "route-value"}>
+            <dt>Via Bengaluru</dt>
+            <dd>{game.relay}<span> ms</span></dd>
           </div>
-          <div className="reading-bottom">
-            <span>Direct test <strong>{game.direct} ms</strong></span>
-            {!directWins && <span className="savings"><ArrowDownRight size={15} aria-hidden="true" /> {game.direct - game.selected} ms on this test</span>}
-          </div>
+        </dl>
+        <div className="route-chart" aria-hidden="true">
+          <span>Sample probe RTT</span>
+          <svg viewBox="0 0 320 80" preserveAspectRatio="none" focusable="false">
+            <path className="chart-grid" d="M0 10H320 M0 30H320 M0 50H320 M0 70H320" />
+            <polyline className="chart-baseline" points={tracePoints(game.direct, directVariation)} />
+            <polyline className="chart-selected" points={tracePoints(game.relay, relayVariation)} />
+          </svg>
+          <div><span>0 seconds</span><span>30 seconds</span></div>
         </div>
       </div>
-      <div className="preview-foot"><Gamepad2 size={15} aria-hidden="true" /> In-game ping can differ from a route test.</div>
     </section>
   );
 }

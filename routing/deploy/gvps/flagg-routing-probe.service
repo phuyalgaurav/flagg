@@ -1,0 +1,16 @@
+[Unit]
+Description=Forward Flagg diagnostic reports to the loopback management API
+After=flagg-route-control.service
+Requires=flagg-routing-probe.socket
+
+[Service]
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd --connections-max=8 127.0.0.1:8082
+DynamicUser=yes
+Slice=flagg.slice
+MemoryMax=16M
+TasksMax=8
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET

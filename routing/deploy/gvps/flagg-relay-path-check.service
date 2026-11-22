@@ -1,0 +1,22 @@
+[Unit]
+Description=Flagg independent Bengaluru tunnel forwarding check
+Wants=network-online.target
+Requires=flagg-routing-probe.socket
+After=network-online.target flagg-routing-probe.socket flagg-route-control.service
+
+[Service]
+EnvironmentFile=/etc/flagg/canary-client/probe.env
+EnvironmentFile=/etc/flagg-routing/path-check.env
+RuntimeDirectory=flagg-relay-path-check
+RuntimeDirectoryMode=0700
+ExecStart=/usr/local/libexec/flagg-relay-path-check up
+ExecStopPost=/usr/local/libexec/flagg-relay-path-check down
+Slice=flagg.slice
+MemoryMax=32M
+TasksMax=24
+UMask=0077
+Restart=on-failure
+RestartSec=4
+
+[Install]
+WantedBy=multi-user.target

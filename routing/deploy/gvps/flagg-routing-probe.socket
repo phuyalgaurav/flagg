@@ -1,0 +1,12 @@
+[Unit]
+Description=Flagg local management socket for the isolated tunnel checker
+
+[Socket]
+ListenStream=/run/flagg-routing-probe.sock
+SocketMode=0660
+SocketUser=root
+SocketGroup=flagg_routing
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

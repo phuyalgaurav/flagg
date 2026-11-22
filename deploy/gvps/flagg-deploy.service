@@ -1,0 +1,10 @@
+[Unit]
+Description=Apply the CI-promoted Flagg backend release
+Wants=network-online.target
+After=network-online.target postgresql@16-main.service
+
+[Service]
+Type=oneshot
+Slice=flagg.slice
+ExecStart=/usr/local/sbin/flagg-deploy
+TimeoutStartSec=8min

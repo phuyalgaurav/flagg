@@ -1,0 +1,18 @@
+[Unit]
+Description=Back up the Flagg platform and routing PostgreSQL databases
+Requires=postgresql@16-main.service
+After=postgresql@16-main.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/flagg-database-backup
+Slice=flagg.slice
+MemoryMax=192M
+TasksMax=24
+Nice=10
+TimeoutStartSec=10min
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/backups/flagg

@@ -1,0 +1,91 @@
+{% extends "platform_api/portal.html" %}
+{% load tz %}
+{% block title %}Game activity{% endblock %}
+{% block portal_content %}
+<header class="portal-heading activity-heading">
+  <div>
+    <h1>Game activity</h1>
+    {% if payload %}<p>{{ first_date|date:"j M" }} – {{ last_date|date:"j M Y" }} <span>· {{ zone }}</span></p>{% endif %}
+  </div>
+  <nav class="activity-range" aria-label="Date range">
+    <a href="?days=7&amp;zone={{ zone|urlencode }}"{% if days == 7 %} aria-current="true"{% endif %}>7 days</a>
+    <a href="?days=30&amp;zone={{ zone|urlencode }}"{% if days == 30 %} aria-current="true"{% endif %}>30 days</a>
+  </nav>
+</header>
+{% if report_status != 200 %}
+  <section class="activity-state" aria-labelledby="activity-status">
+    <h2 id="activity-status">Game activity is temporarily unavailable</h2>
+    <p>Your account and routing access are still available.</p>
+    <a class="button secondary" href="?days={{ days }}&amp;zone={{ zone|urlencode }}">Retry</a>
+  </section>
+{% elif not payload.sessions %}
+  <section class="activity-start" aria-labelledby="activity-start-title">
+    <div class="activity-start-content">
+      <h2 id="activity-start-title">No sessions in this range</h2>
+      <p>Once a Flagg relay confirms a session, its game, region and forwarding time will appear here.</p>
+      <a class="button" href="/games">Explore supported games</a>
+    </div>
+    <img src="/art/games/counter-strike-2.webp" alt="" width="600" height="338" fetchpriority="high">
+  </section>
+{% else %}
+  <dl class="activity-stats" aria-label="Activity totals">
+    <div><dt>Relay-confirmed time</dt><dd>{{ duration }}</dd></div>
+    <div><dt>Sessions</dt><dd>{{ payload.sessions }}</dd></div>
+    <div><dt>Games</dt><dd>{{ games|length }}</dd></div>
+  </dl>
+  <div class="activity-columns">
+    <section class="activity-panel" aria-labelledby="daily-activity">
+      <header><h2 id="daily-activity">Time by day</h2><p>Relay-confirmed forwarding</p></header>
+      <div class="activity-chart" aria-hidden="true">
+        {% for row in series %}
+          <div class="activity-chart-column" title="{{ row.date|date:'j M' }} · {{ row.duration }}">
+            {% if row.recorded %}<span style="--height:{{ row.bar }}%"></span>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      <div class="activity-chart-axis" aria-hidden="true"><span>{{ first_date|date:"j M" }}</span><span>{{ last_date|date:"j M" }}</span></div>
+      <details class="activity-data">
+        <summary>Daily values</summary>
+        <table><thead><tr><th scope="col">Date</th><th scope="col">Confirmed time</th></tr></thead>
+        <tbody>{% for row in series %}<tr><th scope="row">{{ row.date|date:"j M Y" }}</th><td>{{ row.duration }}</td></tr>{% endfor %}</tbody></table>
+      </details>
+    </section>
+    <section class="activity-panel" aria-labelledby="top-games">
+      <header><h2 id="top-games">Games played</h2></header>
+      <ul class="activity-list activity-games">
+        {% for game in games %}
+          <li>
+            {% if game.art %}<img src="{{ game.art }}" alt="" loading="lazy" width="64" height="40">{% endif %}
+            <span class="activity-item-title"><strong>{{ game.name }}</strong><small>{{ game.sessions }} session{{ game.sessions|pluralize }}</small></span>
+            <strong class="activity-item-value">{{ game.duration }}</strong>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <section class="activity-panel" aria-labelledby="recent-sessions">
+    <header><h2 id="recent-sessions">Recent sessions</h2></header>
+    <ul class="activity-list">
+      {% timezone zone %}
+      {% for session in recent %}
+        <li>
+          <a href="{% url 'game_session_report' session.id %}?days={{ days }}&amp;zone={{ zone|urlencode }}">
+            {% if session.art %}<img src="{{ session.art }}" alt="" loading="lazy" width="64" height="40">{% endif %}
+            <span class="activity-item-title"><strong>{{ session.gameName }}</strong><small>{{ session.platformLabel }} · Game region {{ session.gameRegion|upper }} · {{ session.relayLabel|default:session.relayId }}</small></span>
+            <span class="activity-item-value"><strong>{{ session.duration }}</strong><time datetime="{{ session.last|date:'c' }}">{{ session.last|date:"j M, H:i" }}</time></span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </li>
+      {% endfor %}
+      {% endtimezone %}
+    </ul>
+  </section>
+{% endif %}
+{% if report_status == 200 %}
+  <details class="activity-explanation">
+    <summary>How Flagg measures game activity</summary>
+    <p>Forwarding time covers periods acknowledged by a Flagg relay. It excludes setup and direct play. Ping, jitter and packet loss will appear when your device provides a comparable route check.</p>
+  </details>
+{% endif %}
+{% endblock %}

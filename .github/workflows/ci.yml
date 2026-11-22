@@ -1,0 +1,240 @@
+name: Flagg CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ci.yml'
+      - 'backend/**'
+      - 'deploy/gvps/**'
+      - 'web/**'
+      - 'routing/**'
+      - 'desktop/**'
+      - 'mobile/**'
+      - 'product/contract.json'
+      - 'design/src/contract.js'
+      - 'scripts/check-consistency.mjs'
+      - 'scripts/sync-contract.mjs'
+
+permissions:
+  contents: read
+
+jobs:
+  scope:
+    if: >-
+      github.repository == 'phuyalgaurav/flagg-platform' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.deleted == false &&
+      github.event.forced == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      backend: ${{ steps.paths.outputs.backend }}
+      web: ${{ steps.paths.outputs.web }}
+      routing: ${{ steps.paths.outputs.routing }}
+      desktop: ${{ steps.paths.outputs.desktop }}
+      mobile: ${{ steps.paths.outputs.mobile }}
+      contract: ${{ steps.paths.outputs.contract }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select known components from the full push diff
+        id: paths
+        env:
+          BEFORE: ${{ github.event.before }}
+        shell: bash
+        run: |
+          [[ "$BEFORE" =~ ^[a-f0-9]{40}$ ]]
+          git merge-base --is-ancestor "$BEFORE" "$GITHUB_SHA"
+
+          select_component() {
+            local component="$1"
+            shift
+            local changed
+            changed=$(git diff --no-renames --name-only "$BEFORE" "$GITHUB_SHA" -- .github/workflows/ci.yml "$@")
+            if [[ -n "$changed" ]]; then
+              printf '%s=true\n' "$component" >> "$GITHUB_OUTPUT"
+            fi
+          }
+
+          select_component backend backend/ deploy/gvps/ product/contract.json
+          select_component web web/ product/contract.json
+          select_component routing routing/
+          select_component desktop desktop/
+          select_component mobile mobile/
+          select_component contract product/contract.json design/src/contract.js \
+            scripts/check-consistency.mjs scripts/sync-contract.mjs \
+            backend/platform_api/product-contract.json web/src/lib/product-contract.json
+
+  backend:
+    needs: scope
+    if: needs.scope.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: flagg
+          POSTGRES_DB: flagg
+          POSTGRES_PASSWORD: ci-postgres
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U flagg -d flagg"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      FLAGG_DEBUG: "1"
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_DB: flagg
+      POSTGRES_USER: flagg
+      POSTGRES_PASSWORD: ci-postgres
+      POSTGRES_SSLMODE: disable
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          version: 0.11.8
+          python-version: "3.12"
+      - name: Check Django, migrations, and PostgreSQL payment flows
+        env:
+          POSTGRES_PORT: ${{ job.services.postgres.ports['5432'] }}
+        run: |
+          uv sync --locked
+          uv run --locked python manage.py check
+          uv run --locked python manage.py makemigrations --check --dry-run
+          uv run --locked python manage.py migrate --noinput
+          uv run --locked python manage.py test platform_api
+      - name: Check deployment script syntax
+        run: bash -n ../deploy/gvps/flagg-deploy
+
+  web:
+    needs: scope
+    if: needs.scope.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - run: npm install --global pnpm@10.16.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm typecheck
+
+  routing:
+    needs: scope
+    if: needs.scope.outputs.routing == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: routing
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: flagg_test
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: flagg_test
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U flagg_test -d flagg_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: routing/go.mod
+          cache-dependency-path: routing/go.sum
+      - name: Run Go tests and vet
+        env:
+          FLAGG_TEST_DATABASE_URL: postgres://flagg_test:local-ci-only@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/flagg_test?sslmode=disable
+        run: |
+          go test -race ./...
+          go vet ./...
+      - name: Verify match capture analysis
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python3 -m unittest discover -s tests -p test_match_destinations.py
+      - name: Install Linux packet-forwarding test dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends iproute2 nftables wireguard-tools
+      - name: Verify WireGuard and nftables with two isolated relays
+        run: |
+          go build -o "$RUNNER_TEMP/relay-dataplane" ./cmd/relay-dataplane
+          go test -c -o "$RUNNER_TEMP/dataplane.test" ./internal/dataplane
+          sudo tests/kernel.sh "$RUNNER_TEMP/relay-dataplane" "$RUNNER_TEMP/dataplane.test"
+
+  desktop:
+    needs: scope
+    if: needs.scope.outputs.desktop == 'true'
+    runs-on: windows-2025
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.95.0 --profile minimal
+      - run: cargo +1.95.0 test --locked
+
+  mobile:
+    needs: scope
+    if: needs.scope.outputs.mobile == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test -- --ci --runInBand
+
+  contract:
+    needs: scope
+    if: needs.scope.outputs.contract == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - run: node scripts/check-consistency.mjs

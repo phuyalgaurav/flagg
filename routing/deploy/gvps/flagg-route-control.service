@@ -1,0 +1,30 @@
+[Unit]
+Description=Flagg production routing control API
+After=network-online.target postgresql.service flagg-backend.service
+Wants=network-online.target postgresql.service
+
+[Service]
+Type=simple
+User=flagg_routing
+Group=flagg_routing
+Slice=flagg.slice
+EnvironmentFile=/etc/flagg-routing/control.env
+ExecStartPre=/opt/flagg-routing/current/route-control -migrate
+ExecStart=/opt/flagg-routing/current/route-control -inventory /etc/flagg-routing/nodes.json
+Restart=on-failure
+RestartSec=4
+MemoryMax=128M
+TasksMax=48
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

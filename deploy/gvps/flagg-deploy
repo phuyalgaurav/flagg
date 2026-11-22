@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+base=/opt/flagg
+repo="$base/source.git"
+release_ref=refs/remotes/origin/deploy/backend
+lock=/run/lock/flagg-deploy.lock
+exec 9>"$lock"
+flock 9
+export GIT_SSH_COMMAND='ssh -i /etc/flagg/deploy-key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/etc/flagg/github_known_hosts -o BatchMode=yes'
+
+git --git-dir="$repo" fetch --no-tags origin "refs/heads/deploy/backend:$release_ref"
+revision=$(git --git-dir="$repo" rev-parse --verify "$release_ref^{commit}")
+release="$base/releases/$revision"
+previous=$(readlink "$base/current" || true)
+if [[ $previous == "$release" ]]; then
+    exit 0
+fi
+if [[ -n $previous ]] && ! git --git-dir="$repo" merge-base --is-ancestor "${previous##*/}" "$revision"; then
+    echo "Release history does not advance from the running commit." >&2
+    exit 1
+fi
+
+if [[ ! -f "$release/.prepared" ]]; then
+    install -d -m 0755 "$release"
+    git --git-dir="$repo" archive "$revision" backend | tar -x --no-same-owner -C "$release"
+    install -d -o flagg -g flagg -m 0755 "$release/venv"
+    runuser -u flagg -- env UV_PROJECT_ENVIRONMENT="$release/venv" UV_CACHE_DIR=/var/cache/flagg/uv \
+        /usr/local/bin/uv sync --directory "$release/backend" --locked --no-dev --no-install-project --python /usr/bin/python3
+    touch "$release/.prepared"
+fi
+
+install -d -m 0700 /var/backups/flagg
+umask 077
+if [[ -n $previous && ! -s /var/backups/flagg/before-"$revision".dump ]]; then
+    runuser -u postgres -- pg_dump -Fc flagg > /var/backups/flagg/before-"$revision".tmp
+    mv /var/backups/flagg/before-"$revision".tmp /var/backups/flagg/before-"$revision".dump
+fi
+
+systemd-run --quiet --wait --collect --unit=flagg-migrate --uid=flagg --slice=flagg.slice \
+    --property=EnvironmentFile=/etc/flagg/backend.env --working-directory="$release/backend" \
+    "$release/venv/bin/python" manage.py migrate --noinput
+
+install -d -o flagg -g flagg -m 0755 "$release/backend/staticfiles"
+systemd-run --quiet --wait --collect --unit=flagg-static --uid=flagg --slice=flagg.slice \
+    --property=EnvironmentFile=/etc/flagg/backend.env --property=UMask=0022 --working-directory="$release/backend" \
+    "$release/venv/bin/python" manage.py collectstatic --noinput
+
+
+activate() {
+    ln -s "$1" "$base/.current.$$"
+    mv -Tf "$base/.current.$$" "$base/current"
+}
+
+activate "$release"
+if systemctl restart flagg-backend.service; then
+    for attempt in {1..15}; do
+        if curl -fsS --max-time 2 http://127.0.0.1:8000/platform/readyz >/dev/null; then
+            echo "Django ready at release $revision"
+            exit 0
+        fi
+        sleep 1
+    done
+fi
+
+echo "Django did not become ready at release $revision." >&2
+if [[ -n $previous ]]; then
+    activate "$previous"
+    systemctl restart flagg-backend.service
+else
+    systemctl stop flagg-backend.service
+    rm "$base/current"
+fi
+exit 1

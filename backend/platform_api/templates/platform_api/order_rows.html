@@ -1,0 +1,23 @@
+{% load tz %}
+<ul class="order-rows">
+  {% for order in entries %}
+  <li>
+    <div class="order-identity">
+      <a class="order-name" href="{% if receipts_only %}{% url 'receipt' order.id %}{% else %}{% url 'payment_return' order.id %}{% endif %}">{{ order.plan_name }}</a>
+      <span>{{ order.payment_label }}{% if order.mode == "sandbox" %} · Test{% endif %}</span>
+      {% with timestamp=order.settled_at|default:order.created_at %}
+      <time datetime="{{ timestamp|date:'c' }}">{{ timestamp|timezone:"Asia/Kathmandu"|date:"j M Y" }}</time>
+      {% endwith %}
+    </div>
+    <strong class="order-total">{{ order.currency }} {{ order.total|floatformat:2 }}</strong>
+    <span class="order-status order-status-{{ order.status }}">{{ order.get_status_display }}</span>
+    <div class="order-actions">
+      {% if order.settled_at %}
+        <a href="{% url 'receipt' order.id %}">Receipt <span aria-hidden="true">↗</span></a>
+      {% else %}
+        <a href="{% url 'payment_return' order.id %}">{% if order.status == "pending" %}Check order{% else %}Details{% endif %} <span aria-hidden="true">↗</span></a>
+      {% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>

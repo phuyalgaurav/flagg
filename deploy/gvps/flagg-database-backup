@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+backup_dir=/var/backups/flagg/daily
+install -d -m 0700 "$backup_dir"
+today=$(date -u +%F)
+staging=$(mktemp -d "$backup_dir/.incoming.XXXXXXXX")
+trap 'rm -rf -- "$staging"' EXIT
+for database in flagg flagg_routing; do
+    runuser -u postgres -- pg_dump --no-password --lock-wait-timeout=5s --format=custom "$database" > "$staging/$database.dump"
+    pg_restore --list "$staging/$database.dump" > /dev/null
+done
+(
+    cd "$staging"
+    sha256sum flagg.dump flagg_routing.dump > SHA256SUMS
+)
+if [[ ! -d "$backup_dir/$today" ]]; then
+    mv -T "$staging" "$backup_dir/$today"
+fi
+find "$backup_dir" -mindepth 1 -maxdepth 1 -type d -name '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' -mtime +14 -exec rm -rf -- {} +

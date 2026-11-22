@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+relay=flagg-canary-relay
+target=flagg-canary-target
+tunnel=flagcan0
+config=/etc/flagg/canary
+runtime=/run/flagg-relay-canary
+state=/var/lib/flagg-relay-canary
+
+case "${1:-}" in
+    down)
+        if [[ -e "$runtime/tunnel" ]]; then
+            ip link del "$tunnel" 2>/dev/null || true
+            rm -f "$runtime/tunnel"
+        fi
+        for ns in "$relay" "$target"; do
+            if [[ -e "$runtime/$ns" ]]; then
+                ip netns del "$ns" 2>/dev/null || true
+                rm -f "$runtime/$ns"
+            fi
+        done
+        exit 0
+        ;;
+    up) ;;
+    *) echo "Usage: flagg-relay-canary up|down" >&2; exit 2 ;;
+esac
+
+for ns in "$relay" "$target"; do
+    ip netns add "$ns"
+    touch "$runtime/$ns"
+    ip -n "$ns" link set lo up
+done
+
+# The encrypted UDP socket stays in the host namespace. The plaintext
+# interface and its only target live in separate network namespaces.
+ip link add "$tunnel" type wireguard
+touch "$runtime/tunnel"
+ip link set "$tunnel" netns "$relay"
+rm -f "$runtime/tunnel"
+ip -n "$relay" addr add 10.77.31.1/24 dev "$tunnel"
+ip netns exec "$relay" wg set "$tunnel" listen-port 51820 private-key "$config/server.key" \
+    peer "$(cat "$config/peer.pub")" allowed-ips 10.77.31.2/32
+ip -n "$relay" link set "$tunnel" mtu 1420 up
+
+ip -n "$relay" link add egress0 type veth peer name link0 netns "$target"
+ip -n "$relay" addr add 192.168.118.1/30 dev egress0
+ip -n "$target" addr add 192.168.118.2/30 dev link0
+ip -n "$relay" link set egress0 up
+ip -n "$target" link set link0 up
+# The fixture address exists only inside the diagnostic namespace.
+ip -n "$target" addr add 11.28.0.10/32 dev lo
+ip -n "$relay" route add 11.28.0.10/32 via 192.168.118.2
+ip netns exec "$relay" /usr/local/libexec/flagg-relay-dataplane -policy "$config/policy.json" -state "$state" init
+if [[ ${FLAGG_CONTINUOUS_DIAGNOSTIC:-0} == 1 ]]; then
+    # A permanent permit applies only to the single diagnostic peer and the
+    # isolated challenge responder. Game policies still require signed leases.
+    policy_digest=$(python3 - "$config/policy.json" <<'PY'
+import hashlib
+import json
+import pathlib
+import sys
+
+raw = pathlib.Path(sys.argv[1]).read_bytes()
+policy = json.loads(raw)
+peers = policy["peers"]
+assert len(peers) == 1 and peers[0]["address"] == "10.77.31.2"
+assert policy["profiles"] == {
+    peers[0]["profile"]: [{"address": "11.28.0.10", "protocol": "udp", "port": 27015}]
+}
+assert policy["wireGuardInterface"] == "flagcan0" and policy["egressInterface"] == "egress0"
+print(hashlib.sha256(raw).hexdigest()[:24])
+PY
+    )
+    ip netns exec "$relay" nft add element inet flagg_relay "active_$policy_digest" '{ 10.77.31.2 }'
+fi
+ip netns exec "$relay" sysctl -qw net.ipv4.ip_forward=1
+
+exec ip netns exec "$target" setpriv --reuid=65534 --regid=65534 --clear-groups \
+    --bounding-set=-all --no-new-privs /usr/local/libexec/flagg-route-probe \
+    -listen 11.28.0.10:27015 serve

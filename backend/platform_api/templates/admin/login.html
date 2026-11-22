@@ -1,0 +1,31 @@
+{% extends "admin/base_site.html" %}
+
+{% block bodyclass %}ops-login{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+  <div class="ops-login-panel">
+    <h1>Staff sign-in</h1>
+    <p>Use your Flagg staff username and password to open Operations.</p>
+    {% for error in form.non_field_errors %}<p class="errornote" role="alert">{{ error }}</p>{% endfor %}
+    {% if user.is_authenticated %}<p class="errornote" role="alert">This account does not have staff access. Sign in with your staff account.</p>{% endif %}
+    <form action="{{ app_path }}" method="post" id="login-form">
+      {% csrf_token %}
+      <div class="ops-login-field">
+        {{ form.username.label_tag }}
+        {{ form.username }}
+        {{ form.username.errors }}
+      </div>
+      <div class="ops-login-field">
+        {{ form.password.label_tag }}
+        {{ form.password }}
+        {{ form.password.errors }}
+      </div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="ops-action ops-action-primary" type="submit">Sign in</button>
+    </form>
+  </div>
+{% endblock %}

@@ -1,0 +1,22 @@
+[Unit]
+Description=Flagg isolated WireGuard forwarding canary
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/flagg/canary/probe.env
+ExecStart=/usr/local/libexec/flagg-relay-canary up
+ExecStopPost=/usr/local/libexec/flagg-relay-canary down
+RuntimeDirectory=flagg-relay-canary
+RuntimeDirectoryMode=0700
+StateDirectory=flagg-relay-canary
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=4
+MemoryMax=128M
+TasksMax=48
+
+[Install]
+WantedBy=multi-user.target

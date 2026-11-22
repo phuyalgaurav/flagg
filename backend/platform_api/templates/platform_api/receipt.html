@@ -1,0 +1,27 @@
+{% extends "platform_api/base.html" %}
+{% load tz %}
+{% block title %}Receipt{% endblock %}
+{% block content %}
+<img class="print-brand" src="/brand/flagg-logo-black.svg" alt="Flagg" width="108" height="30">
+<a class="screen-only back-link" href="{% url 'receipts' %}">All receipts</a>
+<h1>{% if order.provider == "promo" %}Promo redemption{% else %}Payment receipt{% endif %}</h1>
+<p class="muted">{% if order.mode == "sandbox" %}Test payment · {% endif %}{{ order.get_status_display }}</p>
+<section aria-label="Receipt details">
+  <dl>
+    <dt>Plan</dt><dd>{{ order.plan_name }} · {{ order.duration_days }} days</dd>
+    {% if order.promo_label %}
+    <dt>Subtotal</dt><dd>{{ order.currency }} {{ order.subtotal|floatformat:2 }}</dd>
+    <dt>Discount</dt><dd>{{ order.currency }} {{ order.discount|floatformat:2 }} · {{ order.promo_label }}</dd>
+    {% endif %}
+    <dt>Amount</dt><dd>{{ order.currency }} {{ order.total|floatformat:2 }}</dd>
+    <dt>Method</dt><dd>{{ order.payment_label }}</dd>
+    <dt>Verified at</dt><dd>{{ order.settled_at|timezone:"Asia/Kathmandu"|date:"j M Y, H:i" }} NPT</dd>
+    <dt>Order ID</dt><dd>{{ order.id }}</dd>
+    {% if order.transaction_reference %}
+    <dt>Wallet reference</dt><dd>{{ order.transaction_reference }}</dd>
+    {% endif %}
+  </dl>
+  {% if order.status == "refunded" %}<p>The wallet confirmed a full refund for this order.</p>{% endif %}
+</section>
+<a class="screen-only" href="{% url 'payment_return' order.id %}">View order status</a>
+{% endblock %}

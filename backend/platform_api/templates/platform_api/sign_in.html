@@ -1,0 +1,39 @@
+{% extends "platform_api/commerce_base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+{% if plan %}
+<header class="checkout-heading">
+  <a class="checkout-back" href="/pricing">Change pass</a>
+  <h1>Checkout</h1>
+</header>
+<div class="checkout-layout">
+  {% include "platform_api/checkout_summary.html" with pass_name=plan.name pass_days=plan.days currency=plan.currency total=quote.total %}
+{% else %}
+<div class="checkout-single">
+{% endif %}
+  <section class="checkout-stage" aria-labelledby="auth-heading">
+    {% if plan %}<h2 id="auth-heading">Sign in to continue</h2>
+    {% else %}<h1 id="auth-heading">Sign in to Flagg</h1>{% endif %}
+    {% if checkout_next %}<p>We’ll save the pass and receipt to your Flagg account.</p>
+    {% else %}<p>Manage passes, devices, and receipts in your account.</p>{% endif %}
+    {% if google_enabled %}
+    <form method="post" action="{% url 'google_login' %}" class="checkout-google">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ destination }}">
+      <button type="submit" class="google-action"><img src="/google-sign-in.png" alt="Sign in with Google"></button>
+    </form>
+    <p class="checkout-note"><a href="/privacy">Privacy policy</a></p>
+    {% endif %}
+    {% if form %}
+    <form method="post" aria-label="Development sign-in">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ destination }}">
+      {{ form.as_p }}
+      <button type="submit">Sign in</button>
+    </form>
+    {% elif not google_enabled %}
+    <p class="checkout-notice" role="status">Sign-in is temporarily unavailable. <a href="/support#billing">Get help</a></p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

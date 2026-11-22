@@ -1,0 +1,28 @@
+[Unit]
+Description=Flagg signed relay lease delivery
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/etc/flagg/relay-policy.json
+
+[Service]
+EnvironmentFile=/etc/flagg/relay-agent.env
+ExecStart=/usr/local/bin/relay-dataplane pull
+StateDirectory=flagg/relay
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+PrivateTmp=yes
+PrivateDevices=yes
+CapabilityBoundingSet=CAP_NET_ADMIN
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+Restart=on-failure
+RestartSec=4
+MemoryMax=96M
+TasksMax=32
+
+[Install]
+WantedBy=multi-user.target

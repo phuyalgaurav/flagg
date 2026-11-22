@@ -1,0 +1,75 @@
+{$FLAGG_BACKEND_HOST} {
+    encode gzip
+
+    @health path /platform/healthz /platform/readyz
+    @flaggEdge {
+        path /platform/*
+        header X-Flagg-Vercel-Token *
+    }
+
+    handle @health {
+        reverse_proxy 127.0.0.1:8000
+    }
+
+    handle @flaggEdge {
+        reverse_proxy 127.0.0.1:8000 {
+            header_up X-Forwarded-Host {$FLAGG_SITE_HOST}
+        }
+    }
+
+    handle {
+        respond 404
+    }
+}
+
+backend.flagg.dankey.tech {
+    encode gzip
+    redir /quadmin /quadmin/ 308
+
+    handle_path /quadmin/static/* {
+        root * /opt/flagg/current/backend/staticfiles
+        file_server
+    }
+
+    @routingPublic path /routing/healthz /routing/readyz /routing/v1/regions /routing/v1/games /routing/v1/games/*
+    handle @routingPublic {
+        uri strip_prefix /routing
+        reverse_proxy 127.0.0.1:8081
+    }
+
+    @djangoRouting path /routing/v1/sessions/* /routing/v1/destinations/* /routing/v1/analytics/*
+    handle @djangoRouting {
+        reverse_proxy 127.0.0.1:8000 {
+            header_up X-Forwarded-Host backend.flagg.dankey.tech
+        }
+    }
+
+    @bengaluruHeartbeat {
+        method POST
+        path /routing-node/internal/v1/nodes/in-blr-01/heartbeat
+        remote_ip 139.59.88.130
+    }
+    handle @bengaluruHeartbeat {
+        uri strip_prefix /routing-node
+        reverse_proxy 127.0.0.1:8082
+    }
+
+    @bengaluruLeases {
+        path /routing-node/internal/v1/nodes/in-blr-01/lease-commands /routing-node/internal/v1/nodes/in-blr-01/lease-receipts
+        remote_ip 139.59.88.130
+    }
+    handle @bengaluruLeases {
+        uri strip_prefix /routing-node
+        reverse_proxy 127.0.0.1:8082
+    }
+
+    handle /quadmin/* {
+        reverse_proxy 127.0.0.1:8000 {
+            header_up X-Forwarded-Host backend.flagg.dankey.tech
+        }
+    }
+
+    handle {
+        respond 404
+    }
+}
