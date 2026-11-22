@@ -22,7 +22,7 @@ permissions:
 jobs:
   scope:
     if: >-
-      github.repository == 'phuyalgaurav/flagg-platform' &&
+      github.repository_id == '1464987516' &&
       github.ref == 'refs/heads/main' &&
       github.event.deleted == false &&
       github.event.forced == false

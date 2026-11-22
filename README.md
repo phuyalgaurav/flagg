@@ -36,7 +36,7 @@ Open http://127.0.0.1:3000. Pricing reads Django's catalog and shows checkout bu
 
 ## CI and delivery
 
-[Flagg CI](.github/workflows/ci.yml) runs on allowlisted paths pushed to `main` in `phuyalgaurav/flagg-platform`. It tests each affected component with read-only GitHub permissions and ephemeral runners. Changes to the shared contract also check Django, the website, and the generated snapshots. Other branches, tags, pull requests, manual dispatches, and unrelated paths have no CI trigger. The original [application deployment files](deploy/gvps/) and [routing deployment files](routing/deploy/) are retained for operators.
+[Flagg CI](.github/workflows/ci.yml) runs on allowlisted paths pushed to `main` in `phuyalgaurav/flagg`. It tests each affected component with read-only GitHub permissions and ephemeral runners. Changes to the shared contract also check Django, the website, and the generated snapshots. Other branches, tags, pull requests, manual dispatches, and unrelated paths have no CI trigger. The original [application deployment files](deploy/gvps/) and [routing deployment files](routing/deploy/) are retained for operators.
 
 Vercel builds `web/` from `deploy/backend`, and GVPS stages Django from the same branch. The repository owner advances that branch explicitly, using a reviewed commit already on `main` after its relevant checks pass. Compare the proposed release to the current release and advance the branch only for website or backend changes. Vercel build settings and the web configuration restrict Git builds to the production release branch.
 
