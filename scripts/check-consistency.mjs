@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-const root=new URL('../',import.meta.url);const contract=JSON.parse(fs.readFileSync(new URL('product/contract.json',root)));
-const src=['contract','system','mobile','desktop','website','appearance','access','polish','product-ui','consistency'].map(n=>fs.readFileSync(new URL(`design/src/${n}.js`,root),'utf8')).join('\n');
+const root=new URL('../',import.meta.url);const contract=JSON.parse(fs.readFileSync(new URL('docs/product/contract.json',root)));
+const src=['contract','system','mobile','desktop','website','appearance','access','polish','product-ui','consistency'].map(n=>fs.readFileSync(new URL(`docs/design/src/${n}.js`,root),'utf8')).join('\n');
 const boards=vm.runInNewContext(src+'\ngetDesignBoards()');const get=n=>{const b=boards.find(b=>b.name===n);assert(b,'Missing '+n);return b;};const flat=items=>items.flatMap(n=>[n,...flat(n.items||[])]);
 for(const b of boards){
  if(b.auto&&/Measuring|Comparing paths|Free measuring/i.test(b.name))assert(b.auto.ms>=5000,'Route comparison contradicts the five-second minimum');
@@ -26,11 +26,11 @@ for(const [prefix,games] of [['Desktop / ',['VALORANT','Counter-Strike 2','Dota 
  const midnight=get(prefix+'Theme studio · Midnight');assert.equal(midnight.items.find(n=>n.name==='Apply appearance').to,prefix+'Theme applied · Midnight');
  assert.equal(get(prefix+'Theme applied · Midnight').items.find(n=>n.name==='Back to games').to,prefix+'Play hub · Midnight');
 }
-const canvas=fs.readFileSync(new URL('design/src/canvas.js',root),'utf8');
+const canvas=fs.readFileSync(new URL('docs/design/src/canvas.js',root),'utf8');
 const groups=vm.runInNewContext(canvas+'\norganizeGroups',{})(boards);assert.equal(groups.reduce((n,[,b])=>n+b.length,0),boards.length,'Figma organizer drops frames');
 assert.deepEqual(JSON.parse(fs.readFileSync(new URL('web/src/lib/product-contract.json',root))),contract);
 assert.deepEqual(JSON.parse(fs.readFileSync(new URL('backend/platform_api/product-contract.json',root))),contract);
-const specRoot=new URL('flagg-specification/production-v4/',root);
+const specRoot=new URL('docs/specifications/production-v4/',root);
 const spec=JSON.parse(fs.readFileSync(new URL('manifest.json',specRoot)));
 assert.equal(spec.productContractVersion,contract.version);
 for(const filename of spec.documents){
@@ -39,6 +39,6 @@ for(const filename of spec.documents){
 }
 const uiSpec=fs.readFileSync(new URL('06-UI-UX.tex',specRoot),'utf8');
 assert(uiSpec.includes('Real imagery is a release requirement'));
-const master=fs.readFileSync(new URL('flagg-specification/main.tex',root),'utf8');
+const master=fs.readFileSync(new URL('docs/specifications/main.tex',root),'utf8');
 assert(master.includes('Django destination reader')&&master.includes('Real imagery is a release requirement'));
 console.log(`Cross-document/UI contract checked: ${boards.length} screens, no stale prices/terms, no overlapping actions, correct game/low-balance/theme transitions, and all native Figma groups retained.`);

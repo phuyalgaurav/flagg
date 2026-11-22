@@ -9,10 +9,11 @@ on:
       - 'deploy/gvps/**'
       - 'web/**'
       - 'routing/**'
-      - 'desktop/**'
-      - 'mobile/**'
-      - 'product/contract.json'
-      - 'design/src/contract.js'
+      - 'apps/desktop/**'
+      - 'apps/mobile/**'
+      - 'docs/product/contract.json'
+      - 'docs/design/src/**'
+      - 'docs/specifications/**'
       - 'scripts/check-consistency.mjs'
       - 'scripts/sync-contract.mjs'
 
@@ -59,12 +60,12 @@ jobs:
             fi
           }
 
-          select_component backend backend/ deploy/gvps/ product/contract.json
-          select_component web web/ product/contract.json
+          select_component backend backend/ deploy/gvps/ docs/product/contract.json
+          select_component web web/ docs/product/contract.json
           select_component routing routing/
-          select_component desktop desktop/
-          select_component mobile mobile/
-          select_component contract product/contract.json design/src/contract.js \
+          select_component desktop apps/desktop/
+          select_component mobile apps/mobile/
+          select_component contract docs/product/contract.json docs/design/src/ docs/specifications/ \
             scripts/check-consistency.mjs scripts/sync-contract.mjs \
             backend/platform_api/product-contract.json web/src/lib/product-contract.json
 
@@ -195,7 +196,7 @@ jobs:
     timeout-minutes: 25
     defaults:
       run:
-        working-directory: desktop
+        working-directory: apps/desktop
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -210,7 +211,7 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: mobile
+        working-directory: apps/mobile
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:

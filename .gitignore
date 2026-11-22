@@ -6,3 +6,5 @@ __pycache__/
 .env
 .env.*
 !.env.example
+/.cache/
+/docs/design/preview/artboards/

@@ -1,0 +1,172 @@
+
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=21mm,headheight=15pt]{geometry}
+\usepackage{xcolor,booktabs,tabularx,longtable,enumitem,listings,fancyhdr,titlesec,xurl,hyperref,needspace,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{172334}
+\definecolor{brand}{HTML}{16645E}
+\definecolor{muted}{HTML}{526176}
+\definecolor{pale}{HTML}{EFF5F4}
+\hypersetup{colorlinks=true,linkcolor=brand,urlcolor=brand,pdfauthor={Flagg Product and Engineering}}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textcolor{muted}{FLAGG / PRODUCTION ENGINEERING}}
+\fancyhead[R]{\small\textcolor{muted}{v4.2 / 20 NOV 2026}}
+\fancyfoot[L]{\small\textcolor{muted}{Specification / implementation and acceptance required}}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{4em}
+\widowpenalty=10000\clubpenalty=10000
+\setlist[itemize]{leftmargin=*,itemsep=3pt,topsep=3pt}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{brand}}{}{0em}{}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,frame=single,backgroundcolor=\color{pale},rulecolor=\color{muted},xleftmargin=3pt,xrightmargin=3pt}
+\setcounter{tocdepth}{1}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\vspace*{10mm}
+{\Huge\bfseries\color{ink} FLAGG\par}
+\vspace{7mm}{\Large\color{brand} Production specification / v4.2\par}
+\vspace{17mm}{\huge\bfseries Mobile Frontend\par}
+\vspace{5mm}{\large One React Native codebase for iOS and Android, with native tunnel adapters\par}
+\vspace{12mm}\begin{center}\begin{tikzpicture}[node distance=5mm,box/.style={draw=brand,fill=pale,rounded corners=2pt,align=center,text width=42mm,minimum height=14mm,font=\small},arr/.style={-{Latex},thick,brand}]
+\node[box](a){Shared React Native UI};
+\node[box,right=of a](b){Kotlin or Swift adapter};
+\node[box,right=of b](c){Native tunnel / relay};
+\draw[arr](a)--(b);\draw[arr](b)--(c);
+\end{tikzpicture}\end{center}
+\vspace{8mm}
+\begin{tabularx}{\textwidth}{@{}lX@{}}\toprule
+Scope & Production requirements and implementation status\\
+Document date & 20 November 2026 / Asia-Kathmandu\\
+Status & Dated deployment evidence and release requirements\\
+Topology & Django and Go on gvps, with regional WireGuard relays and PostgreSQL\\
+Access model & Google identity; one lifetime free hour per account; prepaid passes\\
+Website passes & NPR 149 / 7 days, NPR 299 / 30 days, NPR 999 / 180 days\\
+Review owners & Client engineering, backend engineering, networking, security and release operations\\\bottomrule
+\end{tabularx}
+\vfill
+{\small\color{muted}Platform references and project evidence appear at the end of each document. Store approval, kernel safety and in-game performance require separate qualification.}
+\end{titlepage}
+\hypersetup{pageanchor=true}\pagenumbering{roman}
+\tableofcontents\clearpage\pagenumbering{arabic}
+\section*{Reading contract}
+The words must and required identify release obligations. The deployment snapshot is dated 20 November 2026. Product requirements, current service behavior, design previews and successful live qualification describe distinct kinds of evidence.
+
+The release uses the product values in docs/product/contract.json (v4.1). Website passes are prepaid for exact durations of 7, 30 and 180 days. Native store terms follow the approved storefront. The lifetime allowance belongs to the account. Relay preference and game-server region are independent.
+
+The six engineering specifications share one source build. Django owns identity, commerce and reviewed match observations. Go owns session admission and relay policy distribution. The routing and client specifications govern data-plane enforcement. The UI/UX specification governs design handoff and real game imagery. Archived proposals and historical market material remain reference material.
+\Needspace{7\baselineskip}\section{M01 / Shared application and native boundaries}
+The current mobile foundation displays the relay directory and the native routing adapters are release targets. Maintain one React Native TypeScript repository and one shared product state machine for Android and iOS. Share navigation, game catalog, identity orchestration, access presentation, comparison logic, telemetry models, account screens, themes, localization and API clients. Use the supported React Native architecture and typed native module interfaces. Pin dependencies and native build tools after qualification rather than freezing this document to an untested latest release. [RN]
+
+Native differences are adapters within this product, not independently developed mobile applications. Android supplies Kotlin VpnService integration and package selection. iOS supplies Swift NetworkExtension integration and a Packet Tunnel Provider extension. A common audited Rust transport core can be linked into both native implementations using a stable bounded FFI; JavaScript never processes tunnel packets.
+
+Separate app, extension/service and backend lifecycles. A suspended JavaScript runtime cannot own lease renewal or routing authority. The native tunnel adapter and relay enforce lease expiration. React Native subscribes to snapshots and sequenced events and can be killed without corrupting the routing state.
+
+Reference layouts are 390 logical points wide, with adaptive constraints for small phones, tablets, safe areas and enlarged text. Both platforms use the same information architecture with native permission, authentication, billing and system-settings surfaces where required. Every platform-specific capability is explicitly declared by the adapter.
+
+\Needspace{7\baselineskip}\section{M02 / Capability differences that affect the promise}
+Android can create an allowlist of packages for a VPN using VpnService. Obtain system consent using the documented preparation flow, protect transport sockets from being captured by the VPN, and show the required persistent service notification during active routing. The OS supports one active VPN service per user/profile; another VPN is a visible conflict. [Android]
+
+Ordinary consumer iOS distribution cannot promise Android-equivalent selection of arbitrary third-party app identities. Apple's managed per-app VPN configuration requires MDM-managed applications. Consumer iOS therefore uses an approved packet tunnel with explicit destination-based split routes for supported profiles, and clearly explains the scope. Shared IP destinations may include unrelated traffic, so unsafe shared endpoints must be excluded or the profile declared unsupported. [AppleVPN]
+
+Do not display an Installed games scan on iOS or imply that Flagg can enumerate arbitrary installed applications. Present the supported catalog and user-selected favorites. Opening a game requires a documented, tested URL scheme or a manual instruction; the absence of a launch scheme does not justify inventing a deep link. Android package discovery must stay within the platform's package-visibility rules.
+
+These restrictions are product requirements, not an MVP exception. If a title cannot be isolated safely on iOS, it remains visible as Unsupported on this device with a reason and direct-play guidance. Do not silently turn a selected-game product into a device-wide consumer VPN.
+
+\Needspace{7\baselineskip}\section{M03 / Navigation, screens and game experience}
+Use four primary destinations: Play, Sessions, Network and Account. On smaller phones Network can sit within the session details rather than compressing the tab bar. A returning user lands in the library with a visible remaining free balance or paid access badge. The last selected game and favorite region can be restored, but a stale route result cannot be restored as connected.
+
+The Play screen contains a cover-art game grid, search, supported-platform filters, favorites and one main action. A game detail screen contains supported regions, routing scope, last comparable test and connection requirements. Region selection defaults to automatic; selecting a region chooses eligible candidates and does not assert a faster path. Unavailable regions show the reason before starting a permission prompt.
+
+Required states include first launch; signed-out and returning account; sign-in cancel/offline; VPN consent explanation; consent denied/revoked; access check; free start; insufficient evidence; direct best; optimized ready; connected; permission changed; network changed; disconnected; exhausted free time; purchase pending; access expired; wrong-account restore; and other active device. Each state has a primary action and a safe back destination.
+
+Session details show source-labelled RTT, jitter, loss, region, connection age, balance and last refresh. The user can disconnect, recheck, view a report or open the selected game. The app never overlays game controls, captures the game screen or manipulates the game process. Themes include Night Shift, Midnight, Ember, Arcade and custom colors with contrast validation, reduced motion and a preview before applying.
+
+\Needspace{7\baselineskip}\section{M04 / State model and native interface}
+Keep identity, entitlement, routing, permission and network reachability as independent state domains. The composed view model derives which actions are enabled. A successful auth callback cannot automatically imply available access, and active paid access cannot imply VPN permission. API responses carry server revision; obsolete revisions and earlier attempts cannot overwrite current state.
+
+\Needspace{17\baselineskip}
+\begin{lstlisting}
+type TunnelState = {
+  state: 'idle'|'preparing'|'measuring'|'ready'|'connected'|
+         'reconnecting'|'stopping'|'blocked';
+  serviceEpoch: number; sequence: number;
+  attemptId?: string; sessionId?: string;
+  leaseExpiresAt?: string; routingScope: string;
+  reasonCode?: string;
+};
+interface NativeRouting {
+  capabilities(): Promise<Capabilities>;
+  prepare(profileRevision: number): Promise<PermissionResult>;
+  start(sessionId: string, signedLease: string): Promise<void>;
+  stop(sessionId: string): Promise<void>;
+  snapshot(): Promise<TunnelState>;
+}
+\end{lstlisting}
+A native event stream exposes ordered snapshots, aggregate statistics and lifecycle events. It never exposes private tunnel keys or packet contents to JavaScript. Bound individual messages to 64 KiB, events to one statistics update per second and native ring buffers to a configured maximum. A sequence gap triggers snapshot reconciliation. A JS reload does not create another tunnel.
+
+Persist only non-sensitive preferences and sanitized catalog data in ordinary app storage. Native Keychain/Keystore-backed storage owns refresh credentials. Separate build-time public configuration from service credentials. Merchant secrets and relay service credentials stay in their owning runtime.
+
+\Needspace{7\baselineskip}\section{M05 / Identity and account lifecycle}
+The proposed native sign-in uses Django-backed Google identity in a system browser session and PKCE, state and exact redirect validation. Use an associated HTTPS app/universal link where supported; reject arbitrary nested redirects. Where an approved custom scheme is needed, bind its callback to the current request and one-time verifier. Follow native-app browser authentication guidance. [OAuth]
+
+Include Sign in with Apple when the store's login rules require an equivalent option; it links to the same internal Flagg account model. Account linking requires fresh authenticated confirmation from both identities. Matching email text alone does not merge two accounts or move purchased access. Show the current account before purchase and restore.
+
+On sign-out, request disconnect, revoke the local auth session, erase cached credentials and show any pending remote disconnect status. Existing relay authority ends by its bounded lease even if revocation communication fails. On account deletion, explain the purchase/account consequence, reauthenticate and queue data deletion with documented retention exceptions. Store transaction records required for reconciliation remain access-controlled and separated from ordinary profile data.
+
+Expired authentication during a session must not strand a stale Connected badge. The native adapter reports actual routing until its lease expires; the UI requests sign-in to renew. No background browser login is launched unexpectedly while a game is in progress.
+
+\Needspace{7\baselineskip}\section{M06 / Android native implementation contract}
+VpnService owns the TUN interface, selected allowed packages, route setup, native transport and notification. Create routes only after backend admission and relay install acknowledgement. Protect control and transport sockets before connecting. Use foreground-service behavior and permission declarations appropriate to the supported Android target release; store review must include the VPN disclosure and encrypted transport explanation. [Android] [PlayVPN]
+
+Handle service restart, onRevoke, process death, device reboot, app upgrade, battery restrictions and connectivity callbacks explicitly. Automatic restart cannot grant an old session fresh access. Restore only a still-valid lease and exact session generation, or stop and require a new admission. Never rely on background JavaScript timers.
+
+Use connectivity APIs to rebind the outer tunnel transport after Wi-Fi/mobile change. Preserve a session only if the relay, lease, profile and authorized endpoint remain valid. Inform the user when re-establishment can interrupt the game. Enforce destination policy in addition to package selection so an exploited selected process cannot turn the relay into unrestricted Internet transit.
+
+Test Android's IPv6-only/NAT64 access, DNS behavior, app package upgrades, missing packages, work profiles and another VPN. Device-specific OEM behavior is recorded by supported device cohort, with reproduction traces and concrete fallback instructions rather than a generic disable-all-battery-security instruction.
+
+\Needspace{7\baselineskip}\section{M07 / iOS native implementation contract}
+Use an entitled containing application and Packet Tunnel Provider extension with minimal shared app-group state. Native Swift lifecycle owns startTunnel, stopTunnel, path monitoring and transport management. Store secrets in the appropriate Keychain access group; keep extension configuration minimal and signed where it conveys backend authority.
+
+The profile supplies explicit IPv4/IPv6 destination routes and DNS behavior. Exclude the outer relay and control plane to prevent recursion. Do not use all-default routes as an undocumented convenience. DNS must not globally hijack unrelated applications simply to discover game traffic. Dynamic destinations are admitted only through a reviewed profile revision and safe policy refresh.
+
+iOS suspension and extension memory termination are normal failure cases. Persist a bounded recovery record, query current backend session ownership after restart and never assume that the old extension still owns the route. The extension stops on lease expiry even when the containing app is suspended. Its memory and energy budgets are measured on physical supported devices; simulator success is insufficient.
+
+App Review VPN requirements, organizational enrollment and applicable storefront rules are release gates. The iOS marketing copy states destination-scoped routing and supported-title limitations. A consumer iOS build that cannot receive the needed entitlement or meet review requirements is not production releasable. [AppleReview]
+
+For Android QA, capture the chosen game's flow metadata in an isolated test or package-scoped VPN session. For iOS QA, collect a trace on a connected Mac and review controlled game and lobby windows. Both feed the shared Django log through the analyzer. A future Android contribution can extract remote tuples from the selected package tunnel while forwarding normally. The iOS packet tunnel sees destinations included in its routes. Continue to use controlled QA captures for unknown iOS destinations. An eligible player can use a reviewed shared profile without a capture on their own device. [MatchFlow]
+
+\Needspace{7\baselineskip}\section{M08 / Free time, purchasing and cross-device access}
+The same account allowance is 3600 seconds across Windows, Android and iOS. Only an admitted active optimized route consumes it. Direct mode, permission prompts and measurement preserve it. The relay and backend enforce exhaustion; a client clock cannot refill it. Show Paid active, Free remaining, Verifying, Expired and Locked as separate access states.
+
+Store distribution uses a backend-provided capability matrix keyed by platform, build channel and approved storefront policy. Native purchase flows use the appropriate store system where required. Website access can be consumed by the signed-in account subject to storefront rules; this does not automatically permit an in-app wallet link. A global server flag cannot enable a payment feature prohibited for that distribution.
+
+Django implements website adapters for eSewa, Khalti and CellPay. Fonepay QR is available when the configured CellPay merchant supplies it. No app creates merchant signatures. Backend verification binds a transaction to exactly one Flagg account. Restore invokes server reconciliation and keeps access locked until ownership and provider status are verified.
+
+Pending, canceled, refunded, already-owned and wrong-account purchase states require distinct copy and next actions. At free exhaustion, cancel/back from a purchase returns to the exhausted gate. A new verified paid pass allows admission without granting a second free hour. Price labels come from the relevant checkout/store source, not a hardcoded NPR label inside a foreign store purchase sheet.
+
+\Needspace{7\baselineskip}\section{M09 / Performance, security and release acceptance}
+Proposed targets: cached library usable within two seconds on the reference midrange device; no packet work on JS; 60 Hz normal interaction where the reference device supports it; no unbounded image, log or graph caches; and no more than one UI statistics event per second. Measure cold start, active-session energy use and extension/service memory across at least three physical device generations per platform.
+
+Support VoiceOver and TalkBack, scalable text, contrast, safe areas, touch targets at least 44 logical points, focus after modal close and motion reduction. Color is never the only distinction between direct, optimized and degraded states. Do not publish store screenshots with measured-looking invented performance claims.
+
+Required acceptance includes eight-hour gameplay sessions, backgrounding and app kill, airplane mode, Wi-Fi/cellular switching, permission revocation, NAT64 and IPv6, MTU black holes, low memory, store interruptions, duplicate purchase callbacks, restore on a different account and simultaneous Windows/mobile admissions. Sign store artifacts, protect signing identities, stage rollout and retain a compatible prior release. The client must tolerate the current and previous backend contract during rollout.
+
+\clearpage\section{References}
+The project references describe the implementation and operating procedures consulted for this revision. Platform references describe the relevant technical constraints.
+\begin{itemize}
+\item [RN] React Native architecture. \url{https://reactnative.dev/architecture/landing-page}
+\item [Android] Android VPN developer guide. \url{https://developer.android.com/develop/connectivity/vpn}
+\item [AppleVPN] Apple NETunnelProviderManager and per-app VPN restrictions. \url{https://developer.apple.com/documentation/networkextension/netunnelprovidermanager}
+\item [AppleReview] Apple App Review Guidelines. \url{https://developer.apple.com/app-store/review/guidelines/}
+\item [PlayVPN] Google Play sensitive APIs and VpnService policy. \url{https://support.google.com/googleplay/android-developer/answer/16558241}
+\item [OAuth] RFC 8252: OAuth for native apps. \url{https://www.rfc-editor.org/rfc/rfc8252}
+\item [MatchFlow] Flagg match capture and review workflow. \url{https://github.com/phuyalgaurav/flagg/blob/main/routing/docs/match-destinations.md}
+\end{itemize}
+\end{document}

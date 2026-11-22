@@ -23,7 +23,7 @@ pnpm build
 
 Set the relevant `FLAGG_*_DOWNLOAD_URL` to an HTTPS distribution link when a client is ready to release. The downloads page shows development status until its release URL is configured.
 
-Update [the shared product contract](../product/contract.json) and run `node scripts/sync-contract.mjs` from the repository root to refresh the website and Django snapshots. Django uses its catalog to compute the price and term charged at checkout.
+Update [the shared product contract](../docs/product/contract.json) and run `node scripts/sync-contract.mjs` from the repository root to refresh the website and Django snapshots. Django uses its catalog to compute the price and term charged at checkout.
 
 ## Artwork
 

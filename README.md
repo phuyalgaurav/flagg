@@ -7,9 +7,11 @@ Flagg's website, Django control plane, routing services, Windows and mobile clie
 | [web](web/README.md) | Next.js marketing site and authenticated gateway |
 | [backend](backend/README.md) | Django accounts, checkout, administration, and player reports |
 | [routing](routing/README.md) | Go routing control plane and relay services |
-| [desktop](desktop/README.md) | Rust Windows client |
-| [mobile](mobile/README.md) | React Native Android and iOS client |
-| [product](product/contract.json), [design](design/README.md), [specifications](CURRENT.md) | Product contract, design, and engineering documentation |
+| [apps/desktop](apps/desktop/README.md) | Rust Windows client |
+| [apps/mobile](apps/mobile/README.md) | React Native Android and iOS client |
+| [docs](docs/CURRENT.md) | Engineering specs, product contract, design, downloads, and archives |
+| [deploy](deploy/gvps/) | GVPS deployment and operations |
+| [scripts](scripts/) | Shared consistency checks and artifact tooling |
 
 The website forwards account and checkout requests to Django through the public website origin. Each component keeps its own toolchain and lockfile.
 
