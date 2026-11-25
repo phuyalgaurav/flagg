@@ -1,6 +1,6 @@
 # Flagg Windows engineering handoff
 
-The [Windows Figma page](https://www.figma.com/design/uqmZd5X10EMsQRLyTsuTFC/Flagg-Product-Design?node-id=1-3968) contains the current screen designs. The [first-launch prototype](https://www.figma.com/proto/uqmZd5X10EMsQRLyTsuTFC/Flagg-Product-Design?node-id=11-14743&starting-point-node-id=11%3A14743&page-id=1%3A3968) uses sample account and routing data. The [Windows spec](artifacts/pdf/production-v4/01-Windows-Frontend.pdf) defines supported Windows versions, accessibility, routing behavior and release acceptance.
+The [Windows Figma design package](design/windows/README.md) links the 146 editable frames, previews, and implementation data. The [first-launch prototype](https://www.figma.com/proto/uqmZd5X10EMsQRLyTsuTFC/Flagg-Product-Design?node-id=11-14743&starting-point-node-id=11%3A14743&page-id=1%3A3968) uses sample account and routing data. The [Windows spec](artifacts/pdf/production-v4/01-Windows-Frontend.pdf) defines supported Windows versions, accessibility, routing behavior and release acceptance.
 
 ## Rust availability viewer under development
 
@@ -27,7 +27,7 @@ Use the existing Windows page and shared components as the baseline. Keep accoun
 | Settings, accessibility and diagnostics | Show the saved theme, text size, contrast, motion, and combined startup and tray preferences. Show tray behavior while routing and give **Quit and disconnect** an explicit outcome. Diagnostics export covers the Windows save dialog, cancellation, failure, and success. |
 | Window sizes and prototype coverage | Run sign-in recovery, game search and setup, route checks, session recovery, and account verification at both 1200 × 800 and 960 × 680. Use visibly focused controls, readable labels, and layouts that wrap. Add named entries for asynchronous failures and returns that cannot be reached through a normal click. |
 
-Record the approved Figma revision and frame IDs before implementation, along with artwork usage, attribution, and crop details. Follow the [shared UI/UX specification](specifications/production-v4/sections/ui-ux.md) for navigation and route status. The older mobile navigation wording in the master spec conflicts with the shared navigation definition. Android and iOS retain their platform-specific sign-in, game discovery, and eligible storefront behavior.
+Use the [frame index and snapshot manifest](design/windows/README.md) to record the design revision and frame IDs in implementation work. Verify artwork usage, attribution, and crop details before release. The [shared UI/UX specification](specifications/production-v4/sections/ui-ux.md) defines common navigation and route status. Android and iOS retain their platform-specific sign-in, game discovery, and eligible storefront behavior.
 
 ## Remaining release requirements
 

@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parent
 WORKSPACE = ROOT.parents[2]
 SPEC_VERSION = '4.2'
-SPEC_DATE = '2026-11-20'
+SPEC_DATE = '2026-11-25'
 SOURCES={
 'WFP':('Windows Filtering Platform','https://learn.microsoft.com/en-us/windows/win32/fwp/about-windows-filtering-platform'),
 'Driver':('Callout driver signing','https://learn.microsoft.com/en-us/windows-hardware/drivers/network/digital-signatures-for-callout-drivers'),
@@ -26,6 +26,7 @@ SOURCES={
 'PlatformRepo':('Flagg platform architecture and operator documentation','https://github.com/phuyalgaurav/flagg'),
 'WebArt':('Flagg website asset provenance','https://github.com/phuyalgaurav/flagg/blob/main/web/README.md#artwork'),
 'Design':('Flagg Product Design in Figma','https://www.figma.com/design/uqmZd5X10EMsQRLyTsuTFC/Flagg-Product-Design'),
+'WindowsDesign':('Flagg Windows Figma implementation package','https://github.com/phuyalgaurav/flagg/tree/main/docs/design/windows'),
 'Authority':('Flagg Go session authority','https://github.com/phuyalgaurav/flagg/blob/main/routing/docs/session-authority.md'),
 'MatchFlow':('Flagg match capture and review workflow','https://github.com/phuyalgaurav/flagg/blob/main/routing/docs/match-destinations.md'),
 'Feed':('Flagg destination collector','https://github.com/phuyalgaurav/flagg/blob/main/routing/docs/destination-feed.md'),
@@ -34,7 +35,7 @@ SOURCES={
 'AppleTrace':('Apple iPhone packet trace with a connected Mac','https://developer.apple.com/documentation/network/recording-a-packet-trace'),
 }
 DOCS={}
-DOCS['01-Windows-Frontend']=('Windows Frontend','Rust application, privileged service boundary and production interaction design',['WFP','Driver','Egui','OAuth','MatchFlow'],r'''
+DOCS['01-Windows-Frontend']=('Windows Frontend','Rust application, privileged service boundary and production interaction design',['WFP','Driver','Egui','OAuth','MatchFlow','WindowsDesign'],r'''
 ## W01 / Scope and architectural decisions
 The current Rust foundation shows the relay directory. The production design adds game discovery, Google authentication, account access, one lifetime free hour, purchasing handoff, measured routing, live sessions, recovery, history, support, appearance, installation and updates. macOS and Linux are outside this Windows acceptance matrix.
 
@@ -45,7 +46,7 @@ Use four trust boundaries: unprivileged UI; per-user session broker; privileged 
 Target Windows 11 x64 on supported Microsoft servicing releases. Qualify ARM64 independently before listing it as supported. Run ordinary interaction without elevation; request elevation only for signed installation, repair or service/driver changes. The release must work with Secure Boot and Memory Integrity enabled.
 
 ## W02 / Product information architecture and visual system
-Sign-in opens Home, which shows paired route trends, recent sessions, account limits and remaining access. Use a 1200 by 800 reference layout, a minimum 960 by 680 window and adaptive scaling at 100, 125, 150 and 200 percent. A narrow sidebar contains Home, Games, Activity and Account. Games owns game selection and the Optimize and play action. Appearance and support remain within Account. Follow the Player Analytics specification for reporting and evidence.
+Sign-in opens Home, which shows paired route trends, recent sessions, account limits and remaining access. Use a 1200 by 800 reference layout, a minimum 960 by 680 window and adaptive scaling at 100, 125, 150 and 200 percent. A narrow sidebar contains Home, Games, Activity and Account. Games owns game selection and route setup. Check route can start from Games or the matching Home game context. A qualified result offers Enable Flagg route. Appearance and support remain within Account. Follow the Player Analytics specification for reporting and evidence and use the repository's Windows Figma screen index for frame-level implementation references. [WindowsDesign]
 
 Apply approved colors and components from Figma. Use real publisher game art and permitted gameplay captures as required by the shared UI and UX specification. Reserve the brightest action color for the primary action and current selection. Avoid decorative metrics that have no measurement source. Local components include GameCover, AccessBalance, RouteComparison, SessionHealth, ProgressSteps, EmptyState, RecoveryPanel and PlanHandoff. Tokens control color, spacing, typography, focus ring, density and motion rather than per-screen hardcoded styling.
 
@@ -57,7 +58,7 @@ Required complete surfaces:
 - Game detail, automatic region, explicit region selection, route comparison, checking, insufficient evidence and direct-is-best.
 - Optimized session, direct session, degraded connection, reconnect confirmation, stopped session and session report.
 - Free balance, five-minute warning, exhausted balance, paid access, expired pass, device/session limits and account mismatch.
-- Account and devices, orders and receipts, browser checkout handoff, pending verification, refund/revocation and restore/access recheck.
+- Account and devices, website links for passes and account management, and checking, confirmed, stale and unavailable routing access. The website owns checkout, orders, receipts, payment status and refunds.
 - Theme presets, custom appearance, accessibility preferences, diagnostics preview, export, update availability and repair.
 
 ## W03 / State ownership and navigation
@@ -87,6 +88,8 @@ Events carry service_epoch and monotonic sequence. A gap triggers a full GetStat
 ## W05 / Game discovery and traffic boundary
 Use signed catalog profiles containing stable game IDs, supported regions, process ancestry rules, publisher identity, executable discovery hints and destination policy revisions. Discover only documented installation paths, user-selected directories and supported launcher manifests. Do not scan entire disks or infer authorization from executable names alone. PID reuse is handled using process creation time plus executable identity.
 
+Search and filters cover the complete Windows catalog. All routing-approved games use the same route setup and recovery model. Preserve the game, game-server region and relay preference independently through comparison, manual selection, direct play, back and cancellation. An explicitly selected unavailable relay asks the user to choose a different relay or play direct. Catalog eligibility to measure is distinct from the qualified result of a comparison.
+
 The service owns flow classification. Associate approved game processes with flow contexts, then apply the selected profile at the WFP layers verified by the networking implementation. Define interception, injection, checksum handling, loop prevention, fragmentation and teardown behavior in a driver interface review before release. Generic destination-only system routes do not satisfy a promise of Windows per-process routing.
 
 Route only supported game traffic. Keep launcher downloads, browser traffic, the auth callback and Flagg's own control channel outside the tunnel unless the approved profile explicitly requires an endpoint. Shared CDN addresses are not proof that unrelated traffic belongs to a game. Never inject into the game process, modify memory, bypass anti-cheat, or claim compatibility without testing that title and anti-cheat version.
@@ -105,20 +108,20 @@ Live controls are Disconnect, View route, Recheck and Open game. Do not switch e
 The report compares only comparable measurements from the same attempt and target. Record route, region, profile revision, source, session duration and why the route won. Display no saved-ping total or improvement percentage when the evidence is missing.
 
 ## W07 / Free time, passes and browser checkout
-The backend owns the lifetime 3600-second allowance and access precedence. Display remaining seconds from a server snapshot, interpolate with a monotonic local clock while the route is active, then reconcile. Interpolation is presentation only. Setup, measuring and direct play consume no allowance. A paid pass takes priority and leaves unused free balance intact.
+The backend owns the lifetime 3600-second allowance and access precedence. Display remaining seconds from a server snapshot, interpolate with a monotonic local clock while the route is active, then reconcile. Interpolation is presentation only. Setup, measuring, direct play and denial before permit issuance preserve the allowance. An issued free forwarding permit can reserve time as described in B05. A paid pass takes priority and leaves unused free balance intact.
 
 At five minutes, show a dismissible warning; at zero, stop the optimized session and show the exhausted gate. Reinstall, account refresh and another device cannot reset the allowance. Start buttons are blocked when access is exhausted. A canceled checkout returns to the same exhausted state. No unlimited grace period is granted while offline.
 
-Open checkout in the ordinary browser with an opaque, short-lived handoff code. Do not place access tokens in a URL. The website supports the proposed 149 NPR seven-day, 299 NPR thirty-day and 999 NPR 180-day passes. Display the exact duration and price snapshot returned by the backend; the spec uses fixed days to eliminate calendar ambiguity. The backend must not trust a price supplied by the client.
+Open Flagg pricing or account management in the system browser. The website presents authoritative offer amounts and durations, runs checkout, and owns payment status and purchase recovery. Keep routing credentials out of these URLs. The desktop retains the player context and offers Recheck access when the player returns.
 
-After returning, show Verifying payment until authoritative entitlement is received. A deep link, wallet success screen or browser callback is not proof of payment. Expired, canceled, duplicate, wrong-account and refunded orders have distinct recovery actions.
+While refreshing the authenticated access snapshot, show Checking access. Display confirmed access on success and preserve the last verified result with its timestamp, reason and a retry where appropriate. Browser cancellation, pending settlement and wrong-account return preserve the existing entitlement. A browser event can trigger a refresh but never grants access by itself. The website resolves order-level status and recovery.
 
 ## W08 / Performance, accessibility and fault handling
 Release targets: first usable cached library within two seconds on the reference device; no UI-thread network or filesystem waits; input feedback within 100 ms; telemetry at most one view update per second; idle application memory below 150 MiB and CPU below one percent on the published reference machine. Record measured reference hardware and results; these values are acceptance targets.
 
 Virtualize large game collections, decode image thumbnails off the render thread, bound graph buffers and stop animation when minimized. Honor reduced motion, text scaling, keyboard navigation, visible focus, high contrast and screen reader names. egui selection is conditional on passing Windows accessibility acceptance; otherwise replace the rendering layer with a validated Rust-compatible accessible UI integration without changing the service contracts.
 
-Map errors into actionable codes: AUTH_REQUIRED, ACCESS_EXHAUSTED, DEVICE_LIMIT, SESSION_CONFLICT, SERVICE_UNAVAILABLE, PROFILE_UNSUPPORTED, REGION_UNAVAILABLE and PAYMENT_PENDING. Expose a correlation ID, not a stack trace. Diagnostics are opt-in and previewed; default exports exclude tokens, destination payloads, full executable paths and account email.
+Map errors into actionable codes: AUTH_REQUIRED, ACCESS_EXHAUSTED, DEVICE_LIMIT, SESSION_CONFLICT, SERVICE_UNAVAILABLE, PROFILE_UNSUPPORTED and REGION_UNAVAILABLE. Distinguish an unavailable relay, unsupported profile, and missing approved destinations in recovery copy. Expose a correlation ID for support. Diagnostics are opt-in and previewed; default exports exclude tokens, destination payloads, full executable paths and account email. Cover Windows Save As, cancellation, write failure and success. Keep installation, repair and update outcomes distinct.
 
 ## W09 / Installation, update and production acceptance
 Ship a signed installer with verified publisher identity, a service and signed driver package. Apply an update only after verifying signed metadata, artifact hash, compatibility and monotonic release sequence. Never replace the kernel driver mid-session. Keep the previous compatible signed build and restore it if health checks fail; security rollback floors prevent downgrade to a revoked build.
@@ -149,9 +152,9 @@ Do not display an Installed games scan on iOS or imply that Flagg can enumerate 
 These restrictions are product requirements, not an MVP exception. If a title cannot be isolated safely on iOS, it remains visible as Unsupported on this device with a reason and direct-play guidance. Do not silently turn a selected-game product into a device-wide consumer VPN.
 
 ## M03 / Navigation, screens and game experience
-Use four primary destinations: Play, Sessions, Network and Account. On smaller phones Network can sit within the session details rather than compressing the tab bar. A returning user lands in the library with a visible remaining free balance or paid access badge. The last selected game and favorite region can be restored, but a stale route result cannot be restored as connected.
+Use four primary destinations: Home, Games, Activity and Account. Show network controls and status in route and session details. A returning user lands on Home with their verified remaining free balance or paid access. Restore saved game and region preferences. Restore Connected only after revalidating the current route.
 
-The Play screen contains a cover-art game grid, search, supported-platform filters, favorites and one main action. A game detail screen contains supported regions, routing scope, last comparable test and connection requirements. Region selection defaults to automatic; selecting a region chooses eligible candidates and does not assert a faster path. Unavailable regions show the reason before starting a permission prompt.
+Games contains a cover-art game grid, search, supported-platform filters, favorites and one main action. A game detail screen contains supported regions, routing scope, last comparable test and connection requirements. Region selection defaults to automatic; selecting a region chooses eligible candidates and does not assert a faster path. Unavailable regions show the reason before starting a permission prompt.
 
 Required states include first launch; signed-out and returning account; sign-in cancel/offline; VPN consent explanation; consent denied/revoked; access check; free start; insufficient evidence; direct best; optimized ready; connected; permission changed; network changed; disconnected; exhausted free time; purchase pending; access expired; wrong-account restore; and other active device. Each state has a primary action and a safe back destination.
 
@@ -212,7 +215,7 @@ App Review VPN requirements, organizational enrollment and applicable storefront
 For Android QA, capture the chosen game's flow metadata in an isolated test or package-scoped VPN session. For iOS QA, collect a trace on a connected Mac and review controlled game and lobby windows. Both feed the shared Django log through the analyzer. A future Android contribution can extract remote tuples from the selected package tunnel while forwarding normally. The iOS packet tunnel sees destinations included in its routes. Continue to use controlled QA captures for unknown iOS destinations. An eligible player can use a reviewed shared profile without a capture on their own device. [MatchFlow]
 
 ## M08 / Free time, purchasing and cross-device access
-The same account allowance is 3600 seconds across Windows, Android and iOS. Only an admitted active optimized route consumes it. Direct mode, permission prompts and measurement preserve it. The relay and backend enforce exhaustion; a client clock cannot refill it. Show Paid active, Free remaining, Verifying, Expired and Locked as separate access states.
+The same account allowance is 3600 seconds across Windows, Android and iOS. Direct mode, permission prompts, measurement and denial before permit issuance preserve it. An issued free forwarding permit can reserve time as described in B05. The relay and backend enforce exhaustion; a client clock cannot refill it. Show Paid active, Free remaining, Verifying, Expired and Locked as separate access states.
 
 Store distribution uses a backend-provided capability matrix keyed by platform, build channel and approved storefront policy. Native purchase flows use the appropriate store system where required. Website access can be consumed by the signed-in account subject to storefront rules; this does not automatically permit an in-app wallet link. A global server flag cannot enable a payment feature prohibited for that distribution.
 
@@ -239,7 +242,7 @@ for key, title, subtitle, refs, source in [
      ['PlatformRepo', 'WebArt', 'Design'], 'website.md'),
     ('06-UI-UX', 'UI/UX',
      'Figma handoff, authentic game imagery, platform states and acceptance',
-     ['Design', 'WebArt'], 'ui-ux.md'),
+     ['Design', 'WindowsDesign', 'WebArt'], 'ui-ux.md'),
     ('07-Player-Analytics', 'Player Analytics',
      'Home dashboards, comparable route evidence, session history and reporting contracts',
      ['Design', 'Authority', 'Quality'], 'analytics.md'),
@@ -262,7 +265,7 @@ COMMON=r'''
 \urlstyle{same}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\textcolor{muted}{FLAGG / PRODUCTION ENGINEERING}}
-\fancyhead[R]{\small\textcolor{muted}{v4.2 / 20 NOV 2026}}
+\fancyhead[R]{\small\textcolor{muted}{v4.2 / 25 NOV 2026}}
 \fancyfoot[L]{\small\textcolor{muted}{Specification / implementation and acceptance required}}
 \fancyfoot[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
@@ -382,7 +385,7 @@ def document(key,title,subtitle,refs,content):
 \vspace{8mm}
 \begin{tabularx}{\textwidth}{@{}lX@{}}\toprule
 Scope & Production requirements and implementation status\\
-Document date & 20 November 2026 / Asia-Kathmandu\\
+Document date & 25 November 2026 / Asia-Kathmandu\\
 Status & Dated deployment evidence and release requirements\\
 Topology & Django and Go on gvps, with regional WireGuard relays and PostgreSQL\\
 Access model & Google identity; one lifetime free hour per account; prepaid passes\\

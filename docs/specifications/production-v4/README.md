@@ -1,6 +1,6 @@
 # Flagg technical specifications v4.2
 
-Rebuilt on 20 November 2026. The shared product values remain in the v4.1 product contract. The [current index](../../CURRENT.md) links the source, compiled PDFs and bundle.
+Rebuilt for the 25 November 2026 Windows design handoff. The shared product values remain in the v4.1 product contract. The [current index](../../CURRENT.md) links the source, compiled PDFs and bundle. The [Windows Figma package](../../design/windows/README.md) provides the screen and interaction references.
 
 | Document | Coverage |
 | --- | --- |

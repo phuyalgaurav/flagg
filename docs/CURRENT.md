@@ -1,6 +1,6 @@
 # Flagg current specifications v4.2
 
-Engineering revision dated 20 November 2026. The [product contract](product/contract.json) supplies shared product values. The [consistency audit](CONSISTENCY-AUDIT.md) records reconciled decisions and verification.
+Engineering revision updated 25 November 2026 for the Windows Figma handoff. Deployment observations keep their original dates. The [product contract](product/contract.json) supplies shared product values. The [consistency audit](CONSISTENCY-AUDIT.md) records earlier product verification.
 
 ## Engineering documents
 
@@ -22,17 +22,18 @@ Website passes are NPR 149 for 7 days, NPR 299 for 30 days and NPR 999 for 180 d
 
 The [UI/UX specification](artifacts/pdf/production-v4/06-UI-UX.pdf) requires real publisher artwork or permitted screenshots for game depictions. It specifies the five-character homepage hero, provenance and rights, Figma delivery, responsive crops and acceptance. [Flagg Product Design](https://www.figma.com/design/uqmZd5X10EMsQRLyTsuTFC/Flagg-Product-Design?node-id=33-39) is the design reference.
 
-The [Windows engineering handoff](WINDOWS-RELEASE.md) maps the current Figma page to the Rust client, website account handoff, and remaining release requirements.
+Start Windows implementation with the [Figma design package](design/windows/README.md) and [146-screen index](design/windows/SCREENS.md). The [Windows engineering handoff](WINDOWS-RELEASE.md) tracks release requirements and gaps in the prototype.
 
 The signed-in Home designs use fixture data for route trends, plan balance and recent sessions. See [Android](https://www.figma.com/design/uqmZd5X10EMsQRLyTsuTFC/Flagg-Product-Design?node-id=53-365), [iOS](https://www.figma.com/design/uqmZd5X10EMsQRLyTsuTFC/Flagg-Product-Design?node-id=53-1315), and [Windows](https://www.figma.com/design/uqmZd5X10EMsQRLyTsuTFC/Flagg-Product-Design?node-id=53-2400).
 
-The [brand kit](artifacts/design/Flagg-Brand-Kit.zip), [clickable design-state prototype](design/preview/Flagg-Design-Preview.html), [visual review](artifacts/pdf/Flagg-Expanded-UI-Review.pdf), and [editable product UI](artifacts/design/Flagg-Expanded-Product-UI.zip) are the existing design artifacts. The earlier [v4.1 design and engineering bundle](archive/previous-exports/Flagg-Current-v4.1.zip) and the [v3.1 master](archive/specification-v3.1/main.tex) are historical snapshots. Older market and financial studies are dated research.
+The [brand kit](artifacts/design/Flagg-Brand-Kit.zip) supplies shared assets. The [design-state preview](design/preview/Flagg-Design-Preview.html), [visual review](artifacts/pdf/Flagg-Expanded-UI-Review.pdf), and [editable product UI bundle](artifacts/design/Flagg-Expanded-Product-UI.zip) include earlier Windows layouts. The [v4.1 design and engineering bundle](archive/previous-exports/Flagg-Current-v4.1.zip) and the [v3.1 master](archive/specification-v3.1/main.tex) are historical snapshots. Older market and financial studies are dated research.
 
 ## Rebuild
 
 ```sh
 python3 docs/specifications/production-v4/build_specs.py
 node scripts/check-consistency.mjs
+node docs/design/windows/render.mjs --check
 ```
 
 Use Python 3, pdfLaTeX and Poppler. The design prototype has a separate [build workflow](design/README.md).

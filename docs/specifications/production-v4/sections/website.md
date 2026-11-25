@@ -18,6 +18,8 @@ Present the three NPR passes with exact periods of 7, 30 and 180 days and manual
 
 Use browser Google sign-in and safe same-origin redirects. A real checkout presents distinct pending, verified, canceled, expired, refunded and error states. Provider handoff helps the user recognize the payment channel. Verified payment triggers account access through Django. Show the server's payment status with an explicit recheck if status is delayed. A callback, query parameter or return page is only a prompt for verification.
 
+Windows opens pricing and account management in the system browser. The website owns the complete order and provider journey, including receipts and refunds. The desktop can recheck its authenticated access snapshot after the browser journey. Website order status and native access are separate server reads.
+
 ## V04 / Account dashboard and recovery
 
 Show current access or expiry, the lifetime free balance when the routing authority can supply it, and the next valid action. Provide clear links to orders, receipts, registered devices and support. Use stable application time zone formatting, accessible status text and amounts matching the stored order. A locally estimated balance or fixture must carry source and freshness.
@@ -30,4 +32,4 @@ Test public pages and account transitions at mobile and desktop widths, with key
 
 Build responsive image variants and reserve their layout dimensions. Prioritize the lead hero visual, lazy-load below-fold art and preserve usable text and controls while assets load. Check content, keyboard focus and layout shift at target screen sizes. Release the image set together with its manifest and usage approvals.
 
-CI builds and type-checks the website. Django migrations and tests run against PostgreSQL. Production verifies the active Vercel and backend revisions and cookie/host routing. Local product workspace web examples and design preview states are reference artifacts. The deployed website source is in flagg-platform/web. [PlatformRepo]
+CI builds and type-checks the website. Django migrations and tests run against PostgreSQL. Production verifies the active Vercel and backend revisions and cookie/host routing. Local product workspace web examples and design preview states are reference artifacts. The website source is in the Flagg repository's web directory. [PlatformRepo]

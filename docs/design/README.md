@@ -2,7 +2,9 @@
 
 The [UI/UX engineering specification](../artifacts/pdf/production-v4/06-UI-UX.pdf) requires publisher artwork or permitted real gameplay captures for all game depictions. The current product decisions and release status are in [../CURRENT.md](../CURRENT.md) and [../product/contract.json](../product/contract.json). Run `node ../../scripts/sync-contract.mjs` from this directory after changing shared product values.
 
-Open `preview/Flagg-Design-Preview.html` for the clickable design-state browser. It starts with the Windows Play hub. The navigation lists iOS, Android, Windows, website and system pages, including first launch, free-hour access, paid routing, direct results, purchase recovery and support. This is a review of designed sample states, not a live login, payment system or tunnel. Each latency value is illustrative and does not certify real-game improvement.
+For current Windows implementation, use the [Figma handoff](windows/README.md) and [146-screen index](windows/SCREENS.md).
+
+The generated design-state preview and importer contain earlier Windows reference layouts. Use a separate Figma file when importing those layouts.
 
 ## Brand assets
 
@@ -16,9 +18,9 @@ The 20 November logo refresh replaced 338 legacy placements in [the existing Fig
 
 ## Contract and behavior
 
-Website prices are NPR 149 / 7 days, NPR 299 / 30 days and NPR 999 / 180 days, with manual renewal. Native checkout shows store-provided terms. The prototype shows the earlier wallet configuration. Production Fonepay QR availability depends on the active CellPay merchant. The five appearance names are Night Shift, Midnight, Ember, Arcade and Custom.
+Website prices are NPR 149 / 7 days, NPR 299 / 30 days and NPR 999 / 180 days, with manual renewal. Windows opens pricing, checkout and receipts in the system browser. Store-provided terms apply to eligible mobile builds. Production Fonepay QR availability depends on the active CellPay merchant. The five appearance names are Night Shift, Midnight, Ember, Arcade and Custom.
 
-Ready means a route comparison finished; Connected means a forwarding session started. The selected game survives start, route details, disconnect and report. Relay preference is distinct from game-server region. The one lifetime free hour counts enabled optimized routing, including idle connected time; measurement, setup and direct play preserve the balance. Low-balance disconnect and device removal keep their updated states rather than returning to earlier example values. Appearance apply has an explicit return example reflecting the selected Midnight palette.
+Ready offers a qualified route. Connected requires confirmed forwarding and local validation. Preserve the game, game-server region, relay preference and verified access through route and account transitions. Follow the [Windows handoff](windows/README.md#engineering-cross-check) for prototype gaps and release behavior.
 
 The states illustrate specific moments and approved/unavailable channel branches. Time is not simulated and successful payment/auth states are examples, not assertions that a provider has authorized a real transaction. See the backend specification for authoritative enforcement.
 

@@ -1,0 +1,1905 @@
+{
+  "icons": [
+    [
+      "minimize|#A9B0BC|16",
+      {
+        "type": "icon",
+        "name": "minimize",
+        "x": 1320,
+        "y": 14,
+        "size": 16,
+        "d": "M6 12h12",
+        "stroke": "#A9B0BC"
+      }
+    ],
+    [
+      "maximize|#A9B0BC|16",
+      {
+        "type": "icon",
+        "name": "maximize",
+        "x": 1362,
+        "y": 14,
+        "size": 16,
+        "d": "M5 5h14v14H5z",
+        "stroke": "#A9B0BC"
+      }
+    ],
+    [
+      "close|#A9B0BC|16",
+      {
+        "type": "icon",
+        "name": "close",
+        "x": 1404,
+        "y": 14,
+        "size": 16,
+        "d": "M6 6l12 12M18 6 6 18",
+        "stroke": "#A9B0BC"
+      }
+    ],
+    [
+      "arrow|#1D2511|16",
+      {
+        "type": "icon",
+        "name": "arrow",
+        "x": 202,
+        "y": 13,
+        "size": 16,
+        "d": "M4 12h15m-6-6 6 6-6 6",
+        "stroke": "#1D2511"
+      }
+    ],
+    [
+      "back|#A9B0BC|16",
+      {
+        "type": "icon",
+        "name": "back",
+        "x": 77,
+        "y": 13,
+        "size": 16,
+        "d": "M20 12H5m6-6-6 6 6 6",
+        "stroke": "#A9B0BC"
+      }
+    ],
+    [
+      "shield|#DEFC6C|29",
+      {
+        "type": "icon",
+        "name": "shield",
+        "x": 24,
+        "y": 28,
+        "size": 29,
+        "d": "m12 2 9 4v6c0 4-4 8-9 10-5-2-9-6-9-10V6z M8 12l3 3 5-6",
+        "stroke": "#DEFC6C"
+      }
+    ],
+    [
+      "info|#A0BDEB|19",
+      {
+        "type": "icon",
+        "name": "info",
+        "x": 15,
+        "y": 15,
+        "size": 19,
+        "d": "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M12 10v7m0-10v1",
+        "stroke": "#A0BDEB"
+      }
+    ],
+    [
+      "info|#FAC88B|19",
+      {
+        "type": "icon",
+        "name": "info",
+        "x": 15,
+        "y": 15,
+        "size": 19,
+        "d": "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M12 10v7m0-10v1",
+        "stroke": "#FAC88B"
+      }
+    ],
+    [
+      "refresh|#1D2511|16",
+      {
+        "type": "icon",
+        "name": "refresh",
+        "x": 105,
+        "y": 13,
+        "size": 16,
+        "d": "M20 7v5h-5 M20 12a8 8 0 1 0-2 5",
+        "stroke": "#1D2511"
+      }
+    ],
+    [
+      "home|#89939F|20",
+      {
+        "type": "icon",
+        "name": "home",
+        "x": 13,
+        "y": 11,
+        "size": 20,
+        "d": "M3 10 12 3l9 7v10h-6v-6H9v6H3z",
+        "stroke": "#89939F"
+      }
+    ],
+    [
+      "games|#DEFC6C|20",
+      {
+        "type": "icon",
+        "name": "games",
+        "x": 13,
+        "y": 11,
+        "size": 20,
+        "d": "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+        "stroke": "#DEFC6C"
+      }
+    ],
+    [
+      "activity|#89939F|20",
+      {
+        "type": "icon",
+        "name": "activity",
+        "x": 13,
+        "y": 11,
+        "size": 20,
+        "d": "M2 12h5l3-7 4 14 3-7h5",
+        "stroke": "#89939F"
+      }
+    ],
+    [
+      "account|#89939F|20",
+      {
+        "type": "icon",
+        "name": "account",
+        "x": 13,
+        "y": 11,
+        "size": 20,
+        "d": "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M4 21a8 8 0 0 1 16 0",
+        "stroke": "#89939F"
+      }
+    ],
+    [
+      "monitor|#A9B0BC|16",
+      {
+        "type": "icon",
+        "name": "monitor",
+        "x": 12,
+        "y": 13,
+        "size": 16,
+        "d": "M3 4h18v12H3z M8 21h8m-4-5v5",
+        "stroke": "#A9B0BC"
+      }
+    ],
+    [
+      "search|#89939F|20",
+      {
+        "type": "icon",
+        "name": "search",
+        "x": 13,
+        "y": 11,
+        "size": 20,
+        "d": "M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0z m-1 5 5 5",
+        "stroke": "#89939F"
+      }
+    ],
+    [
+      "search|#A9B0BC|16",
+      {
+        "type": "icon",
+        "name": "search",
+        "x": 170,
+        "y": 13,
+        "size": 16,
+        "d": "M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0z m-1 5 5 5",
+        "stroke": "#A9B0BC"
+      }
+    ],
+    [
+      "chevron|#89939F|15",
+      {
+        "type": "icon",
+        "name": "chevron",
+        "x": 351,
+        "y": 116,
+        "size": 15,
+        "d": "m9 5 7 7-7 7",
+        "stroke": "#89939F"
+      }
+    ],
+    [
+      "chevron|#DEFC6C|14",
+      {
+        "type": "icon",
+        "name": "chevron",
+        "x": 150,
+        "y": 7,
+        "size": 14,
+        "d": "m9 5 7 7-7 7",
+        "stroke": "#DEFC6C"
+      }
+    ],
+    [
+      "close|#F3F5F7|18",
+      {
+        "type": "icon",
+        "name": "close",
+        "x": 12,
+        "y": 12,
+        "size": 18,
+        "d": "M6 6l12 12M18 6 6 18",
+        "stroke": "#F3F5F7"
+      }
+    ],
+    [
+      "search|#DEFC6C|27",
+      {
+        "type": "icon",
+        "name": "search",
+        "x": 20,
+        "y": 21,
+        "size": 27,
+        "d": "M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0z m-1 5 5 5",
+        "stroke": "#DEFC6C"
+      }
+    ],
+    [
+      "back|#A9B0BC|17",
+      {
+        "type": "icon",
+        "name": "back",
+        "x": 0,
+        "y": 5,
+        "size": 17,
+        "d": "M20 12H5m6-6-6 6 6 6",
+        "stroke": "#A9B0BC"
+      }
+    ],
+    [
+      "check|#A9B0BC|16",
+      {
+        "type": "icon",
+        "name": "check",
+        "x": 139,
+        "y": 10,
+        "size": 16,
+        "d": "m4 12 5 5L20 6",
+        "stroke": "#A9B0BC"
+      }
+    ],
+    [
+      "globe|#A0BDEB|19",
+      {
+        "type": "icon",
+        "name": "globe",
+        "x": 13,
+        "y": 14,
+        "size": 19,
+        "d": "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M2 12h20 M12 2c5 5 5 15 0 20-5-5-5-15 0-20z",
+        "stroke": "#A0BDEB"
+      }
+    ],
+    [
+      "down|#A9B0BC|18",
+      {
+        "type": "icon",
+        "name": "down",
+        "x": 320,
+        "y": 27,
+        "size": 18,
+        "d": "m6 9 6 6 6-6",
+        "stroke": "#A9B0BC"
+      }
+    ],
+    [
+      "signal|#A0BDEB|19",
+      {
+        "type": "icon",
+        "name": "signal",
+        "x": 13,
+        "y": 14,
+        "size": 19,
+        "d": "M4 20v-3m5 3v-6m5 6v-10m5 10V5",
+        "stroke": "#A0BDEB"
+      }
+    ],
+    [
+      "bolt|#1D2511|16",
+      {
+        "type": "icon",
+        "name": "bolt",
+        "x": 121,
+        "y": 13,
+        "size": 16,
+        "d": "m13 2-9 12h7l-1 8 10-12h-7z",
+        "stroke": "#1D2511"
+      }
+    ],
+    [
+      "arrow|#A9B0BC|16",
+      {
+        "type": "icon",
+        "name": "arrow",
+        "x": 110,
+        "y": 13,
+        "size": 16,
+        "d": "M4 12h15m-6-6 6 6-6 6",
+        "stroke": "#A9B0BC"
+      }
+    ],
+    [
+      "chevron|#89939F|16",
+      {
+        "type": "icon",
+        "name": "chevron",
+        "x": 711,
+        "y": 23,
+        "size": 16,
+        "d": "m9 5 7 7-7 7",
+        "stroke": "#89939F"
+      }
+    ],
+    [
+      "search|#1D2511|16",
+      {
+        "type": "icon",
+        "name": "search",
+        "x": 170,
+        "y": 13,
+        "size": 16,
+        "d": "M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0z m-1 5 5 5",
+        "stroke": "#1D2511"
+      }
+    ],
+    [
+      "check|#83E5B5|19",
+      {
+        "type": "icon",
+        "name": "check",
+        "x": 15,
+        "y": 15,
+        "size": 19,
+        "d": "m4 12 5 5L20 6",
+        "stroke": "#83E5B5"
+      }
+    ],
+    [
+      "refresh|#A9B0BC|16",
+      {
+        "type": "icon",
+        "name": "refresh",
+        "x": 123,
+        "y": 13,
+        "size": 16,
+        "d": "M20 7v5h-5 M20 12a8 8 0 1 0-2 5",
+        "stroke": "#A9B0BC"
+      }
+    ],
+    [
+      "shield|#1D2511|16",
+      {
+        "type": "icon",
+        "name": "shield",
+        "x": 178,
+        "y": 13,
+        "size": 16,
+        "d": "m12 2 9 4v6c0 4-4 8-9 10-5-2-9-6-9-10V6z M8 12l3 3 5-6",
+        "stroke": "#1D2511"
+      }
+    ],
+    [
+      "back|#1D2511|16",
+      {
+        "type": "icon",
+        "name": "back",
+        "x": 141,
+        "y": 13,
+        "size": 16,
+        "d": "M20 12H5m6-6-6 6 6 6",
+        "stroke": "#1D2511"
+      }
+    ],
+    [
+      "games|#89939F|20",
+      {
+        "type": "icon",
+        "name": "games",
+        "x": 13,
+        "y": 11,
+        "size": 20,
+        "d": "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+        "stroke": "#89939F"
+      }
+    ],
+    [
+      "account|#DEFC6C|20",
+      {
+        "type": "icon",
+        "name": "account",
+        "x": 13,
+        "y": 11,
+        "size": 20,
+        "d": "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M4 21a8 8 0 0 1 16 0",
+        "stroke": "#DEFC6C"
+      }
+    ],
+    [
+      "account|#DEFC6C|27",
+      {
+        "type": "icon",
+        "name": "account",
+        "x": 33,
+        "y": 37,
+        "size": 27,
+        "d": "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M4 21a8 8 0 0 1 16 0",
+        "stroke": "#DEFC6C"
+      }
+    ],
+    [
+      "card|#A0BDEB|19",
+      {
+        "type": "icon",
+        "name": "card",
+        "x": 0,
+        "y": 18,
+        "size": 19,
+        "d": "M3 6h18v12H3z M3 10h18 M6 15h4",
+        "stroke": "#A0BDEB"
+      }
+    ],
+    [
+      "monitor|#A0BDEB|19",
+      {
+        "type": "icon",
+        "name": "monitor",
+        "x": 0,
+        "y": 18,
+        "size": 19,
+        "d": "M3 4h18v12H3z M8 21h8m-4-5v5",
+        "stroke": "#A0BDEB"
+      }
+    ],
+    [
+      "account|#A0BDEB|19",
+      {
+        "type": "icon",
+        "name": "account",
+        "x": 0,
+        "y": 18,
+        "size": 19,
+        "d": "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M4 21a8 8 0 0 1 16 0",
+        "stroke": "#A0BDEB"
+      }
+    ],
+    [
+      "close|#1D2511|16",
+      {
+        "type": "icon",
+        "name": "close",
+        "x": 142,
+        "y": 13,
+        "size": 16,
+        "d": "M6 6l12 12M18 6 6 18",
+        "stroke": "#1D2511"
+      }
+    ],
+    [
+      "check|#A0BDEB|19",
+      {
+        "type": "icon",
+        "name": "check",
+        "x": 0,
+        "y": 18,
+        "size": 19,
+        "d": "m4 12 5 5L20 6",
+        "stroke": "#A0BDEB"
+      }
+    ],
+    [
+      "refresh|#A0BDEB|19",
+      {
+        "type": "icon",
+        "name": "refresh",
+        "x": 0,
+        "y": 18,
+        "size": 19,
+        "d": "M20 7v5h-5 M20 12a8 8 0 1 0-2 5",
+        "stroke": "#A0BDEB"
+      }
+    ],
+    [
+      "check|#1D2511|16",
+      {
+        "type": "icon",
+        "name": "check",
+        "x": 154,
+        "y": 13,
+        "size": 16,
+        "d": "m4 12 5 5L20 6",
+        "stroke": "#1D2511"
+      }
+    ],
+    [
+      "shield|#A9B0BC|16",
+      {
+        "type": "icon",
+        "name": "shield",
+        "x": 138,
+        "y": 13,
+        "size": 16,
+        "d": "m12 2 9 4v6c0 4-4 8-9 10-5-2-9-6-9-10V6z M8 12l3 3 5-6",
+        "stroke": "#A9B0BC"
+      }
+    ],
+    [
+      "home|#DEFC6C|20",
+      {
+        "type": "icon",
+        "name": "home",
+        "x": 13,
+        "y": 11,
+        "size": 20,
+        "d": "M3 10 12 3l9 7v10h-6v-6H9v6H3z",
+        "stroke": "#DEFC6C"
+      }
+    ],
+    [
+      "chevron|#89939F|14",
+      {
+        "type": "icon",
+        "name": "chevron",
+        "x": 782,
+        "y": 16,
+        "size": 14,
+        "d": "m9 5 7 7-7 7",
+        "stroke": "#89939F"
+      }
+    ],
+    [
+      "monitor|#A9B0BC|15",
+      {
+        "type": "icon",
+        "name": "monitor",
+        "x": 18,
+        "y": 57,
+        "size": 15,
+        "d": "M3 4h18v12H3z M8 21h8m-4-5v5",
+        "stroke": "#A9B0BC"
+      }
+    ],
+    [
+      "bolt|#A9B0BC|15",
+      {
+        "type": "icon",
+        "name": "bolt",
+        "x": 18,
+        "y": 101,
+        "size": 15,
+        "d": "m13 2-9 12h7l-1 8 10-12h-7z",
+        "stroke": "#A9B0BC"
+      }
+    ],
+    [
+      "signal|#DEFC6C|25",
+      {
+        "type": "icon",
+        "name": "signal",
+        "x": 36,
+        "y": 95,
+        "size": 25,
+        "d": "M4 20v-3m5 3v-6m5 6v-10m5 10V5",
+        "stroke": "#DEFC6C"
+      }
+    ],
+    [
+      "clock|#89939F|24",
+      {
+        "type": "icon",
+        "name": "clock",
+        "x": 19,
+        "y": 70,
+        "size": 24,
+        "d": "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M12 6v6l4 2",
+        "stroke": "#89939F"
+      }
+    ],
+    [
+      "globe|#89939F|18",
+      {
+        "type": "icon",
+        "name": "globe",
+        "x": 12,
+        "y": 13,
+        "size": 18,
+        "d": "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M2 12h20 M12 2c5 5 5 15 0 20-5-5-5-15 0-20z",
+        "stroke": "#89939F"
+      }
+    ],
+    [
+      "signal|#89939F|18",
+      {
+        "type": "icon",
+        "name": "signal",
+        "x": 12,
+        "y": 13,
+        "size": 18,
+        "d": "M4 20v-3m5 3v-6m5 6v-10m5 10V5",
+        "stroke": "#89939F"
+      }
+    ],
+    [
+      "activity|#DEFC6C|20",
+      {
+        "type": "icon",
+        "name": "activity",
+        "x": 13,
+        "y": 11,
+        "size": 20,
+        "d": "M2 12h5l3-7 4 14 3-7h5",
+        "stroke": "#DEFC6C"
+      }
+    ],
+    [
+      "home|#DEFC6C|18",
+      {
+        "type": "icon",
+        "name": "home",
+        "x": 12,
+        "y": 12,
+        "size": 18,
+        "d": "M3 10 12 3l9 7v10h-6v-6H9v6H3z",
+        "stroke": "#DEFC6C"
+      }
+    ],
+    [
+      "games|#89939F|18",
+      {
+        "type": "icon",
+        "name": "games",
+        "x": 12,
+        "y": 12,
+        "size": 18,
+        "d": "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+        "stroke": "#89939F"
+      }
+    ],
+    [
+      "activity|#89939F|18",
+      {
+        "type": "icon",
+        "name": "activity",
+        "x": 12,
+        "y": 12,
+        "size": 18,
+        "d": "M2 12h5l3-7 4 14 3-7h5",
+        "stroke": "#89939F"
+      }
+    ],
+    [
+      "account|#89939F|18",
+      {
+        "type": "icon",
+        "name": "account",
+        "x": 12,
+        "y": 12,
+        "size": 18,
+        "d": "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M4 21a8 8 0 0 1 16 0",
+        "stroke": "#89939F"
+      }
+    ],
+    [
+      "home|#89939F|18",
+      {
+        "type": "icon",
+        "name": "home",
+        "x": 12,
+        "y": 12,
+        "size": 18,
+        "d": "M3 10 12 3l9 7v10h-6v-6H9v6H3z",
+        "stroke": "#89939F"
+      }
+    ],
+    [
+      "games|#DEFC6C|18",
+      {
+        "type": "icon",
+        "name": "games",
+        "x": 12,
+        "y": 12,
+        "size": 18,
+        "d": "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+        "stroke": "#DEFC6C"
+      }
+    ],
+    [
+      "search|#89939F|18",
+      {
+        "type": "icon",
+        "name": "search",
+        "x": 12,
+        "y": 12,
+        "size": 18,
+        "d": "M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0z m-1 5 5 5",
+        "stroke": "#89939F"
+      }
+    ],
+    [
+      "globe|#A0BDEB|17",
+      {
+        "type": "icon",
+        "name": "globe",
+        "x": 11,
+        "y": 13,
+        "size": 17,
+        "d": "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M2 12h20 M12 2c5 5 5 15 0 20-5-5-5-15 0-20z",
+        "stroke": "#A0BDEB"
+      }
+    ],
+    [
+      "down|#A9B0BC|16",
+      {
+        "type": "icon",
+        "name": "down",
+        "x": 188,
+        "y": 24,
+        "size": 16,
+        "d": "m6 9 6 6 6-6",
+        "stroke": "#A9B0BC"
+      }
+    ],
+    [
+      "signal|#A0BDEB|17",
+      {
+        "type": "icon",
+        "name": "signal",
+        "x": 11,
+        "y": 13,
+        "size": 17,
+        "d": "M4 20v-3m5 3v-6m5 6v-10m5 10V5",
+        "stroke": "#A0BDEB"
+      }
+    ],
+    [
+      "account|#DEFC6C|18",
+      {
+        "type": "icon",
+        "name": "account",
+        "x": 12,
+        "y": 12,
+        "size": 18,
+        "d": "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M4 21a8 8 0 0 1 16 0",
+        "stroke": "#DEFC6C"
+      }
+    ],
+    [
+      "account|#DEFC6C|23",
+      {
+        "type": "icon",
+        "name": "account",
+        "x": 27,
+        "y": 33,
+        "size": 23,
+        "d": "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M4 21a8 8 0 0 1 16 0",
+        "stroke": "#DEFC6C"
+      }
+    ]
+  ],
+  "buttons": [
+    [
+      "0.8333333333333334|42|#DEFC6C||8|14|12|13|650|#1D2511|arrow|16|13|17|#1D2511",
+      {
+        "spec": {
+          "type": "group",
+          "name": "Continue with Google",
+          "x": 20,
+          "y": 321,
+          "w": 235,
+          "h": 42,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 235,
+              "h": 42,
+              "fill": "#DEFC6C",
+              "r": 8
+            },
+            {
+              "type": "text",
+              "name": "Continue with Google",
+              "x": 14,
+              "y": 12,
+              "text": "Continue with Google",
+              "size": 13,
+              "fill": "#1D2511",
+              "weight": 650
+            },
+            {
+              "type": "icon",
+              "name": "arrow",
+              "x": 202,
+              "y": 13,
+              "size": 16,
+              "d": "M4 12h15m-6-6 6 6-6 6",
+              "stroke": "#1D2511"
+            }
+          ]
+        },
+        "scale": 0.8333333333333334,
+        "uses": 23
+      }
+    ],
+    [
+      "0.8333333333333334|42|#23272D|#687383|8|14|12|13|650|#F3F5F7|back|16|13|17|#A9B0BC",
+      {
+        "spec": {
+          "type": "group",
+          "name": "Back",
+          "x": 267,
+          "y": 321,
+          "w": 110,
+          "h": 42,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 110,
+              "h": 42,
+              "fill": "#23272D",
+              "r": 8,
+              "stroke": "#687383"
+            },
+            {
+              "type": "text",
+              "name": "Back",
+              "x": 14,
+              "y": 12,
+              "text": "Back",
+              "size": 13,
+              "fill": "#F3F5F7",
+              "weight": 650
+            },
+            {
+              "type": "icon",
+              "name": "back",
+              "x": 77,
+              "y": 13,
+              "size": 16,
+              "d": "M20 12H5m6-6-6 6 6 6",
+              "stroke": "#A9B0BC"
+            }
+          ]
+        },
+        "scale": 0.8333333333333334,
+        "uses": 48
+      }
+    ],
+    [
+      "0.8333333333333334|42|#23272D|#687383|8|14|12|13|650|#F3F5F7|close|16|13|17|#A9B0BC",
+      {
+        "spec": {
+          "type": "group",
+          "name": "Cancel sign-in",
+          "x": 240,
+          "y": 408,
+          "w": 169,
+          "h": 42,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 169,
+              "h": 42,
+              "fill": "#23272D",
+              "r": 8,
+              "stroke": "#687383"
+            },
+            {
+              "type": "text",
+              "name": "Cancel sign-in",
+              "x": 14,
+              "y": 12,
+              "text": "Cancel sign-in",
+              "size": 13,
+              "fill": "#F3F5F7",
+              "weight": 650
+            },
+            {
+              "type": "icon",
+              "name": "close",
+              "x": 136,
+              "y": 13,
+              "size": 16,
+              "d": "M6 6l12 12M18 6 6 18",
+              "stroke": "#A9B0BC"
+            }
+          ]
+        },
+        "scale": 0.8333333333333334,
+        "uses": 12
+      }
+    ],
+    [
+      "0.8333333333333334|42|#DEFC6C||8|14|12|13|650|#1D2511|refresh|16|13|17|#1D2511",
+      {
+        "spec": {
+          "type": "group",
+          "name": "Try again",
+          "x": 20,
+          "y": 408,
+          "w": 138,
+          "h": 42,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 138,
+              "h": 42,
+              "fill": "#DEFC6C",
+              "r": 8
+            },
+            {
+              "type": "text",
+              "name": "Try again",
+              "x": 14,
+              "y": 12,
+              "text": "Try again",
+              "size": 13,
+              "fill": "#1D2511",
+              "weight": 650
+            },
+            {
+              "type": "icon",
+              "name": "refresh",
+              "x": 105,
+              "y": 13,
+              "size": 16,
+              "d": "M20 7v5h-5 M20 12a8 8 0 1 0-2 5",
+              "stroke": "#1D2511"
+            }
+          ]
+        },
+        "scale": 0.8333333333333334,
+        "uses": 13
+      }
+    ],
+    [
+      "0.8333333333333334|42|#23272D|#687383|8|14|12|13|650|#F3F5F7|search|16|13|17|#A9B0BC",
+      {
+        "spec": {
+          "type": "group",
+          "name": "Locate a game",
+          "x": 973,
+          "y": 0,
+          "w": 203,
+          "h": 42,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 203,
+              "h": 42,
+              "fill": "#23272D",
+              "r": 8,
+              "stroke": "#687383"
+            },
+            {
+              "type": "text",
+              "name": "Locate a game",
+              "x": 14,
+              "y": 12,
+              "text": "Locate a game",
+              "size": 13,
+              "fill": "#F3F5F7",
+              "weight": 650
+            },
+            {
+              "type": "icon",
+              "name": "search",
+              "x": 170,
+              "y": 13,
+              "size": 16,
+              "d": "M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0z m-1 5 5 5",
+              "stroke": "#A9B0BC"
+            }
+          ]
+        },
+        "scale": 0.8333333333333334,
+        "uses": 7
+      }
+    ],
+    [
+      "0.8333333333333334|42|#DEFC6C||8|14|12|13|650|#1D2511|bolt|16|13|17|#1D2511",
+      {
+        "spec": {
+          "type": "group",
+          "name": "Check route",
+          "x": 20,
+          "y": 326,
+          "w": 154,
+          "h": 42,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 154,
+              "h": 42,
+              "fill": "#DEFC6C",
+              "r": 8
+            },
+            {
+              "type": "text",
+              "name": "Check route",
+              "x": 14,
+              "y": 12,
+              "text": "Check route",
+              "size": 13,
+              "fill": "#1D2511",
+              "weight": 650
+            },
+            {
+              "type": "icon",
+              "name": "bolt",
+              "x": 121,
+              "y": 13,
+              "size": 16,
+              "d": "m13 2-9 12h7l-1 8 10-12h-7z",
+              "stroke": "#1D2511"
+            }
+          ]
+        },
+        "scale": 0.8333333333333334,
+        "uses": 6
+      }
+    ],
+    [
+      "0.8333333333333334|42|#23272D|#687383|8|14|12|13|650|#F3F5F7|arrow|16|13|17|#A9B0BC",
+      {
+        "spec": {
+          "type": "group",
+          "name": "Play direct",
+          "x": 186,
+          "y": 326,
+          "w": 143,
+          "h": 42,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 143,
+              "h": 42,
+              "fill": "#23272D",
+              "r": 8,
+              "stroke": "#687383"
+            },
+            {
+              "type": "text",
+              "name": "Play direct",
+              "x": 14,
+              "y": 12,
+              "text": "Play direct",
+              "size": 13,
+              "fill": "#F3F5F7",
+              "weight": 650
+            },
+            {
+              "type": "icon",
+              "name": "arrow",
+              "x": 110,
+              "y": 13,
+              "size": 16,
+              "d": "M4 12h15m-6-6 6 6-6 6",
+              "stroke": "#A9B0BC"
+            }
+          ]
+        },
+        "scale": 0.8333333333333334,
+        "uses": 27
+      }
+    ],
+    [
+      "0.8333333333333334|42|#DEFC6C||8|14|12|13|650|#1D2511|search|16|13|17|#1D2511",
+      {
+        "spec": {
+          "type": "group",
+          "name": "Locate installed game",
+          "x": 20,
+          "y": 237,
+          "w": 203,
+          "h": 42,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 203,
+              "h": 42,
+              "fill": "#DEFC6C",
+              "r": 8
+            },
+            {
+              "type": "text",
+              "name": "Locate installed game",
+              "x": 14,
+              "y": 12,
+              "text": "Locate installed game",
+              "size": 13,
+              "fill": "#1D2511",
+              "weight": 650
+            },
+            {
+              "type": "icon",
+              "name": "search",
+              "x": 170,
+              "y": 13,
+              "size": 16,
+              "d": "M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0z m-1 5 5 5",
+              "stroke": "#1D2511"
+            }
+          ]
+        },
+        "scale": 0.8333333333333334,
+        "uses": 2
+      }
+    ],
+    [
+      "0.8333333333333334|42|#23272D|#687383|8|14|12|13|650|#F3F5F7|refresh|16|13|17|#A9B0BC",
+      {
+        "spec": {
+          "type": "group",
+          "name": "Check again",
+          "x": 181,
+          "y": 407,
+          "w": 156,
+          "h": 42,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 156,
+              "h": 42,
+              "fill": "#23272D",
+              "r": 8,
+              "stroke": "#687383"
+            },
+            {
+              "type": "text",
+              "name": "Check again",
+              "x": 14,
+              "y": 12,
+              "text": "Check again",
+              "size": 13,
+              "fill": "#F3F5F7",
+              "weight": 650
+            },
+            {
+              "type": "icon",
+              "name": "refresh",
+              "x": 123,
+              "y": 13,
+              "size": 16,
+              "d": "M20 7v5h-5 M20 12a8 8 0 1 0-2 5",
+              "stroke": "#A9B0BC"
+            }
+          ]
+        },
+        "scale": 0.8333333333333334,
+        "uses": 12
+      }
+    ],
+    [
+      "0.8333333333333334|42|#DEFC6C||8|14|12|13|650|#1D2511|shield|16|13|17|#1D2511",
+      {
+        "spec": {
+          "type": "group",
+          "name": "Start Windows setup",
+          "x": 20,
+          "y": 328,
+          "w": 211,
+          "h": 42,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 211,
+              "h": 42,
+              "fill": "#DEFC6C",
+              "r": 8
+            },
+            {
+              "type": "text",
+              "name": "Start Windows setup",
+              "x": 14,
+              "y": 12,
+              "text": "Start Windows setup",
+              "size": 13,
+              "fill": "#1D2511",
+              "weight": 650
+            },
+            {
+              "type": "icon",
+              "name": "shield",
+              "x": 178,
+              "y": 13,
+              "size": 16,
+              "d": "m12 2 9 4v6c0 4-4 8-9 10-5-2-9-6-9-10V6z M8 12l3 3 5-6",
+              "stroke": "#1D2511"
+            }
+          ]
+        },
+        "scale": 0.8333333333333334,
+        "uses": 3
+      }
+    ],
+    [
+      "0.8333333333333334|42|#DEFC6C||8|14|12|13|650|#1D2511|back|16|13|17|#1D2511",
+      {
+        "spec": {
+          "type": "group",
+          "name": "Back to game",
+          "x": 20,
+          "y": 247,
+          "w": 174,
+          "h": 42,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 174,
+              "h": 42,
+              "fill": "#DEFC6C",
+              "r": 8
+            },
+            {
+              "type": "text",
+              "name": "Back to game",
+              "x": 14,
+              "y": 12,
+              "text": "Back to game",
+              "size": 13,
+              "fill": "#1D2511",
+              "weight": 650
+            },
+            {
+              "type": "icon",
+              "name": "back",
+              "x": 141,
+              "y": 13,
+              "size": 16,
+              "d": "M20 12H5m6-6-6 6 6 6",
+              "stroke": "#1D2511"
+            }
+          ]
+        },
+        "scale": 0.8333333333333334,
+        "uses": 22
+      }
+    ],
+    [
+      "0.8333333333333334|39|#23272D|#687383|8|14|11|13|650|#F3F5F7|close|16|12|17|#A9B0BC",
+      {
+        "spec": {
+          "type": "group",
+          "name": "Remove",
+          "x": 583,
+          "y": 12,
+          "w": 144,
+          "h": 39,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 144,
+              "h": 39,
+              "fill": "#23272D",
+              "r": 8,
+              "stroke": "#687383"
+            },
+            {
+              "type": "text",
+              "name": "Remove",
+              "x": 14,
+              "y": 11,
+              "text": "Remove",
+              "size": 13,
+              "fill": "#F3F5F7",
+              "weight": 650
+            },
+            {
+              "type": "icon",
+              "name": "close",
+              "x": 111,
+              "y": 12,
+              "size": 16,
+              "d": "M6 6l12 12M18 6 6 18",
+              "stroke": "#A9B0BC"
+            }
+          ]
+        },
+        "scale": 0.8333333333333334,
+        "uses": 3
+      }
+    ],
+    [
+      "0.8333333333333334|42|#DEFC6C||8|14|12|13|650|#1D2511|close|16|13|17|#1D2511",
+      {
+        "spec": {
+          "type": "group",
+          "name": "Remove device",
+          "x": 20,
+          "y": 318,
+          "w": 175,
+          "h": 42,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 175,
+              "h": 42,
+              "fill": "#DEFC6C",
+              "r": 8
+            },
+            {
+              "type": "text",
+              "name": "Remove device",
+              "x": 14,
+              "y": 12,
+              "text": "Remove device",
+              "size": 13,
+              "fill": "#1D2511",
+              "weight": 650
+            },
+            {
+              "type": "icon",
+              "name": "close",
+              "x": 142,
+              "y": 13,
+              "size": 16,
+              "d": "M6 6l12 12M18 6 6 18",
+              "stroke": "#1D2511"
+            }
+          ]
+        },
+        "scale": 0.8333333333333334,
+        "uses": 6
+      }
+    ],
+    [
+      "0.8333333333333334|42|#DEFC6C||8|14|12|13|650|#1D2511|check|16|13|17|#1D2511",
+      {
+        "spec": {
+          "type": "group",
+          "name": "Apply appearance",
+          "x": 20,
+          "y": 288,
+          "w": 187,
+          "h": 42,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 187,
+              "h": 42,
+              "fill": "#DEFC6C",
+              "r": 8
+            },
+            {
+              "type": "text",
+              "name": "Apply appearance",
+              "x": 14,
+              "y": 12,
+              "text": "Apply appearance",
+              "size": 13,
+              "fill": "#1D2511",
+              "weight": 650
+            },
+            {
+              "type": "icon",
+              "name": "check",
+              "x": 154,
+              "y": 13,
+              "size": 16,
+              "d": "m4 12 5 5L20 6",
+              "stroke": "#1D2511"
+            }
+          ]
+        },
+        "scale": 0.8333333333333334,
+        "uses": 13
+      }
+    ],
+    [
+      "0.8333333333333334|40|#DEFC6C||8|14|11|13|650|#1D2511|bolt|16|12|17|#1D2511",
+      {
+        "spec": {
+          "type": "group",
+          "name": "Check route",
+          "x": 24,
+          "y": 135,
+          "w": 160,
+          "h": 40,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 160,
+              "h": 40,
+              "fill": "#DEFC6C",
+              "r": 8
+            },
+            {
+              "type": "text",
+              "name": "Check route",
+              "x": 14,
+              "y": 11,
+              "text": "Check route",
+              "size": 13,
+              "fill": "#1D2511",
+              "weight": 650
+            },
+            {
+              "type": "icon",
+              "name": "bolt",
+              "x": 127,
+              "y": 12,
+              "size": 16,
+              "d": "m13 2-9 12h7l-1 8 10-12h-7z",
+              "stroke": "#1D2511"
+            }
+          ]
+        },
+        "scale": 0.8333333333333334,
+        "uses": 6
+      }
+    ],
+    [
+      "0.8333333333333334|40|#23272D|#687383|8|14|11|13|650|#F3F5F7|||||",
+      {
+        "spec": {
+          "type": "group",
+          "name": "Change game",
+          "x": 194,
+          "y": 135,
+          "w": 130,
+          "h": 40,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 130,
+              "h": 40,
+              "fill": "#23272D",
+              "r": 8,
+              "stroke": "#687383"
+            },
+            {
+              "type": "text",
+              "name": "Change game",
+              "x": 14,
+              "y": 11,
+              "text": "Change game",
+              "size": 13,
+              "fill": "#F3F5F7",
+              "weight": 650
+            }
+          ]
+        },
+        "scale": 0.8333333333333334,
+        "uses": 6
+      }
+    ],
+    [
+      "0.8333333333333334|40|#23272D|#687383|8|14|11|13|650|#F3F5F7|arrow|16|12|17|#A9B0BC",
+      {
+        "spec": {
+          "type": "group",
+          "name": "See passes",
+          "x": 18,
+          "y": 151,
+          "w": 298,
+          "h": 40,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 298,
+              "h": 40,
+              "fill": "#23272D",
+              "r": 8,
+              "stroke": "#687383"
+            },
+            {
+              "type": "text",
+              "name": "Manage access",
+              "x": 14,
+              "y": 11,
+              "text": "Manage access",
+              "size": 13,
+              "fill": "#F3F5F7",
+              "weight": 650
+            },
+            {
+              "type": "icon",
+              "name": "arrow",
+              "x": 265,
+              "y": 12,
+              "size": 16,
+              "d": "M4 12h15m-6-6 6 6-6 6",
+              "stroke": "#A9B0BC"
+            }
+          ]
+        },
+        "scale": 0.8333333333333334,
+        "uses": 8
+      }
+    ],
+    [
+      "0.8333333333333334|40|#DEFC6C||8|14|11|13|650|#1D2511|arrow|16|12|17|#1D2511",
+      {
+        "spec": {
+          "type": "group",
+          "name": "Browse games",
+          "x": 24,
+          "y": 135,
+          "w": 160,
+          "h": 40,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 160,
+              "h": 40,
+              "fill": "#DEFC6C",
+              "r": 8
+            },
+            {
+              "type": "text",
+              "name": "Browse games",
+              "x": 14,
+              "y": 11,
+              "text": "Browse games",
+              "size": 13,
+              "fill": "#1D2511",
+              "weight": 650
+            },
+            {
+              "type": "icon",
+              "name": "arrow",
+              "x": 127,
+              "y": 12,
+              "size": 16,
+              "d": "M4 12h15m-6-6 6 6-6 6",
+              "stroke": "#1D2511"
+            }
+          ]
+        },
+        "scale": 0.8333333333333334,
+        "uses": 2
+      }
+    ],
+    [
+      "0.8333333333333334|37|#23272D|#687383|8|14|10|13|650|#F3F5F7|arrow|16|11|17|#A9B0BC",
+      {
+        "spec": {
+          "type": "group",
+          "name": "Choose a game",
+          "x": 74,
+          "y": 161,
+          "w": 149,
+          "h": 37,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 149,
+              "h": 37,
+              "fill": "#23272D",
+              "r": 8,
+              "stroke": "#687383"
+            },
+            {
+              "type": "text",
+              "name": "Choose a game",
+              "x": 14,
+              "y": 10,
+              "text": "Choose a game",
+              "size": 13,
+              "fill": "#F3F5F7",
+              "weight": 650
+            },
+            {
+              "type": "icon",
+              "name": "arrow",
+              "x": 116,
+              "y": 11,
+              "size": 16,
+              "d": "M4 12h15m-6-6 6 6-6 6",
+              "stroke": "#A9B0BC"
+            }
+          ]
+        },
+        "scale": 0.8333333333333334,
+        "uses": 2
+      }
+    ],
+    [
+      "1|40|#DEFC6C||7|12|13|13|650|#1D2511|bolt|16|12|10|#1D2511",
+      {
+        "spec": {
+          "type": "group",
+          "name": "Check route",
+          "x": 17,
+          "y": 68,
+          "w": 136,
+          "h": 40,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 136,
+              "h": 40,
+              "fill": "#DEFC6C",
+              "r": 7
+            },
+            {
+              "type": "text",
+              "name": "Check route",
+              "x": 12,
+              "y": 13,
+              "text": "Check route",
+              "size": 13,
+              "fill": "#1D2511",
+              "weight": 650
+            },
+            {
+              "type": "icon",
+              "name": "bolt",
+              "x": 110,
+              "y": 12,
+              "size": 16,
+              "d": "m13 2-9 12h7l-1 8 10-12h-7z",
+              "stroke": "#1D2511"
+            }
+          ]
+        },
+        "scale": 1,
+        "uses": 4
+      }
+    ],
+    [
+      "1|40|#23272D|#30353D|7|12|13|13|650|#F3F5F7|||||",
+      {
+        "spec": {
+          "type": "group",
+          "name": "Change game",
+          "x": 162,
+          "y": 68,
+          "w": 124,
+          "h": 40,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 124,
+              "h": 40,
+              "fill": "#23272D",
+              "r": 7,
+              "stroke": "#30353D"
+            },
+            {
+              "type": "text",
+              "name": "Change game",
+              "x": 12,
+              "y": 13,
+              "text": "Change game",
+              "size": 13,
+              "fill": "#F3F5F7",
+              "weight": 650
+            }
+          ]
+        },
+        "scale": 1,
+        "uses": 4
+      }
+    ],
+    [
+      "1|32|#252D1F|#72904E|7|12|9|13|650|#DEFC6C|||||",
+      {
+        "spec": {
+          "type": "group",
+          "name": "7 days",
+          "x": 344,
+          "y": 12,
+          "w": 60,
+          "h": 32,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 60,
+              "h": 32,
+              "fill": "#252D1F",
+              "r": 7,
+              "stroke": "#72904E"
+            },
+            {
+              "type": "text",
+              "name": "7 days",
+              "x": 12,
+              "y": 9,
+              "text": "7 days",
+              "size": 13,
+              "fill": "#DEFC6C",
+              "weight": 650
+            }
+          ]
+        },
+        "scale": 1,
+        "uses": 2
+      }
+    ],
+    [
+      "1|32|#23272D|#30353D|7|12|9|13|650|#F3F5F7|||||",
+      {
+        "spec": {
+          "type": "group",
+          "name": "30 days",
+          "x": 411,
+          "y": 12,
+          "w": 65,
+          "h": 32,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 65,
+              "h": 32,
+              "fill": "#23272D",
+              "r": 7,
+              "stroke": "#30353D"
+            },
+            {
+              "type": "text",
+              "name": "30 days",
+              "x": 12,
+              "y": 9,
+              "text": "30 days",
+              "size": 13,
+              "fill": "#F3F5F7",
+              "weight": 650
+            }
+          ]
+        },
+        "scale": 1,
+        "uses": 2
+      }
+    ],
+    [
+      "1|40|#23272D|#30353D|7|12|13|13|650|#F3F5F7|arrow|16|12|10|#A9B0BC",
+      {
+        "spec": {
+          "type": "group",
+          "name": "View routing access",
+          "x": 16,
+          "y": 147,
+          "w": 243,
+          "h": 40,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 243,
+              "h": 40,
+              "fill": "#23272D",
+              "r": 7,
+              "stroke": "#30353D"
+            },
+            {
+              "type": "text",
+              "name": "View routing access",
+              "x": 12,
+              "y": 13,
+              "text": "View routing access",
+              "size": 13,
+              "fill": "#F3F5F7",
+              "weight": 650
+            },
+            {
+              "type": "icon",
+              "name": "arrow",
+              "x": 217,
+              "y": 12,
+              "size": 16,
+              "d": "M4 12h15m-6-6 6 6-6 6",
+              "stroke": "#A9B0BC"
+            }
+          ]
+        },
+        "scale": 1,
+        "uses": 4
+      }
+    ],
+    [
+      "1|34|#23272D|#30353D|7|12|10|13|650|#F3F5F7|||||",
+      {
+        "spec": {
+          "type": "group",
+          "name": "Installed",
+          "x": 260,
+          "y": 174,
+          "w": 95,
+          "h": 34,
+          "nodes": [
+            {
+              "type": "rect",
+              "name": "Button",
+              "x": 0,
+              "y": 0,
+              "w": 95,
+              "h": 34,
+              "fill": "#23272D",
+              "r": 7,
+              "stroke": "#30353D"
+            },
+            {
+              "type": "text",
+              "name": "Installed",
+              "x": 12,
+              "y": 10,
+              "text": "Installed",
+              "size": 13,
+              "fill": "#F3F5F7",
+              "weight": 650
+            }
+          ]
+        },
+        "scale": 1,
+        "uses": 2
+      }
+    ]
+  ]
+}

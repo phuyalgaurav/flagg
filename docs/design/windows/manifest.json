@@ -1,0 +1,1750 @@
+{
+  "snapshotDate": "2026-11-25",
+  "figmaFile": "uqmZd5X10EMsQRLyTsuTFC",
+  "figmaPage": "1:3968",
+  "logicalWidth": 1440,
+  "websiteDestinations": {
+    "web:pricing": "https://flagg.dankey.tech/pricing",
+    "web:account": "https://flagg.dankey.tech/account"
+  },
+  "sections": [
+    {
+      "id": "entry",
+      "name": "01 · Entry and Home",
+      "w": 5256,
+      "h": 4562,
+      "finalX": 0,
+      "finalY": 0
+    },
+    {
+      "id": "games",
+      "name": "02 · Games and catalog",
+      "w": 5256,
+      "h": 7226,
+      "finalX": 0,
+      "finalY": 4802
+    },
+    {
+      "id": "routes",
+      "name": "03 · Route and session states",
+      "w": 5256,
+      "h": 8114,
+      "finalX": 0,
+      "finalY": 12268
+    },
+    {
+      "id": "activity",
+      "name": "04 · Activity and reports",
+      "w": 5256,
+      "h": 1898,
+      "finalX": 0,
+      "finalY": 20622
+    },
+    {
+      "id": "account",
+      "name": "05 · Account and routing access",
+      "w": 5256,
+      "h": 5450,
+      "finalX": 0,
+      "finalY": 22760
+    },
+    {
+      "id": "support",
+      "name": "06 · Preferences and support",
+      "w": 5256,
+      "h": 6338,
+      "finalX": 0,
+      "finalY": 28450
+    },
+    {
+      "id": "compact",
+      "name": "07 · Minimum window · 960 × 680",
+      "w": 4248,
+      "h": 1642,
+      "finalX": 0,
+      "finalY": 35028
+    }
+  ],
+  "frames": [
+    {
+      "key": "welcome",
+      "section": "entry",
+      "title": "Welcome to Flagg",
+      "node": "11:14743",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 114
+    },
+    {
+      "key": "consent",
+      "section": "entry",
+      "title": "Set up Flagg",
+      "node": "38:2722",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 114
+    },
+    {
+      "key": "browserAuth",
+      "section": "entry",
+      "title": "Google sign-in · First account",
+      "node": "11:15186",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 114
+    },
+    {
+      "key": "browserExisting",
+      "section": "entry",
+      "title": "Google sign-in · Returning account",
+      "node": "70:1694",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 114
+    },
+    {
+      "key": "authCancel",
+      "section": "entry",
+      "title": "Sign-in canceled",
+      "node": "70:1711",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 1002
+    },
+    {
+      "key": "authOffline",
+      "section": "entry",
+      "title": "Sign-in unavailable",
+      "node": "11:15262",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 1002
+    },
+    {
+      "key": "authExpired",
+      "section": "entry",
+      "title": "Sign in again",
+      "node": "11:15296",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 1002
+    },
+    {
+      "key": "homeLoading",
+      "section": "entry",
+      "title": "Home",
+      "node": "187:1044",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 1002
+    },
+    {
+      "key": "fresh",
+      "section": "entry",
+      "title": "Home · New account",
+      "node": "60:5072",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 1890
+    },
+    {
+      "key": "home",
+      "section": "entry",
+      "title": "Home · Route history",
+      "node": "53:2400",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 1890
+    },
+    {
+      "key": "home30",
+      "section": "entry",
+      "title": "Home · 30-day history",
+      "node": "60:4905",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 1890
+    },
+    {
+      "key": "homeOffline",
+      "section": "entry",
+      "title": "Home · Offline",
+      "node": "187:1048",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 1890
+    },
+    {
+      "key": "paid",
+      "section": "entry",
+      "title": "Home · Active pass",
+      "node": "57:2048",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 2778
+    },
+    {
+      "key": "soon",
+      "section": "entry",
+      "title": "Home · Pass expires soon",
+      "node": "57:2110",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 2778
+    },
+    {
+      "key": "expired",
+      "section": "entry",
+      "title": "Home · Pass expired",
+      "node": "57:2172",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 2778
+    },
+    {
+      "key": "used",
+      "section": "entry",
+      "title": "Home · Free time exhausted",
+      "node": "57:2234",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 2778
+    },
+    {
+      "key": "signedOut",
+      "section": "entry",
+      "title": "You’re signed out",
+      "node": "11:15279",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 3666
+    },
+    {
+      "key": "games",
+      "section": "games",
+      "title": "Games · Library",
+      "node": "38:2182",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 114
+    },
+    {
+      "key": "installed",
+      "section": "games",
+      "title": "Games · Installed",
+      "node": "187:1054",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 114
+    },
+    {
+      "key": "favorites",
+      "section": "games",
+      "title": "Games · Favorites",
+      "node": "187:1055",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 114
+    },
+    {
+      "key": "search",
+      "section": "games",
+      "title": "Games · Search results",
+      "node": "187:1056",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 114
+    },
+    {
+      "key": "emptySearch",
+      "section": "games",
+      "title": "Games · No search results",
+      "node": "187:1057",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 1002
+    },
+    {
+      "key": "gamesOffline",
+      "section": "games",
+      "title": "Games · Cached library offline",
+      "node": "187:1058",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 1002
+    },
+    {
+      "key": "fullCatalog",
+      "section": "games",
+      "title": "All Windows games",
+      "node": "43:3796",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 1002
+    },
+    {
+      "key": "game",
+      "section": "games",
+      "title": "Counter-Strike 2 · Route setup",
+      "node": "43:2504",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 1002
+    },
+    {
+      "key": "gameMumbai",
+      "section": "games",
+      "title": "Counter-Strike 2 · Mumbai game server",
+      "node": "187:1061",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 1890
+    },
+    {
+      "key": "gameManual",
+      "section": "games",
+      "title": "Counter-Strike 2 · Bengaluru relay preference",
+      "node": "187:1062",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 1890
+    },
+    {
+      "key": "region",
+      "section": "games",
+      "title": "Game-server region",
+      "node": "187:1063",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 1890
+    },
+    {
+      "key": "relay",
+      "section": "games",
+      "title": "Relay preference",
+      "node": "187:1064",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 1890
+    },
+    {
+      "key": "missingInstall",
+      "section": "games",
+      "title": "Dota 2 · Installation missing",
+      "node": "187:1065",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 2778
+    },
+    {
+      "key": "locate",
+      "section": "games",
+      "title": "Locate an installed game",
+      "node": "187:1066",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 2778
+    },
+    {
+      "key": "located",
+      "section": "games",
+      "title": "Game folder verified",
+      "node": "187:1067",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 2778
+    },
+    {
+      "key": "dota",
+      "section": "games",
+      "title": "Dota 2",
+      "node": "43:2665",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 2778
+    },
+    {
+      "key": "valorant",
+      "section": "games",
+      "title": "VALORANT",
+      "node": "43:3148",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 3666
+    },
+    {
+      "key": "apex",
+      "section": "games",
+      "title": "Apex Legends",
+      "node": "43:2826",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 3666
+    },
+    {
+      "key": "league",
+      "section": "games",
+      "title": "League of Legends",
+      "node": "43:3202",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 3666
+    },
+    {
+      "key": "fortnite",
+      "section": "games",
+      "title": "Fortnite",
+      "node": "43:3256",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 3666
+    },
+    {
+      "key": "rocket",
+      "section": "games",
+      "title": "Rocket League",
+      "node": "43:3580",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 4554
+    },
+    {
+      "key": "marvel",
+      "section": "games",
+      "title": "Marvel Rivals",
+      "node": "43:3472",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 4554
+    },
+    {
+      "key": "siege",
+      "section": "games",
+      "title": "Rainbow Six Siege",
+      "node": "43:3526",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 4554
+    },
+    {
+      "key": "destiny-2",
+      "section": "games",
+      "title": "Destiny 2",
+      "node": "43:2987",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 4554
+    },
+    {
+      "key": "pubg-battlegrounds",
+      "section": "games",
+      "title": "PUBG: BATTLEGROUNDS",
+      "node": "43:3310",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 5442
+    },
+    {
+      "key": "call-of-duty-warzone",
+      "section": "games",
+      "title": "Call of Duty: Warzone",
+      "node": "43:3364",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 5442
+    },
+    {
+      "key": "overwatch",
+      "section": "games",
+      "title": "Overwatch",
+      "node": "43:3418",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 5442
+    },
+    {
+      "key": "the-finals",
+      "section": "games",
+      "title": "THE FINALS",
+      "node": "43:3634",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 5442
+    },
+    {
+      "key": "warframe",
+      "section": "games",
+      "title": "Warframe",
+      "node": "43:3688",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 6330
+    },
+    {
+      "key": "roblox",
+      "section": "games",
+      "title": "Roblox",
+      "node": "43:3742",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 6330
+    },
+    {
+      "key": "setup",
+      "section": "routes",
+      "title": "Windows routing setup",
+      "node": "38:2310",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 114
+    },
+    {
+      "key": "setupDeclined",
+      "section": "routes",
+      "title": "Windows setup was canceled",
+      "node": "187:1084",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 114
+    },
+    {
+      "key": "installing",
+      "section": "routes",
+      "title": "Installing routing components",
+      "node": "187:1085",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 114
+    },
+    {
+      "key": "checking",
+      "section": "routes",
+      "title": "Checking route · Counter-Strike 2",
+      "node": "1:4820",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 114
+    },
+    {
+      "key": "ready",
+      "section": "routes",
+      "title": "Route ready · Counter-Strike 2",
+      "node": "43:2558",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 1002
+    },
+    {
+      "key": "directResult",
+      "section": "routes",
+      "title": "Direct is best · Counter-Strike 2",
+      "node": "1:5073",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 1002
+    },
+    {
+      "key": "insufficient",
+      "section": "routes",
+      "title": "Not enough route data",
+      "node": "187:1089",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 1002
+    },
+    {
+      "key": "unsupported",
+      "section": "routes",
+      "title": "Route unavailable",
+      "node": "187:1090",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 1002
+    },
+    {
+      "key": "startingRoute",
+      "section": "routes",
+      "title": "Starting Flagg route",
+      "node": "187:1091",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 1890
+    },
+    {
+      "key": "live",
+      "section": "routes",
+      "title": "Connected · Counter-Strike 2",
+      "node": "43:2611",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 1890
+    },
+    {
+      "key": "duringRecheck",
+      "section": "routes",
+      "title": "Rechecking active route",
+      "node": "187:1093",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 1890
+    },
+    {
+      "key": "directSession",
+      "section": "routes",
+      "title": "Playing direct",
+      "node": "38:2508",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 1890
+    },
+    {
+      "key": "gameOpened",
+      "section": "routes",
+      "title": "Game is open",
+      "node": "187:1095",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 2778
+    },
+    {
+      "key": "degraded",
+      "section": "routes",
+      "title": "Connection degraded",
+      "node": "187:1096",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 2778
+    },
+    {
+      "key": "reconnect",
+      "section": "routes",
+      "title": "Reconnect this game",
+      "node": "38:2558",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 2778
+    },
+    {
+      "key": "stopping",
+      "section": "routes",
+      "title": "Disconnecting",
+      "node": "187:1098",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 2778
+    },
+    {
+      "key": "serviceError",
+      "section": "routes",
+      "title": "Routing service unavailable",
+      "node": "187:1099",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 3666
+    },
+    {
+      "key": "lowBalance",
+      "section": "routes",
+      "title": "5 minutes of free time left",
+      "node": "11:15141",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 3666
+    },
+    {
+      "key": "exhausted",
+      "section": "routes",
+      "title": "Free routing time used",
+      "node": "11:15162",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 3666
+    },
+    {
+      "key": "gameMumbaiCheck",
+      "section": "routes",
+      "title": "Checking route · Mumbai",
+      "node": "187:1102",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 3666
+    },
+    {
+      "key": "gameMumbaiCheckResult",
+      "section": "routes",
+      "title": "Flagg route ready · Mumbai",
+      "node": "187:1103",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 4554
+    },
+    {
+      "key": "gameMumbaiCheckStart",
+      "section": "routes",
+      "title": "Starting route · Mumbai",
+      "node": "187:1104",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 4554
+    },
+    {
+      "key": "gameMumbaiCheckLive",
+      "section": "routes",
+      "title": "Connected · Mumbai",
+      "node": "187:1105",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 4554
+    },
+    {
+      "key": "gameMumbaiCheckRecheck",
+      "section": "routes",
+      "title": "Rechecking active route · Mumbai",
+      "node": "187:1106",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 4554
+    },
+    {
+      "key": "gameMumbaiCheckStop",
+      "section": "routes",
+      "title": "Disconnecting · Mumbai",
+      "node": "187:1107",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 5442
+    },
+    {
+      "key": "gameMumbaiCheckReport",
+      "section": "routes",
+      "title": "Session report · Mumbai",
+      "node": "187:1108",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 5442
+    },
+    {
+      "key": "gameManualCheck",
+      "section": "routes",
+      "title": "Checking route · Selected relay",
+      "node": "187:1109",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 5442
+    },
+    {
+      "key": "gameManualCheckResult",
+      "section": "routes",
+      "title": "Flagg route ready · Selected relay",
+      "node": "187:1110",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 5442
+    },
+    {
+      "key": "gameManualCheckStart",
+      "section": "routes",
+      "title": "Starting route · Selected relay",
+      "node": "187:1111",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 6330
+    },
+    {
+      "key": "gameManualCheckLive",
+      "section": "routes",
+      "title": "Connected · Selected relay",
+      "node": "187:1112",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 6330
+    },
+    {
+      "key": "gameManualCheckRecheck",
+      "section": "routes",
+      "title": "Rechecking active route · Selected relay",
+      "node": "187:1113",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 6330
+    },
+    {
+      "key": "gameManualCheckStop",
+      "section": "routes",
+      "title": "Disconnecting · Selected relay",
+      "node": "187:1114",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 6330
+    },
+    {
+      "key": "gameManualCheckReport",
+      "section": "routes",
+      "title": "Session report · Selected relay",
+      "node": "187:1115",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 7218
+    },
+    {
+      "key": "activity",
+      "section": "activity",
+      "title": "Activity · Sessions",
+      "node": "83:2141",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 114
+    },
+    {
+      "key": "activityEmpty",
+      "section": "activity",
+      "title": "Activity · First session",
+      "node": "70:1727",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 114
+    },
+    {
+      "key": "checks",
+      "section": "activity",
+      "title": "Activity · Route checks",
+      "node": "83:2212",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 114
+    },
+    {
+      "key": "routeReport",
+      "section": "activity",
+      "title": "Route check report · Flagg path",
+      "node": "83:2353",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 114
+    },
+    {
+      "key": "directReport",
+      "section": "activity",
+      "title": "Route check report · Direct path",
+      "node": "83:2283",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 1002
+    },
+    {
+      "key": "sessionReport",
+      "section": "activity",
+      "title": "Session report · Counter-Strike 2",
+      "node": "60:5155",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 1002
+    },
+    {
+      "key": "earlierSession",
+      "section": "activity",
+      "title": "Session report · VALORANT",
+      "node": "60:5223",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 1002
+    },
+    {
+      "key": "apexReport",
+      "section": "activity",
+      "title": "Session report · Apex Legends",
+      "node": "187:1123",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 1002
+    },
+    {
+      "key": "account",
+      "section": "account",
+      "title": "Account",
+      "node": "38:2661",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 114
+    },
+    {
+      "key": "passes",
+      "section": "account",
+      "title": "Routing access · Free tier",
+      "node": "57:2296",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 114
+    },
+    {
+      "key": "passesPaid",
+      "section": "account",
+      "title": "Routing access · Paid pass",
+      "node": "187:1126",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 114
+    },
+    {
+      "key": "passesSoon",
+      "section": "account",
+      "title": "Routing access · Pass expiring",
+      "node": "187:1127",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 114
+    },
+    {
+      "key": "passesLow",
+      "section": "account",
+      "title": "Routing access · Five minutes left",
+      "node": "187:1128",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 1002
+    },
+    {
+      "key": "passesUsed",
+      "section": "account",
+      "title": "Routing access · Free time used",
+      "node": "187:1129",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 1002
+    },
+    {
+      "key": "passesExpired",
+      "section": "account",
+      "title": "Routing access · Expired pass",
+      "node": "187:1130",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 1002
+    },
+    {
+      "key": "webAccount",
+      "section": "account",
+      "title": "Account on the website",
+      "node": "53:2589",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 1002
+    },
+    {
+      "key": "website",
+      "section": "account",
+      "title": "Manage access on the website",
+      "node": "11:15468",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 1890
+    },
+    {
+      "key": "websiteReturned",
+      "section": "account",
+      "title": "Refresh access from your account",
+      "node": "11:15491",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 1890
+    },
+    {
+      "key": "websiteUnavailable",
+      "section": "account",
+      "title": "Website did not open",
+      "node": "11:15515",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 1890
+    },
+    {
+      "key": "restore",
+      "section": "account",
+      "title": "Recheck routing access",
+      "node": "11:15332",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 1890
+    },
+    {
+      "key": "accessOk",
+      "section": "account",
+      "title": "Routing access updated",
+      "node": "187:1136",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 2778
+    },
+    {
+      "key": "accessOffline",
+      "section": "account",
+      "title": "Access check unavailable",
+      "node": "11:15373",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 2778
+    },
+    {
+      "key": "wrongAccount",
+      "section": "account",
+      "title": "Use your Flagg account",
+      "node": "11:15390",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 2778
+    },
+    {
+      "key": "switchAccount",
+      "section": "account",
+      "title": "Switch account",
+      "node": "187:1139",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 2778
+    },
+    {
+      "key": "devices",
+      "section": "account",
+      "title": "Registered devices",
+      "node": "53:2480",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 3666
+    },
+    {
+      "key": "deviceLimit",
+      "section": "account",
+      "title": "Device limit reached",
+      "node": "11:15410",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 3666
+    },
+    {
+      "key": "removeConfirm",
+      "section": "account",
+      "title": "Remove device · Living-room PC",
+      "node": "11:15430",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 3666
+    },
+    {
+      "key": "removeAndroid",
+      "section": "account",
+      "title": "Remove device · Galaxy S24",
+      "node": "187:1143",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 3666
+    },
+    {
+      "key": "removeIos",
+      "section": "account",
+      "title": "Remove device · iPhone 15",
+      "node": "187:1144",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 4554
+    },
+    {
+      "key": "deviceAvailable",
+      "section": "account",
+      "title": "Device removed",
+      "node": "187:1145",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 4554
+    },
+    {
+      "key": "sessionLimit",
+      "section": "account",
+      "title": "Another session is active",
+      "node": "11:15447",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 4554
+    },
+    {
+      "key": "signOutConfirm",
+      "section": "account",
+      "title": "Sign out",
+      "node": "194:3563",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 4554
+    },
+    {
+      "key": "settings",
+      "section": "support",
+      "title": "Settings",
+      "node": "53:2528",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 114
+    },
+    {
+      "key": "appearance",
+      "section": "support",
+      "title": "Appearance",
+      "node": "4:7455",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 114
+    },
+    {
+      "key": "themeMidnight",
+      "section": "support",
+      "title": "Midnight",
+      "node": "4:7515",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 114
+    },
+    {
+      "key": "themeEmber",
+      "section": "support",
+      "title": "Ember",
+      "node": "4:7575",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 114
+    },
+    {
+      "key": "themeArcade",
+      "section": "support",
+      "title": "Arcade",
+      "node": "4:7635",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 1002
+    },
+    {
+      "key": "customTheme",
+      "section": "support",
+      "title": "Appearance · Custom accent",
+      "node": "4:7695",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 1002
+    },
+    {
+      "key": "customInvalid",
+      "section": "support",
+      "title": "Appearance · Invalid accent",
+      "node": "4:7764",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 1002
+    },
+    {
+      "key": "themeSaved",
+      "section": "support",
+      "title": "Appearance · Saved",
+      "node": "4:7833",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 1002
+    },
+    {
+      "key": "accessibility",
+      "section": "support",
+      "title": "Accessibility",
+      "node": "187:1155",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 1890
+    },
+    {
+      "key": "largeText",
+      "section": "support",
+      "title": "Accessibility · Text size",
+      "node": "187:1156",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 1890
+    },
+    {
+      "key": "largeTextOn",
+      "section": "support",
+      "title": "Accessibility · Larger text selected",
+      "node": "187:1157",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 1890
+    },
+    {
+      "key": "highContrast",
+      "section": "support",
+      "title": "Accessibility · Contrast",
+      "node": "187:1158",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 1890
+    },
+    {
+      "key": "highContrastOn",
+      "section": "support",
+      "title": "Accessibility · High contrast selected",
+      "node": "187:1159",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 2778
+    },
+    {
+      "key": "reducedMotion",
+      "section": "support",
+      "title": "Accessibility · Motion",
+      "node": "187:1160",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 2778
+    },
+    {
+      "key": "reducedMotionOn",
+      "section": "support",
+      "title": "Accessibility · Reduce motion selected",
+      "node": "187:1161",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 2778
+    },
+    {
+      "key": "tray",
+      "section": "support",
+      "title": "Start-up and tray",
+      "node": "187:1162",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 2778
+    },
+    {
+      "key": "trayLaunchOn",
+      "section": "support",
+      "title": "Start-up and tray · Start with Windows",
+      "node": "187:1163",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 3666
+    },
+    {
+      "key": "trayConsent",
+      "section": "support",
+      "title": "Keep a paid route active",
+      "node": "187:1164",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 3666
+    },
+    {
+      "key": "trayAllowed",
+      "section": "support",
+      "title": "Start-up and tray · Paid routes stay active",
+      "node": "187:1165",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 3666
+    },
+    {
+      "key": "support",
+      "section": "support",
+      "title": "Help and support",
+      "node": "53:2633",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 3666
+    },
+    {
+      "key": "serviceStatus",
+      "section": "support",
+      "title": "Connection status",
+      "node": "187:1167",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 4554
+    },
+    {
+      "key": "diagnostics",
+      "section": "support",
+      "title": "Preview diagnostics",
+      "node": "187:1168",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 4554
+    },
+    {
+      "key": "diagnosticsSaved",
+      "section": "support",
+      "title": "Diagnostics saved",
+      "node": "187:1169",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 4554
+    },
+    {
+      "key": "update",
+      "section": "support",
+      "title": "Updates and repair",
+      "node": "187:1170",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 4554
+    },
+    {
+      "key": "updateConfirm",
+      "section": "support",
+      "title": "Install update",
+      "node": "187:1171",
+      "w": 1200,
+      "h": 800,
+      "x": 96,
+      "y": 5442
+    },
+    {
+      "key": "updating",
+      "section": "support",
+      "title": "Installing Flagg update",
+      "node": "187:1172",
+      "w": 1200,
+      "h": 800,
+      "x": 1384,
+      "y": 5442
+    },
+    {
+      "key": "repairing",
+      "section": "support",
+      "title": "Repair Windows service",
+      "node": "187:1173",
+      "w": 1200,
+      "h": 800,
+      "x": 2672,
+      "y": 5442
+    },
+    {
+      "key": "repairResult",
+      "section": "support",
+      "title": "Routing service ready",
+      "node": "187:1174",
+      "w": 1200,
+      "h": 800,
+      "x": 3960,
+      "y": 5442
+    },
+    {
+      "key": "compactHome",
+      "section": "compact",
+      "title": "Home",
+      "node": "187:1175",
+      "w": 960,
+      "h": 680,
+      "x": 96,
+      "y": 114
+    },
+    {
+      "key": "compactHome30",
+      "section": "compact",
+      "title": "Home",
+      "node": "187:1176",
+      "w": 960,
+      "h": 680,
+      "x": 1128,
+      "y": 114
+    },
+    {
+      "key": "compactGames",
+      "section": "compact",
+      "title": "Games",
+      "node": "187:1177",
+      "w": 960,
+      "h": 680,
+      "x": 2160,
+      "y": 114
+    },
+    {
+      "key": "compactGame",
+      "section": "compact",
+      "title": "Route setup",
+      "node": "187:1178",
+      "w": 960,
+      "h": 680,
+      "x": 3192,
+      "y": 114
+    },
+    {
+      "key": "compactReady",
+      "section": "compact",
+      "title": "Route comparison",
+      "node": "187:1179",
+      "w": 960,
+      "h": 680,
+      "x": 96,
+      "y": 866
+    },
+    {
+      "key": "compactAccount",
+      "section": "compact",
+      "title": "Account",
+      "node": "187:1180",
+      "w": 960,
+      "h": 680,
+      "x": 1128,
+      "y": 866
+    }
+  ],
+  "flowStarts": [
+    {
+      "frame": "welcome",
+      "name": "First launch · New account"
+    },
+    {
+      "frame": "browserExisting",
+      "name": "First launch · Returning account"
+    },
+    {
+      "frame": "authOffline",
+      "name": "Sign-in · Unavailable"
+    },
+    {
+      "frame": "authExpired",
+      "name": "Sign-in · Expired"
+    },
+    {
+      "frame": "home",
+      "name": "Home · Route history"
+    },
+    {
+      "frame": "homeOffline",
+      "name": "Home · Offline"
+    },
+    {
+      "frame": "games",
+      "name": "Games · Library and search"
+    },
+    {
+      "frame": "game",
+      "name": "Games · Choose region and check route"
+    },
+    {
+      "frame": "directResult",
+      "name": "Routes · Direct is best"
+    },
+    {
+      "frame": "insufficient",
+      "name": "Routes · Insufficient data"
+    },
+    {
+      "frame": "setup",
+      "name": "Windows · Routing setup"
+    },
+    {
+      "frame": "degraded",
+      "name": "Session · Degraded and reconnect"
+    },
+    {
+      "frame": "lowBalance",
+      "name": "Session · Free time warning"
+    },
+    {
+      "frame": "exhausted",
+      "name": "Access · Free time exhausted"
+    },
+    {
+      "frame": "passesExpired",
+      "name": "Access · Pass expired"
+    },
+    {
+      "frame": "signOutConfirm",
+      "name": "Account · Sign out"
+    },
+    {
+      "frame": "deviceLimit",
+      "name": "Account · Device limit"
+    },
+    {
+      "frame": "sessionLimit",
+      "name": "Account · Session conflict"
+    },
+    {
+      "frame": "account",
+      "name": "Account · Website and devices"
+    },
+    {
+      "frame": "activity",
+      "name": "Activity · Sessions and route checks"
+    },
+    {
+      "frame": "diagnostics",
+      "name": "Support · Diagnostics export"
+    },
+    {
+      "frame": "update",
+      "name": "Support · Update and repair"
+    },
+    {
+      "frame": "appearance",
+      "name": "Settings · Appearance"
+    },
+    {
+      "frame": "accessibility",
+      "name": "Settings · Accessibility"
+    },
+    {
+      "frame": "compactHome",
+      "name": "Minimum window · Home"
+    }
+  ],
+  "palette": {
+    "window": "#121418",
+    "nav": "#15181C",
+    "body": "#101216",
+    "surface": "#1A1D22",
+    "inner": "#14171B",
+    "raised": "#23272D",
+    "line": "#30353D",
+    "soft": "#252D1F",
+    "ink": "#F3F5F7",
+    "muted": "#A9B0BC",
+    "dim": "#89939F",
+    "lime": "#DEFC6C",
+    "green": "#83E5B5",
+    "amber": "#FAC88B",
+    "blue": "#A0BDEB"
+  },
+  "usedPaints": [
+    "#101216",
+    "#121418",
+    "#15181C",
+    "#30353D",
+    "#F3F5F7",
+    "#A9B0BC",
+    "#1A1D22",
+    "#DEFC6C",
+    "#1D2511",
+    "#23272D",
+    "#687383",
+    "#202B3A",
+    "#A0BDEB",
+    "#33271F",
+    "#FAC88B",
+    "#89939F",
+    "#252D1F",
+    "#14171B",
+    "#72904E",
+    "#20322A",
+    "#83E5B5",
+    "#53613C",
+    "#151A29",
+    "#28201D",
+    "#F7A578",
+    "#221931",
+    "#E0ABFF",
+    "#17191C",
+    "#353A42",
+    "#303640",
+    "#484F5B",
+    "#1D342D",
+    "#362A21",
+    "#20290F"
+  ],
+  "artwork": [
+    "apex-legends-1176x212.jpg",
+    "apex-legends-250x77.jpg",
+    "apex-legends-374x96.jpg",
+    "apex-legends-382x124.jpg",
+    "apex-legends-38x29.jpg",
+    "apex-legends-83x46.jpg",
+    "call-of-duty-warzone-1176x212.jpg",
+    "call-of-duty-warzone-83x46.jpg",
+    "counter-strike-2-1176x204.jpg",
+    "counter-strike-2-1176x212.jpg",
+    "counter-strike-2-1176x252.jpg",
+    "counter-strike-2-1176x608.jpg",
+    "counter-strike-2-250x77.jpg",
+    "counter-strike-2-374x96.jpg",
+    "counter-strike-2-382x124.jpg",
+    "counter-strike-2-38x29.jpg",
+    "counter-strike-2-40x26.jpg",
+    "counter-strike-2-780x109.jpg",
+    "counter-strike-2-780x119.jpg",
+    "counter-strike-2-83x46.jpg",
+    "destiny-2-1176x212.jpg",
+    "destiny-2-83x46.jpg",
+    "dota-2-1176x212.jpg",
+    "dota-2-250x77.jpg",
+    "dota-2-374x96.jpg",
+    "dota-2-83x46.jpg",
+    "fortnite-1176x212.jpg",
+    "fortnite-250x77.jpg",
+    "fortnite-374x96.jpg",
+    "fortnite-83x46.jpg",
+    "league-of-legends-1176x212.jpg",
+    "league-of-legends-250x77.jpg",
+    "league-of-legends-374x96.jpg",
+    "league-of-legends-83x46.jpg",
+    "marvel-rivals-1176x212.jpg",
+    "marvel-rivals-250x77.jpg",
+    "marvel-rivals-374x96.jpg",
+    "marvel-rivals-83x46.jpg",
+    "overwatch-1176x212.jpg",
+    "overwatch-83x46.jpg",
+    "pubg-battlegrounds-1176x212.jpg",
+    "pubg-battlegrounds-83x46.jpg",
+    "rainbow-six-siege-1176x212.jpg",
+    "rainbow-six-siege-250x77.jpg",
+    "rainbow-six-siege-374x96.jpg",
+    "rainbow-six-siege-83x46.jpg",
+    "roblox-1176x212.jpg",
+    "roblox-83x46.jpg",
+    "rocket-league-1176x212.jpg",
+    "rocket-league-250x77.jpg",
+    "rocket-league-374x96.jpg",
+    "rocket-league-83x46.jpg",
+    "the-finals-1176x212.jpg",
+    "the-finals-83x46.jpg",
+    "valorant-1176x212.jpg",
+    "valorant-250x77.jpg",
+    "valorant-374x96.jpg",
+    "valorant-382x124.jpg",
+    "valorant-38x29.jpg",
+    "valorant-40x26.jpg",
+    "valorant-83x46.jpg",
+    "warframe-1176x212.jpg",
+    "warframe-83x46.jpg"
+  ]
+}

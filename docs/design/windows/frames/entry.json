@@ -1,0 +1,1635 @@
+[
+  {"key": "welcome", "name": "Welcome · First launch", "tab": null, "nodes": [
+    {"type": "group", "name": "Window shell", "x": 0, "y": 0, "w": 1440, "h": 900, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 900, "fill": "#101216", "r": 13},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 44, "fill": "#121418", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#15181C", "r": 0},
+      {"type": "rect", "name": "Divider", "x": 0, "y": 43, "w": 1440, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 199, "y": 44, "w": 1, "h": 856, "fill": "#30353D", "r": 0},
+      {"type": "logo", "name": "Flagg", "x": 16, "y": 10, "w": 24, "h": 24},
+      {"type": "text", "name": "Flagg", "x": 49, "y": 12, "text": "Flagg", "size": 14, "fill": "#F3F5F7", "weight": 650},
+      {"type": "icon", "name": "minimize", "x": 1320, "y": 14, "size": 16, "d": "M6 12h12", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "maximize", "x": 1362, "y": 14, "size": 16, "d": "M5 5h14v14H5z", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "close", "x": 1404, "y": 14, "size": 16, "d": "M6 6l12 12M18 6 6 18", "stroke": "#A9B0BC"}
+    ]},
+    {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#121418", "r": 0},
+    {"type": "group", "name": "Welcome", "x": 232, "y": 124, "w": 1176, "h": 608, "nodes": [
+      {"type": "image", "name": "counter-strike-2", "x": 0, "y": 0, "w": 1176, "h": 608, "key": "counter-strike-2", "r": 12},
+      {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 608, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
+      {"type": "logo", "name": "Flagg", "x": 46, "y": 95, "w": 48, "h": 48},
+      {"type": "text", "name": "Get started with Flagg", "x": 46, "y": 176, "text": "Get started with Flagg", "size": 45, "fill": "#F3F5F7", "weight": 720, "tracking": -1.5},
+      {"type": "text", "name": "Check a game’s route before you play.", "x": 48, "y": 252, "text": "Check a game’s route before you play.", "size": 17, "fill": "#F3F5F7", "weight": 550},
+      {"type": "text", "name": "Your account includes one free hour of optimized routing.", "x": 48, "y": 289, "text": "Your account includes one free hour of optimized routing.", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "group", "name": "Get started", "x": 48, "y": 362, "w": 184, "h": 46, "to": "consent", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 184, "h": 46, "fill": "#DEFC6C", "r": 8},
+        {"type": "text", "name": "Get started", "x": 14, "y": 14, "text": "Get started", "size": 13, "fill": "#1D2511", "weight": 650},
+        {"type": "icon", "name": "arrow", "x": 151, "y": 15, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#1D2511"}
+      ]},
+      {"type": "group", "name": "Sign in", "x": 245, "y": 362, "w": 166, "h": 46, "to": "browserExisting", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 166, "h": 46, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Sign in", "x": 14, "y": 14, "text": "Sign in", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "icon", "name": "arrow", "x": 133, "y": 15, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
+      ]}
+    ]}
+  ]},
+  {"key": "consent", "name": "Set up Flagg", "tab": null, "nodes": [
+    {"type": "group", "name": "Window shell", "x": 0, "y": 0, "w": 1440, "h": 900, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 900, "fill": "#101216", "r": 13},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 44, "fill": "#121418", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#15181C", "r": 0},
+      {"type": "rect", "name": "Divider", "x": 0, "y": 43, "w": 1440, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "logo", "name": "Flagg", "x": 16, "y": 10, "w": 24, "h": 24},
+      {"type": "text", "name": "Flagg", "x": 49, "y": 12, "text": "Flagg", "size": 14, "fill": "#F3F5F7", "weight": 650},
+      {"type": "icon", "name": "minimize", "x": 1320, "y": 14, "size": 16, "d": "M6 12h12", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "maximize", "x": 1362, "y": 14, "size": 16, "d": "M5 5h14v14H5z", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "close", "x": 1404, "y": 14, "size": 16, "d": "M6 6l12 12M18 6 6 18", "stroke": "#A9B0BC"}
+    ]},
+    {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#101216", "r": 0},
+    {"type": "group", "name": "Set up Flagg", "x": 178, "y": 119, "w": 686, "h": 391, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 686, "h": 391, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "logo", "name": "Flagg", "x": 28, "y": 26, "w": 42, "h": 42},
+      {"type": "text", "name": "Set up Flagg", "x": 28, "y": 95, "text": "Set up Flagg", "size": 34, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
+      {"type": "text", "name": "Sign in to activate your account’s routing access.", "x": 29, "y": 151, "text": "Sign in to activate your account’s routing access.", "size": 15, "fill": "#F3F5F7", "weight": 550},
+      {"type": "text", "name": "Your account includes one lifetime hour of optimized routing.", "x": 29, "y": 185, "text": "Your account includes one lifetime hour of optimized routing.", "size": 15, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "Route checks are free. Time is used while Flagg forwards game traffic.", "x": 29, "y": 212, "text": "Route checks are free. Time is used while Flagg forwards game traffic.", "size": 15, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "The app stays disconnected until you explicitly enable a route.", "x": 29, "y": 239, "text": "The app stays disconnected until you explicitly enable a route.", "size": 15, "fill": "#A9B0BC", "weight": 450},
+      {"type": "rect", "name": "Divider", "x": 20, "y": 304, "w": 630, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "group", "name": "Continue with Google", "x": 20, "y": 321, "w": 235, "h": 42, "to": "browserAuth", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 235, "h": 42, "fill": "#DEFC6C", "r": 8},
+        {"type": "text", "name": "Continue with Google", "x": 14, "y": 12, "text": "Continue with Google", "size": 13, "fill": "#1D2511", "weight": 650},
+        {"type": "icon", "name": "arrow", "x": 202, "y": 13, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#1D2511"}
+      ]},
+      {"type": "group", "name": "Back", "x": 267, "y": 321, "w": 110, "h": 42, "to": "welcome", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 110, "h": 42, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Back", "x": 14, "y": 12, "text": "Back", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "icon", "name": "back", "x": 77, "y": 13, "size": 16, "d": "M20 12H5m6-6-6 6 6 6", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "What Flagg routes", "x": 892, "y": 119, "w": 424, "h": 362, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 424, "h": 362, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "icon", "name": "shield", "x": 24, "y": 28, "size": 29, "d": "m12 2 9 4v6c0 4-4 8-9 10-5-2-9-6-9-10V6z M8 12l3 3 5-6", "stroke": "#DEFC6C"},
+      {"type": "text", "name": "What Flagg routes", "x": 24, "y": 73, "text": "What Flagg routes", "size": 22, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
+      {"type": "text", "name": "Flagg checks routes before you enable routing.", "x": 24, "y": 126, "text": "Flagg checks routes before you enable routing.", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "When enabled, routing applies to the selected", "x": 24, "y": 156, "text": "When enabled, routing applies to the selected", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "game. Other apps use your normal connection.", "x": 24, "y": 186, "text": "game. Other apps use your normal connection.", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "You can end routing from the game screen.", "x": 24, "y": 216, "text": "You can end routing from the game screen.", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "rect", "name": "Divider", "x": 24, "y": 264, "w": 376, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "text", "name": "Google sign-in opens in your default browser.", "x": 24, "y": 286, "text": "Google sign-in opens in your default browser.", "size": 13, "fill": "#A9B0BC", "weight": 450}
+    ]}
+  ]},
+  {"key": "browserAuth", "name": "Finish signing in", "tab": null, "after": "fresh", "delay": 4400, "nodes": [
+    {"type": "group", "name": "Window shell", "x": 0, "y": 0, "w": 1440, "h": 900, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 900, "fill": "#101216", "r": 13},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 44, "fill": "#121418", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#15181C", "r": 0},
+      {"type": "rect", "name": "Divider", "x": 0, "y": 43, "w": 1440, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "logo", "name": "Flagg", "x": 16, "y": 10, "w": 24, "h": 24},
+      {"type": "text", "name": "Flagg", "x": 49, "y": 12, "text": "Flagg", "size": 14, "fill": "#F3F5F7", "weight": 650},
+      {"type": "icon", "name": "minimize", "x": 1320, "y": 14, "size": 16, "d": "M6 12h12", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "maximize", "x": 1362, "y": 14, "size": 16, "d": "M5 5h14v14H5z", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "close", "x": 1404, "y": 14, "size": 16, "d": "M6 6l12 12M18 6 6 18", "stroke": "#A9B0BC"}
+    ]},
+    {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#101216", "r": 0},
+    {"type": "group", "name": "Finish signing in", "x": 178, "y": 119, "w": 686, "h": 480, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 686, "h": 480, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "logo", "name": "Flagg", "x": 28, "y": 26, "w": 42, "h": 42},
+      {"type": "text", "name": "Finish signing in", "x": 28, "y": 95, "text": "Finish signing in", "size": 34, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
+      {"type": "text", "name": "Continue in your default browser.", "x": 29, "y": 151, "text": "Continue in your default browser.", "size": 15, "fill": "#F3F5F7", "weight": 550},
+      {"type": "text", "name": "Choose the Google account you want to use with Flagg.", "x": 29, "y": 185, "text": "Choose the Google account you want to use with Flagg.", "size": 15, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "Return to this window when the browser confirms sign-in.", "x": 29, "y": 212, "text": "Return to this window when the browser confirms sign-in.", "size": 15, "fill": "#A9B0BC", "weight": 450},
+      {"type": "group", "name": "Waiting for sign-in", "x": 28, "y": 301, "w": 630, "h": 73, "nodes": [
+        {"type": "rect", "name": "Notice surface", "x": 0, "y": 0, "w": 630, "h": 73, "fill": "#202B3A", "r": 8},
+        {"type": "icon", "name": "info", "x": 15, "y": 15, "size": 19, "d": "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M12 10v7m0-10v1", "stroke": "#A0BDEB"},
+        {"type": "text", "name": "Waiting for sign-in", "x": 45, "y": 13, "text": "Waiting for sign-in", "size": 15, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
+        {"type": "text", "name": "This window will update when Flagg receives the browser response.", "x": 45, "y": 41, "text": "This window will update when Flagg receives the browser response.", "size": 13, "fill": "#A9B0BC", "weight": 450}
+      ]},
+      {"type": "rect", "name": "Divider", "x": 20, "y": 391, "w": 630, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "group", "name": "Open browser again", "x": 20, "y": 408, "w": 208, "h": 42, "to": "browserAuth", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 208, "h": 42, "fill": "#DEFC6C", "r": 8},
+        {"type": "text", "name": "Open browser again", "x": 14, "y": 12, "text": "Open browser again", "size": 13, "fill": "#1D2511", "weight": 650},
+        {"type": "icon", "name": "arrow", "x": 175, "y": 13, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#1D2511"}
+      ]},
+      {"type": "group", "name": "Cancel sign-in", "x": 240, "y": 408, "w": 169, "h": 42, "to": "authCancel", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 169, "h": 42, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Cancel sign-in", "x": 14, "y": 12, "text": "Cancel sign-in", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "icon", "name": "close", "x": 136, "y": 13, "size": 16, "d": "M6 6l12 12M18 6 6 18", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "What Flagg routes", "x": 892, "y": 119, "w": 424, "h": 362, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 424, "h": 362, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "icon", "name": "shield", "x": 24, "y": 28, "size": 29, "d": "m12 2 9 4v6c0 4-4 8-9 10-5-2-9-6-9-10V6z M8 12l3 3 5-6", "stroke": "#DEFC6C"},
+      {"type": "text", "name": "What Flagg routes", "x": 24, "y": 73, "text": "What Flagg routes", "size": 22, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
+      {"type": "text", "name": "Flagg checks routes before you enable routing.", "x": 24, "y": 126, "text": "Flagg checks routes before you enable routing.", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "When enabled, routing applies to the selected", "x": 24, "y": 156, "text": "When enabled, routing applies to the selected", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "game. Other apps use your normal connection.", "x": 24, "y": 186, "text": "game. Other apps use your normal connection.", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "You can end routing from the game screen.", "x": 24, "y": 216, "text": "You can end routing from the game screen.", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "rect", "name": "Divider", "x": 24, "y": 264, "w": 376, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "text", "name": "Google sign-in opens in your default browser.", "x": 24, "y": 286, "text": "Google sign-in opens in your default browser.", "size": 13, "fill": "#A9B0BC", "weight": 450}
+    ]}
+  ]},
+  {"key": "browserExisting", "name": "Finish signing in · Returning account", "tab": null, "after": "home", "delay": 4400, "nodes": [
+    {"type": "group", "name": "Window shell", "x": 0, "y": 0, "w": 1440, "h": 900, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 900, "fill": "#101216", "r": 13},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 44, "fill": "#121418", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#15181C", "r": 0},
+      {"type": "rect", "name": "Divider", "x": 0, "y": 43, "w": 1440, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "logo", "name": "Flagg", "x": 16, "y": 10, "w": 24, "h": 24},
+      {"type": "text", "name": "Flagg", "x": 49, "y": 12, "text": "Flagg", "size": 14, "fill": "#F3F5F7", "weight": 650},
+      {"type": "icon", "name": "minimize", "x": 1320, "y": 14, "size": 16, "d": "M6 12h12", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "maximize", "x": 1362, "y": 14, "size": 16, "d": "M5 5h14v14H5z", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "close", "x": 1404, "y": 14, "size": 16, "d": "M6 6l12 12M18 6 6 18", "stroke": "#A9B0BC"}
+    ]},
+    {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#101216", "r": 0},
+    {"type": "group", "name": "Finish signing in", "x": 178, "y": 119, "w": 686, "h": 480, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 686, "h": 480, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "logo", "name": "Flagg", "x": 28, "y": 26, "w": 42, "h": 42},
+      {"type": "text", "name": "Finish signing in", "x": 28, "y": 95, "text": "Finish signing in", "size": 34, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
+      {"type": "text", "name": "Continue in your default browser.", "x": 29, "y": 151, "text": "Continue in your default browser.", "size": 15, "fill": "#F3F5F7", "weight": 550},
+      {"type": "text", "name": "Choose the Google account you want to use with Flagg.", "x": 29, "y": 185, "text": "Choose the Google account you want to use with Flagg.", "size": 15, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "Return to this window when the browser confirms sign-in.", "x": 29, "y": 212, "text": "Return to this window when the browser confirms sign-in.", "size": 15, "fill": "#A9B0BC", "weight": 450},
+      {"type": "group", "name": "Waiting for sign-in", "x": 28, "y": 301, "w": 630, "h": 73, "nodes": [
+        {"type": "rect", "name": "Notice surface", "x": 0, "y": 0, "w": 630, "h": 73, "fill": "#202B3A", "r": 8},
+        {"type": "icon", "name": "info", "x": 15, "y": 15, "size": 19, "d": "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M12 10v7m0-10v1", "stroke": "#A0BDEB"},
+        {"type": "text", "name": "Waiting for sign-in", "x": 45, "y": 13, "text": "Waiting for sign-in", "size": 15, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
+        {"type": "text", "name": "This window will update when Flagg receives the browser response.", "x": 45, "y": 41, "text": "This window will update when Flagg receives the browser response.", "size": 13, "fill": "#A9B0BC", "weight": 450}
+      ]},
+      {"type": "rect", "name": "Divider", "x": 20, "y": 391, "w": 630, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "group", "name": "Open browser again", "x": 20, "y": 408, "w": 208, "h": 42, "to": "browserAuth", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 208, "h": 42, "fill": "#DEFC6C", "r": 8},
+        {"type": "text", "name": "Open browser again", "x": 14, "y": 12, "text": "Open browser again", "size": 13, "fill": "#1D2511", "weight": 650},
+        {"type": "icon", "name": "arrow", "x": 175, "y": 13, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#1D2511"}
+      ]},
+      {"type": "group", "name": "Cancel sign-in", "x": 240, "y": 408, "w": 169, "h": 42, "to": "authCancel", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 169, "h": 42, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Cancel sign-in", "x": 14, "y": 12, "text": "Cancel sign-in", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "icon", "name": "close", "x": 136, "y": 13, "size": 16, "d": "M6 6l12 12M18 6 6 18", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "What Flagg routes", "x": 892, "y": 119, "w": 424, "h": 362, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 424, "h": 362, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "icon", "name": "shield", "x": 24, "y": 28, "size": 29, "d": "m12 2 9 4v6c0 4-4 8-9 10-5-2-9-6-9-10V6z M8 12l3 3 5-6", "stroke": "#DEFC6C"},
+      {"type": "text", "name": "What Flagg routes", "x": 24, "y": 73, "text": "What Flagg routes", "size": 22, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
+      {"type": "text", "name": "Flagg checks routes before you enable routing.", "x": 24, "y": 126, "text": "Flagg checks routes before you enable routing.", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "When enabled, routing applies to the selected", "x": 24, "y": 156, "text": "When enabled, routing applies to the selected", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "game. Other apps use your normal connection.", "x": 24, "y": 186, "text": "game. Other apps use your normal connection.", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "You can end routing from the game screen.", "x": 24, "y": 216, "text": "You can end routing from the game screen.", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "rect", "name": "Divider", "x": 24, "y": 264, "w": 376, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "text", "name": "Google sign-in opens in your default browser.", "x": 24, "y": 286, "text": "Google sign-in opens in your default browser.", "size": 13, "fill": "#A9B0BC", "weight": 450}
+    ]}
+  ]},
+  {"key": "authCancel", "name": "Sign-in canceled", "tab": null, "nodes": [
+    {"type": "group", "name": "Window shell", "x": 0, "y": 0, "w": 1440, "h": 900, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 900, "fill": "#101216", "r": 13},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 44, "fill": "#121418", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#15181C", "r": 0},
+      {"type": "rect", "name": "Divider", "x": 0, "y": 43, "w": 1440, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "logo", "name": "Flagg", "x": 16, "y": 10, "w": 24, "h": 24},
+      {"type": "text", "name": "Flagg", "x": 49, "y": 12, "text": "Flagg", "size": 14, "fill": "#F3F5F7", "weight": 650},
+      {"type": "icon", "name": "minimize", "x": 1320, "y": 14, "size": 16, "d": "M6 12h12", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "maximize", "x": 1362, "y": 14, "size": 16, "d": "M5 5h14v14H5z", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "close", "x": 1404, "y": 14, "size": 16, "d": "M6 6l12 12M18 6 6 18", "stroke": "#A9B0BC"}
+    ]},
+    {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#101216", "r": 0},
+    {"type": "group", "name": "Sign-in canceled", "x": 178, "y": 119, "w": 686, "h": 391, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 686, "h": 391, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "logo", "name": "Flagg", "x": 28, "y": 26, "w": 42, "h": 42},
+      {"type": "text", "name": "Sign-in canceled", "x": 28, "y": 95, "text": "Sign-in canceled", "size": 34, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
+      {"type": "text", "name": "You can try again whenever you’re ready.", "x": 29, "y": 151, "text": "You can try again whenever you’re ready.", "size": 15, "fill": "#F3F5F7", "weight": 550},
+      {"type": "text", "name": "No account was connected on this PC.", "x": 29, "y": 185, "text": "No account was connected on this PC.", "size": 15, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "If you closed the browser, open it again to continue.", "x": 29, "y": 212, "text": "If you closed the browser, open it again to continue.", "size": 15, "fill": "#A9B0BC", "weight": 450},
+      {"type": "rect", "name": "Divider", "x": 20, "y": 304, "w": 630, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "group", "name": "Try Google sign-in", "x": 20, "y": 321, "w": 192, "h": 42, "to": "browserAuth", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 192, "h": 42, "fill": "#DEFC6C", "r": 8},
+        {"type": "text", "name": "Try Google sign-in", "x": 14, "y": 12, "text": "Try Google sign-in", "size": 13, "fill": "#1D2511", "weight": 650},
+        {"type": "icon", "name": "arrow", "x": 159, "y": 13, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#1D2511"}
+      ]},
+      {"type": "group", "name": "Back to welcome", "x": 224, "y": 321, "w": 180, "h": 42, "to": "welcome", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 180, "h": 42, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Back to welcome", "x": 14, "y": 12, "text": "Back to welcome", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "icon", "name": "back", "x": 147, "y": 13, "size": 16, "d": "M20 12H5m6-6-6 6 6 6", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "What Flagg routes", "x": 892, "y": 119, "w": 424, "h": 362, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 424, "h": 362, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "icon", "name": "shield", "x": 24, "y": 28, "size": 29, "d": "m12 2 9 4v6c0 4-4 8-9 10-5-2-9-6-9-10V6z M8 12l3 3 5-6", "stroke": "#DEFC6C"},
+      {"type": "text", "name": "What Flagg routes", "x": 24, "y": 73, "text": "What Flagg routes", "size": 22, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
+      {"type": "text", "name": "Flagg checks routes before you enable routing.", "x": 24, "y": 126, "text": "Flagg checks routes before you enable routing.", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "When enabled, routing applies to the selected", "x": 24, "y": 156, "text": "When enabled, routing applies to the selected", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "game. Other apps use your normal connection.", "x": 24, "y": 186, "text": "game. Other apps use your normal connection.", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "You can end routing from the game screen.", "x": 24, "y": 216, "text": "You can end routing from the game screen.", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "rect", "name": "Divider", "x": 24, "y": 264, "w": 376, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "text", "name": "Google sign-in opens in your default browser.", "x": 24, "y": 286, "text": "Google sign-in opens in your default browser.", "size": 13, "fill": "#A9B0BC", "weight": 450}
+    ]}
+  ]},
+  {"key": "authOffline", "name": "Sign-in unavailable", "tab": null, "nodes": [
+    {"type": "group", "name": "Window shell", "x": 0, "y": 0, "w": 1440, "h": 900, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 900, "fill": "#101216", "r": 13},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 44, "fill": "#121418", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#15181C", "r": 0},
+      {"type": "rect", "name": "Divider", "x": 0, "y": 43, "w": 1440, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "logo", "name": "Flagg", "x": 16, "y": 10, "w": 24, "h": 24},
+      {"type": "text", "name": "Flagg", "x": 49, "y": 12, "text": "Flagg", "size": 14, "fill": "#F3F5F7", "weight": 650},
+      {"type": "icon", "name": "minimize", "x": 1320, "y": 14, "size": 16, "d": "M6 12h12", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "maximize", "x": 1362, "y": 14, "size": 16, "d": "M5 5h14v14H5z", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "close", "x": 1404, "y": 14, "size": 16, "d": "M6 6l12 12M18 6 6 18", "stroke": "#A9B0BC"}
+    ]},
+    {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#101216", "r": 0},
+    {"type": "group", "name": "Sign-in unavailable", "x": 178, "y": 119, "w": 686, "h": 480, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 686, "h": 480, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "logo", "name": "Flagg", "x": 28, "y": 26, "w": 42, "h": 42},
+      {"type": "text", "name": "Sign-in unavailable", "x": 28, "y": 95, "text": "Sign-in unavailable", "size": 34, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
+      {"type": "text", "name": "Flagg couldn’t reach the sign-in service.", "x": 29, "y": 151, "text": "Flagg couldn’t reach the sign-in service.", "size": 15, "fill": "#F3F5F7", "weight": 550},
+      {"type": "text", "name": "Check your internet connection, then try again.", "x": 29, "y": 185, "text": "Check your internet connection, then try again.", "size": 15, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "You can still use your normal connection to play games.", "x": 29, "y": 212, "text": "You can still use your normal connection to play games.", "size": 15, "fill": "#A9B0BC", "weight": 450},
+      {"type": "group", "name": "Connection unavailable", "x": 28, "y": 301, "w": 630, "h": 73, "nodes": [
+        {"type": "rect", "name": "Notice surface", "x": 0, "y": 0, "w": 630, "h": 73, "fill": "#33271F", "r": 8},
+        {"type": "icon", "name": "info", "x": 15, "y": 15, "size": 19, "d": "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M12 10v7m0-10v1", "stroke": "#FAC88B"},
+        {"type": "text", "name": "Connection unavailable", "x": 45, "y": 13, "text": "Connection unavailable", "size": 15, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
+        {"type": "text", "name": "Signing in requires a connection to Flagg.", "x": 45, "y": 41, "text": "Signing in requires a connection to Flagg.", "size": 13, "fill": "#A9B0BC", "weight": 450}
+      ]},
+      {"type": "rect", "name": "Divider", "x": 20, "y": 391, "w": 630, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "group", "name": "Try again", "x": 20, "y": 408, "w": 138, "h": 42, "to": "browserAuth", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 138, "h": 42, "fill": "#DEFC6C", "r": 8},
+        {"type": "text", "name": "Try again", "x": 14, "y": 12, "text": "Try again", "size": 13, "fill": "#1D2511", "weight": 650},
+        {"type": "icon", "name": "refresh", "x": 105, "y": 13, "size": 16, "d": "M20 7v5h-5 M20 12a8 8 0 1 0-2 5", "stroke": "#1D2511"}
+      ]},
+      {"type": "group", "name": "Back to welcome", "x": 170, "y": 408, "w": 180, "h": 42, "to": "welcome", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 180, "h": 42, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Back to welcome", "x": 14, "y": 12, "text": "Back to welcome", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "icon", "name": "back", "x": 147, "y": 13, "size": 16, "d": "M20 12H5m6-6-6 6 6 6", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "What Flagg routes", "x": 892, "y": 119, "w": 424, "h": 362, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 424, "h": 362, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "icon", "name": "shield", "x": 24, "y": 28, "size": 29, "d": "m12 2 9 4v6c0 4-4 8-9 10-5-2-9-6-9-10V6z M8 12l3 3 5-6", "stroke": "#DEFC6C"},
+      {"type": "text", "name": "What Flagg routes", "x": 24, "y": 73, "text": "What Flagg routes", "size": 22, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
+      {"type": "text", "name": "Flagg checks routes before you enable routing.", "x": 24, "y": 126, "text": "Flagg checks routes before you enable routing.", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "When enabled, routing applies to the selected", "x": 24, "y": 156, "text": "When enabled, routing applies to the selected", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "game. Other apps use your normal connection.", "x": 24, "y": 186, "text": "game. Other apps use your normal connection.", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "You can end routing from the game screen.", "x": 24, "y": 216, "text": "You can end routing from the game screen.", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "rect", "name": "Divider", "x": 24, "y": 264, "w": 376, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "text", "name": "Google sign-in opens in your default browser.", "x": 24, "y": 286, "text": "Google sign-in opens in your default browser.", "size": 13, "fill": "#A9B0BC", "weight": 450}
+    ]}
+  ]},
+  {"key": "authExpired", "name": "Sign in again", "tab": null, "nodes": [
+    {"type": "group", "name": "Window shell", "x": 0, "y": 0, "w": 1440, "h": 900, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 900, "fill": "#101216", "r": 13},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 44, "fill": "#121418", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#15181C", "r": 0},
+      {"type": "rect", "name": "Divider", "x": 0, "y": 43, "w": 1440, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "logo", "name": "Flagg", "x": 16, "y": 10, "w": 24, "h": 24},
+      {"type": "text", "name": "Flagg", "x": 49, "y": 12, "text": "Flagg", "size": 14, "fill": "#F3F5F7", "weight": 650},
+      {"type": "icon", "name": "minimize", "x": 1320, "y": 14, "size": 16, "d": "M6 12h12", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "maximize", "x": 1362, "y": 14, "size": 16, "d": "M5 5h14v14H5z", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "close", "x": 1404, "y": 14, "size": 16, "d": "M6 6l12 12M18 6 6 18", "stroke": "#A9B0BC"}
+    ]},
+    {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#101216", "r": 0},
+    {"type": "group", "name": "Sign in again", "x": 178, "y": 119, "w": 686, "h": 391, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 686, "h": 391, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "logo", "name": "Flagg", "x": 28, "y": 26, "w": 42, "h": 42},
+      {"type": "text", "name": "Sign in again", "x": 28, "y": 95, "text": "Sign in again", "size": 34, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
+      {"type": "text", "name": "Your sign-in expired on this PC.", "x": 29, "y": 151, "text": "Your sign-in expired on this PC.", "size": 15, "fill": "#F3F5F7", "weight": 550},
+      {"type": "text", "name": "Use the same Google account to recover your pass and history.", "x": 29, "y": 185, "text": "Use the same Google account to recover your pass and history.", "size": 15, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "Any optimized route on this PC has ended.", "x": 29, "y": 212, "text": "Any optimized route on this PC has ended.", "size": 15, "fill": "#A9B0BC", "weight": 450},
+      {"type": "rect", "name": "Divider", "x": 20, "y": 304, "w": 630, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "group", "name": "Continue with Google", "x": 20, "y": 321, "w": 229, "h": 42, "to": "browserAuth", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 229, "h": 42, "fill": "#DEFC6C", "r": 8},
+        {"type": "text", "name": "Continue with Google", "x": 14, "y": 12, "text": "Continue with Google", "size": 13, "fill": "#1D2511", "weight": 650},
+        {"type": "icon", "name": "arrow", "x": 196, "y": 13, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#1D2511"}
+      ]},
+      {"type": "group", "name": "Back to welcome", "x": 261, "y": 321, "w": 180, "h": 42, "to": "welcome", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 180, "h": 42, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Back to welcome", "x": 14, "y": 12, "text": "Back to welcome", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "icon", "name": "back", "x": 147, "y": 13, "size": 16, "d": "M20 12H5m6-6-6 6 6 6", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "What Flagg routes", "x": 892, "y": 119, "w": 424, "h": 362, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 424, "h": 362, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "icon", "name": "shield", "x": 24, "y": 28, "size": 29, "d": "m12 2 9 4v6c0 4-4 8-9 10-5-2-9-6-9-10V6z M8 12l3 3 5-6", "stroke": "#DEFC6C"},
+      {"type": "text", "name": "What Flagg routes", "x": 24, "y": 73, "text": "What Flagg routes", "size": 22, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
+      {"type": "text", "name": "Flagg checks routes before you enable routing.", "x": 24, "y": 126, "text": "Flagg checks routes before you enable routing.", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "When enabled, routing applies to the selected", "x": 24, "y": 156, "text": "When enabled, routing applies to the selected", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "game. Other apps use your normal connection.", "x": 24, "y": 186, "text": "game. Other apps use your normal connection.", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "You can end routing from the game screen.", "x": 24, "y": 216, "text": "You can end routing from the game screen.", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "rect", "name": "Divider", "x": 24, "y": 264, "w": 376, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "text", "name": "Google sign-in opens in your default browser.", "x": 24, "y": 286, "text": "Google sign-in opens in your default browser.", "size": 13, "fill": "#A9B0BC", "weight": 450}
+    ]}
+  ]},
+  {"key": "homeLoading", "name": "Home", "tab": "home", "after": "home", "delay": 1100, "nodes": [
+    {"type": "group", "name": "Window shell", "x": 0, "y": 0, "w": 1440, "h": 900, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 900, "fill": "#101216", "r": 13},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 44, "fill": "#121418", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#15181C", "r": 0},
+      {"type": "rect", "name": "Divider", "x": 0, "y": 43, "w": 1440, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 199, "y": 44, "w": 1, "h": 856, "fill": "#30353D", "r": 0},
+      {"type": "logo", "name": "Flagg", "x": 16, "y": 10, "w": 24, "h": 24},
+      {"type": "text", "name": "Flagg", "x": 49, "y": 12, "text": "Flagg", "size": 14, "fill": "#F3F5F7", "weight": 650},
+      {"type": "icon", "name": "minimize", "x": 1320, "y": 14, "size": 16, "d": "M6 12h12", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "maximize", "x": 1362, "y": 14, "size": 16, "d": "M5 5h14v14H5z", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "close", "x": 1404, "y": 14, "size": 16, "d": "M6 6l12 12M18 6 6 18", "stroke": "#A9B0BC"},
+      {"type": "group", "name": "Home", "x": 12, "y": 83, "w": 176, "h": 42, "to": "home", "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#252D1F", "r": 8},
+        {"type": "rect", "name": "Surface", "x": 0, "y": 10, "w": 3, "h": 22, "fill": "#DEFC6C", "r": 1.5},
+        {"type": "icon", "name": "home", "x": 13, "y": 11, "size": 20, "d": "M3 10 12 3l9 7v10h-6v-6H9v6H3z", "stroke": "#DEFC6C"},
+        {"type": "text", "name": "Home", "x": 46, "y": 11, "text": "Home", "size": 14, "fill": "#DEFC6C", "weight": 650}
+      ]},
+      {"type": "group", "name": "Games", "x": 12, "y": 133, "w": 176, "h": 42, "to": "games", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "games", "x": 13, "y": 11, "size": 20, "d": "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z", "stroke": "#89939F"},
+        {"type": "text", "name": "Games", "x": 46, "y": 11, "text": "Games", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "Activity", "x": 12, "y": 183, "w": 176, "h": 42, "to": "activity", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "activity", "x": 13, "y": 11, "size": 20, "d": "M2 12h5l3-7 4 14 3-7h5", "stroke": "#89939F"},
+        {"type": "text", "name": "Activity", "x": 46, "y": 11, "text": "Activity", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "Account", "x": 12, "y": 233, "w": 176, "h": 42, "to": "account", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "account", "x": 13, "y": 11, "size": 20, "d": "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M4 21a8 8 0 0 1 16 0", "stroke": "#89939F"},
+        {"type": "text", "name": "Account", "x": 46, "y": 11, "text": "Account", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "This PC status", "x": 12, "y": 782, "w": 176, "h": 96, "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 176, "h": 96, "fill": "#14171B", "r": 10, "stroke": "#30353D"},
+        {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
+        {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
+      ]}
+    ]},
+    {"type": "text", "name": "Home", "x": 232, "y": 67, "text": "Home", "size": 34, "fill": "#F3F5F7", "weight": 700, "tracking": -0.9},
+    {"type": "text", "name": "Checking your account and recent activity.", "x": 233, "y": 111, "text": "Checking your account and recent activity.", "size": 13, "fill": "#A9B0BC", "weight": 450},
+    {"type": "group", "name": "Loading account", "x": 232, "y": 148, "w": 1176, "h": 272, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1176, "h": 272, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Loading your account", "x": 20, "y": 23, "text": "Loading your account", "size": 22, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
+      {"type": "text", "name": "Checking routing access, device limits, and recent sessions.", "x": 20, "y": 71, "text": "Checking routing access, device limits, and recent sessions.", "size": 15, "fill": "#A9B0BC", "weight": 450},
+      {"type": "group", "name": "Account status pending", "x": 20, "y": 125, "w": 1136, "h": 73, "nodes": [
+        {"type": "rect", "name": "Notice surface", "x": 0, "y": 0, "w": 1136, "h": 73, "fill": "#202B3A", "r": 8},
+        {"type": "icon", "name": "info", "x": 15, "y": 15, "size": 19, "d": "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M12 10v7m0-10v1", "stroke": "#A0BDEB"},
+        {"type": "text", "name": "Account status pending", "x": 45, "y": 13, "text": "Account status pending", "size": 15, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
+        {"type": "text", "name": "Flagg will show the latest plan and history after the account loads.", "x": 45, "y": 41, "text": "Flagg will show the latest plan and history after the account loads.", "size": 13, "fill": "#A9B0BC", "weight": 450}
+      ]}
+    ]}
+  ]},
+  {"key": "fresh", "name": "Home · New account", "tab": "home", "nodes": [
+    {"type": "group", "name": "Window shell", "x": 0, "y": 0, "w": 1440, "h": 900, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 900, "fill": "#101216", "r": 13},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 44, "fill": "#121418", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#15181C", "r": 0},
+      {"type": "rect", "name": "Divider", "x": 0, "y": 43, "w": 1440, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 199, "y": 44, "w": 1, "h": 856, "fill": "#30353D", "r": 0},
+      {"type": "logo", "name": "Flagg", "x": 16, "y": 10, "w": 24, "h": 24},
+      {"type": "text", "name": "Flagg", "x": 49, "y": 12, "text": "Flagg", "size": 14, "fill": "#F3F5F7", "weight": 650},
+      {"type": "icon", "name": "minimize", "x": 1320, "y": 14, "size": 16, "d": "M6 12h12", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "maximize", "x": 1362, "y": 14, "size": 16, "d": "M5 5h14v14H5z", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "close", "x": 1404, "y": 14, "size": 16, "d": "M6 6l12 12M18 6 6 18", "stroke": "#A9B0BC"},
+      {"type": "group", "name": "Home", "x": 12, "y": 83, "w": 176, "h": 42, "to": "fresh", "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#252D1F", "r": 8},
+        {"type": "rect", "name": "Surface", "x": 0, "y": 10, "w": 3, "h": 22, "fill": "#DEFC6C", "r": 1.5},
+        {"type": "icon", "name": "home", "x": 13, "y": 11, "size": 20, "d": "M3 10 12 3l9 7v10h-6v-6H9v6H3z", "stroke": "#DEFC6C"},
+        {"type": "text", "name": "Home", "x": 46, "y": 11, "text": "Home", "size": 14, "fill": "#DEFC6C", "weight": 650}
+      ]},
+      {"type": "group", "name": "Games", "x": 12, "y": 133, "w": 176, "h": 42, "to": "games", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "games", "x": 13, "y": 11, "size": 20, "d": "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z", "stroke": "#89939F"},
+        {"type": "text", "name": "Games", "x": 46, "y": 11, "text": "Games", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "Activity", "x": 12, "y": 183, "w": 176, "h": 42, "to": "activityEmpty", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "activity", "x": 13, "y": 11, "size": 20, "d": "M2 12h5l3-7 4 14 3-7h5", "stroke": "#89939F"},
+        {"type": "text", "name": "Activity", "x": 46, "y": 11, "text": "Activity", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "Account", "x": 12, "y": 233, "w": 176, "h": 42, "to": "account", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "account", "x": 13, "y": 11, "size": 20, "d": "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M4 21a8 8 0 0 1 16 0", "stroke": "#89939F"},
+        {"type": "text", "name": "Account", "x": 46, "y": 11, "text": "Account", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "This PC status", "x": 12, "y": 782, "w": 176, "h": 96, "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 176, "h": 96, "fill": "#14171B", "r": 10, "stroke": "#30353D"},
+        {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
+        {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
+      ]}
+    ]},
+    {"type": "text", "name": "Home", "x": 232, "y": 67, "text": "Home", "size": 34, "fill": "#F3F5F7", "weight": 700, "tracking": -0.9},
+    {"type": "text", "name": "Set up your first route check.", "x": 233, "y": 111, "text": "Set up your first route check.", "size": 13, "fill": "#A9B0BC", "weight": 450},
+    {"type": "group", "name": "First route check", "x": 232, "y": 143, "w": 1176, "h": 204, "nodes": [
+      {"type": "image", "name": "counter-strike-2", "x": 0, "y": 0, "w": 1176, "h": 204, "key": "counter-strike-2", "r": 12},
+      {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 204, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
+      {"type": "rect", "name": "Artwork frame", "x": 0, "y": 0, "w": 1176, "h": 204, "fill": null, "r": 12, "stroke": "#353A42"},
+      {"type": "text", "name": "GET STARTED", "x": 24, "y": 21, "text": "GET STARTED", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
+      {"type": "text", "name": "Pick a game to get started", "x": 24, "y": 46, "text": "Pick a game to get started", "size": 32, "fill": "#F3F5F7", "weight": 720, "tracking": -1},
+      {"type": "text", "name": "Compare the direct connection with a Flagg route before you play.", "x": 25, "y": 91, "text": "Compare the direct connection with a Flagg route before you play.", "size": 13, "fill": "#F3F5F7", "weight": 450},
+      {"type": "group", "name": "Browse games", "x": 24, "y": 135, "w": 160, "h": 40, "to": "games", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 160, "h": 40, "fill": "#DEFC6C", "r": 8},
+        {"type": "text", "name": "Browse games", "x": 14, "y": 11, "text": "Browse games", "size": 13, "fill": "#1D2511", "weight": 650},
+        {"type": "icon", "name": "arrow", "x": 127, "y": 12, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#1D2511"}
+      ]},
+      {"type": "rect", "name": "Surface", "x": 925, "y": 157, "w": 225, "h": 30, "fill": "#171A20E8", "r": 7},
+      {"type": "text", "name": "Featured  ·  Counter-Strike 2", "x": 936, "y": 163, "text": "Featured  ·  Counter-Strike 2", "size": 12, "fill": "#F3F5F7", "weight": 550}
+    ]},
+    {"type": "group", "name": "Route performance", "x": 232, "y": 367, "w": 816, "h": 252, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 252, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Route performance", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Paired route probes · RTT", "x": 18, "y": 44, "text": "Paired route probes · RTT", "size": 12, "fill": "#A9B0BC", "weight": 450},
+      {"type": "rect", "name": "Surface", "x": 18, "y": 75, "w": 780, "h": 158, "fill": "#14171B", "r": 8, "stroke": "#30353D"},
+      {"type": "icon", "name": "signal", "x": 36, "y": 95, "size": 25, "d": "M4 20v-3m5 3v-6m5 6v-10m5 10V5", "stroke": "#DEFC6C"},
+      {"type": "text", "name": "No route checks yet", "x": 74, "y": 91, "text": "No route checks yet", "size": 16, "fill": "#F3F5F7", "weight": 650},
+      {"type": "text", "name": "Run a check to compare latency on a direct connection and a Flagg route.", "x": 74, "y": 120, "text": "Run a check to compare latency on a direct connection and a Flagg route.", "size": 13, "fill": "#A9B0BC", "weight": 450},
+      {"type": "group", "name": "Choose a game", "x": 74, "y": 161, "w": 149, "h": 37, "to": "games", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 149, "h": 37, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Choose a game", "x": 14, "y": 10, "text": "Choose a game", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "icon", "name": "arrow", "x": 116, "y": 11, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "Plan and remaining access", "x": 1072, "y": 367, "w": 336, "h": 214, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 214, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Your plan", "x": 18, "y": 16, "text": "Your plan", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "rect", "name": "Status background", "x": 210, "y": 15, "w": 106, "h": 26, "fill": "#252D1F", "r": 13},
+      {"type": "text", "name": "Free tier", "x": 220, "y": 20, "text": "Free tier", "size": 11, "fill": "#DEFC6C", "weight": 650},
+      {"type": "text", "name": "1 hour", "x": 18, "y": 55, "text": "1 hour", "size": 28, "fill": "#F3F5F7", "weight": 710, "tracking": -0.6},
+      {"type": "text", "name": "of 60 min available", "x": 18, "y": 92, "text": "of 60 min available", "size": 12, "fill": "#A9B0BC", "weight": 450},
+      {"type": "rect", "name": "Surface", "x": 18, "y": 118, "w": 298, "h": 6, "fill": "#23272D", "r": 3},
+      {"type": "rect", "name": "Surface", "x": 18, "y": 118, "w": 298, "h": 6, "fill": "#DEFC6C", "r": 3},
+      {"type": "group", "name": "See passes", "x": 18, "y": 151, "w": 298, "h": 40, "to": "passes", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 298, "h": 40, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Manage access", "x": 14, "y": 11, "text": "Manage access", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "icon", "name": "arrow", "x": 265, "y": 12, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "Recent sessions", "x": 232, "y": 639, "w": 816, "h": 184, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 184, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Recent sessions", "x": 18, "y": 14, "text": "Recent sessions", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "group", "name": "All activity", "x": 703, "y": 12, "w": 95, "h": 28, "to": "activityEmpty", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 95, "h": 28, "fill": "#FFFFFF01", "r": 0},
+        {"type": "text", "name": "All activity", "x": 0, "y": 5, "text": "All activity", "size": 13, "fill": "#DEFC6C", "weight": 600},
+        {"type": "icon", "name": "chevron", "x": 79, "y": 7, "size": 14, "d": "m9 5 7 7-7 7", "stroke": "#DEFC6C"}
+      ]},
+      {"type": "icon", "name": "clock", "x": 19, "y": 70, "size": 24, "d": "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M12 6v6l4 2", "stroke": "#89939F"},
+      {"type": "text", "name": "No sessions yet", "x": 57, "y": 65, "text": "No sessions yet", "size": 15, "fill": "#F3F5F7", "weight": 650},
+      {"type": "text", "name": "Your history will appear after your first optimized session.", "x": 57, "y": 94, "text": "Your history will appear after your first optimized session.", "size": 12, "fill": "#A9B0BC", "weight": 450}
+    ]},
+    {"type": "group", "name": "Device and session limits", "x": 1072, "y": 601, "w": 336, "h": 142, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 142, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Account limits", "x": 18, "y": 15, "text": "Account limits", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "icon", "name": "monitor", "x": 18, "y": 57, "size": 15, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
+      {"type": "text", "name": "Registered devices", "x": 42, "y": 54, "text": "Registered devices", "size": 12, "fill": "#A9B0BC", "weight": 500},
+      {"type": "text", "name": "1 of 3", "x": 274, "y": 54, "text": "1 of 3", "size": 12, "fill": "#F3F5F7", "weight": 650},
+      {"type": "rect", "name": "Divider", "x": 18, "y": 83, "w": 298, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "icon", "name": "bolt", "x": 18, "y": 101, "size": 15, "d": "m13 2-9 12h7l-1 8 10-12h-7z", "stroke": "#A9B0BC"},
+      {"type": "text", "name": "Optimized sessions", "x": 42, "y": 98, "text": "Optimized sessions", "size": 12, "fill": "#A9B0BC", "weight": 500},
+      {"type": "text", "name": "0 of 1", "x": 274, "y": 98, "text": "0 of 1", "size": 12, "fill": "#F3F5F7", "weight": 650}
+    ]}
+  ]},
+  {"key": "home", "name": "Home · With route history", "tab": "home", "nodes": [
+    {"type": "group", "name": "Window shell", "x": 0, "y": 0, "w": 1440, "h": 900, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 900, "fill": "#101216", "r": 13},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 44, "fill": "#121418", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#15181C", "r": 0},
+      {"type": "rect", "name": "Divider", "x": 0, "y": 43, "w": 1440, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 199, "y": 44, "w": 1, "h": 856, "fill": "#30353D", "r": 0},
+      {"type": "logo", "name": "Flagg", "x": 16, "y": 10, "w": 24, "h": 24},
+      {"type": "text", "name": "Flagg", "x": 49, "y": 12, "text": "Flagg", "size": 14, "fill": "#F3F5F7", "weight": 650},
+      {"type": "icon", "name": "minimize", "x": 1320, "y": 14, "size": 16, "d": "M6 12h12", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "maximize", "x": 1362, "y": 14, "size": 16, "d": "M5 5h14v14H5z", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "close", "x": 1404, "y": 14, "size": 16, "d": "M6 6l12 12M18 6 6 18", "stroke": "#A9B0BC"},
+      {"type": "group", "name": "Home", "x": 12, "y": 83, "w": 176, "h": 42, "to": "home", "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#252D1F", "r": 8},
+        {"type": "rect", "name": "Surface", "x": 0, "y": 10, "w": 3, "h": 22, "fill": "#DEFC6C", "r": 1.5},
+        {"type": "icon", "name": "home", "x": 13, "y": 11, "size": 20, "d": "M3 10 12 3l9 7v10h-6v-6H9v6H3z", "stroke": "#DEFC6C"},
+        {"type": "text", "name": "Home", "x": 46, "y": 11, "text": "Home", "size": 14, "fill": "#DEFC6C", "weight": 650}
+      ]},
+      {"type": "group", "name": "Games", "x": 12, "y": 133, "w": 176, "h": 42, "to": "games", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "games", "x": 13, "y": 11, "size": 20, "d": "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z", "stroke": "#89939F"},
+        {"type": "text", "name": "Games", "x": 46, "y": 11, "text": "Games", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "Activity", "x": 12, "y": 183, "w": 176, "h": 42, "to": "activity", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "activity", "x": 13, "y": 11, "size": 20, "d": "M2 12h5l3-7 4 14 3-7h5", "stroke": "#89939F"},
+        {"type": "text", "name": "Activity", "x": 46, "y": 11, "text": "Activity", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "Account", "x": 12, "y": 233, "w": 176, "h": 42, "to": "account", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "account", "x": 13, "y": 11, "size": 20, "d": "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M4 21a8 8 0 0 1 16 0", "stroke": "#89939F"},
+        {"type": "text", "name": "Account", "x": 46, "y": 11, "text": "Account", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "This PC status", "x": 12, "y": 782, "w": 176, "h": 96, "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 176, "h": 96, "fill": "#14171B", "r": 10, "stroke": "#30353D"},
+        {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
+        {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
+      ]}
+    ]},
+    {"type": "text", "name": "Home", "x": 232, "y": 67, "text": "Home", "size": 34, "fill": "#F3F5F7", "weight": 700, "tracking": -0.9},
+    {"type": "text", "name": "Your routes, recent sessions and plan.", "x": 233, "y": 111, "text": "Your routes, recent sessions and plan.", "size": 13, "fill": "#A9B0BC", "weight": 450},
+    {"type": "rect", "name": "Status background", "x": 1287, "y": 81, "w": 121, "h": 26, "fill": "#23272D", "r": 13},
+    {"type": "text", "name": "Sample data", "x": 1297, "y": 86, "text": "Sample data", "size": 11, "fill": "#A9B0BC", "weight": 650},
+    {"type": "group", "name": "Quick route check", "x": 232, "y": 143, "w": 1176, "h": 204, "nodes": [
+      {"type": "image", "name": "counter-strike-2", "x": 0, "y": 0, "w": 1176, "h": 204, "key": "counter-strike-2", "r": 12},
+      {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 204, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
+      {"type": "rect", "name": "Artwork frame", "x": 0, "y": 0, "w": 1176, "h": 204, "fill": null, "r": 12, "stroke": "#353A42"},
+      {"type": "text", "name": "QUICK ROUTE CHECK", "x": 24, "y": 21, "text": "QUICK ROUTE CHECK", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
+      {"type": "text", "name": "Counter-Strike 2", "x": 24, "y": 46, "text": "Counter-Strike 2", "size": 32, "fill": "#F3F5F7", "weight": 720, "tracking": -1},
+      {"type": "text", "name": "Game server: Singapore   ·   Relay preference: Automatic", "x": 25, "y": 91, "text": "Game server: Singapore   ·   Relay preference: Automatic", "size": 13, "fill": "#F3F5F7", "weight": 450},
+      {"type": "group", "name": "Check route", "x": 24, "y": 135, "w": 160, "h": 40, "to": "checking", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 160, "h": 40, "fill": "#DEFC6C", "r": 8},
+        {"type": "text", "name": "Check route", "x": 14, "y": 11, "text": "Check route", "size": 13, "fill": "#1D2511", "weight": 650},
+        {"type": "icon", "name": "bolt", "x": 127, "y": 12, "size": 16, "d": "m13 2-9 12h7l-1 8 10-12h-7z", "stroke": "#1D2511"}
+      ]},
+      {"type": "group", "name": "Change game", "x": 194, "y": 135, "w": 130, "h": 40, "to": "games", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 130, "h": 40, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Change game", "x": 14, "y": 11, "text": "Change game", "size": 13, "fill": "#F3F5F7", "weight": 650}
+      ]}
+    ]},
+    {"type": "group", "name": "Route performance", "x": 232, "y": 367, "w": 816, "h": 252, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 252, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Route performance", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Paired route probes · RTT", "x": 18, "y": 44, "text": "Paired route probes · RTT", "size": 12, "fill": "#A9B0BC", "weight": 450},
+      {"type": "group", "name": "Date range", "x": 633, "y": 17, "w": 165, "h": 34, "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 165, "h": 34, "fill": "#14171B", "r": 7, "stroke": "#30353D"},
+        {"type": "group", "name": "7 days", "x": 3, "y": 3, "w": 79, "h": 28, "to": "home", "nodes": [
+          {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 79, "h": 28, "fill": "#23272D", "r": 5},
+          {"type": "text", "name": "7 days", "x": 20, "y": 6, "text": "7 days", "size": 12, "fill": "#F3F5F7", "weight": 600}
+        ]},
+        {"type": "group", "name": "30 days", "x": 82, "y": 3, "w": 79, "h": 28, "to": "home30", "nodes": [
+          {"type": "text", "name": "30 days", "x": 13, "y": 6, "text": "30 days", "size": 12, "fill": "#A9B0BC", "weight": 600}
+        ]}
+      ]},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 92, "w": 728, "h": 1, "fill": "#303640", "r": 0},
+      {"type": "text", "name": "100 ms", "x": 20, "y": 84, "text": "100 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 127.33333333333334, "w": 728, "h": 1, "fill": "#303640", "r": 0},
+      {"type": "text", "name": "75 ms", "x": 20, "y": 119.33333333333334, "text": "75 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 162.66666666666669, "w": 728, "h": 1, "fill": "#303640", "r": 0},
+      {"type": "text", "name": "50 ms", "x": 20, "y": 154.66666666666669, "text": "50 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 198, "w": 728, "h": 1, "fill": "#484F5B", "r": 0},
+      {"type": "text", "name": "25 ms", "x": 20, "y": 190, "text": "25 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "path", "d": "M61 118.85333333333334 L182.33333333333331 113.2 L303.66666666666663 123.09333333333333 L425 106.13333333333334 L546.3333333333333 117.44 L667.6666666666666 111.78666666666666 L789 120.26666666666667", "fill": "none", "stroke": "#A0BDEB", "strokeWidth": 1.7, "dash": [5, 4]},
+      {"type": "rect", "name": "Surface", "x": 786, "y": 117.26666666666667, "w": 6, "h": 6, "fill": "#A0BDEB", "r": 3, "stroke": "#14171B"},
+      {"type": "path", "d": "M61 161.25333333333333 L182.33333333333331 159.84 L303.66666666666663 165.49333333333334 L425 148.53333333333333 L546.3333333333333 158.42666666666668 L667.6666666666666 154.18666666666667 L789 166.90666666666667", "fill": "none", "stroke": "#DEFC6C", "strokeWidth": 2.3},
+      {"type": "rect", "name": "Surface", "x": 786, "y": 163.90666666666667, "w": 6, "h": 6, "fill": "#DEFC6C", "r": 3, "stroke": "#14171B"},
+      {"type": "text", "name": "18 Nov", "x": 50, "y": 211, "text": "18 Nov", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "19", "x": 171.33333333333331, "y": 211, "text": "19", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "20", "x": 292.66666666666663, "y": 211, "text": "20", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "21", "x": 414, "y": 211, "text": "21", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "22", "x": 535.3333333333333, "y": 211, "text": "22", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "23", "x": 656.6666666666666, "y": 211, "text": "23", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "24 Nov", "x": 757, "y": 211, "text": "24 Nov", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Surface", "x": 467, "y": 32, "w": 16, "h": 2, "fill": "#A0BDEB", "r": 1},
+      {"type": "text", "name": "Direct", "x": 490, "y": 24, "text": "Direct", "size": 11, "fill": "#A9B0BC", "weight": 550},
+      {"type": "rect", "name": "Surface", "x": 544, "y": 32, "w": 16, "h": 2, "fill": "#DEFC6C", "r": 1},
+      {"type": "text", "name": "Flagg", "x": 567, "y": 24, "text": "Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550},
+      {"type": "text", "name": "Latest pair · 80 ms direct / 47 ms Flagg", "x": 20, "y": 230, "text": "Latest pair · 80 ms direct / 47 ms Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550}
+    ]},
+    {"type": "group", "name": "Plan and remaining access", "x": 1072, "y": 367, "w": 336, "h": 214, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 214, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Your plan", "x": 18, "y": 16, "text": "Your plan", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "rect", "name": "Status background", "x": 210, "y": 15, "w": 106, "h": 26, "fill": "#252D1F", "r": 13},
+      {"type": "text", "name": "Free tier", "x": 220, "y": 20, "text": "Free tier", "size": 11, "fill": "#DEFC6C", "weight": 650},
+      {"type": "text", "name": "42 min", "x": 18, "y": 55, "text": "42 min", "size": 28, "fill": "#F3F5F7", "weight": 710, "tracking": -0.6},
+      {"type": "text", "name": "of 60 min available", "x": 18, "y": 92, "text": "of 60 min available", "size": 12, "fill": "#A9B0BC", "weight": 450},
+      {"type": "rect", "name": "Surface", "x": 18, "y": 118, "w": 298, "h": 6, "fill": "#23272D", "r": 3},
+      {"type": "rect", "name": "Surface", "x": 18, "y": 118, "w": 208.6, "h": 6, "fill": "#DEFC6C", "r": 3},
+      {"type": "group", "name": "See passes", "x": 18, "y": 151, "w": 298, "h": 40, "to": "passes", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 298, "h": 40, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Manage access", "x": 14, "y": 11, "text": "Manage access", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "icon", "name": "arrow", "x": 265, "y": 12, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "Recent sessions", "x": 232, "y": 639, "w": 816, "h": 226, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 226, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Recent sessions", "x": 18, "y": 14, "text": "Recent sessions", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "group", "name": "All activity", "x": 703, "y": 12, "w": 95, "h": 28, "to": "activity", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 95, "h": 28, "fill": "#FFFFFF01", "r": 0},
+        {"type": "text", "name": "All activity", "x": 0, "y": 5, "text": "All activity", "size": 13, "fill": "#DEFC6C", "weight": 600},
+        {"type": "icon", "name": "chevron", "x": 79, "y": 7, "size": 14, "d": "m9 5 7 7-7 7", "stroke": "#DEFC6C"}
+      ]},
+      {"type": "text", "name": "Game", "x": 18, "y": 56, "text": "Game", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "Server region", "x": 351, "y": 56, "text": "Server region", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "Forwarded", "x": 498, "y": 56, "text": "Forwarded", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "When", "x": 620, "y": 56, "text": "When", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "group", "name": "Counter-Strike 2", "x": 0, "y": 79, "w": 816, "h": 45, "to": "sessionReport", "nodes": [
+        {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
+        {"type": "image", "name": "counter-strike-2", "x": 18, "y": 8, "w": 38, "h": 29, "key": "counter-strike-2", "r": 5},
+        {"type": "text", "name": "Counter-Strike 2", "x": 67, "y": 13, "text": "Counter-Strike 2", "size": 12, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Singapore", "x": 351, "y": 13, "text": "Singapore", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "text", "name": "27 min", "x": 498, "y": 13, "text": "27 min", "size": 12, "fill": "#F3F5F7", "weight": 550},
+        {"type": "text", "name": "Today, 19:18", "x": 620, "y": 13, "text": "Today, 19:18", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "icon", "name": "chevron", "x": 782, "y": 16, "size": 14, "d": "m9 5 7 7-7 7", "stroke": "#89939F"}
+      ]},
+      {"type": "group", "name": "VALORANT", "x": 0, "y": 124, "w": 816, "h": 45, "to": "earlierSession", "nodes": [
+        {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
+        {"type": "image", "name": "valorant", "x": 18, "y": 8, "w": 38, "h": 29, "key": "valorant", "r": 5},
+        {"type": "text", "name": "VALORANT", "x": 67, "y": 13, "text": "VALORANT", "size": 12, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Mumbai", "x": 351, "y": 13, "text": "Mumbai", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "text", "name": "18 min", "x": 498, "y": 13, "text": "18 min", "size": 12, "fill": "#F3F5F7", "weight": 550},
+        {"type": "text", "name": "Yesterday, 21:42", "x": 620, "y": 13, "text": "Yesterday, 21:42", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "icon", "name": "chevron", "x": 782, "y": 16, "size": 14, "d": "m9 5 7 7-7 7", "stroke": "#89939F"}
+      ]},
+      {"type": "group", "name": "Apex Legends", "x": 0, "y": 169, "w": 816, "h": 45, "to": "apexReport", "nodes": [
+        {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
+        {"type": "image", "name": "apex-legends", "x": 18, "y": 8, "w": 38, "h": 29, "key": "apex-legends", "r": 5},
+        {"type": "text", "name": "Apex Legends", "x": 67, "y": 13, "text": "Apex Legends", "size": 12, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Singapore", "x": 351, "y": 13, "text": "Singapore", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "text", "name": "34 min", "x": 498, "y": 13, "text": "34 min", "size": 12, "fill": "#F3F5F7", "weight": 550},
+        {"type": "text", "name": "20 Nov, 20:05", "x": 620, "y": 13, "text": "20 Nov, 20:05", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "icon", "name": "Open report", "x": 770.4, "y": 15.6, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "Device and session limits", "x": 1072, "y": 601, "w": 336, "h": 142, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 142, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Account limits", "x": 18, "y": 15, "text": "Account limits", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "icon", "name": "monitor", "x": 18, "y": 57, "size": 15, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
+      {"type": "text", "name": "Registered devices", "x": 42, "y": 54, "text": "Registered devices", "size": 12, "fill": "#A9B0BC", "weight": 500},
+      {"type": "text", "name": "1 of 3", "x": 274, "y": 54, "text": "1 of 3", "size": 12, "fill": "#F3F5F7", "weight": 650},
+      {"type": "rect", "name": "Divider", "x": 18, "y": 83, "w": 298, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "icon", "name": "bolt", "x": 18, "y": 101, "size": 15, "d": "m13 2-9 12h7l-1 8 10-12h-7z", "stroke": "#A9B0BC"},
+      {"type": "text", "name": "Optimized sessions", "x": 42, "y": 98, "text": "Optimized sessions", "size": 12, "fill": "#A9B0BC", "weight": 500},
+      {"type": "text", "name": "0 of 1", "x": 274, "y": 98, "text": "0 of 1", "size": 12, "fill": "#F3F5F7", "weight": 650}
+    ]}
+  ]},
+  {"key": "home30", "name": "Home · 30-day route history", "tab": "home", "nodes": [
+    {"type": "group", "name": "Window shell", "x": 0, "y": 0, "w": 1440, "h": 900, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 900, "fill": "#101216", "r": 13},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 44, "fill": "#121418", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#15181C", "r": 0},
+      {"type": "rect", "name": "Divider", "x": 0, "y": 43, "w": 1440, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 199, "y": 44, "w": 1, "h": 856, "fill": "#30353D", "r": 0},
+      {"type": "logo", "name": "Flagg", "x": 16, "y": 10, "w": 24, "h": 24},
+      {"type": "text", "name": "Flagg", "x": 49, "y": 12, "text": "Flagg", "size": 14, "fill": "#F3F5F7", "weight": 650},
+      {"type": "icon", "name": "minimize", "x": 1320, "y": 14, "size": 16, "d": "M6 12h12", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "maximize", "x": 1362, "y": 14, "size": 16, "d": "M5 5h14v14H5z", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "close", "x": 1404, "y": 14, "size": 16, "d": "M6 6l12 12M18 6 6 18", "stroke": "#A9B0BC"},
+      {"type": "group", "name": "Home", "x": 12, "y": 83, "w": 176, "h": 42, "to": "home30", "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#252D1F", "r": 8},
+        {"type": "rect", "name": "Surface", "x": 0, "y": 10, "w": 3, "h": 22, "fill": "#DEFC6C", "r": 1.5},
+        {"type": "icon", "name": "home", "x": 13, "y": 11, "size": 20, "d": "M3 10 12 3l9 7v10h-6v-6H9v6H3z", "stroke": "#DEFC6C"},
+        {"type": "text", "name": "Home", "x": 46, "y": 11, "text": "Home", "size": 14, "fill": "#DEFC6C", "weight": 650}
+      ]},
+      {"type": "group", "name": "Games", "x": 12, "y": 133, "w": 176, "h": 42, "to": "games", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "games", "x": 13, "y": 11, "size": 20, "d": "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z", "stroke": "#89939F"},
+        {"type": "text", "name": "Games", "x": 46, "y": 11, "text": "Games", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "Activity", "x": 12, "y": 183, "w": 176, "h": 42, "to": "activity", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "activity", "x": 13, "y": 11, "size": 20, "d": "M2 12h5l3-7 4 14 3-7h5", "stroke": "#89939F"},
+        {"type": "text", "name": "Activity", "x": 46, "y": 11, "text": "Activity", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "Account", "x": 12, "y": 233, "w": 176, "h": 42, "to": "account", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "account", "x": 13, "y": 11, "size": 20, "d": "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M4 21a8 8 0 0 1 16 0", "stroke": "#89939F"},
+        {"type": "text", "name": "Account", "x": 46, "y": 11, "text": "Account", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "This PC status", "x": 12, "y": 782, "w": 176, "h": 96, "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 176, "h": 96, "fill": "#14171B", "r": 10, "stroke": "#30353D"},
+        {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
+        {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
+      ]}
+    ]},
+    {"type": "text", "name": "Home", "x": 232, "y": 67, "text": "Home", "size": 34, "fill": "#F3F5F7", "weight": 700, "tracking": -0.9},
+    {"type": "text", "name": "Your routes, recent sessions and plan.", "x": 233, "y": 111, "text": "Your routes, recent sessions and plan.", "size": 13, "fill": "#A9B0BC", "weight": 450},
+    {"type": "rect", "name": "Status background", "x": 1287, "y": 81, "w": 121, "h": 26, "fill": "#23272D", "r": 13},
+    {"type": "text", "name": "Sample data", "x": 1297, "y": 86, "text": "Sample data", "size": 11, "fill": "#A9B0BC", "weight": 650},
+    {"type": "group", "name": "Quick route check", "x": 232, "y": 143, "w": 1176, "h": 204, "nodes": [
+      {"type": "image", "name": "counter-strike-2", "x": 0, "y": 0, "w": 1176, "h": 204, "key": "counter-strike-2", "r": 12},
+      {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 204, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
+      {"type": "rect", "name": "Artwork frame", "x": 0, "y": 0, "w": 1176, "h": 204, "fill": null, "r": 12, "stroke": "#353A42"},
+      {"type": "text", "name": "QUICK ROUTE CHECK", "x": 24, "y": 21, "text": "QUICK ROUTE CHECK", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
+      {"type": "text", "name": "Counter-Strike 2", "x": 24, "y": 46, "text": "Counter-Strike 2", "size": 32, "fill": "#F3F5F7", "weight": 720, "tracking": -1},
+      {"type": "text", "name": "Game server: Singapore   ·   Relay preference: Automatic", "x": 25, "y": 91, "text": "Game server: Singapore   ·   Relay preference: Automatic", "size": 13, "fill": "#F3F5F7", "weight": 450},
+      {"type": "group", "name": "Check route", "x": 24, "y": 135, "w": 160, "h": 40, "to": "checking", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 160, "h": 40, "fill": "#DEFC6C", "r": 8},
+        {"type": "text", "name": "Check route", "x": 14, "y": 11, "text": "Check route", "size": 13, "fill": "#1D2511", "weight": 650},
+        {"type": "icon", "name": "bolt", "x": 127, "y": 12, "size": 16, "d": "m13 2-9 12h7l-1 8 10-12h-7z", "stroke": "#1D2511"}
+      ]},
+      {"type": "group", "name": "Change game", "x": 194, "y": 135, "w": 130, "h": 40, "to": "games", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 130, "h": 40, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Change game", "x": 14, "y": 11, "text": "Change game", "size": 13, "fill": "#F3F5F7", "weight": 650}
+      ]}
+    ]},
+    {"type": "group", "name": "Route performance", "x": 232, "y": 367, "w": 816, "h": 252, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 252, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Route performance", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Paired route probes · RTT", "x": 18, "y": 44, "text": "Paired route probes · RTT", "size": 12, "fill": "#A9B0BC", "weight": 450},
+      {"type": "group", "name": "Date range", "x": 633, "y": 17, "w": 165, "h": 34, "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 165, "h": 34, "fill": "#14171B", "r": 7, "stroke": "#30353D"},
+        {"type": "group", "name": "7 days", "x": 3, "y": 3, "w": 79, "h": 28, "to": "home", "nodes": [
+          {"type": "text", "name": "7 days", "x": 20, "y": 6, "text": "7 days", "size": 12, "fill": "#A9B0BC", "weight": 600}
+        ]},
+        {"type": "group", "name": "30 days", "x": 82, "y": 3, "w": 79, "h": 28, "to": "home30", "nodes": [
+          {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 79, "h": 28, "fill": "#23272D", "r": 5},
+          {"type": "text", "name": "30 days", "x": 13, "y": 6, "text": "30 days", "size": 12, "fill": "#F3F5F7", "weight": 600}
+        ]}
+      ]},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 92, "w": 728, "h": 1, "fill": "#303640", "r": 0},
+      {"type": "text", "name": "100 ms", "x": 20, "y": 84, "text": "100 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 127.33333333333334, "w": 728, "h": 1, "fill": "#303640", "r": 0},
+      {"type": "text", "name": "75 ms", "x": 20, "y": 119.33333333333334, "text": "75 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 162.66666666666669, "w": 728, "h": 1, "fill": "#303640", "r": 0},
+      {"type": "text", "name": "50 ms", "x": 20, "y": 154.66666666666669, "text": "50 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 198, "w": 728, "h": 1, "fill": "#484F5B", "r": 0},
+      {"type": "text", "name": "25 ms", "x": 20, "y": 190, "text": "25 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "path", "d": "M61 104.72 L113 110.37333333333333 L165 104.72 L217 124.50666666666666 L269 117.44 L321 114.61333333333333 L373 118.85333333333334 L425 108.96 L477 117.44 L529 113.2 L581 123.09333333333333 L633 106.13333333333334 L685 117.44 L737 111.78666666666666 L789 120.26666666666667", "fill": "none", "stroke": "#A0BDEB", "strokeWidth": 1.7, "dash": [5, 4]},
+      {"type": "rect", "name": "Surface", "x": 786, "y": 117.26666666666667, "w": 6, "h": 6, "fill": "#A0BDEB", "r": 3, "stroke": "#14171B"},
+      {"type": "path", "d": "M61 142.88 L113 159.84 L165 151.36 L217 164.07999999999998 L269 159.84 L321 155.6 L373 161.25333333333333 L425 148.53333333333333 L477 158.42666666666668 L529 159.84 L581 165.49333333333334 L633 148.53333333333333 L685 158.42666666666668 L737 154.18666666666667 L789 166.90666666666667", "fill": "none", "stroke": "#DEFC6C", "strokeWidth": 2.3},
+      {"type": "rect", "name": "Surface", "x": 786, "y": 163.90666666666667, "w": 6, "h": 6, "fill": "#DEFC6C", "r": 3, "stroke": "#14171B"},
+      {"type": "text", "name": "26 Oct", "x": 50, "y": 211, "text": "26 Oct", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "1 Nov", "x": 195.6, "y": 211, "text": "1 Nov", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "6 Nov", "x": 341.2, "y": 211, "text": "6 Nov", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "12 Nov", "x": 486.8, "y": 211, "text": "12 Nov", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "18 Nov", "x": 632.4, "y": 211, "text": "18 Nov", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "24 Nov", "x": 757, "y": 211, "text": "24 Nov", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Surface", "x": 467, "y": 32, "w": 16, "h": 2, "fill": "#A0BDEB", "r": 1},
+      {"type": "text", "name": "Direct", "x": 490, "y": 24, "text": "Direct", "size": 11, "fill": "#A9B0BC", "weight": 550},
+      {"type": "rect", "name": "Surface", "x": 544, "y": 32, "w": 16, "h": 2, "fill": "#DEFC6C", "r": 1},
+      {"type": "text", "name": "Flagg", "x": 567, "y": 24, "text": "Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550},
+      {"type": "text", "name": "Latest pair · 80 ms direct / 47 ms Flagg", "x": 20, "y": 230, "text": "Latest pair · 80 ms direct / 47 ms Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550}
+    ]},
+    {"type": "group", "name": "Plan and remaining access", "x": 1072, "y": 367, "w": 336, "h": 214, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 214, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Your plan", "x": 18, "y": 16, "text": "Your plan", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "rect", "name": "Status background", "x": 210, "y": 15, "w": 106, "h": 26, "fill": "#252D1F", "r": 13},
+      {"type": "text", "name": "Free tier", "x": 220, "y": 20, "text": "Free tier", "size": 11, "fill": "#DEFC6C", "weight": 650},
+      {"type": "text", "name": "42 min", "x": 18, "y": 55, "text": "42 min", "size": 28, "fill": "#F3F5F7", "weight": 710, "tracking": -0.6},
+      {"type": "text", "name": "of 60 min available", "x": 18, "y": 92, "text": "of 60 min available", "size": 12, "fill": "#A9B0BC", "weight": 450},
+      {"type": "rect", "name": "Surface", "x": 18, "y": 118, "w": 298, "h": 6, "fill": "#23272D", "r": 3},
+      {"type": "rect", "name": "Surface", "x": 18, "y": 118, "w": 208.6, "h": 6, "fill": "#DEFC6C", "r": 3},
+      {"type": "group", "name": "See passes", "x": 18, "y": 151, "w": 298, "h": 40, "to": "passes", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 298, "h": 40, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Manage access", "x": 14, "y": 11, "text": "Manage access", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "icon", "name": "arrow", "x": 265, "y": 12, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "Recent sessions", "x": 232, "y": 639, "w": 816, "h": 226, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 226, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Recent sessions", "x": 18, "y": 14, "text": "Recent sessions", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "group", "name": "All activity", "x": 703, "y": 12, "w": 95, "h": 28, "to": "activity", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 95, "h": 28, "fill": "#FFFFFF01", "r": 0},
+        {"type": "text", "name": "All activity", "x": 0, "y": 5, "text": "All activity", "size": 13, "fill": "#DEFC6C", "weight": 600},
+        {"type": "icon", "name": "chevron", "x": 79, "y": 7, "size": 14, "d": "m9 5 7 7-7 7", "stroke": "#DEFC6C"}
+      ]},
+      {"type": "text", "name": "Game", "x": 18, "y": 56, "text": "Game", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "Server region", "x": 351, "y": 56, "text": "Server region", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "Forwarded", "x": 498, "y": 56, "text": "Forwarded", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "When", "x": 620, "y": 56, "text": "When", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "group", "name": "Counter-Strike 2", "x": 0, "y": 79, "w": 816, "h": 45, "to": "sessionReport", "nodes": [
+        {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
+        {"type": "image", "name": "counter-strike-2", "x": 18, "y": 8, "w": 38, "h": 29, "key": "counter-strike-2", "r": 5},
+        {"type": "text", "name": "Counter-Strike 2", "x": 67, "y": 13, "text": "Counter-Strike 2", "size": 12, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Singapore", "x": 351, "y": 13, "text": "Singapore", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "text", "name": "27 min", "x": 498, "y": 13, "text": "27 min", "size": 12, "fill": "#F3F5F7", "weight": 550},
+        {"type": "text", "name": "Today, 19:18", "x": 620, "y": 13, "text": "Today, 19:18", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "icon", "name": "chevron", "x": 782, "y": 16, "size": 14, "d": "m9 5 7 7-7 7", "stroke": "#89939F"}
+      ]},
+      {"type": "group", "name": "VALORANT", "x": 0, "y": 124, "w": 816, "h": 45, "to": "earlierSession", "nodes": [
+        {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
+        {"type": "image", "name": "valorant", "x": 18, "y": 8, "w": 38, "h": 29, "key": "valorant", "r": 5},
+        {"type": "text", "name": "VALORANT", "x": 67, "y": 13, "text": "VALORANT", "size": 12, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Mumbai", "x": 351, "y": 13, "text": "Mumbai", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "text", "name": "18 min", "x": 498, "y": 13, "text": "18 min", "size": 12, "fill": "#F3F5F7", "weight": 550},
+        {"type": "text", "name": "Yesterday, 21:42", "x": 620, "y": 13, "text": "Yesterday, 21:42", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "icon", "name": "chevron", "x": 782, "y": 16, "size": 14, "d": "m9 5 7 7-7 7", "stroke": "#89939F"}
+      ]},
+      {"type": "group", "name": "Apex Legends", "x": 0, "y": 169, "w": 816, "h": 45, "to": "apexReport", "nodes": [
+        {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
+        {"type": "image", "name": "apex-legends", "x": 18, "y": 8, "w": 38, "h": 29, "key": "apex-legends", "r": 5},
+        {"type": "text", "name": "Apex Legends", "x": 67, "y": 13, "text": "Apex Legends", "size": 12, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Singapore", "x": 351, "y": 13, "text": "Singapore", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "text", "name": "34 min", "x": 498, "y": 13, "text": "34 min", "size": 12, "fill": "#F3F5F7", "weight": 550},
+        {"type": "text", "name": "20 Nov, 20:05", "x": 620, "y": 13, "text": "20 Nov, 20:05", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "icon", "name": "Open report", "x": 770.4, "y": 15.6, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "Device and session limits", "x": 1072, "y": 601, "w": 336, "h": 142, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 142, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Account limits", "x": 18, "y": 15, "text": "Account limits", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "icon", "name": "monitor", "x": 18, "y": 57, "size": 15, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
+      {"type": "text", "name": "Registered devices", "x": 42, "y": 54, "text": "Registered devices", "size": 12, "fill": "#A9B0BC", "weight": 500},
+      {"type": "text", "name": "1 of 3", "x": 274, "y": 54, "text": "1 of 3", "size": 12, "fill": "#F3F5F7", "weight": 650},
+      {"type": "rect", "name": "Divider", "x": 18, "y": 83, "w": 298, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "icon", "name": "bolt", "x": 18, "y": 101, "size": 15, "d": "m13 2-9 12h7l-1 8 10-12h-7z", "stroke": "#A9B0BC"},
+      {"type": "text", "name": "Optimized sessions", "x": 42, "y": 98, "text": "Optimized sessions", "size": 12, "fill": "#A9B0BC", "weight": 500},
+      {"type": "text", "name": "0 of 1", "x": 274, "y": 98, "text": "0 of 1", "size": 12, "fill": "#F3F5F7", "weight": 650}
+    ]}
+  ]},
+  {"key": "homeOffline", "name": "Home · Offline", "tab": "home", "nodes": [
+    {"type": "group", "name": "Window shell", "x": 0, "y": 0, "w": 1440, "h": 900, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 900, "fill": "#101216", "r": 13},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 44, "fill": "#121418", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#15181C", "r": 0},
+      {"type": "rect", "name": "Divider", "x": 0, "y": 43, "w": 1440, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 199, "y": 44, "w": 1, "h": 856, "fill": "#30353D", "r": 0},
+      {"type": "logo", "name": "Flagg", "x": 16, "y": 10, "w": 24, "h": 24},
+      {"type": "text", "name": "Flagg", "x": 49, "y": 12, "text": "Flagg", "size": 14, "fill": "#F3F5F7", "weight": 650},
+      {"type": "icon", "name": "minimize", "x": 1320, "y": 14, "size": 16, "d": "M6 12h12", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "maximize", "x": 1362, "y": 14, "size": 16, "d": "M5 5h14v14H5z", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "close", "x": 1404, "y": 14, "size": 16, "d": "M6 6l12 12M18 6 6 18", "stroke": "#A9B0BC"},
+      {"type": "group", "name": "Home", "x": 12, "y": 83, "w": 176, "h": 42, "to": "fresh", "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#252D1F", "r": 8},
+        {"type": "rect", "name": "Surface", "x": 0, "y": 10, "w": 3, "h": 22, "fill": "#DEFC6C", "r": 1.5},
+        {"type": "icon", "name": "home", "x": 13, "y": 11, "size": 20, "d": "M3 10 12 3l9 7v10h-6v-6H9v6H3z", "stroke": "#DEFC6C"},
+        {"type": "text", "name": "Home", "x": 46, "y": 11, "text": "Home", "size": 14, "fill": "#DEFC6C", "weight": 650}
+      ]},
+      {"type": "group", "name": "Games", "x": 12, "y": 133, "w": 176, "h": 42, "to": "gamesOffline", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "games", "x": 13, "y": 11, "size": 20, "d": "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z", "stroke": "#89939F"},
+        {"type": "text", "name": "Games", "x": 46, "y": 11, "text": "Games", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "Activity", "x": 12, "y": 183, "w": 176, "h": 42, "to": "activity", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "activity", "x": 13, "y": 11, "size": 20, "d": "M2 12h5l3-7 4 14 3-7h5", "stroke": "#89939F"},
+        {"type": "text", "name": "Activity", "x": 46, "y": 11, "text": "Activity", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "Account", "x": 12, "y": 233, "w": 176, "h": 42, "to": "account", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "account", "x": 13, "y": 11, "size": 20, "d": "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M4 21a8 8 0 0 1 16 0", "stroke": "#89939F"},
+        {"type": "text", "name": "Account", "x": 46, "y": 11, "text": "Account", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "This PC status", "x": 12, "y": 782, "w": 176, "h": 96, "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 176, "h": 96, "fill": "#14171B", "r": 10, "stroke": "#30353D"},
+        {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
+        {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
+      ]}
+    ]},
+    {"type": "text", "name": "Home", "x": 232, "y": 67, "text": "Home", "size": 34, "fill": "#F3F5F7", "weight": 700, "tracking": -0.9},
+    {"type": "text", "name": "Connection unavailable · Your last access status is shown below.", "x": 233, "y": 111, "text": "Connection unavailable · Your last access status is shown below.", "size": 13, "fill": "#A9B0BC", "weight": 450},
+    {"type": "group", "name": "First route check", "x": 232, "y": 143, "w": 1176, "h": 204, "nodes": [
+      {"type": "image", "name": "counter-strike-2", "x": 0, "y": 0, "w": 1176, "h": 204, "key": "counter-strike-2", "r": 12},
+      {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 204, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
+      {"type": "rect", "name": "Artwork frame", "x": 0, "y": 0, "w": 1176, "h": 204, "fill": null, "r": 12, "stroke": "#353A42"},
+      {"type": "text", "name": "GET STARTED", "x": 24, "y": 21, "text": "GET STARTED", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
+      {"type": "text", "name": "Pick a game to get started", "x": 24, "y": 46, "text": "Pick a game to get started", "size": 32, "fill": "#F3F5F7", "weight": 720, "tracking": -1},
+      {"type": "text", "name": "Compare the direct connection with a Flagg route before you play.", "x": 25, "y": 91, "text": "Compare the direct connection with a Flagg route before you play.", "size": 13, "fill": "#F3F5F7", "weight": 450},
+      {"type": "group", "name": "Browse games", "x": 24, "y": 135, "w": 160, "h": 40, "to": "gamesOffline", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 160, "h": 40, "fill": "#DEFC6C", "r": 8},
+        {"type": "text", "name": "Browse games", "x": 14, "y": 11, "text": "Browse games", "size": 13, "fill": "#1D2511", "weight": 650},
+        {"type": "icon", "name": "arrow", "x": 127, "y": 12, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#1D2511"}
+      ]},
+      {"type": "rect", "name": "Surface", "x": 925, "y": 157, "w": 225, "h": 30, "fill": "#171A20E8", "r": 7},
+      {"type": "text", "name": "Featured  ·  Counter-Strike 2", "x": 936, "y": 163, "text": "Featured  ·  Counter-Strike 2", "size": 12, "fill": "#F3F5F7", "weight": 550}
+    ]},
+    {"type": "group", "name": "Route performance", "x": 232, "y": 367, "w": 816, "h": 252, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 252, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Route performance", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Paired route probes · RTT", "x": 18, "y": 44, "text": "Paired route probes · RTT", "size": 12, "fill": "#A9B0BC", "weight": 450},
+      {"type": "rect", "name": "Surface", "x": 18, "y": 75, "w": 780, "h": 158, "fill": "#14171B", "r": 8, "stroke": "#30353D"},
+      {"type": "icon", "name": "signal", "x": 36, "y": 95, "size": 25, "d": "M4 20v-3m5 3v-6m5 6v-10m5 10V5", "stroke": "#DEFC6C"},
+      {"type": "text", "name": "Route history unavailable", "x": 74, "y": 91, "text": "Route history unavailable", "size": 16, "fill": "#F3F5F7", "weight": 650},
+      {"type": "text", "name": "Reconnect to refresh paired route history.", "x": 74, "y": 120, "text": "Reconnect to refresh paired route history.", "size": 13, "fill": "#A9B0BC", "weight": 450},
+      {"type": "group", "name": "Choose a game", "x": 74, "y": 161, "w": 149, "h": 37, "to": "gamesOffline", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 149, "h": 37, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Choose a game", "x": 14, "y": 10, "text": "Choose a game", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "icon", "name": "arrow", "x": 116, "y": 11, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "Plan and remaining access", "x": 1072, "y": 367, "w": 336, "h": 214, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 214, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Your plan", "x": 18, "y": 16, "text": "Your plan", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "rect", "name": "Status background", "x": 210, "y": 15, "w": 106, "h": 26, "fill": "#252D1F", "r": 13},
+      {"type": "text", "name": "Free tier", "x": 220, "y": 20, "text": "Free tier", "size": 11, "fill": "#DEFC6C", "weight": 650},
+      {"type": "text", "name": "1 hour", "x": 18, "y": 55, "text": "1 hour", "size": 28, "fill": "#F3F5F7", "weight": 710, "tracking": -0.6},
+      {"type": "text", "name": "of 60 min available", "x": 18, "y": 92, "text": "of 60 min available", "size": 12, "fill": "#A9B0BC", "weight": 450},
+      {"type": "rect", "name": "Surface", "x": 18, "y": 118, "w": 298, "h": 6, "fill": "#23272D", "r": 3},
+      {"type": "rect", "name": "Surface", "x": 18, "y": 118, "w": 298, "h": 6, "fill": "#DEFC6C", "r": 3},
+      {"type": "group", "name": "See passes", "x": 18, "y": 151, "w": 298, "h": 40, "to": "passes", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 298, "h": 40, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "See passes", "x": 14, "y": 11, "text": "See passes", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "icon", "name": "arrow", "x": 265, "y": 12, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "Recent sessions", "x": 232, "y": 639, "w": 816, "h": 184, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 184, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Recent sessions", "x": 18, "y": 14, "text": "Recent sessions", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "group", "name": "All activity", "x": 703, "y": 12, "w": 95, "h": 28, "to": "activity", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 95, "h": 28, "fill": "#FFFFFF01", "r": 0},
+        {"type": "text", "name": "All activity", "x": 0, "y": 5, "text": "All activity", "size": 13, "fill": "#DEFC6C", "weight": 600},
+        {"type": "icon", "name": "chevron", "x": 79, "y": 7, "size": 14, "d": "m9 5 7 7-7 7", "stroke": "#DEFC6C"}
+      ]},
+      {"type": "icon", "name": "clock", "x": 19, "y": 70, "size": 24, "d": "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M12 6v6l4 2", "stroke": "#89939F"},
+      {"type": "text", "name": "No sessions yet", "x": 57, "y": 65, "text": "No sessions yet", "size": 15, "fill": "#F3F5F7", "weight": 650},
+      {"type": "text", "name": "Your history will appear after your first optimized session.", "x": 57, "y": 94, "text": "Your history will appear after your first optimized session.", "size": 12, "fill": "#A9B0BC", "weight": 450}
+    ]},
+    {"type": "group", "name": "Device and session limits", "x": 1072, "y": 601, "w": 336, "h": 142, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 142, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Account limits", "x": 18, "y": 15, "text": "Account limits", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "icon", "name": "monitor", "x": 18, "y": 57, "size": 15, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
+      {"type": "text", "name": "Registered devices", "x": 42, "y": 54, "text": "Registered devices", "size": 12, "fill": "#A9B0BC", "weight": 500},
+      {"type": "text", "name": "1 of 3", "x": 274, "y": 54, "text": "1 of 3", "size": 12, "fill": "#F3F5F7", "weight": 650},
+      {"type": "rect", "name": "Divider", "x": 18, "y": 83, "w": 298, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "icon", "name": "bolt", "x": 18, "y": 101, "size": 15, "d": "m13 2-9 12h7l-1 8 10-12h-7z", "stroke": "#A9B0BC"},
+      {"type": "text", "name": "Optimized sessions", "x": 42, "y": 98, "text": "Optimized sessions", "size": 12, "fill": "#A9B0BC", "weight": 500},
+      {"type": "text", "name": "0 of 1", "x": 274, "y": 98, "text": "0 of 1", "size": 12, "fill": "#F3F5F7", "weight": 650}
+    ]}
+  ]},
+  {"key": "paid", "name": "Home · Active pass", "tab": "home", "nodes": [
+    {"type": "group", "name": "Window shell", "x": 0, "y": 0, "w": 1440, "h": 900, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 900, "fill": "#101216", "r": 13},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 44, "fill": "#121418", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#15181C", "r": 0},
+      {"type": "rect", "name": "Divider", "x": 0, "y": 43, "w": 1440, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 199, "y": 44, "w": 1, "h": 856, "fill": "#30353D", "r": 0},
+      {"type": "logo", "name": "Flagg", "x": 16, "y": 10, "w": 24, "h": 24},
+      {"type": "text", "name": "Flagg", "x": 49, "y": 12, "text": "Flagg", "size": 14, "fill": "#F3F5F7", "weight": 650},
+      {"type": "icon", "name": "minimize", "x": 1320, "y": 14, "size": 16, "d": "M6 12h12", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "maximize", "x": 1362, "y": 14, "size": 16, "d": "M5 5h14v14H5z", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "close", "x": 1404, "y": 14, "size": 16, "d": "M6 6l12 12M18 6 6 18", "stroke": "#A9B0BC"},
+      {"type": "group", "name": "Home", "x": 12, "y": 83, "w": 176, "h": 42, "to": "paid", "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#252D1F", "r": 8},
+        {"type": "rect", "name": "Surface", "x": 0, "y": 10, "w": 3, "h": 22, "fill": "#DEFC6C", "r": 1.5},
+        {"type": "icon", "name": "home", "x": 13, "y": 11, "size": 20, "d": "M3 10 12 3l9 7v10h-6v-6H9v6H3z", "stroke": "#DEFC6C"},
+        {"type": "text", "name": "Home", "x": 46, "y": 11, "text": "Home", "size": 14, "fill": "#DEFC6C", "weight": 650}
+      ]},
+      {"type": "group", "name": "Games", "x": 12, "y": 133, "w": 176, "h": 42, "to": "games", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "games", "x": 13, "y": 11, "size": 20, "d": "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z", "stroke": "#89939F"},
+        {"type": "text", "name": "Games", "x": 46, "y": 11, "text": "Games", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "Activity", "x": 12, "y": 183, "w": 176, "h": 42, "to": "activity", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "activity", "x": 13, "y": 11, "size": 20, "d": "M2 12h5l3-7 4 14 3-7h5", "stroke": "#89939F"},
+        {"type": "text", "name": "Activity", "x": 46, "y": 11, "text": "Activity", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "Account", "x": 12, "y": 233, "w": 176, "h": 42, "to": "passesPaid", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "account", "x": 13, "y": 11, "size": 20, "d": "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M4 21a8 8 0 0 1 16 0", "stroke": "#89939F"},
+        {"type": "text", "name": "Account", "x": 46, "y": 11, "text": "Account", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "This PC status", "x": 12, "y": 782, "w": 176, "h": 96, "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 176, "h": 96, "fill": "#14171B", "r": 10, "stroke": "#30353D"},
+        {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
+        {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
+      ]}
+    ]},
+    {"type": "text", "name": "Home", "x": 232, "y": 67, "text": "Home", "size": 34, "fill": "#F3F5F7", "weight": 700, "tracking": -0.9},
+    {"type": "text", "name": "Your routes, recent sessions and plan.", "x": 233, "y": 111, "text": "Your routes, recent sessions and plan.", "size": 13, "fill": "#A9B0BC", "weight": 450},
+    {"type": "rect", "name": "Status background", "x": 1287, "y": 81, "w": 121, "h": 26, "fill": "#23272D", "r": 13},
+    {"type": "text", "name": "Sample data", "x": 1297, "y": 86, "text": "Sample data", "size": 11, "fill": "#A9B0BC", "weight": 650},
+    {"type": "group", "name": "Quick route check", "x": 232, "y": 143, "w": 1176, "h": 204, "nodes": [
+      {"type": "image", "name": "counter-strike-2", "x": 0, "y": 0, "w": 1176, "h": 204, "key": "counter-strike-2", "r": 12},
+      {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 204, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
+      {"type": "rect", "name": "Artwork frame", "x": 0, "y": 0, "w": 1176, "h": 204, "fill": null, "r": 12, "stroke": "#353A42"},
+      {"type": "text", "name": "QUICK ROUTE CHECK", "x": 24, "y": 21, "text": "QUICK ROUTE CHECK", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
+      {"type": "text", "name": "Counter-Strike 2", "x": 24, "y": 46, "text": "Counter-Strike 2", "size": 32, "fill": "#F3F5F7", "weight": 720, "tracking": -1},
+      {"type": "text", "name": "Game server: Singapore   ·   Relay preference: Automatic", "x": 25, "y": 91, "text": "Game server: Singapore   ·   Relay preference: Automatic", "size": 13, "fill": "#F3F5F7", "weight": 450},
+      {"type": "group", "name": "Check route", "x": 24, "y": 135, "w": 160, "h": 40, "to": "checking", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 160, "h": 40, "fill": "#DEFC6C", "r": 8},
+        {"type": "text", "name": "Check route", "x": 14, "y": 11, "text": "Check route", "size": 13, "fill": "#1D2511", "weight": 650},
+        {"type": "icon", "name": "bolt", "x": 127, "y": 12, "size": 16, "d": "m13 2-9 12h7l-1 8 10-12h-7z", "stroke": "#1D2511"}
+      ]},
+      {"type": "group", "name": "Change game", "x": 194, "y": 135, "w": 130, "h": 40, "to": "games", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 130, "h": 40, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Change game", "x": 14, "y": 11, "text": "Change game", "size": 13, "fill": "#F3F5F7", "weight": 650}
+      ]}
+    ]},
+    {"type": "group", "name": "Route performance", "x": 232, "y": 367, "w": 816, "h": 252, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 252, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Route performance", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Paired route probes · RTT", "x": 18, "y": 44, "text": "Paired route probes · RTT", "size": 12, "fill": "#A9B0BC", "weight": 450},
+      {"type": "group", "name": "Date range", "x": 633, "y": 17, "w": 165, "h": 34, "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 165, "h": 34, "fill": "#14171B", "r": 7, "stroke": "#30353D"},
+        {"type": "group", "name": "7 days", "x": 3, "y": 3, "w": 79, "h": 28, "to": "home", "nodes": [
+          {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 79, "h": 28, "fill": "#23272D", "r": 5},
+          {"type": "text", "name": "7 days", "x": 20, "y": 6, "text": "7 days", "size": 12, "fill": "#F3F5F7", "weight": 600}
+        ]},
+        {"type": "group", "name": "30 days", "x": 82, "y": 3, "w": 79, "h": 28, "to": "home30", "nodes": [
+          {"type": "text", "name": "30 days", "x": 13, "y": 6, "text": "30 days", "size": 12, "fill": "#A9B0BC", "weight": 600}
+        ]}
+      ]},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 92, "w": 728, "h": 1, "fill": "#303640", "r": 0},
+      {"type": "text", "name": "100 ms", "x": 20, "y": 84, "text": "100 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 127.33333333333334, "w": 728, "h": 1, "fill": "#303640", "r": 0},
+      {"type": "text", "name": "75 ms", "x": 20, "y": 119.33333333333334, "text": "75 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 162.66666666666669, "w": 728, "h": 1, "fill": "#303640", "r": 0},
+      {"type": "text", "name": "50 ms", "x": 20, "y": 154.66666666666669, "text": "50 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 198, "w": 728, "h": 1, "fill": "#484F5B", "r": 0},
+      {"type": "text", "name": "25 ms", "x": 20, "y": 190, "text": "25 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "path", "d": "M61 118.85333333333334 L182.33333333333331 113.2 L303.66666666666663 123.09333333333333 L425 106.13333333333334 L546.3333333333333 117.44 L667.6666666666666 111.78666666666666 L789 120.26666666666667", "fill": "none", "stroke": "#A0BDEB", "strokeWidth": 1.7, "dash": [5, 4]},
+      {"type": "rect", "name": "Surface", "x": 786, "y": 117.26666666666667, "w": 6, "h": 6, "fill": "#A0BDEB", "r": 3, "stroke": "#14171B"},
+      {"type": "path", "d": "M61 161.25333333333333 L182.33333333333331 159.84 L303.66666666666663 165.49333333333334 L425 148.53333333333333 L546.3333333333333 158.42666666666668 L667.6666666666666 154.18666666666667 L789 166.90666666666667", "fill": "none", "stroke": "#DEFC6C", "strokeWidth": 2.3},
+      {"type": "rect", "name": "Surface", "x": 786, "y": 163.90666666666667, "w": 6, "h": 6, "fill": "#DEFC6C", "r": 3, "stroke": "#14171B"},
+      {"type": "text", "name": "18 Nov", "x": 50, "y": 211, "text": "18 Nov", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "19", "x": 171.33333333333331, "y": 211, "text": "19", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "20", "x": 292.66666666666663, "y": 211, "text": "20", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "21", "x": 414, "y": 211, "text": "21", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "22", "x": 535.3333333333333, "y": 211, "text": "22", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "23", "x": 656.6666666666666, "y": 211, "text": "23", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "24 Nov", "x": 757, "y": 211, "text": "24 Nov", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Surface", "x": 467, "y": 32, "w": 16, "h": 2, "fill": "#A0BDEB", "r": 1},
+      {"type": "text", "name": "Direct", "x": 490, "y": 24, "text": "Direct", "size": 11, "fill": "#A9B0BC", "weight": 550},
+      {"type": "rect", "name": "Surface", "x": 544, "y": 32, "w": 16, "h": 2, "fill": "#DEFC6C", "r": 1},
+      {"type": "text", "name": "Flagg", "x": 567, "y": 24, "text": "Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550},
+      {"type": "text", "name": "Latest pair · 80 ms direct / 47 ms Flagg", "x": 20, "y": 230, "text": "Latest pair · 80 ms direct / 47 ms Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550}
+    ]},
+    {"type": "group", "name": "Plan and remaining access", "x": 1072, "y": 367, "w": 336, "h": 214, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 214, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Your plan", "x": 18, "y": 16, "text": "Your plan", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "rect", "name": "Status background", "x": 210, "y": 15, "w": 106, "h": 26, "fill": "#1D342D", "r": 13},
+      {"type": "text", "name": "30-day pass", "x": 220, "y": 20, "text": "30-day pass", "size": 11, "fill": "#83E5B5", "weight": 650},
+      {"type": "text", "name": "18 days", "x": 18, "y": 55, "text": "18 days", "size": 28, "fill": "#F3F5F7", "weight": 710, "tracking": -0.6},
+      {"type": "text", "name": "remaining on your pass", "x": 18, "y": 92, "text": "remaining on your pass", "size": 12, "fill": "#A9B0BC", "weight": 450},
+      {"type": "rect", "name": "Surface", "x": 18, "y": 118, "w": 298, "h": 6, "fill": "#23272D", "r": 3},
+      {"type": "rect", "name": "Surface", "x": 18, "y": 118, "w": 178.79999999999998, "h": 6, "fill": "#83E5B5", "r": 3},
+      {"type": "group", "name": "Manage pass", "x": 18, "y": 151, "w": 298, "h": 40, "to": "passesPaid", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 298, "h": 40, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Manage access", "x": 14, "y": 11, "text": "Manage access", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "icon", "name": "arrow", "x": 265, "y": 12, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "Recent sessions", "x": 232, "y": 639, "w": 816, "h": 226, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 226, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Recent sessions", "x": 18, "y": 14, "text": "Recent sessions", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "group", "name": "All activity", "x": 703, "y": 12, "w": 95, "h": 28, "to": "activity", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 95, "h": 28, "fill": "#FFFFFF01", "r": 0},
+        {"type": "text", "name": "All activity", "x": 0, "y": 5, "text": "All activity", "size": 13, "fill": "#DEFC6C", "weight": 600},
+        {"type": "icon", "name": "chevron", "x": 79, "y": 7, "size": 14, "d": "m9 5 7 7-7 7", "stroke": "#DEFC6C"}
+      ]},
+      {"type": "text", "name": "Game", "x": 18, "y": 56, "text": "Game", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "Server region", "x": 351, "y": 56, "text": "Server region", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "Forwarded", "x": 498, "y": 56, "text": "Forwarded", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "When", "x": 620, "y": 56, "text": "When", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "group", "name": "Counter-Strike 2", "x": 0, "y": 79, "w": 816, "h": 45, "to": "sessionReport", "nodes": [
+        {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
+        {"type": "image", "name": "counter-strike-2", "x": 18, "y": 8, "w": 38, "h": 29, "key": "counter-strike-2", "r": 5},
+        {"type": "text", "name": "Counter-Strike 2", "x": 67, "y": 13, "text": "Counter-Strike 2", "size": 12, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Singapore", "x": 351, "y": 13, "text": "Singapore", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "text", "name": "27 min", "x": 498, "y": 13, "text": "27 min", "size": 12, "fill": "#F3F5F7", "weight": 550},
+        {"type": "text", "name": "Today, 19:18", "x": 620, "y": 13, "text": "Today, 19:18", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "icon", "name": "chevron", "x": 782, "y": 16, "size": 14, "d": "m9 5 7 7-7 7", "stroke": "#89939F"}
+      ]},
+      {"type": "group", "name": "VALORANT", "x": 0, "y": 124, "w": 816, "h": 45, "to": "earlierSession", "nodes": [
+        {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
+        {"type": "image", "name": "valorant", "x": 18, "y": 8, "w": 38, "h": 29, "key": "valorant", "r": 5},
+        {"type": "text", "name": "VALORANT", "x": 67, "y": 13, "text": "VALORANT", "size": 12, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Mumbai", "x": 351, "y": 13, "text": "Mumbai", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "text", "name": "18 min", "x": 498, "y": 13, "text": "18 min", "size": 12, "fill": "#F3F5F7", "weight": 550},
+        {"type": "text", "name": "Yesterday, 21:42", "x": 620, "y": 13, "text": "Yesterday, 21:42", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "icon", "name": "chevron", "x": 782, "y": 16, "size": 14, "d": "m9 5 7 7-7 7", "stroke": "#89939F"}
+      ]},
+      {"type": "group", "name": "Apex Legends", "x": 0, "y": 169, "w": 816, "h": 45, "to": "apexReport", "nodes": [
+        {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
+        {"type": "image", "name": "apex-legends", "x": 18, "y": 8, "w": 38, "h": 29, "key": "apex-legends", "r": 5},
+        {"type": "text", "name": "Apex Legends", "x": 67, "y": 13, "text": "Apex Legends", "size": 12, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Singapore", "x": 351, "y": 13, "text": "Singapore", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "text", "name": "34 min", "x": 498, "y": 13, "text": "34 min", "size": 12, "fill": "#F3F5F7", "weight": 550},
+        {"type": "text", "name": "20 Nov, 20:05", "x": 620, "y": 13, "text": "20 Nov, 20:05", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "icon", "name": "Open report", "x": 770.4, "y": 15.6, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "Device and session limits", "x": 1072, "y": 601, "w": 336, "h": 142, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 142, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Account limits", "x": 18, "y": 15, "text": "Account limits", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "icon", "name": "monitor", "x": 18, "y": 57, "size": 15, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
+      {"type": "text", "name": "Registered devices", "x": 42, "y": 54, "text": "Registered devices", "size": 12, "fill": "#A9B0BC", "weight": 500},
+      {"type": "text", "name": "1 of 3", "x": 274, "y": 54, "text": "1 of 3", "size": 12, "fill": "#F3F5F7", "weight": 650},
+      {"type": "rect", "name": "Divider", "x": 18, "y": 83, "w": 298, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "icon", "name": "bolt", "x": 18, "y": 101, "size": 15, "d": "m13 2-9 12h7l-1 8 10-12h-7z", "stroke": "#A9B0BC"},
+      {"type": "text", "name": "Optimized sessions", "x": 42, "y": 98, "text": "Optimized sessions", "size": 12, "fill": "#A9B0BC", "weight": 500},
+      {"type": "text", "name": "0 of 1", "x": 274, "y": 98, "text": "0 of 1", "size": 12, "fill": "#F3F5F7", "weight": 650}
+    ]}
+  ]},
+  {"key": "soon", "name": "Home · Pass expires soon", "tab": "home", "nodes": [
+    {"type": "group", "name": "Window shell", "x": 0, "y": 0, "w": 1440, "h": 900, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 900, "fill": "#101216", "r": 13},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 44, "fill": "#121418", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#15181C", "r": 0},
+      {"type": "rect", "name": "Divider", "x": 0, "y": 43, "w": 1440, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 199, "y": 44, "w": 1, "h": 856, "fill": "#30353D", "r": 0},
+      {"type": "logo", "name": "Flagg", "x": 16, "y": 10, "w": 24, "h": 24},
+      {"type": "text", "name": "Flagg", "x": 49, "y": 12, "text": "Flagg", "size": 14, "fill": "#F3F5F7", "weight": 650},
+      {"type": "icon", "name": "minimize", "x": 1320, "y": 14, "size": 16, "d": "M6 12h12", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "maximize", "x": 1362, "y": 14, "size": 16, "d": "M5 5h14v14H5z", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "close", "x": 1404, "y": 14, "size": 16, "d": "M6 6l12 12M18 6 6 18", "stroke": "#A9B0BC"},
+      {"type": "group", "name": "Home", "x": 12, "y": 83, "w": 176, "h": 42, "to": "soon", "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#252D1F", "r": 8},
+        {"type": "rect", "name": "Surface", "x": 0, "y": 10, "w": 3, "h": 22, "fill": "#DEFC6C", "r": 1.5},
+        {"type": "icon", "name": "home", "x": 13, "y": 11, "size": 20, "d": "M3 10 12 3l9 7v10h-6v-6H9v6H3z", "stroke": "#DEFC6C"},
+        {"type": "text", "name": "Home", "x": 46, "y": 11, "text": "Home", "size": 14, "fill": "#DEFC6C", "weight": 650}
+      ]},
+      {"type": "group", "name": "Games", "x": 12, "y": 133, "w": 176, "h": 42, "to": "games", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "games", "x": 13, "y": 11, "size": 20, "d": "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z", "stroke": "#89939F"},
+        {"type": "text", "name": "Games", "x": 46, "y": 11, "text": "Games", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "Activity", "x": 12, "y": 183, "w": 176, "h": 42, "to": "activity", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "activity", "x": 13, "y": 11, "size": 20, "d": "M2 12h5l3-7 4 14 3-7h5", "stroke": "#89939F"},
+        {"type": "text", "name": "Activity", "x": 46, "y": 11, "text": "Activity", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "Account", "x": 12, "y": 233, "w": 176, "h": 42, "to": "account", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "account", "x": 13, "y": 11, "size": 20, "d": "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M4 21a8 8 0 0 1 16 0", "stroke": "#89939F"},
+        {"type": "text", "name": "Account", "x": 46, "y": 11, "text": "Account", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "This PC status", "x": 12, "y": 782, "w": 176, "h": 96, "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 176, "h": 96, "fill": "#14171B", "r": 10, "stroke": "#30353D"},
+        {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
+        {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
+      ]}
+    ]},
+    {"type": "text", "name": "Home", "x": 232, "y": 67, "text": "Home", "size": 34, "fill": "#F3F5F7", "weight": 700, "tracking": -0.9},
+    {"type": "text", "name": "Your routes, recent sessions and plan.", "x": 233, "y": 111, "text": "Your routes, recent sessions and plan.", "size": 13, "fill": "#A9B0BC", "weight": 450},
+    {"type": "rect", "name": "Status background", "x": 1287, "y": 81, "w": 121, "h": 26, "fill": "#23272D", "r": 13},
+    {"type": "text", "name": "Sample data", "x": 1297, "y": 86, "text": "Sample data", "size": 11, "fill": "#A9B0BC", "weight": 650},
+    {"type": "group", "name": "Quick route check", "x": 232, "y": 143, "w": 1176, "h": 204, "nodes": [
+      {"type": "image", "name": "counter-strike-2", "x": 0, "y": 0, "w": 1176, "h": 204, "key": "counter-strike-2", "r": 12},
+      {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 204, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
+      {"type": "rect", "name": "Artwork frame", "x": 0, "y": 0, "w": 1176, "h": 204, "fill": null, "r": 12, "stroke": "#353A42"},
+      {"type": "text", "name": "QUICK ROUTE CHECK", "x": 24, "y": 21, "text": "QUICK ROUTE CHECK", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
+      {"type": "text", "name": "Counter-Strike 2", "x": 24, "y": 46, "text": "Counter-Strike 2", "size": 32, "fill": "#F3F5F7", "weight": 720, "tracking": -1},
+      {"type": "text", "name": "Game server: Singapore   ·   Relay preference: Automatic", "x": 25, "y": 91, "text": "Game server: Singapore   ·   Relay preference: Automatic", "size": 13, "fill": "#F3F5F7", "weight": 450},
+      {"type": "group", "name": "Check route", "x": 24, "y": 135, "w": 160, "h": 40, "to": "checking", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 160, "h": 40, "fill": "#DEFC6C", "r": 8},
+        {"type": "text", "name": "Check route", "x": 14, "y": 11, "text": "Check route", "size": 13, "fill": "#1D2511", "weight": 650},
+        {"type": "icon", "name": "bolt", "x": 127, "y": 12, "size": 16, "d": "m13 2-9 12h7l-1 8 10-12h-7z", "stroke": "#1D2511"}
+      ]},
+      {"type": "group", "name": "Change game", "x": 194, "y": 135, "w": 130, "h": 40, "to": "games", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 130, "h": 40, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Change game", "x": 14, "y": 11, "text": "Change game", "size": 13, "fill": "#F3F5F7", "weight": 650}
+      ]}
+    ]},
+    {"type": "group", "name": "Route performance", "x": 232, "y": 367, "w": 816, "h": 252, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 252, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Route performance", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Paired route probes · RTT", "x": 18, "y": 44, "text": "Paired route probes · RTT", "size": 12, "fill": "#A9B0BC", "weight": 450},
+      {"type": "group", "name": "Date range", "x": 633, "y": 17, "w": 165, "h": 34, "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 165, "h": 34, "fill": "#14171B", "r": 7, "stroke": "#30353D"},
+        {"type": "group", "name": "7 days", "x": 3, "y": 3, "w": 79, "h": 28, "to": "home", "nodes": [
+          {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 79, "h": 28, "fill": "#23272D", "r": 5},
+          {"type": "text", "name": "7 days", "x": 20, "y": 6, "text": "7 days", "size": 12, "fill": "#F3F5F7", "weight": 600}
+        ]},
+        {"type": "group", "name": "30 days", "x": 82, "y": 3, "w": 79, "h": 28, "to": "home30", "nodes": [
+          {"type": "text", "name": "30 days", "x": 13, "y": 6, "text": "30 days", "size": 12, "fill": "#A9B0BC", "weight": 600}
+        ]}
+      ]},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 92, "w": 728, "h": 1, "fill": "#303640", "r": 0},
+      {"type": "text", "name": "100 ms", "x": 20, "y": 84, "text": "100 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 127.33333333333334, "w": 728, "h": 1, "fill": "#303640", "r": 0},
+      {"type": "text", "name": "75 ms", "x": 20, "y": 119.33333333333334, "text": "75 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 162.66666666666669, "w": 728, "h": 1, "fill": "#303640", "r": 0},
+      {"type": "text", "name": "50 ms", "x": 20, "y": 154.66666666666669, "text": "50 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 198, "w": 728, "h": 1, "fill": "#484F5B", "r": 0},
+      {"type": "text", "name": "25 ms", "x": 20, "y": 190, "text": "25 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "path", "d": "M61 118.85333333333334 L182.33333333333331 113.2 L303.66666666666663 123.09333333333333 L425 106.13333333333334 L546.3333333333333 117.44 L667.6666666666666 111.78666666666666 L789 120.26666666666667", "fill": "none", "stroke": "#A0BDEB", "strokeWidth": 1.7, "dash": [5, 4]},
+      {"type": "rect", "name": "Surface", "x": 786, "y": 117.26666666666667, "w": 6, "h": 6, "fill": "#A0BDEB", "r": 3, "stroke": "#14171B"},
+      {"type": "path", "d": "M61 161.25333333333333 L182.33333333333331 159.84 L303.66666666666663 165.49333333333334 L425 148.53333333333333 L546.3333333333333 158.42666666666668 L667.6666666666666 154.18666666666667 L789 166.90666666666667", "fill": "none", "stroke": "#DEFC6C", "strokeWidth": 2.3},
+      {"type": "rect", "name": "Surface", "x": 786, "y": 163.90666666666667, "w": 6, "h": 6, "fill": "#DEFC6C", "r": 3, "stroke": "#14171B"},
+      {"type": "text", "name": "18 Nov", "x": 50, "y": 211, "text": "18 Nov", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "19", "x": 171.33333333333331, "y": 211, "text": "19", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "20", "x": 292.66666666666663, "y": 211, "text": "20", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "21", "x": 414, "y": 211, "text": "21", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "22", "x": 535.3333333333333, "y": 211, "text": "22", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "23", "x": 656.6666666666666, "y": 211, "text": "23", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "24 Nov", "x": 757, "y": 211, "text": "24 Nov", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Surface", "x": 467, "y": 32, "w": 16, "h": 2, "fill": "#A0BDEB", "r": 1},
+      {"type": "text", "name": "Direct", "x": 490, "y": 24, "text": "Direct", "size": 11, "fill": "#A9B0BC", "weight": 550},
+      {"type": "rect", "name": "Surface", "x": 544, "y": 32, "w": 16, "h": 2, "fill": "#DEFC6C", "r": 1},
+      {"type": "text", "name": "Flagg", "x": 567, "y": 24, "text": "Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550},
+      {"type": "text", "name": "Latest pair · 80 ms direct / 47 ms Flagg", "x": 20, "y": 230, "text": "Latest pair · 80 ms direct / 47 ms Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550}
+    ]},
+    {"type": "group", "name": "Plan and remaining access", "x": 1072, "y": 367, "w": 336, "h": 214, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 214, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Your plan", "x": 18, "y": 16, "text": "Your plan", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "rect", "name": "Status background", "x": 210, "y": 15, "w": 106, "h": 26, "fill": "#362A21", "r": 13},
+      {"type": "text", "name": "30-day pass", "x": 220, "y": 20, "text": "30-day pass", "size": 11, "fill": "#FAC88B", "weight": 650},
+      {"type": "text", "name": "1 day", "x": 18, "y": 55, "text": "1 day", "size": 28, "fill": "#F3F5F7", "weight": 710, "tracking": -0.6},
+      {"type": "text", "name": "remaining on your pass", "x": 18, "y": 92, "text": "remaining on your pass", "size": 12, "fill": "#A9B0BC", "weight": 450},
+      {"type": "rect", "name": "Surface", "x": 18, "y": 118, "w": 298, "h": 6, "fill": "#23272D", "r": 3},
+      {"type": "rect", "name": "Surface", "x": 18, "y": 118, "w": 14.9, "h": 6, "fill": "#FAC88B", "r": 3},
+      {"type": "group", "name": "See passes", "x": 18, "y": 151, "w": 298, "h": 40, "to": "passesSoon", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 298, "h": 40, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Manage access", "x": 14, "y": 11, "text": "Manage access", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "icon", "name": "arrow", "x": 265, "y": 12, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "Recent sessions", "x": 232, "y": 639, "w": 816, "h": 226, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 226, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Recent sessions", "x": 18, "y": 14, "text": "Recent sessions", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "group", "name": "All activity", "x": 703, "y": 12, "w": 95, "h": 28, "to": "activity", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 95, "h": 28, "fill": "#FFFFFF01", "r": 0},
+        {"type": "text", "name": "All activity", "x": 0, "y": 5, "text": "All activity", "size": 13, "fill": "#DEFC6C", "weight": 600},
+        {"type": "icon", "name": "chevron", "x": 79, "y": 7, "size": 14, "d": "m9 5 7 7-7 7", "stroke": "#DEFC6C"}
+      ]},
+      {"type": "text", "name": "Game", "x": 18, "y": 56, "text": "Game", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "Server region", "x": 351, "y": 56, "text": "Server region", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "Forwarded", "x": 498, "y": 56, "text": "Forwarded", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "When", "x": 620, "y": 56, "text": "When", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "group", "name": "Counter-Strike 2", "x": 0, "y": 79, "w": 816, "h": 45, "to": "sessionReport", "nodes": [
+        {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
+        {"type": "image", "name": "counter-strike-2", "x": 18, "y": 8, "w": 38, "h": 29, "key": "counter-strike-2", "r": 5},
+        {"type": "text", "name": "Counter-Strike 2", "x": 67, "y": 13, "text": "Counter-Strike 2", "size": 12, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Singapore", "x": 351, "y": 13, "text": "Singapore", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "text", "name": "27 min", "x": 498, "y": 13, "text": "27 min", "size": 12, "fill": "#F3F5F7", "weight": 550},
+        {"type": "text", "name": "Today, 19:18", "x": 620, "y": 13, "text": "Today, 19:18", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "icon", "name": "chevron", "x": 782, "y": 16, "size": 14, "d": "m9 5 7 7-7 7", "stroke": "#89939F"}
+      ]},
+      {"type": "group", "name": "VALORANT", "x": 0, "y": 124, "w": 816, "h": 45, "to": "earlierSession", "nodes": [
+        {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
+        {"type": "image", "name": "valorant", "x": 18, "y": 8, "w": 38, "h": 29, "key": "valorant", "r": 5},
+        {"type": "text", "name": "VALORANT", "x": 67, "y": 13, "text": "VALORANT", "size": 12, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Mumbai", "x": 351, "y": 13, "text": "Mumbai", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "text", "name": "18 min", "x": 498, "y": 13, "text": "18 min", "size": 12, "fill": "#F3F5F7", "weight": 550},
+        {"type": "text", "name": "Yesterday, 21:42", "x": 620, "y": 13, "text": "Yesterday, 21:42", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "icon", "name": "chevron", "x": 782, "y": 16, "size": 14, "d": "m9 5 7 7-7 7", "stroke": "#89939F"}
+      ]},
+      {"type": "group", "name": "Apex Legends", "x": 0, "y": 169, "w": 816, "h": 45, "to": "apexReport", "nodes": [
+        {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
+        {"type": "image", "name": "apex-legends", "x": 18, "y": 8, "w": 38, "h": 29, "key": "apex-legends", "r": 5},
+        {"type": "text", "name": "Apex Legends", "x": 67, "y": 13, "text": "Apex Legends", "size": 12, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Singapore", "x": 351, "y": 13, "text": "Singapore", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "text", "name": "34 min", "x": 498, "y": 13, "text": "34 min", "size": 12, "fill": "#F3F5F7", "weight": 550},
+        {"type": "text", "name": "20 Nov, 20:05", "x": 620, "y": 13, "text": "20 Nov, 20:05", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "icon", "name": "Open report", "x": 770.4, "y": 15.6, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "Device and session limits", "x": 1072, "y": 601, "w": 336, "h": 142, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 142, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Account limits", "x": 18, "y": 15, "text": "Account limits", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "icon", "name": "monitor", "x": 18, "y": 57, "size": 15, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
+      {"type": "text", "name": "Registered devices", "x": 42, "y": 54, "text": "Registered devices", "size": 12, "fill": "#A9B0BC", "weight": 500},
+      {"type": "text", "name": "1 of 3", "x": 274, "y": 54, "text": "1 of 3", "size": 12, "fill": "#F3F5F7", "weight": 650},
+      {"type": "rect", "name": "Divider", "x": 18, "y": 83, "w": 298, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "icon", "name": "bolt", "x": 18, "y": 101, "size": 15, "d": "m13 2-9 12h7l-1 8 10-12h-7z", "stroke": "#A9B0BC"},
+      {"type": "text", "name": "Optimized sessions", "x": 42, "y": 98, "text": "Optimized sessions", "size": 12, "fill": "#A9B0BC", "weight": 500},
+      {"type": "text", "name": "0 of 1", "x": 274, "y": 98, "text": "0 of 1", "size": 12, "fill": "#F3F5F7", "weight": 650}
+    ]}
+  ]},
+  {"key": "expired", "name": "Home · Pass expired", "tab": "home", "nodes": [
+    {"type": "group", "name": "Window shell", "x": 0, "y": 0, "w": 1440, "h": 900, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 900, "fill": "#101216", "r": 13},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 44, "fill": "#121418", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#15181C", "r": 0},
+      {"type": "rect", "name": "Divider", "x": 0, "y": 43, "w": 1440, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 199, "y": 44, "w": 1, "h": 856, "fill": "#30353D", "r": 0},
+      {"type": "logo", "name": "Flagg", "x": 16, "y": 10, "w": 24, "h": 24},
+      {"type": "text", "name": "Flagg", "x": 49, "y": 12, "text": "Flagg", "size": 14, "fill": "#F3F5F7", "weight": 650},
+      {"type": "icon", "name": "minimize", "x": 1320, "y": 14, "size": 16, "d": "M6 12h12", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "maximize", "x": 1362, "y": 14, "size": 16, "d": "M5 5h14v14H5z", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "close", "x": 1404, "y": 14, "size": 16, "d": "M6 6l12 12M18 6 6 18", "stroke": "#A9B0BC"},
+      {"type": "group", "name": "Home", "x": 12, "y": 83, "w": 176, "h": 42, "to": "expired", "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#252D1F", "r": 8},
+        {"type": "rect", "name": "Surface", "x": 0, "y": 10, "w": 3, "h": 22, "fill": "#DEFC6C", "r": 1.5},
+        {"type": "icon", "name": "home", "x": 13, "y": 11, "size": 20, "d": "M3 10 12 3l9 7v10h-6v-6H9v6H3z", "stroke": "#DEFC6C"},
+        {"type": "text", "name": "Home", "x": 46, "y": 11, "text": "Home", "size": 14, "fill": "#DEFC6C", "weight": 650}
+      ]},
+      {"type": "group", "name": "Games", "x": 12, "y": 133, "w": 176, "h": 42, "to": "games", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "games", "x": 13, "y": 11, "size": 20, "d": "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z", "stroke": "#89939F"},
+        {"type": "text", "name": "Games", "x": 46, "y": 11, "text": "Games", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "Activity", "x": 12, "y": 183, "w": 176, "h": 42, "to": "activity", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "activity", "x": 13, "y": 11, "size": 20, "d": "M2 12h5l3-7 4 14 3-7h5", "stroke": "#89939F"},
+        {"type": "text", "name": "Activity", "x": 46, "y": 11, "text": "Activity", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "Account", "x": 12, "y": 233, "w": 176, "h": 42, "to": "account", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "account", "x": 13, "y": 11, "size": 20, "d": "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M4 21a8 8 0 0 1 16 0", "stroke": "#89939F"},
+        {"type": "text", "name": "Account", "x": 46, "y": 11, "text": "Account", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "This PC status", "x": 12, "y": 782, "w": 176, "h": 96, "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 176, "h": 96, "fill": "#14171B", "r": 10, "stroke": "#30353D"},
+        {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
+        {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
+      ]}
+    ]},
+    {"type": "text", "name": "Home", "x": 232, "y": 67, "text": "Home", "size": 34, "fill": "#F3F5F7", "weight": 700, "tracking": -0.9},
+    {"type": "text", "name": "Your routes, recent sessions and plan.", "x": 233, "y": 111, "text": "Your routes, recent sessions and plan.", "size": 13, "fill": "#A9B0BC", "weight": 450},
+    {"type": "rect", "name": "Status background", "x": 1287, "y": 81, "w": 121, "h": 26, "fill": "#23272D", "r": 13},
+    {"type": "text", "name": "Sample data", "x": 1297, "y": 86, "text": "Sample data", "size": 11, "fill": "#A9B0BC", "weight": 650},
+    {"type": "group", "name": "Quick route check", "x": 232, "y": 143, "w": 1176, "h": 204, "nodes": [
+      {"type": "image", "name": "counter-strike-2", "x": 0, "y": 0, "w": 1176, "h": 204, "key": "counter-strike-2", "r": 12},
+      {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 204, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
+      {"type": "rect", "name": "Artwork frame", "x": 0, "y": 0, "w": 1176, "h": 204, "fill": null, "r": 12, "stroke": "#353A42"},
+      {"type": "text", "name": "QUICK ROUTE CHECK", "x": 24, "y": 21, "text": "QUICK ROUTE CHECK", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
+      {"type": "text", "name": "Counter-Strike 2", "x": 24, "y": 46, "text": "Counter-Strike 2", "size": 32, "fill": "#F3F5F7", "weight": 720, "tracking": -1},
+      {"type": "text", "name": "Game server: Singapore   ·   Relay preference: Automatic", "x": 25, "y": 91, "text": "Game server: Singapore   ·   Relay preference: Automatic", "size": 13, "fill": "#F3F5F7", "weight": 450},
+      {"type": "group", "name": "Check route", "x": 24, "y": 135, "w": 160, "h": 40, "to": "passesExpired", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 160, "h": 40, "fill": "#DEFC6C", "r": 8},
+        {"type": "text", "name": "Manage access", "x": 14, "y": 11, "text": "Manage access", "size": 13, "fill": "#1D2511", "weight": 650},
+        {"type": "icon", "name": "bolt", "x": 127, "y": 12, "size": 16, "d": "m13 2-9 12h7l-1 8 10-12h-7z", "stroke": "#1D2511"}
+      ]},
+      {"type": "group", "name": "Change game", "x": 194, "y": 135, "w": 130, "h": 40, "to": "games", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 130, "h": 40, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Change game", "x": 14, "y": 11, "text": "Change game", "size": 13, "fill": "#F3F5F7", "weight": 650}
+      ]}
+    ]},
+    {"type": "group", "name": "Route performance", "x": 232, "y": 367, "w": 816, "h": 252, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 252, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Route performance", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Paired route probes · RTT", "x": 18, "y": 44, "text": "Paired route probes · RTT", "size": 12, "fill": "#A9B0BC", "weight": 450},
+      {"type": "group", "name": "Date range", "x": 633, "y": 17, "w": 165, "h": 34, "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 165, "h": 34, "fill": "#14171B", "r": 7, "stroke": "#30353D"},
+        {"type": "group", "name": "7 days", "x": 3, "y": 3, "w": 79, "h": 28, "to": "home", "nodes": [
+          {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 79, "h": 28, "fill": "#23272D", "r": 5},
+          {"type": "text", "name": "7 days", "x": 20, "y": 6, "text": "7 days", "size": 12, "fill": "#F3F5F7", "weight": 600}
+        ]},
+        {"type": "group", "name": "30 days", "x": 82, "y": 3, "w": 79, "h": 28, "to": "home30", "nodes": [
+          {"type": "text", "name": "30 days", "x": 13, "y": 6, "text": "30 days", "size": 12, "fill": "#A9B0BC", "weight": 600}
+        ]}
+      ]},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 92, "w": 728, "h": 1, "fill": "#303640", "r": 0},
+      {"type": "text", "name": "100 ms", "x": 20, "y": 84, "text": "100 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 127.33333333333334, "w": 728, "h": 1, "fill": "#303640", "r": 0},
+      {"type": "text", "name": "75 ms", "x": 20, "y": 119.33333333333334, "text": "75 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 162.66666666666669, "w": 728, "h": 1, "fill": "#303640", "r": 0},
+      {"type": "text", "name": "50 ms", "x": 20, "y": 154.66666666666669, "text": "50 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 198, "w": 728, "h": 1, "fill": "#484F5B", "r": 0},
+      {"type": "text", "name": "25 ms", "x": 20, "y": 190, "text": "25 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "path", "d": "M61 118.85333333333334 L182.33333333333331 113.2 L303.66666666666663 123.09333333333333 L425 106.13333333333334 L546.3333333333333 117.44 L667.6666666666666 111.78666666666666 L789 120.26666666666667", "fill": "none", "stroke": "#A0BDEB", "strokeWidth": 1.7, "dash": [5, 4]},
+      {"type": "rect", "name": "Surface", "x": 786, "y": 117.26666666666667, "w": 6, "h": 6, "fill": "#A0BDEB", "r": 3, "stroke": "#14171B"},
+      {"type": "path", "d": "M61 161.25333333333333 L182.33333333333331 159.84 L303.66666666666663 165.49333333333334 L425 148.53333333333333 L546.3333333333333 158.42666666666668 L667.6666666666666 154.18666666666667 L789 166.90666666666667", "fill": "none", "stroke": "#DEFC6C", "strokeWidth": 2.3},
+      {"type": "rect", "name": "Surface", "x": 786, "y": 163.90666666666667, "w": 6, "h": 6, "fill": "#DEFC6C", "r": 3, "stroke": "#14171B"},
+      {"type": "text", "name": "18 Nov", "x": 50, "y": 211, "text": "18 Nov", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "19", "x": 171.33333333333331, "y": 211, "text": "19", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "20", "x": 292.66666666666663, "y": 211, "text": "20", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "21", "x": 414, "y": 211, "text": "21", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "22", "x": 535.3333333333333, "y": 211, "text": "22", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "23", "x": 656.6666666666666, "y": 211, "text": "23", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "24 Nov", "x": 757, "y": 211, "text": "24 Nov", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Surface", "x": 467, "y": 32, "w": 16, "h": 2, "fill": "#A0BDEB", "r": 1},
+      {"type": "text", "name": "Direct", "x": 490, "y": 24, "text": "Direct", "size": 11, "fill": "#A9B0BC", "weight": 550},
+      {"type": "rect", "name": "Surface", "x": 544, "y": 32, "w": 16, "h": 2, "fill": "#DEFC6C", "r": 1},
+      {"type": "text", "name": "Flagg", "x": 567, "y": 24, "text": "Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550},
+      {"type": "text", "name": "Latest pair · 80 ms direct / 47 ms Flagg", "x": 20, "y": 230, "text": "Latest pair · 80 ms direct / 47 ms Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550}
+    ]},
+    {"type": "group", "name": "Plan and remaining access", "x": 1072, "y": 367, "w": 336, "h": 214, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 214, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Your plan", "x": 18, "y": 16, "text": "Your plan", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "rect", "name": "Status background", "x": 210, "y": 15, "w": 106, "h": 26, "fill": "#362A21", "r": 13},
+      {"type": "text", "name": "30-day pass", "x": 220, "y": 20, "text": "30-day pass", "size": 11, "fill": "#FAC88B", "weight": 650},
+      {"type": "text", "name": "Pass expired", "x": 18, "y": 55, "text": "Pass expired", "size": 28, "fill": "#F3F5F7", "weight": 710, "tracking": -0.6},
+      {"type": "text", "name": "Renew to start a Flagg session", "x": 18, "y": 92, "text": "Renew to start a Flagg session", "size": 12, "fill": "#A9B0BC", "weight": 450},
+      {"type": "rect", "name": "Surface", "x": 18, "y": 118, "w": 298, "h": 6, "fill": "#23272D", "r": 3},
+      {"type": "group", "name": "See passes", "x": 18, "y": 151, "w": 298, "h": 40, "to": "passesExpired", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 298, "h": 40, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Manage access", "x": 14, "y": 11, "text": "Manage access", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "icon", "name": "arrow", "x": 265, "y": 12, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "Recent sessions", "x": 232, "y": 639, "w": 816, "h": 226, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 226, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Recent sessions", "x": 18, "y": 14, "text": "Recent sessions", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "group", "name": "All activity", "x": 703, "y": 12, "w": 95, "h": 28, "to": "activity", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 95, "h": 28, "fill": "#FFFFFF01", "r": 0},
+        {"type": "text", "name": "All activity", "x": 0, "y": 5, "text": "All activity", "size": 13, "fill": "#DEFC6C", "weight": 600},
+        {"type": "icon", "name": "chevron", "x": 79, "y": 7, "size": 14, "d": "m9 5 7 7-7 7", "stroke": "#DEFC6C"}
+      ]},
+      {"type": "text", "name": "Game", "x": 18, "y": 56, "text": "Game", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "Server region", "x": 351, "y": 56, "text": "Server region", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "Forwarded", "x": 498, "y": 56, "text": "Forwarded", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "When", "x": 620, "y": 56, "text": "When", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "group", "name": "Counter-Strike 2", "x": 0, "y": 79, "w": 816, "h": 45, "to": "sessionReport", "nodes": [
+        {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
+        {"type": "image", "name": "counter-strike-2", "x": 18, "y": 8, "w": 38, "h": 29, "key": "counter-strike-2", "r": 5},
+        {"type": "text", "name": "Counter-Strike 2", "x": 67, "y": 13, "text": "Counter-Strike 2", "size": 12, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Singapore", "x": 351, "y": 13, "text": "Singapore", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "text", "name": "27 min", "x": 498, "y": 13, "text": "27 min", "size": 12, "fill": "#F3F5F7", "weight": 550},
+        {"type": "text", "name": "Today, 19:18", "x": 620, "y": 13, "text": "Today, 19:18", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "icon", "name": "chevron", "x": 782, "y": 16, "size": 14, "d": "m9 5 7 7-7 7", "stroke": "#89939F"}
+      ]},
+      {"type": "group", "name": "VALORANT", "x": 0, "y": 124, "w": 816, "h": 45, "to": "earlierSession", "nodes": [
+        {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
+        {"type": "image", "name": "valorant", "x": 18, "y": 8, "w": 38, "h": 29, "key": "valorant", "r": 5},
+        {"type": "text", "name": "VALORANT", "x": 67, "y": 13, "text": "VALORANT", "size": 12, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Mumbai", "x": 351, "y": 13, "text": "Mumbai", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "text", "name": "18 min", "x": 498, "y": 13, "text": "18 min", "size": 12, "fill": "#F3F5F7", "weight": 550},
+        {"type": "text", "name": "Yesterday, 21:42", "x": 620, "y": 13, "text": "Yesterday, 21:42", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "icon", "name": "chevron", "x": 782, "y": 16, "size": 14, "d": "m9 5 7 7-7 7", "stroke": "#89939F"}
+      ]},
+      {"type": "group", "name": "Apex Legends", "x": 0, "y": 169, "w": 816, "h": 45, "to": "apexReport", "nodes": [
+        {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
+        {"type": "image", "name": "apex-legends", "x": 18, "y": 8, "w": 38, "h": 29, "key": "apex-legends", "r": 5},
+        {"type": "text", "name": "Apex Legends", "x": 67, "y": 13, "text": "Apex Legends", "size": 12, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Singapore", "x": 351, "y": 13, "text": "Singapore", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "text", "name": "34 min", "x": 498, "y": 13, "text": "34 min", "size": 12, "fill": "#F3F5F7", "weight": 550},
+        {"type": "text", "name": "20 Nov, 20:05", "x": 620, "y": 13, "text": "20 Nov, 20:05", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "icon", "name": "Open report", "x": 770.4, "y": 15.6, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "Device and session limits", "x": 1072, "y": 601, "w": 336, "h": 142, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 142, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Account limits", "x": 18, "y": 15, "text": "Account limits", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "icon", "name": "monitor", "x": 18, "y": 57, "size": 15, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
+      {"type": "text", "name": "Registered devices", "x": 42, "y": 54, "text": "Registered devices", "size": 12, "fill": "#A9B0BC", "weight": 500},
+      {"type": "text", "name": "1 of 3", "x": 274, "y": 54, "text": "1 of 3", "size": 12, "fill": "#F3F5F7", "weight": 650},
+      {"type": "rect", "name": "Divider", "x": 18, "y": 83, "w": 298, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "icon", "name": "bolt", "x": 18, "y": 101, "size": 15, "d": "m13 2-9 12h7l-1 8 10-12h-7z", "stroke": "#A9B0BC"},
+      {"type": "text", "name": "Optimized sessions", "x": 42, "y": 98, "text": "Optimized sessions", "size": 12, "fill": "#A9B0BC", "weight": 500},
+      {"type": "text", "name": "0 of 1", "x": 274, "y": 98, "text": "0 of 1", "size": 12, "fill": "#F3F5F7", "weight": 650}
+    ]}
+  ]},
+  {"key": "used", "name": "Home · Free time used", "tab": "home", "nodes": [
+    {"type": "group", "name": "Window shell", "x": 0, "y": 0, "w": 1440, "h": 900, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 900, "fill": "#101216", "r": 13},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 44, "fill": "#121418", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#15181C", "r": 0},
+      {"type": "rect", "name": "Divider", "x": 0, "y": 43, "w": 1440, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 199, "y": 44, "w": 1, "h": 856, "fill": "#30353D", "r": 0},
+      {"type": "logo", "name": "Flagg", "x": 16, "y": 10, "w": 24, "h": 24},
+      {"type": "text", "name": "Flagg", "x": 49, "y": 12, "text": "Flagg", "size": 14, "fill": "#F3F5F7", "weight": 650},
+      {"type": "icon", "name": "minimize", "x": 1320, "y": 14, "size": 16, "d": "M6 12h12", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "maximize", "x": 1362, "y": 14, "size": 16, "d": "M5 5h14v14H5z", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "close", "x": 1404, "y": 14, "size": 16, "d": "M6 6l12 12M18 6 6 18", "stroke": "#A9B0BC"},
+      {"type": "group", "name": "Home", "x": 12, "y": 83, "w": 176, "h": 42, "to": "used", "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#252D1F", "r": 8},
+        {"type": "rect", "name": "Surface", "x": 0, "y": 10, "w": 3, "h": 22, "fill": "#DEFC6C", "r": 1.5},
+        {"type": "icon", "name": "home", "x": 13, "y": 11, "size": 20, "d": "M3 10 12 3l9 7v10h-6v-6H9v6H3z", "stroke": "#DEFC6C"},
+        {"type": "text", "name": "Home", "x": 46, "y": 11, "text": "Home", "size": 14, "fill": "#DEFC6C", "weight": 650}
+      ]},
+      {"type": "group", "name": "Games", "x": 12, "y": 133, "w": 176, "h": 42, "to": "games", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "games", "x": 13, "y": 11, "size": 20, "d": "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z", "stroke": "#89939F"},
+        {"type": "text", "name": "Games", "x": 46, "y": 11, "text": "Games", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "Activity", "x": 12, "y": 183, "w": 176, "h": 42, "to": "activity", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "activity", "x": 13, "y": 11, "size": 20, "d": "M2 12h5l3-7 4 14 3-7h5", "stroke": "#89939F"},
+        {"type": "text", "name": "Activity", "x": 46, "y": 11, "text": "Activity", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "Account", "x": 12, "y": 233, "w": 176, "h": 42, "to": "account", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 176, "h": 42, "fill": "#FFFFFF01", "r": 8},
+        {"type": "icon", "name": "account", "x": 13, "y": 11, "size": 20, "d": "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M4 21a8 8 0 0 1 16 0", "stroke": "#89939F"},
+        {"type": "text", "name": "Account", "x": 46, "y": 11, "text": "Account", "size": 14, "fill": "#A9B0BC", "weight": 500}
+      ]},
+      {"type": "group", "name": "This PC status", "x": 12, "y": 782, "w": 176, "h": 96, "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 176, "h": 96, "fill": "#14171B", "r": 10, "stroke": "#30353D"},
+        {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
+        {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
+      ]}
+    ]},
+    {"type": "text", "name": "Home", "x": 232, "y": 67, "text": "Home", "size": 34, "fill": "#F3F5F7", "weight": 700, "tracking": -0.9},
+    {"type": "text", "name": "Your routes, recent sessions and plan.", "x": 233, "y": 111, "text": "Your routes, recent sessions and plan.", "size": 13, "fill": "#A9B0BC", "weight": 450},
+    {"type": "rect", "name": "Status background", "x": 1287, "y": 81, "w": 121, "h": 26, "fill": "#23272D", "r": 13},
+    {"type": "text", "name": "Sample data", "x": 1297, "y": 86, "text": "Sample data", "size": 11, "fill": "#A9B0BC", "weight": 650},
+    {"type": "group", "name": "Quick route check", "x": 232, "y": 143, "w": 1176, "h": 204, "nodes": [
+      {"type": "image", "name": "counter-strike-2", "x": 0, "y": 0, "w": 1176, "h": 204, "key": "counter-strike-2", "r": 12},
+      {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 204, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
+      {"type": "rect", "name": "Artwork frame", "x": 0, "y": 0, "w": 1176, "h": 204, "fill": null, "r": 12, "stroke": "#353A42"},
+      {"type": "text", "name": "QUICK ROUTE CHECK", "x": 24, "y": 21, "text": "QUICK ROUTE CHECK", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
+      {"type": "text", "name": "Counter-Strike 2", "x": 24, "y": 46, "text": "Counter-Strike 2", "size": 32, "fill": "#F3F5F7", "weight": 720, "tracking": -1},
+      {"type": "text", "name": "Game server: Singapore   ·   Relay preference: Automatic", "x": 25, "y": 91, "text": "Game server: Singapore   ·   Relay preference: Automatic", "size": 13, "fill": "#F3F5F7", "weight": 450},
+      {"type": "group", "name": "Check route", "x": 24, "y": 135, "w": 160, "h": 40, "to": "passesUsed", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 160, "h": 40, "fill": "#DEFC6C", "r": 8},
+        {"type": "text", "name": "Manage access", "x": 14, "y": 11, "text": "Manage access", "size": 13, "fill": "#1D2511", "weight": 650},
+        {"type": "icon", "name": "bolt", "x": 127, "y": 12, "size": 16, "d": "m13 2-9 12h7l-1 8 10-12h-7z", "stroke": "#1D2511"}
+      ]},
+      {"type": "group", "name": "Change game", "x": 194, "y": 135, "w": 130, "h": 40, "to": "games", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 130, "h": 40, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Change game", "x": 14, "y": 11, "text": "Change game", "size": 13, "fill": "#F3F5F7", "weight": 650}
+      ]}
+    ]},
+    {"type": "group", "name": "Route performance", "x": 232, "y": 367, "w": 816, "h": 252, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 252, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Route performance", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Paired route probes · RTT", "x": 18, "y": 44, "text": "Paired route probes · RTT", "size": 12, "fill": "#A9B0BC", "weight": 450},
+      {"type": "group", "name": "Date range", "x": 633, "y": 17, "w": 165, "h": 34, "nodes": [
+        {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 165, "h": 34, "fill": "#14171B", "r": 7, "stroke": "#30353D"},
+        {"type": "group", "name": "7 days", "x": 3, "y": 3, "w": 79, "h": 28, "to": "home", "nodes": [
+          {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 79, "h": 28, "fill": "#23272D", "r": 5},
+          {"type": "text", "name": "7 days", "x": 20, "y": 6, "text": "7 days", "size": 12, "fill": "#F3F5F7", "weight": 600}
+        ]},
+        {"type": "group", "name": "30 days", "x": 82, "y": 3, "w": 79, "h": 28, "to": "home30", "nodes": [
+          {"type": "text", "name": "30 days", "x": 13, "y": 6, "text": "30 days", "size": 12, "fill": "#A9B0BC", "weight": 600}
+        ]}
+      ]},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 92, "w": 728, "h": 1, "fill": "#303640", "r": 0},
+      {"type": "text", "name": "100 ms", "x": 20, "y": 84, "text": "100 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 127.33333333333334, "w": 728, "h": 1, "fill": "#303640", "r": 0},
+      {"type": "text", "name": "75 ms", "x": 20, "y": 119.33333333333334, "text": "75 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 162.66666666666669, "w": 728, "h": 1, "fill": "#303640", "r": 0},
+      {"type": "text", "name": "50 ms", "x": 20, "y": 154.66666666666669, "text": "50 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Divider", "x": 61, "y": 198, "w": 728, "h": 1, "fill": "#484F5B", "r": 0},
+      {"type": "text", "name": "25 ms", "x": 20, "y": 190, "text": "25 ms", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "path", "d": "M61 118.85333333333334 L182.33333333333331 113.2 L303.66666666666663 123.09333333333333 L425 106.13333333333334 L546.3333333333333 117.44 L667.6666666666666 111.78666666666666 L789 120.26666666666667", "fill": "none", "stroke": "#A0BDEB", "strokeWidth": 1.7, "dash": [5, 4]},
+      {"type": "rect", "name": "Surface", "x": 786, "y": 117.26666666666667, "w": 6, "h": 6, "fill": "#A0BDEB", "r": 3, "stroke": "#14171B"},
+      {"type": "path", "d": "M61 161.25333333333333 L182.33333333333331 159.84 L303.66666666666663 165.49333333333334 L425 148.53333333333333 L546.3333333333333 158.42666666666668 L667.6666666666666 154.18666666666667 L789 166.90666666666667", "fill": "none", "stroke": "#DEFC6C", "strokeWidth": 2.3},
+      {"type": "rect", "name": "Surface", "x": 786, "y": 163.90666666666667, "w": 6, "h": 6, "fill": "#DEFC6C", "r": 3, "stroke": "#14171B"},
+      {"type": "text", "name": "18 Nov", "x": 50, "y": 211, "text": "18 Nov", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "19", "x": 171.33333333333331, "y": 211, "text": "19", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "20", "x": 292.66666666666663, "y": 211, "text": "20", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "21", "x": 414, "y": 211, "text": "21", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "22", "x": 535.3333333333333, "y": 211, "text": "22", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "23", "x": 656.6666666666666, "y": 211, "text": "23", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "text", "name": "24 Nov", "x": 757, "y": 211, "text": "24 Nov", "size": 10, "fill": "#89939F", "weight": 500},
+      {"type": "rect", "name": "Surface", "x": 467, "y": 32, "w": 16, "h": 2, "fill": "#A0BDEB", "r": 1},
+      {"type": "text", "name": "Direct", "x": 490, "y": 24, "text": "Direct", "size": 11, "fill": "#A9B0BC", "weight": 550},
+      {"type": "rect", "name": "Surface", "x": 544, "y": 32, "w": 16, "h": 2, "fill": "#DEFC6C", "r": 1},
+      {"type": "text", "name": "Flagg", "x": 567, "y": 24, "text": "Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550},
+      {"type": "text", "name": "Latest pair · 80 ms direct / 47 ms Flagg", "x": 20, "y": 230, "text": "Latest pair · 80 ms direct / 47 ms Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550}
+    ]},
+    {"type": "group", "name": "Plan and remaining access", "x": 1072, "y": 367, "w": 336, "h": 214, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 214, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Your plan", "x": 18, "y": 16, "text": "Your plan", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "rect", "name": "Status background", "x": 210, "y": 15, "w": 106, "h": 26, "fill": "#362A21", "r": 13},
+      {"type": "text", "name": "Free tier", "x": 220, "y": 20, "text": "Free tier", "size": 11, "fill": "#FAC88B", "weight": 650},
+      {"type": "text", "name": "0 min", "x": 18, "y": 55, "text": "0 min", "size": 28, "fill": "#F3F5F7", "weight": 710, "tracking": -0.6},
+      {"type": "text", "name": "Your lifetime free hour is used", "x": 18, "y": 92, "text": "Your lifetime free hour is used", "size": 12, "fill": "#A9B0BC", "weight": 450},
+      {"type": "rect", "name": "Surface", "x": 18, "y": 118, "w": 298, "h": 6, "fill": "#23272D", "r": 3},
+      {"type": "group", "name": "See passes", "x": 18, "y": 151, "w": 298, "h": 40, "to": "passesUsed", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 298, "h": 40, "fill": "#23272D", "r": 8, "stroke": "#687383"},
+        {"type": "text", "name": "Manage access", "x": 14, "y": 11, "text": "Manage access", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "icon", "name": "arrow", "x": 265, "y": 12, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "Recent sessions", "x": 232, "y": 639, "w": 816, "h": 226, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 226, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Recent sessions", "x": 18, "y": 14, "text": "Recent sessions", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "group", "name": "All activity", "x": 703, "y": 12, "w": 95, "h": 28, "to": "activity", "nodes": [
+        {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 95, "h": 28, "fill": "#FFFFFF01", "r": 0},
+        {"type": "text", "name": "All activity", "x": 0, "y": 5, "text": "All activity", "size": 13, "fill": "#DEFC6C", "weight": 600},
+        {"type": "icon", "name": "chevron", "x": 79, "y": 7, "size": 14, "d": "m9 5 7 7-7 7", "stroke": "#DEFC6C"}
+      ]},
+      {"type": "text", "name": "Game", "x": 18, "y": 56, "text": "Game", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "Server region", "x": 351, "y": 56, "text": "Server region", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "Forwarded", "x": 498, "y": 56, "text": "Forwarded", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "When", "x": 620, "y": 56, "text": "When", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "group", "name": "Counter-Strike 2", "x": 0, "y": 79, "w": 816, "h": 45, "to": "sessionReport", "nodes": [
+        {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
+        {"type": "image", "name": "counter-strike-2", "x": 18, "y": 8, "w": 38, "h": 29, "key": "counter-strike-2", "r": 5},
+        {"type": "text", "name": "Counter-Strike 2", "x": 67, "y": 13, "text": "Counter-Strike 2", "size": 12, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Singapore", "x": 351, "y": 13, "text": "Singapore", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "text", "name": "27 min", "x": 498, "y": 13, "text": "27 min", "size": 12, "fill": "#F3F5F7", "weight": 550},
+        {"type": "text", "name": "Today, 19:18", "x": 620, "y": 13, "text": "Today, 19:18", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "icon", "name": "chevron", "x": 782, "y": 16, "size": 14, "d": "m9 5 7 7-7 7", "stroke": "#89939F"}
+      ]},
+      {"type": "group", "name": "VALORANT", "x": 0, "y": 124, "w": 816, "h": 45, "to": "earlierSession", "nodes": [
+        {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
+        {"type": "image", "name": "valorant", "x": 18, "y": 8, "w": 38, "h": 29, "key": "valorant", "r": 5},
+        {"type": "text", "name": "VALORANT", "x": 67, "y": 13, "text": "VALORANT", "size": 12, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Mumbai", "x": 351, "y": 13, "text": "Mumbai", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "text", "name": "18 min", "x": 498, "y": 13, "text": "18 min", "size": 12, "fill": "#F3F5F7", "weight": 550},
+        {"type": "text", "name": "Yesterday, 21:42", "x": 620, "y": 13, "text": "Yesterday, 21:42", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "icon", "name": "chevron", "x": 782, "y": 16, "size": 14, "d": "m9 5 7 7-7 7", "stroke": "#89939F"}
+      ]},
+      {"type": "group", "name": "Apex Legends", "x": 0, "y": 169, "w": 816, "h": 45, "to": "apexReport", "nodes": [
+        {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
+        {"type": "image", "name": "apex-legends", "x": 18, "y": 8, "w": 38, "h": 29, "key": "apex-legends", "r": 5},
+        {"type": "text", "name": "Apex Legends", "x": 67, "y": 13, "text": "Apex Legends", "size": 12, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Singapore", "x": 351, "y": 13, "text": "Singapore", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "text", "name": "34 min", "x": 498, "y": 13, "text": "34 min", "size": 12, "fill": "#F3F5F7", "weight": 550},
+        {"type": "text", "name": "20 Nov, 20:05", "x": 620, "y": 13, "text": "20 Nov, 20:05", "size": 12, "fill": "#A9B0BC", "weight": 500},
+        {"type": "icon", "name": "Open report", "x": 770.4, "y": 15.6, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
+      ]}
+    ]},
+    {"type": "group", "name": "Device and session limits", "x": 1072, "y": 601, "w": 336, "h": 142, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 142, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "text", "name": "Account limits", "x": 18, "y": 15, "text": "Account limits", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "icon", "name": "monitor", "x": 18, "y": 57, "size": 15, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
+      {"type": "text", "name": "Registered devices", "x": 42, "y": 54, "text": "Registered devices", "size": 12, "fill": "#A9B0BC", "weight": 500},
+      {"type": "text", "name": "1 of 3", "x": 274, "y": 54, "text": "1 of 3", "size": 12, "fill": "#F3F5F7", "weight": 650},
+      {"type": "rect", "name": "Divider", "x": 18, "y": 83, "w": 298, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "icon", "name": "bolt", "x": 18, "y": 101, "size": 15, "d": "m13 2-9 12h7l-1 8 10-12h-7z", "stroke": "#A9B0BC"},
+      {"type": "text", "name": "Optimized sessions", "x": 42, "y": 98, "text": "Optimized sessions", "size": 12, "fill": "#A9B0BC", "weight": 500},
+      {"type": "text", "name": "0 of 1", "x": 274, "y": 98, "text": "0 of 1", "size": 12, "fill": "#F3F5F7", "weight": 650}
+    ]}
+  ]},
+  {"key": "signedOut", "name": "You’re signed out", "tab": null, "nodes": [
+    {"type": "group", "name": "Window shell", "x": 0, "y": 0, "w": 1440, "h": 900, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 900, "fill": "#101216", "r": 13},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 1440, "h": 44, "fill": "#121418", "r": 0},
+      {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#15181C", "r": 0},
+      {"type": "rect", "name": "Divider", "x": 0, "y": 43, "w": 1440, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "logo", "name": "Flagg", "x": 16, "y": 10, "w": 24, "h": 24},
+      {"type": "text", "name": "Flagg", "x": 49, "y": 12, "text": "Flagg", "size": 14, "fill": "#F3F5F7", "weight": 650},
+      {"type": "icon", "name": "minimize", "x": 1320, "y": 14, "size": 16, "d": "M6 12h12", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "maximize", "x": 1362, "y": 14, "size": 16, "d": "M5 5h14v14H5z", "stroke": "#A9B0BC"},
+      {"type": "icon", "name": "close", "x": 1404, "y": 14, "size": 16, "d": "M6 6l12 12M18 6 6 18", "stroke": "#A9B0BC"}
+    ]},
+    {"type": "rect", "name": "Surface", "x": 0, "y": 44, "w": 200, "h": 856, "fill": "#101216", "r": 0},
+    {"type": "group", "name": "Signed out", "x": 178, "y": 119, "w": 686, "h": 365, "nodes": [
+      {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 686, "h": 365, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
+      {"type": "logo", "name": "Flagg", "x": 28, "y": 26, "w": 42, "h": 42},
+      {"type": "text", "name": "You’re signed out", "x": 28, "y": 95, "text": "You’re signed out", "size": 34, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
+      {"type": "text", "name": "Sign in with Google to use your passes, devices and route history.", "x": 29, "y": 157, "text": "Sign in with Google to use your passes, devices and route history.", "size": 15, "fill": "#A9B0BC", "weight": 450},
+      {"type": "rect", "name": "Divider", "x": 20, "y": 275, "w": 630, "h": 1, "fill": "#30353D", "r": 0},
+      {"type": "group", "name": "Sign in with Google", "x": 20, "y": 292, "w": 212, "h": 42, "to": "browserExisting", "nodes": [
+        {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 212, "h": 42, "fill": "#DEFC6C", "r": 8},
+        {"type": "text", "name": "Sign in with Google", "x": 14, "y": 12, "text": "Sign in with Google", "size": 13, "fill": "#1D2511", "weight": 650},
+        {"type": "icon", "name": "arrow", "x": 179, "y": 13, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#1D2511"}
+      ]}
+    ]}
+  ]}
+]

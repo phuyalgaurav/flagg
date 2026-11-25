@@ -14,7 +14,7 @@
 \urlstyle{same}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\textcolor{muted}{FLAGG / PRODUCTION ENGINEERING}}
-\fancyhead[R]{\small\textcolor{muted}{v4.2 / 20 NOV 2026}}
+\fancyhead[R]{\small\textcolor{muted}{v4.2 / 25 NOV 2026}}
 \fancyfoot[L]{\small\textcolor{muted}{Specification / implementation and acceptance required}}
 \fancyfoot[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
@@ -43,7 +43,7 @@
 \vspace{8mm}
 \begin{tabularx}{\textwidth}{@{}lX@{}}\toprule
 Scope & Production requirements and implementation status\\
-Document date & 20 November 2026 / Asia-Kathmandu\\
+Document date & 25 November 2026 / Asia-Kathmandu\\
 Status & Dated deployment evidence and release requirements\\
 Topology & Django and Go on gvps, with regional WireGuard relays and PostgreSQL\\
 Access model & Google identity; one lifetime free hour per account; prepaid passes\\
@@ -78,6 +78,8 @@ Present the three NPR passes with exact periods of 7, 30 and 180 days and manual
 
 Use browser Google sign-in and safe same-origin redirects. A real checkout presents distinct pending, verified, canceled, expired, refunded and error states. Provider handoff helps the user recognize the payment channel. Verified payment triggers account access through Django. Show the server's payment status with an explicit recheck if status is delayed. A callback, query parameter or return page is only a prompt for verification.
 
+Windows opens pricing and account management in the system browser. The website owns the complete order and provider journey, including receipts and refunds. The desktop can recheck its authenticated access snapshot after the browser journey. Website order status and native access are separate server reads.
+
 \Needspace{7\baselineskip}\section{V04 / Account dashboard and recovery}
 Show current access or expiry, the lifetime free balance when the routing authority can supply it, and the next valid action. Provide clear links to orders, receipts, registered devices and support. Use stable application time zone formatting, accessible status text and amounts matching the stored order. A locally estimated balance or fixture must carry source and freshness.
 
@@ -88,7 +90,7 @@ Test public pages and account transitions at mobile and desktop widths, with key
 
 Build responsive image variants and reserve their layout dimensions. Prioritize the lead hero visual, lazy-load below-fold art and preserve usable text and controls while assets load. Check content, keyboard focus and layout shift at target screen sizes. Release the image set together with its manifest and usage approvals.
 
-CI builds and type-checks the website. Django migrations and tests run against PostgreSQL. Production verifies the active Vercel and backend revisions and cookie/host routing. Local product workspace web examples and design preview states are reference artifacts. The deployed website source is in flagg-platform/web. [PlatformRepo]
+CI builds and type-checks the website. Django migrations and tests run against PostgreSQL. Production verifies the active Vercel and backend revisions and cookie/host routing. Local product workspace web examples and design preview states are reference artifacts. The website source is in the Flagg repository's web directory. [PlatformRepo]
 
 \Needspace{7\baselineskip}\section{References}
 The project references describe the implementation and operating procedures consulted for this revision. Platform references describe the relevant technical constraints.

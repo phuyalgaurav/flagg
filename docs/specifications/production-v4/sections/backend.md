@@ -12,6 +12,8 @@ The authenticated browser enrolls a native device with its platform and device-g
 
 The Django broker resolves account, device, platform and peer identity from the credential, and derives session authority via a separate dedicated loopback token. Go looks up active paid access through another Django loopback credential. Neither side accepts a client-supplied price, entitlement expiry, device identity for a different account, or relay policy.
 
+Customer device removal is a release requirement. Authorize the device against the signed-in account, revoke its credential, and fence or end active forwarding permits. Release the device slot in both Django and Go. Report a slot as available after both limits reconcile and any active permit is acknowledged stopped or has expired. Keep a pending state during reconciliation.
+
 ## B03 / Website plans, promos and providers
 
 Offer prepaid website passes at NPR 149 for 7 days, NPR 299 for 30 days, and NPR 999 for 180 days. Store amounts in integer paisa and snapshot the exact duration, currency and plan on each order. Calculate promos on the server before creating an order. Support percentage and fixed NPR discounts, time windows, eligible plans, global and per-account reservations, and full discount grants. Keep sandbox reservations and settlements separate from live access.
@@ -26,13 +28,14 @@ Verify payment through the provider before granting access. Compare environment,
 - Go public discovery is /routing/v1/regions and /routing/v1/games with platform filters, game details, routes and route-plan evaluation.
 - The Django device broker accepts POST /routing/v1/sessions/start, /renew and /stop, and GET /routing/v1/sessions/<session UUID>. Use the device bearer credential. Start takes requestId, gameId, gameRegion and relayId. Renew adds sessionId. Stop takes requestId and sessionId.
 - Django exposes live paid expiry through GET /internal/routing/v1/access/<account UUID>/ to the loopback authority. It returns paidUntil or null.
+- The native release requires a separate read-only, device-authenticated access snapshot. Return the account's paid expiry, remaining free seconds, current access reason, device/session limits and snapshot timestamp. Report unavailable or partial data explicitly. Scope session occupancy to the authenticated account and show generic conflict copy when the active device or game is unavailable. Refreshing access does not admit a session, issue a permit, or debit free time.
 - The relay receives only reviewed match destinations from GET /routing/v1/destinations/<profile>/. Use the dedicated destination-reader bearer credential over HTTPS. Staff use /quadmin/ for the full match log, reviews, promotions and orders.
 
 A request ID is unique to a mutation and device context. On a timeout, query the known session or retry the same request ID and body. A changed payload under the same ID fails. Stable typed errors drive user recovery. Redact merchant credentials, authorization headers and private keys from logs.
 
 ## B05 / Session authority and free time
 
-One lifetime allowance of 3600 seconds is shared by the account's devices. Admission enforces one optimized session account-wide. Paid access takes precedence and preserves unused free time. Setup, path measurement, direct play and a failed admission before forwarding leave the free allowance intact. Show a five-minute warning and reconcile the UI to server state on foreground and renewal.
+One lifetime allowance of 3600 seconds is shared by the account's devices. Admission enforces one optimized session account-wide. Paid access takes precedence and preserves unused free time. Setup, path measurement, direct play and denial before permit issuance leave the free allowance intact. A free permit can reserve time before forwarding is confirmed. Show a five-minute warning and reconcile the UI to server state on foreground and renewal.
 
 Serialize admission and free reservations in the routing database. Issued forwarding deadlines must fit the paid entitlement or already-reserved free window. The deployed authority debits free extensions conservatively at issuance, in intervals of up to 15 seconds. Releasing a stopped session slot requires acknowledgment or permit expiry. Partial free-time refunds require timing evidence and remain a future capability. Paid permits last up to 60 seconds or the earliest paid or approval expiry. A storage or control outage cannot extend the existing kernel permit. The relay and native adapter independently enforce local shutdown.
 
