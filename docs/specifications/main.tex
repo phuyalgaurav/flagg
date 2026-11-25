@@ -33,7 +33,7 @@
 {\Huge\bfseries\color{ink} FLAGG\par}
 \vspace{7mm}{\Large\color{brand} Production specification / v4.2\par}
 \vspace{17mm}{\huge\bfseries Full Product Engineering\par}
-\vspace{5mm}{\large Windows, mobile, Django and Go, regional routing, website and UI/UX\par}
+\vspace{5mm}{\large Windows, mobile, Django and Go, routing, website, UI/UX and player analytics\par}
 \vspace{12mm}\begin{center}\begin{tikzpicture}[node distance=5mm,box/.style={draw=brand,fill=pale,rounded corners=2pt,align=center,text width=42mm,minimum height=14mm,font=\small},arr/.style={-{Latex},thick,brand}]
 \node[box](a){Website and clients};
 \node[box,right=of a](b){Django / Go authority};
@@ -60,7 +60,7 @@ The words must and required identify release obligations. The deployment snapsho
 
 The release uses the product values in docs/product/contract.json (v4.1). Website passes are prepaid for exact durations of 7, 30 and 180 days. Native store terms follow the approved storefront. The lifetime allowance belongs to the account. Relay preference and game-server region are independent.
 
-The six engineering specifications share one source build. Django owns identity, commerce and reviewed match observations. Go owns session admission and relay policy distribution. The routing and client specifications govern data-plane enforcement. The UI/UX specification governs design handoff and real game imagery. Archived proposals and historical market material remain reference material.
+The engineering specifications share one source build. Django owns identity, commerce and reviewed match observations. Go owns session admission and relay policy distribution. The routing and client specifications govern data-plane enforcement. The UI/UX specification governs design handoff and real game imagery. The Player Analytics specification defines Home reporting and its evidence requirements.
 \Needspace{7\baselineskip}\section{W01 / Scope and architectural decisions}
 The current Rust foundation shows the relay directory. The production design adds game discovery, Google authentication, account access, one lifetime free hour, purchasing handoff, measured routing, live sessions, recovery, history, support, appearance, installation and updates. macOS and Linux are outside this Windows acceptance matrix.
 
@@ -71,7 +71,7 @@ Use four trust boundaries: unprivileged UI; per-user session broker; privileged 
 Target Windows 11 x64 on supported Microsoft servicing releases. Qualify ARM64 independently before listing it as supported. Run ordinary interaction without elevation; request elevation only for signed installation, repair or service/driver changes. The release must work with Secure Boot and Memory Integrity enabled.
 
 \Needspace{7\baselineskip}\section{W02 / Product information architecture and visual system}
-The home view is a game launcher. Use a 1200 by 800 reference layout, a minimum 960 by 680 window and adaptive scaling at 100, 125, 150 and 200 percent. A narrow sidebar contains Games, Sessions, Network and Account. Appearance and support remain within Account. The selected game, access balance and Optimize and play action must be visible without opening another dashboard.
+Sign-in opens Home, which shows paired route trends, recent sessions, account limits and remaining access. Use a 1200 by 800 reference layout, a minimum 960 by 680 window and adaptive scaling at 100, 125, 150 and 200 percent. A narrow sidebar contains Home, Games, Activity and Account. Games owns game selection and the Optimize and play action. Appearance and support remain within Account. Follow the Player Analytics specification for reporting and evidence.
 
 Apply approved colors and components from Figma. Use real publisher game art and permitted gameplay captures as required by the shared UI and UX specification. Reserve the brightest action color for the primary action and current selection. Avoid decorative metrics that have no measurement source. Local components include GameCover, AccessBalance, RouteComparison, SessionHealth, ProgressSteps, EmptyState, RecoveryPanel and PlanHandoff. Tokens control color, spacing, typography, focus ring, density and motion rather than per-screen hardcoded styling.
 
@@ -126,7 +126,7 @@ For QA, use Windows connection auditing to attribute destination IP, protocol an
 \Needspace{7\baselineskip}\section{W06 / Route measurement and live controls}
 Before enabling a relay, compare direct and candidate routes to a verified comparable target. An echo server on the relay establishes relay reachability only. Use 20 samples per candidate over at least five seconds as an initial configurable policy; mark fewer than 15 valid responses as insufficient evidence. Limit probe size and frequency to approved targets. These are design defaults, not measured performance claims.
 
-Compute median RTT, p95 RTT, loss ratio and jitter defined as median absolute difference between successive valid RTT samples. The current Go route evaluator requires at least 8 ms and 10 percent median improvement with no p95 or loss regression. Record the policy revision and evidence for reproducible evaluation. Never make ICMP availability a prerequisite for a game that blocks ICMP.
+Compute median RTT, p95 RTT, loss ratio and jitter. The reporting contract defines jitter as the median absolute RTT difference for adjacent probes with two valid replies. The current Go route evaluator requires at least 8 ms and 10 percent median improvement with no p95 or loss regression. Record the policy revision and evidence for reproducible evaluation. Never make ICMP availability a prerequisite for a game that blocks ICMP.
 
 Live controls are Disconnect, View route, Recheck and Open game. Do not switch egress IP during an active match without explicit reconnect consent. Wi-Fi changes, resume from sleep or relay loss enter Reconnecting and describe that the game may need to reconnect. Direct fallback restores normal networking but does not preserve a remote NAT binding or guarantee an uninterrupted match.
 
@@ -163,6 +163,8 @@ Native differences are adapters within this product, not independently developed
 Separate app, extension/service and backend lifecycles. A suspended JavaScript runtime cannot own lease renewal or routing authority. The native tunnel adapter and relay enforce lease expiration. React Native subscribes to snapshots and sequenced events and can be killed without corrupting the routing state.
 
 Reference layouts are 390 logical points wide, with adaptive constraints for small phones, tablets, safe areas and enlarged text. Both platforms use the same information architecture with native permission, authentication, billing and system-settings surfaces where required. Every platform-specific capability is explicitly declared by the adapter.
+
+Sign-in opens Home. Keep Home, Games, Activity and Account in persistent navigation. Follow the Player Analytics specification for Home content, date ranges, accessible charts, recent sessions and report drilldown. The native module reports bounded measurement summaries to the shared client state. Disabling saved analytics leaves route selection and required session accounting available.
 
 \Needspace{7\baselineskip}\section{M02 / Capability differences that affect the promise}
 Android can create an allowlist of packages for a VPN using VpnService. Obtain system consent using the documented preparation flow, protect transport sockets from being captured by the VPN, and show the required persistent service notification during active routing. The OS supports one active VPN service per user/profile; another VPN is a visible conflict. [Android]
@@ -288,6 +290,8 @@ Serialize admission and free reservations in the routing database. Issued forwar
 
 The controller tracks prepared, ready, stopping, stopped or expired sessions and persists idempotency, permit, receipt and account reservation state. The client presents Connected after relay forwarding acknowledgment and native confirmation that the approved traffic is using the path. A signed permit is authority for a specific peer, generation, deadline and destination set. Renewals retain the admitted destinations within the allowed pinned-lifetime window. [Authority]
 
+Player Analytics is a separate read surface for confirmed session evidence and eligible route checks. The native broker authorizes each read, Go owns the report evidence and database, and the analytics endpoint may fail independently of session admission and access. The Player Analytics specification defines the proposed broker response, account isolation, retention and load acceptance.
+
 \Needspace{7\baselineskip}\section{B06 / Match destination observations and review}
 Import the Relay match analyzer report through the Django management command, which accepts JSON by file or stdin. A capture stores the game ID, platform, game-server region, time and attribution. Each MatchDestination row stores an exact public IPv4 address, TCP or UDP, port, shared-service flag, match IDs and directional packet counts. PostgreSQL enforces unique tuples within a capture. Equivalent reports import idempotently, and the Django admin allows search by IP or title.
 
@@ -397,6 +401,13 @@ Use Flagg Product Design in Figma for approved layouts, responsive behavior, com
 
 The shared library covers game cover and hero assets, primary and secondary actions, balance, relay preference, game-server region, route comparison, live session, provider status, errors and recovery. Reuse Flagg's approved brand kit and mark on the website, native app icons, login, account screens, Figma components and social exports.
 
+\Needspace{4\baselineskip}\subsection{Native layout and navigation}
+Use the same content grid throughout each client. Align Home, Games, Activity and Account to a 20-point inset on phones and a 32-pixel inset inside the Windows content area at the reference size. Use the shared 8, 12, 20 and 24 spacing values for related details, rows and section groups. Allow game titles, localized copy and larger text to wrap within that grid. Keep graph labels and table rows legible and use scrolling for content that exceeds the viewport.
+
+Use artwork for game identity and page headers. Group ordinary settings, account details, recent events and comparisons on the page canvas with aligned columns and dividers. Reserve filled surfaces for interactive controls, selected states and notices. Empty states use the same heading and content grid as populated views.
+
+Home, Games, Activity and Account form the signed-in navigation. Highlight the owning section on details and subpages. Permission and route controls belong to Games. Session and route-check reports belong to Activity. Pass, device and purchase views belong to Account. Returning from a detail restores its parent context. Signed-out screens use the platform shell and sign-in actions. After authentication, load the account's plan, limits and history before replacing the first-run state. Preserve that account snapshot across tabs and clear it on sign-out. A fresh account shows the available lifetime allowance and empty history. A returning account resumes its verified pass and history.
+
 \Needspace{7\baselineskip}\section{U02 / Real imagery is a release requirement}
 Use real game imagery wherever a surface depicts a game or character. Source artwork from the publisher's media kit, verified official game pages or store listings, licensed campaign art, or permitted screenshots captured in the actual game. Use real game covers in game cards and pickers, and use publisher art or real gameplay screenshots on game details, marketing pages, website visuals, native clients and Figma. Generated character art and generic gaming stock are ineligible for these placements.
 
@@ -414,12 +425,136 @@ Use distinct UI states for Checking route, Direct is best, Ready, Starting, Conn
 
 Label RTT by source and show units and sample freshness. Real in-game telemetry can be called in-game ping. Probe data retains its probe label. Use shape and text as well as color for loss, outages and warnings. Keep measured results separate from sample values shown in design previews.
 
+After sign-in, Home shows the current plan and remaining access, a 7-day or 30-day paired probe trend, recent sessions and account limits. Keep Home, Games, Activity and Account reachable on each platform. Use authentic key art for recent game rows. Open the associated report from each row. The Player Analytics specification defines matching, daily gaps, accessible chart alternatives and first-run, offline and expired-pass states.
+
 Use shared copy for free time, paid expiry, pending wallet verification and access changes. New sessions automatically use shared approved destinations when available. End users need no endpoint setup for a previously reviewed profile. Show direct or temporarily unavailable when a profile cannot start. A future diagnostic contribution must clearly disclose the captured metadata and use affirmative opt-in.
 
 \Needspace{7\baselineskip}\section{U05 / Responsive, accessible and acceptance criteria}
 Validate Windows keyboard and screen-reader navigation, scalable layout and contrast. Validate iOS and Android safe areas, text scaling, screen-reader labels and reachability. Validate web at mobile, tablet and desktop widths with visible focus, reduced motion and stable image loading. Offer safe return paths from permissions, login, checkout and interruptions. Keep native and web visual hierarchy aligned with the approved flows.
 
 Before release review representative hero, library, detail, route results, account and checkout states against Figma with screenshots. Confirm each game image's source, crop, placement, rights and expected alt treatment. Verify that the approved artwork is served and that image fallbacks preserve legibility. Validate motion settings, focus order, actual text, state transitions and payment or routing status labels. Use real-device and deployed-browser evidence where the launch surface is live.
+
+\Needspace{7\baselineskip}\section{A01 / Home and reporting surfaces}
+Home opens after sign-in on Windows, Android and iOS. Use a game artwork header and show the plan, remaining time, network performance and recent sessions. Windows pairs the chart and session list with a plan and limits rail. Mobile stacks the plan and limits together beneath the header, followed by performance and sessions. Keep Home, Games, Activity and Account reachable during scrolling. Session rows open a report for that session.
+
+
+\Needspace{15\baselineskip}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[ink,rounded corners=5pt] (0,0) rectangle (16,5.15);
+\node[anchor=west,font=\large\bfseries,text=white] at (.5,4.62) {Network performance};
+\node[anchor=west,font=\small,text=white!76] at (.5,4.11) {VALORANT / Mumbai game region / 7 days};
+\node[anchor=east,font=\small,text=white!76] at (10.25,4.11) {Probe RTT (ms)};
+\foreach \y/\label in {1.03/40,1.79/60,2.55/80,3.31/100} {
+  \draw[white!20!ink] (1.12,\y)--(10.27,\y);
+  \node[anchor=east,font=\scriptsize,text=white!72] at (1,\y) {\label};
+}
+\foreach \x/\date in {1.12/14 Nov,4.14/16 Nov,7.16/18 Nov,10.18/20 Nov}{
+  \node[font=\scriptsize,text=white!72] at (\x,.6) {\date};
+}
+\draw[white!69!ink,thick,densely dashed] (2.63,2.47)--(4.14,2.74)--(5.65,2.51) (8.67,2.66)--(10.18,2.40);
+\draw[green!38!yellow!78!white,thick] (2.63,1.83)--(4.14,1.75)--(5.65,1.79) (8.67,1.64)--(10.18,1.56);
+\foreach \x/\y in {2.63/1.83,4.14/1.75,5.65/1.79,8.67/1.64,10.18/1.56}
+  \fill[green!38!yellow!78!white] (\x,\y) circle (1.6pt);
+\foreach \x/\y in {2.63/2.47,4.14/2.74,5.65/2.51,8.67/2.66,10.18/2.40}
+  \fill[white!69!ink] (\x,\y) circle (1.6pt);
+\draw[white!21!ink] (10.75,.56)--(10.75,4.58);
+\node[anchor=west,font=\small\bfseries,text=white] at (11.18,4.21) {Latest paired check};
+\draw[white!69!ink,thick,densely dashed] (11.22,3.58)--(11.73,3.58);
+\node[anchor=west,font=\small,text=white!76] at (11.86,3.58) {Direct};
+\node[anchor=east,font=\large\bfseries,text=white] at (15.48,3.58) {76 ms};
+\draw[green!38!yellow!78!white,thick] (11.22,2.96)--(11.73,2.96);
+\node[anchor=west,font=\small,text=white!76] at (11.86,2.96) {Flagg};
+\node[anchor=east,font=\large\bfseries,text=green!38!yellow!78!white] at (15.48,2.96) {54 ms};
+\node[anchor=north west,text width=4.3cm,font=\small,text=white!76] at (11.18,2.37)
+  {Median probe RTT to the same target. The gap marks a day with no valid pair.};
+\node[anchor=west,font=\scriptsize,text=white!72] at (11.18,.61) {Illustrative data / 20 Nov 2026};
+\end{tikzpicture}
+\end{center}
+
+\Needspace{4\baselineskip}\subsection{What each surface answers}
+\begin{itemize}
+\item Home shows whether the account has access, how the latest comparable route check measured, and what the player recently used. Highlight a paid pass within 72 hours of expiry. Show the exact expiry timestamp in the account time zone and switch to hours below 24 hours. Free users see the server-reported remaining allowance. After expiry, show the available free balance and the expired pass date.
+\item Activity shows confirmed sessions and saved comparable route checks across registered devices. Provide All activity, Sessions and Route checks views. Allow filtering by game, platform, game-server region, route status and date in the full history. Session rows show the recorded duration. Route-check rows summarize the comparison outcome and open the evidence report. Display the game-server region and relay separately. A direct play session appears when Flagg has an explicit tracked session record.
+\item A session report distinguishes pre-session route checks and confirmed connected time. Associate a check through its session or start attempt ID. A session can have no measured comparison. Account and billing actions remain available through their own surfaces.
+\end{itemize}
+\Needspace{7\baselineskip}\section{A02 / Source and metric definitions}
+\Needspace{4\baselineskip}\subsection{Paired target checks}
+Use the same approved target, transport, payload, deadline, probe method and bounded measurement window for direct and Flagg. Each admitted comparison uses 20 to 160 transmitted probes per path over at least five seconds and at least 15 valid replies on both paths. Read limits from the current routing policy and record its revision. Keep cancelled, stale or incomparable checks out of the comparison series. Graph both measured paths when the pair is valid, including when Direct is best. The reporting pipeline never changes route decisions.
+
+\begin{itemize}
+\item Median RTT is the median of valid round-trip durations measured with a monotonic clock. Compute p95 as nearest rank at index ceil(0.95 times n), using sorted samples and one-based indexes. Show milliseconds and the valid reply count.
+\item Jitter is the median absolute RTT difference between adjacent probe attempts with two on-time valid replies. A gap resets adjacency. Report unavailable when no adjacent valid pair exists.
+\item Probe loss is 100 times the count of sent probes without an on-time unique reply divided by sent probes. Exclude unsent attempts. Count duplicates once and late replies as timeouts. Show both counts in the report. With zero sent probes, loss is unavailable.
+\item A paired median difference is direct median minus Flagg median for the same check. Keep its sign and show both operands. Avoid summing RTT differences across sessions or translating them into time saved.
+\end{itemize}
+\Needspace{4\baselineskip}\subsection{Source labels and accounting}
+The trend and dashboard RTT, jitter and loss cards use paired target probes. Mark an independent echo to the relay as Relay reachability. A future approved publisher integration may report In-game ping in a separate series with its own provenance. Keep these sources distinct in storage, API and display.
+
+Display optimized session duration from reconciled forwarding evidence when available. Split or clip confirmed intervals at the requested reporting boundary. Exclude setup, pending leases, direct fallback and unconfirmed periods. An unresolved session can appear as provisional with duration unavailable. Access uses the entitlement and reservation authorities. Charged free seconds and evidenced forwarding duration can diverge under conservative reservation.
+
+\Needspace{7\baselineskip}\section{A03 / Trend calculations and UI states}
+\Needspace{4\baselineskip}\subsection{Date range and grouping}
+Support 7 and 30 local calendar dates including today. The response includes the IANA time zone, inclusive start date, exclusive end date, generated timestamp and source revision. Store evidence timestamps in UTC and convert using the chosen zone before bucketing. Respect DST and account time zone changes. Use the latest eligible comparison cohort in the selected interval by default. Show its game and game-server region and expose its device and route in the details.
+
+A cohort fixes the device, platform, catalog game, game-server region, relay, coarse access type, comparable target group and measurement revision. Normalize target identifiers internally without exposing raw destinations. A material target or measurement-policy change creates a new cohort. Compare like cohorts and identify the selected cohort on both ranges. Reset the series explicitly if the last selected cohort falls outside the time range.
+
+Each day shows the median of its eligible per-check medians for each path over the same paired check IDs. Show the pair count on inspection. Do not derive aggregate p95 by averaging per-check p95 values. The metric strip uses the complete latest eligible check for the displayed cohort and includes its timestamp. Apply rounding at presentation. Use common axes and units for both series, mark individual points, and leave a gap on days with no valid measurements.
+
+\Needspace{4\baselineskip}\subsection{States and accessibility}
+\begin{itemize}
+\item First sign-in shows the account's available access, an empty performance section explaining route checks, and an empty session list. With one pair, show its points and metrics. Missing data stays unavailable. A measured 0 percent probe loss remains visible with its denominator.
+\item Loading preserves layout. On refresh failure, keep a prior snapshot only for the signed-in account and show Last updated plus Retry. A stale snapshot never changes access or connection status. With analytics collection disabled, explain the setting and keep account and session facts available.
+\item Chart axes show dates and units. Use a solid line for Flagg, a dashed line for Direct, and point markers. Provide a keyboard- and screen-reader-accessible table or summary with date, path, RTT and check count. Respect larger text, reduced motion, contrast and native navigation. Short windows and narrow phones may scroll content while keeping navigation reachable.
+\item Use permitted real publisher key art for identifiable games in recent session rows. Use the title alone when licensed art is unavailable. Figma figures are fixture data and are excluded from product claims and live views.
+\end{itemize}
+\Needspace{7\baselineskip}\section{A04 / Ingestion, persistence and read contract}
+\Needspace{4\baselineskip}\subsection{Ownership and integrity}
+The native adapter measures approved probes. Go owns session identity, route check validation, aggregation and reconciled session evidence. Django owns account identity and commerce, and exposes the authenticated native broker. Use the Go PostgreSQL database for route checks and session history. Maintain Django and Go database boundaries. The analytics read path uses a dedicated authenticated service operation and can fail independently of routing or account access.
+
+Accept an allowlisted typed check record through the existing device broker. Derive account and device from verified credentials. Resolve the attempt, session binding, profile, verified target group and relay against server data. Validate source, clock skew, payload and deadline bounds, finite numeric values, counts and array limits. Keep no probe payloads in persisted analytics. Treat client metrics as diagnostic input, not verification of throughput, access or optimization.
+
+Write a unique check ID scoped to the enrolled account and device. Retry identical writes idempotently. Reject a reused ID with changed contents. Keep eligible per-check summaries for date queries, with UTC timestamp, cohort, source, counts, p50, p95, jitter and check state. Enforce session and owner integrity for associations. Index owner plus check time and owner plus session end time, and bound all reads by ownership, retention and range. Count exact paired checks over the window. Keep any derived cache rebuildable and invalidate on late evidence or deletion.
+
+\Needspace{4\baselineskip}\subsection{Proposed native API}
+GET /routing/v1/analytics/home?days=7 accepts the existing device bearer credential. Allow days=7 or days=30. Resolve the time zone from a validated account setting and return a versioned response. Keep account access and current route status in their existing contracts so loss of the analytics read does not block the Home screen.
+
+\Needspace{19\baselineskip}
+\begin{lstlisting}
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-20T14:30:00Z",
+  "window": {"days": 7, "zone": "Asia/Kathmandu",
+             "startDate": "2026-11-14", "endDateExclusive": "2026-11-21"},
+  "trend": {
+    "source": "paired_target_probe",
+    "cohort": {"gameId": "valorant", "gameRegion": "mumbai",
+               "relayRegion": "bengaluru", "deviceLabel": "My PC"},
+    "points": [{"date": "2026-11-20", "pairs": 1,
+                "directMedianMs": 76, "flaggMedianMs": 54}]
+  },
+  "latestCheck": {"id": "opaque-check-id", "measuredAt": "2026-11-20T13:55:00Z",
+                  "flagg": {"medianMs": 54, "p95Ms": 66, "jitterMs": 3,
+                           "sent": 100, "onTimeReplies": 99}},
+  "recentSessions": [], "coverage": "partial"
+}
+\end{lstlisting}
+This is an abbreviated wire example. Define both path objects symmetrically, emit a point for every date and use pairs=0 with null path values for a gap. Return typed coverage and partial errors for independent summary sections. Activity paginates by event time, event type and stable ID within the owner scope and selected filter. Session and route-check reports use their own opaque IDs, and ownership is verified at every hop. Apply an account and device rate limit and a short private in-memory cache keyed by owner, range, cohort and zone. Revalidate credential and access to cached data on each read. Never put analytics in a shared HTTP cache.
+
+\Needspace{7\baselineskip}\section{A05 / Privacy, performance and release checks}
+\Needspace{4\baselineskip}\subsection{Data lifecycle}
+Collect reportable route-check history only under the analytics preference. Keep route selection and required session accounting available independently. Flush the local queue on opt-out or sign-out, and clear account-scoped caches on switch or revocation. Default to 90 days for analytics summaries and reports, subject to documented privacy approval. Keep entitlement ledgers and legally required records under their separate policy. Provide account-scoped deletion of analytics records and invalidate derived caches. Backups follow a documented expiry and replay deletion tombstones on restore.
+
+Avoid raw IP addresses, packet payloads, SSIDs, hardware identifiers or email in analytics rows or exports. Keep the shared game destination review database separate. Limit staff access and audit any support read. Operational metrics aggregate API latency, bounded queue size, ingestion rejection, late-evidence rate and analytics availability. Keep account IDs, device IDs and game endpoints out of metric labels.
+
+\Needspace{4\baselineskip}\subsection{Acceptance}
+\begin{itemize}
+\item Fixture tests cover direct wins, negative paired differences, sparse dates, deactivated relays, mixed targets and sources, exact percentile and loss calculations, zero, null, duplicates, late replies and DST boundaries.
+\item Session tests cover teardown, reconnect, revocation, unconfirmed intervals, cross-device reports, free versus paid accounting and expired tier fallback. Auth tests prove isolation for cursor, report, shared cache and deletion paths.
+\item Native QA walks sign-in to Home, 7-day and 30-day trends, session drilldown and return, offline and first-run states on Windows, iOS and Android. Verify content, legibility, scaling and assistive navigation on reference devices. Compare rendered trend points and values against the same deterministic fixture.
+\item Target Home analytics p95 under 400 ms at 50 requests per second on the intended backend allocation, with a bounded 30-point series and two recent sessions. Measure requests, query plans, DB connections, memory, CPU and relay admission latency during simultaneous load. Fail gracefully before analytics crowds out identity, commerce or lease renewal. The latency and load numbers are proposed release criteria.
+\end{itemize}
+This chapter defines the implementation and release contract. Figma prototypes demonstrate the interaction and visual design. Live collection, storage, privacy workflows and device and load qualification require implementation and evidence.
 
 \Needspace{7\baselineskip}\section{References}
 The project references describe the implementation and operating procedures consulted for this revision. Platform references describe the relevant technical constraints.

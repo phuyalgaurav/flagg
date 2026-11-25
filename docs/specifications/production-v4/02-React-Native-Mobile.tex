@@ -60,7 +60,7 @@ The words must and required identify release obligations. The deployment snapsho
 
 The release uses the product values in docs/product/contract.json (v4.1). Website passes are prepaid for exact durations of 7, 30 and 180 days. Native store terms follow the approved storefront. The lifetime allowance belongs to the account. Relay preference and game-server region are independent.
 
-The six engineering specifications share one source build. Django owns identity, commerce and reviewed match observations. Go owns session admission and relay policy distribution. The routing and client specifications govern data-plane enforcement. The UI/UX specification governs design handoff and real game imagery. Archived proposals and historical market material remain reference material.
+The engineering specifications share one source build. Django owns identity, commerce and reviewed match observations. Go owns session admission and relay policy distribution. The routing and client specifications govern data-plane enforcement. The UI/UX specification governs design handoff and real game imagery. The Player Analytics specification defines Home reporting and its evidence requirements.
 \Needspace{7\baselineskip}\section{M01 / Shared application and native boundaries}
 The current mobile foundation displays the relay directory and the native routing adapters are release targets. Maintain one React Native TypeScript repository and one shared product state machine for Android and iOS. Share navigation, game catalog, identity orchestration, access presentation, comparison logic, telemetry models, account screens, themes, localization and API clients. Use the supported React Native architecture and typed native module interfaces. Pin dependencies and native build tools after qualification rather than freezing this document to an untested latest release. [RN]
 
@@ -69,6 +69,8 @@ Native differences are adapters within this product, not independently developed
 Separate app, extension/service and backend lifecycles. A suspended JavaScript runtime cannot own lease renewal or routing authority. The native tunnel adapter and relay enforce lease expiration. React Native subscribes to snapshots and sequenced events and can be killed without corrupting the routing state.
 
 Reference layouts are 390 logical points wide, with adaptive constraints for small phones, tablets, safe areas and enlarged text. Both platforms use the same information architecture with native permission, authentication, billing and system-settings surfaces where required. Every platform-specific capability is explicitly declared by the adapter.
+
+Sign-in opens Home. Keep Home, Games, Activity and Account in persistent navigation. Follow the Player Analytics specification for Home content, date ranges, accessible charts, recent sessions and report drilldown. The native module reports bounded measurement summaries to the shared client state. Disabling saved analytics leaves route selection and required session accounting available.
 
 \Needspace{7\baselineskip}\section{M02 / Capability differences that affect the promise}
 Android can create an allowlist of packages for a VPN using VpnService. Obtain system consent using the documented preparation flow, protect transport sockets from being captured by the VPN, and show the required persistent service notification during active routing. The OS supports one active VPN service per user/profile; another VPN is a visible conflict. [Android]

@@ -5,9 +5,10 @@ Engineering revision dated 20 November 2026. The [product contract](product/cont
 ## Engineering documents
 
 - [Full product engineering PDF](artifacts/pdf/Flagg-Full-Product-Specification.pdf) and [master LaTeX source](specifications/main.tex).
-- [Combined six-document PDF](artifacts/pdf/Flagg-Production-Technical-Specifications-v4.2.pdf) and [complete source and PDF bundle](artifacts/Flagg-Technical-Specifications-v4.2-TeX-and-PDF.zip).
+- [Combined seven-document PDF](artifacts/pdf/Flagg-Production-Technical-Specifications-v4.2.pdf) and [complete source and PDF bundle](artifacts/Flagg-Technical-Specifications-v4.2-TeX-and-PDF.zip).
 - [Windows](artifacts/pdf/production-v4/01-Windows-Frontend.pdf), [React Native mobile](artifacts/pdf/production-v4/02-React-Native-Mobile.pdf), [Backend and control plane](artifacts/pdf/production-v4/03-Backend-Control-Plane.pdf), [Routing and VPS operations](artifacts/pdf/production-v4/04-Routing-VPS-Operations.pdf), [Website](artifacts/pdf/production-v4/05-Website.pdf), and [UI/UX](artifacts/pdf/production-v4/06-UI-UX.pdf).
 - [Source directory and rebuild workflow](specifications/production-v4/README.md).
+- [Player Analytics](artifacts/pdf/production-v4/07-Player-Analytics.pdf) defines signed-in Home, paired route metrics, session reports, API ownership, privacy and production acceptance.
 
 ## Product and deployment
 
@@ -20,6 +21,10 @@ Website passes are NPR 149 for 7 days, NPR 299 for 30 days and NPR 999 for 180 d
 ## Design references
 
 The [UI/UX specification](artifacts/pdf/production-v4/06-UI-UX.pdf) requires real publisher artwork or permitted screenshots for game depictions. It specifies the five-character homepage hero, provenance and rights, Figma delivery, responsive crops and acceptance. [Flagg Product Design](https://www.figma.com/design/uqmZd5X10EMsQRLyTsuTFC/Flagg-Product-Design?node-id=33-39) is the design reference.
+
+The [Windows engineering handoff](WINDOWS-RELEASE.md) maps the current Figma page to the Rust client, website account handoff, and remaining release requirements.
+
+The signed-in Home designs use fixture data for route trends, plan balance and recent sessions. See [Android](https://www.figma.com/design/uqmZd5X10EMsQRLyTsuTFC/Flagg-Product-Design?node-id=53-365), [iOS](https://www.figma.com/design/uqmZd5X10EMsQRLyTsuTFC/Flagg-Product-Design?node-id=53-1315), and [Windows](https://www.figma.com/design/uqmZd5X10EMsQRLyTsuTFC/Flagg-Product-Design?node-id=53-2400).
 
 The [brand kit](artifacts/design/Flagg-Brand-Kit.zip), [clickable design-state prototype](design/preview/Flagg-Design-Preview.html), [visual review](artifacts/pdf/Flagg-Expanded-UI-Review.pdf), and [editable product UI](artifacts/design/Flagg-Expanded-Product-UI.zip) are the existing design artifacts. The earlier [v4.1 design and engineering bundle](archive/previous-exports/Flagg-Current-v4.1.zip) and the [v3.1 master](archive/specification-v3.1/main.tex) are historical snapshots. Older market and financial studies are dated research.
 

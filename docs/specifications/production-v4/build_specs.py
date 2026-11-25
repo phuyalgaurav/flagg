@@ -45,7 +45,7 @@ Use four trust boundaries: unprivileged UI; per-user session broker; privileged 
 Target Windows 11 x64 on supported Microsoft servicing releases. Qualify ARM64 independently before listing it as supported. Run ordinary interaction without elevation; request elevation only for signed installation, repair or service/driver changes. The release must work with Secure Boot and Memory Integrity enabled.
 
 ## W02 / Product information architecture and visual system
-The home view is a game launcher. Use a 1200 by 800 reference layout, a minimum 960 by 680 window and adaptive scaling at 100, 125, 150 and 200 percent. A narrow sidebar contains Games, Sessions, Network and Account. Appearance and support remain within Account. The selected game, access balance and Optimize and play action must be visible without opening another dashboard.
+Sign-in opens Home, which shows paired route trends, recent sessions, account limits and remaining access. Use a 1200 by 800 reference layout, a minimum 960 by 680 window and adaptive scaling at 100, 125, 150 and 200 percent. A narrow sidebar contains Home, Games, Activity and Account. Games owns game selection and the Optimize and play action. Appearance and support remain within Account. Follow the Player Analytics specification for reporting and evidence.
 
 Apply approved colors and components from Figma. Use real publisher game art and permitted gameplay captures as required by the shared UI and UX specification. Reserve the brightest action color for the primary action and current selection. Avoid decorative metrics that have no measurement source. Local components include GameCover, AccessBalance, RouteComparison, SessionHealth, ProgressSteps, EmptyState, RecoveryPanel and PlanHandoff. Tokens control color, spacing, typography, focus ring, density and motion rather than per-screen hardcoded styling.
 
@@ -98,7 +98,7 @@ For QA, use Windows connection auditing to attribute destination IP, protocol an
 ## W06 / Route measurement and live controls
 Before enabling a relay, compare direct and candidate routes to a verified comparable target. An echo server on the relay establishes relay reachability only. Use 20 samples per candidate over at least five seconds as an initial configurable policy; mark fewer than 15 valid responses as insufficient evidence. Limit probe size and frequency to approved targets. These are design defaults, not measured performance claims.
 
-Compute median RTT, p95 RTT, loss ratio and jitter defined as median absolute difference between successive valid RTT samples. The current Go route evaluator requires at least 8 ms and 10 percent median improvement with no p95 or loss regression. Record the policy revision and evidence for reproducible evaluation. Never make ICMP availability a prerequisite for a game that blocks ICMP.
+Compute median RTT, p95 RTT, loss ratio and jitter. The reporting contract defines jitter as the median absolute RTT difference for adjacent probes with two valid replies. The current Go route evaluator requires at least 8 ms and 10 percent median improvement with no p95 or loss regression. Record the policy revision and evidence for reproducible evaluation. Never make ICMP availability a prerequisite for a game that blocks ICMP.
 
 Live controls are Disconnect, View route, Recheck and Open game. Do not switch egress IP during an active match without explicit reconnect consent. Wi-Fi changes, resume from sleep or relay loss enter Reconnecting and describe that the game may need to reconnect. Direct fallback restores normal networking but does not preserve a remote NAT binding or guarantee an uninterrupted match.
 
@@ -136,6 +136,8 @@ Native differences are adapters within this product, not independently developed
 Separate app, extension/service and backend lifecycles. A suspended JavaScript runtime cannot own lease renewal or routing authority. The native tunnel adapter and relay enforce lease expiration. React Native subscribes to snapshots and sequenced events and can be killed without corrupting the routing state.
 
 Reference layouts are 390 logical points wide, with adaptive constraints for small phones, tablets, safe areas and enlarged text. Both platforms use the same information architecture with native permission, authentication, billing and system-settings surfaces where required. Every platform-specific capability is explicitly declared by the adapter.
+
+Sign-in opens Home. Keep Home, Games, Activity and Account in persistent navigation. Follow the Player Analytics specification for Home content, date ranges, accessible charts, recent sessions and report drilldown. The native module reports bounded measurement summaries to the shared client state. Disabling saved analytics leaves route selection and required session accounting available.
 
 ## M02 / Capability differences that affect the promise
 Android can create an allowlist of packages for a VPN using VpnService. Obtain system consent using the documented preparation flow, protect transport sockets from being captured by the VPN, and show the required persistent service notification during active routing. The OS supports one active VPN service per user/profile; another VPN is a visible conflict. [Android]
@@ -238,6 +240,9 @@ for key, title, subtitle, refs, source in [
     ('06-UI-UX', 'UI/UX',
      'Figma handoff, authentic game imagery, platform states and acceptance',
      ['Design', 'WebArt'], 'ui-ux.md'),
+    ('07-Player-Analytics', 'Player Analytics',
+     'Home dashboards, comparable route evidence, session history and reporting contracts',
+     ['Design', 'Authority', 'Quality'], 'analytics.md'),
 ]:
     DOCS[key] = (title, subtitle, refs, (ROOT / 'sections' / source).read_text())
 
@@ -273,8 +278,49 @@ COMMON=r'''
 def esc(s):
     chars={'\\':r'\textbackslash{}','&':r'\&','%':r'\%','$':r'\$','#':r'\#','_':r'\_','{':r'\{','}':r'\}','~':r'\textasciitilde{}','^':r'\textasciicircum{}'}
     return ''.join(chars.get(c,c) for c in s).replace(' -> ',r' $\rightarrow$ ')
-def body(text):
+
+
+def dashboard_evidence():
+    return r'''
+\Needspace{15\baselineskip}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[ink,rounded corners=5pt] (0,0) rectangle (16,5.15);
+\node[anchor=west,font=\large\bfseries,text=white] at (.5,4.62) {Network performance};
+\node[anchor=west,font=\small,text=white!76] at (.5,4.11) {VALORANT / Mumbai game region / 7 days};
+\node[anchor=east,font=\small,text=white!76] at (10.25,4.11) {Probe RTT (ms)};
+\foreach \y/\label in {1.03/40,1.79/60,2.55/80,3.31/100} {
+  \draw[white!20!ink] (1.12,\y)--(10.27,\y);
+  \node[anchor=east,font=\scriptsize,text=white!72] at (1,\y) {\label};
+}
+\foreach \x/\date in {1.12/14 Nov,4.14/16 Nov,7.16/18 Nov,10.18/20 Nov}{
+  \node[font=\scriptsize,text=white!72] at (\x,.6) {\date};
+}
+\draw[white!69!ink,thick,densely dashed] (2.63,2.47)--(4.14,2.74)--(5.65,2.51) (8.67,2.66)--(10.18,2.40);
+\draw[green!38!yellow!78!white,thick] (2.63,1.83)--(4.14,1.75)--(5.65,1.79) (8.67,1.64)--(10.18,1.56);
+\foreach \x/\y in {2.63/1.83,4.14/1.75,5.65/1.79,8.67/1.64,10.18/1.56}
+  \fill[green!38!yellow!78!white] (\x,\y) circle (1.6pt);
+\foreach \x/\y in {2.63/2.47,4.14/2.74,5.65/2.51,8.67/2.66,10.18/2.40}
+  \fill[white!69!ink] (\x,\y) circle (1.6pt);
+\draw[white!21!ink] (10.75,.56)--(10.75,4.58);
+\node[anchor=west,font=\small\bfseries,text=white] at (11.18,4.21) {Latest paired check};
+\draw[white!69!ink,thick,densely dashed] (11.22,3.58)--(11.73,3.58);
+\node[anchor=west,font=\small,text=white!76] at (11.86,3.58) {Direct};
+\node[anchor=east,font=\large\bfseries,text=white] at (15.48,3.58) {76 ms};
+\draw[green!38!yellow!78!white,thick] (11.22,2.96)--(11.73,2.96);
+\node[anchor=west,font=\small,text=white!76] at (11.86,2.96) {Flagg};
+\node[anchor=east,font=\large\bfseries,text=green!38!yellow!78!white] at (15.48,2.96) {54 ms};
+\node[anchor=north west,text width=4.3cm,font=\small,text=white!76] at (11.18,2.37)
+  {Median probe RTT to the same target. The gap marks a day with no valid pair.};
+\node[anchor=west,font=\scriptsize,text=white!72] at (11.18,.61) {Illustrative data / 20 Nov 2026};
+\end{tikzpicture}
+\end{center}
+'''
+
+
+def body(text, section_pages=False):
     out=[];listing=False;items=False;para=[]
+    section_count = 0
     def flush():
         if para:out.append(esc(' '.join(para))+'\n');para.clear()
     def close_items():
@@ -290,7 +336,15 @@ def body(text):
             out.append(r'\end{lstlisting}' if listing else r'\begin{lstlisting}');listing=not listing;continue
         if listing:out.append(line);continue
         if line.startswith('## '):
-            flush();close_items();out.append(r'\Needspace{7\baselineskip}\section{'+esc(line[3:])+'}');continue
+            flush();close_items()
+            if section_pages and section_count:
+                out.append(r'\clearpage')
+            section_count += 1
+            out.append(r'\Needspace{7\baselineskip}\section{'+esc(line[3:])+'}');continue
+        if line.startswith('### '):
+            flush();close_items();out.append(r'\Needspace{4\baselineskip}\subsection{'+esc(line[4:])+'}');continue
+        if line == '[[dashboard-evidence]]':
+            flush();close_items();out.append(dashboard_evidence());continue
         if line.startswith('- '):
             flush()
             if not items:out.append(r'\begin{itemize}');items=True
@@ -305,6 +359,7 @@ def diagram(key):
       '03':('Website and clients','Django / Go authority','PostgreSQL data stores'),
       '05':('Next.js on Vercel','Django account and checkout','Google and payment providers'),
       '06':('Figma design source','Approved publisher artwork','Website and native UI'),
+      '07':('Approved route checks and session evidence','Go analytics and PostgreSQL','Device broker and player reports'),
       '04':('Player and direct baseline','Qualified regional relay','Approved game endpoint'),
     }[key[:2]]
     return r'''\begin{center}\begin{tikzpicture}[node distance=5mm,box/.style={draw=brand,fill=pale,rounded corners=2pt,align=center,text width=42mm,minimum height=14mm,font=\small},arr/.style={-{Latex},thick,brand}]
@@ -314,6 +369,7 @@ def diagram(key):
 \draw[arr](a)--(b);\draw[arr](b)--(c);
 \end{tikzpicture}\end{center}'''
 def document(key,title,subtitle,refs,content):
+    analytics = key.startswith('07-')
     cover=r'''\begin{document}
 \hypersetup{pageanchor=false}
 \begin{titlepage}
@@ -343,14 +399,25 @@ The words must and required identify release obligations. The deployment snapsho
 
 The release uses the product values in docs/product/contract.json (v4.1). Website passes are prepaid for exact durations of 7, 30 and 180 days. Native store terms follow the approved storefront. The lifetime allowance belongs to the account. Relay preference and game-server region are independent.
 
-The six engineering specifications share one source build. Django owns identity, commerce and reviewed match observations. Go owns session admission and relay policy distribution. The routing and client specifications govern data-plane enforcement. The UI/UX specification governs design handoff and real game imagery. Archived proposals and historical market material remain reference material.
+The engineering specifications share one source build. Django owns identity, commerce and reviewed match observations. Go owns session admission and relay policy distribution. The routing and client specifications govern data-plane enforcement. The UI/UX specification governs design handoff and real game imagery. The Player Analytics specification defines Home reporting and its evidence requirements.
+'''
+    if analytics:
+        cover = cover.split(r'\section*{Reading contract}', 1)[0]
+        cover = cover.replace(r'\vfill', r'\vspace{6mm}\tableofcontents\vfill', 1)
+        cover = cover.replace(
+            r'\hypersetup{pageanchor=true}\pagenumbering{roman}' + '\n'
+            + r'\tableofcontents\clearpage\pagenumbering{arabic}',
+            r'\hypersetup{pageanchor=true}\pagenumbering{arabic}',
+        )
+        cover += r'''\noindent\textcolor{muted}{\small
+Requirements for native Home, Activity and session reports. Measurements in the chart are illustrative.}
 '''
     references_break = r'\clearpage' if key.startswith('02-') else r'\Needspace{7\baselineskip}'
     references=f'\n{references_break}\\section{{References}}\nThe project references describe the implementation and operating procedures consulted for this revision. Platform references describe the relevant technical constraints.\n\\begin{{itemize}}\n'
     for ref in refs:
         label,url=SOURCES[ref];references+=r'\item ['+esc(ref)+'] '+esc(label)+r'. \url{'+url+'}\n'
     references+='\\end{itemize}\n\\end{document}\n'
-    return COMMON+cover+body(content)+references
+    return COMMON+cover+body(content, section_pages=analytics)+references
 
 def compile_pdf(tex, build):
     command = ['pdflatex', '-interaction=nonstopmode', '-halt-on-error',
@@ -390,7 +457,7 @@ def main():
         master = ROOT.parent / 'main.tex'
         master.write_text(document(
             '03-Master', 'Full Product Engineering',
-            'Windows, mobile, Django and Go, regional routing, website and UI/UX',
+            'Windows, mobile, Django and Go, routing, website, UI/UX and player analytics',
             master_refs, master_body,
         ))
         master_pdf = out.parent / 'Flagg-Full-Product-Specification.pdf'
@@ -411,8 +478,9 @@ def main():
 
     archive = WORKSPACE / 'docs/artifacts' / f'Flagg-Technical-Specifications-v{SPEC_VERSION}-TeX-and-PDF.zip'
     package_files = [
-        WORKSPACE / 'docs/CURRENT.md', WORKSPACE / 'docs/FOUNDATIONS.md', WORKSPACE / 'docs/product/contract.json',
-        WORKSPACE / 'docs/CONSISTENCY-AUDIT.md', ROOT / 'README.md', Path(__file__), manifest, master,
+        WORKSPACE / 'docs/CURRENT.md', WORKSPACE / 'docs/FOUNDATIONS.md',
+        WORKSPACE / 'docs/WINDOWS-RELEASE.md', WORKSPACE / 'docs/product/contract.json',
+        WORKSPACE / 'docs/CONSISTENCY-AUDIT.md', ROOT / 'README.md', Path(__file__).resolve(), manifest, master,
         *sorted((ROOT / 'sections').glob('*.md')), *sources, master_pdf, combined, *compiled,
     ]
     with ZipFile(archive, 'w', compression=ZIP_DEFLATED) as bundle:

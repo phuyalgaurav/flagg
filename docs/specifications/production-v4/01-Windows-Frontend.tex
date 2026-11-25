@@ -60,7 +60,7 @@ The words must and required identify release obligations. The deployment snapsho
 
 The release uses the product values in docs/product/contract.json (v4.1). Website passes are prepaid for exact durations of 7, 30 and 180 days. Native store terms follow the approved storefront. The lifetime allowance belongs to the account. Relay preference and game-server region are independent.
 
-The six engineering specifications share one source build. Django owns identity, commerce and reviewed match observations. Go owns session admission and relay policy distribution. The routing and client specifications govern data-plane enforcement. The UI/UX specification governs design handoff and real game imagery. Archived proposals and historical market material remain reference material.
+The engineering specifications share one source build. Django owns identity, commerce and reviewed match observations. Go owns session admission and relay policy distribution. The routing and client specifications govern data-plane enforcement. The UI/UX specification governs design handoff and real game imagery. The Player Analytics specification defines Home reporting and its evidence requirements.
 \Needspace{7\baselineskip}\section{W01 / Scope and architectural decisions}
 The current Rust foundation shows the relay directory. The production design adds game discovery, Google authentication, account access, one lifetime free hour, purchasing handoff, measured routing, live sessions, recovery, history, support, appearance, installation and updates. macOS and Linux are outside this Windows acceptance matrix.
 
@@ -71,7 +71,7 @@ Use four trust boundaries: unprivileged UI; per-user session broker; privileged 
 Target Windows 11 x64 on supported Microsoft servicing releases. Qualify ARM64 independently before listing it as supported. Run ordinary interaction without elevation; request elevation only for signed installation, repair or service/driver changes. The release must work with Secure Boot and Memory Integrity enabled.
 
 \Needspace{7\baselineskip}\section{W02 / Product information architecture and visual system}
-The home view is a game launcher. Use a 1200 by 800 reference layout, a minimum 960 by 680 window and adaptive scaling at 100, 125, 150 and 200 percent. A narrow sidebar contains Games, Sessions, Network and Account. Appearance and support remain within Account. The selected game, access balance and Optimize and play action must be visible without opening another dashboard.
+Sign-in opens Home, which shows paired route trends, recent sessions, account limits and remaining access. Use a 1200 by 800 reference layout, a minimum 960 by 680 window and adaptive scaling at 100, 125, 150 and 200 percent. A narrow sidebar contains Home, Games, Activity and Account. Games owns game selection and the Optimize and play action. Appearance and support remain within Account. Follow the Player Analytics specification for reporting and evidence.
 
 Apply approved colors and components from Figma. Use real publisher game art and permitted gameplay captures as required by the shared UI and UX specification. Reserve the brightest action color for the primary action and current selection. Avoid decorative metrics that have no measurement source. Local components include GameCover, AccessBalance, RouteComparison, SessionHealth, ProgressSteps, EmptyState, RecoveryPanel and PlanHandoff. Tokens control color, spacing, typography, focus ring, density and motion rather than per-screen hardcoded styling.
 
@@ -126,7 +126,7 @@ For QA, use Windows connection auditing to attribute destination IP, protocol an
 \Needspace{7\baselineskip}\section{W06 / Route measurement and live controls}
 Before enabling a relay, compare direct and candidate routes to a verified comparable target. An echo server on the relay establishes relay reachability only. Use 20 samples per candidate over at least five seconds as an initial configurable policy; mark fewer than 15 valid responses as insufficient evidence. Limit probe size and frequency to approved targets. These are design defaults, not measured performance claims.
 
-Compute median RTT, p95 RTT, loss ratio and jitter defined as median absolute difference between successive valid RTT samples. The current Go route evaluator requires at least 8 ms and 10 percent median improvement with no p95 or loss regression. Record the policy revision and evidence for reproducible evaluation. Never make ICMP availability a prerequisite for a game that blocks ICMP.
+Compute median RTT, p95 RTT, loss ratio and jitter. The reporting contract defines jitter as the median absolute RTT difference for adjacent probes with two valid replies. The current Go route evaluator requires at least 8 ms and 10 percent median improvement with no p95 or loss regression. Record the policy revision and evidence for reproducible evaluation. Never make ICMP availability a prerequisite for a game that blocks ICMP.
 
 Live controls are Disconnect, View route, Recheck and Open game. Do not switch egress IP during an active match without explicit reconnect consent. Wi-Fi changes, resume from sleep or relay loss enter Reconnecting and describe that the game may need to reconnect. Direct fallback restores normal networking but does not preserve a remote NAT binding or guarantee an uninterrupted match.
 

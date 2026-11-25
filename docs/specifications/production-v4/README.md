@@ -10,6 +10,7 @@ Rebuilt on 20 November 2026. The shared product values remain in the v4.1 produc
 | [Routing and VPS Operations](04-Routing-VPS-Operations.tex) | Current relay inventory, signed profiles, destination refresh, WireGuard, nftables, route selection, monitoring, and recovery |
 | [Website Engineering](05-Website.tex) | Vercel and Next.js, Google login, authoritative checkout and account status, design integration and verification |
 | [UI and UX](06-UI-UX.tex) | Figma handoff, mandatory real game images, named character hero composition, asset provenance, accessibility, and state design |
+| [Player Analytics](07-Player-Analytics.tex) | Signed-in Home, session reports, paired probe metrics, aggregation, APIs, privacy and release acceptance |
 
 ## Rebuild
 
@@ -19,4 +20,4 @@ Run from the project root with Python 3, pdfLaTeX and Poppler's pdfunite.
 python3 docs/specifications/production-v4/build_specs.py
 ```
 
-The generator writes standalone LaTeX sources, the unified master, all six standalone PDFs, a combined copy and a source-and-PDF ZIP. Sections for backend, routing, website and UI/UX are authored under `sections/`. Windows and mobile are authored in the generator. The unified source uses those same bodies. The deployment evidence in the documents is dated.
+The generator writes standalone LaTeX sources, the unified master, seven standalone PDFs, a combined copy and a source-and-PDF ZIP. Sections for backend, routing, website, UI/UX and analytics are authored under `sections/`. Windows and mobile are authored in the generator. The unified source uses those same bodies. The deployment evidence in the documents is dated.

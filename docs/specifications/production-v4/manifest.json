@@ -8,7 +8,8 @@
     "03-Backend-Control-Plane",
     "04-Routing-VPS-Operations",
     "05-Website",
-    "06-UI-UX"
+    "06-UI-UX",
+    "07-Player-Analytics"
   ],
   "masterPdf": "docs/artifacts/pdf/Flagg-Full-Product-Specification.pdf",
   "combinedPdf": "docs/artifacts/pdf/Flagg-Production-Technical-Specifications-v4.2.pdf",

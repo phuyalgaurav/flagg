@@ -38,6 +38,8 @@ Serialize admission and free reservations in the routing database. Issued forwar
 
 The controller tracks prepared, ready, stopping, stopped or expired sessions and persists idempotency, permit, receipt and account reservation state. The client presents Connected after relay forwarding acknowledgment and native confirmation that the approved traffic is using the path. A signed permit is authority for a specific peer, generation, deadline and destination set. Renewals retain the admitted destinations within the allowed pinned-lifetime window. [Authority]
 
+Player Analytics is a separate read surface for confirmed session evidence and eligible route checks. The native broker authorizes each read, Go owns the report evidence and database, and the analytics endpoint may fail independently of session admission and access. The Player Analytics specification defines the proposed broker response, account isolation, retention and load acceptance.
+
 ## B06 / Match destination observations and review
 
 Import the Relay match analyzer report through the Django management command, which accepts JSON by file or stdin. A capture stores the game ID, platform, game-server region, time and attribution. Each MatchDestination row stores an exact public IPv4 address, TCP or UDP, port, shared-service flag, match IDs and directional packet counts. PostgreSQL enforces unique tuples within a capture. Equivalent reports import idempotently, and the Django admin allows search by IP or title.

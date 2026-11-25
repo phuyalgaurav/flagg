@@ -4,6 +4,13 @@ Use Flagg Product Design in Figma for approved layouts, responsive behavior, com
 
 The shared library covers game cover and hero assets, primary and secondary actions, balance, relay preference, game-server region, route comparison, live session, provider status, errors and recovery. Reuse Flagg's approved brand kit and mark on the website, native app icons, login, account screens, Figma components and social exports.
 
+### Native layout and navigation
+Use the same content grid throughout each client. Align Home, Games, Activity and Account to a 20-point inset on phones and a 32-pixel inset inside the Windows content area at the reference size. Use the shared 8, 12, 20 and 24 spacing values for related details, rows and section groups. Allow game titles, localized copy and larger text to wrap within that grid. Keep graph labels and table rows legible and use scrolling for content that exceeds the viewport.
+
+Use artwork for game identity and page headers. Group ordinary settings, account details, recent events and comparisons on the page canvas with aligned columns and dividers. Reserve filled surfaces for interactive controls, selected states and notices. Empty states use the same heading and content grid as populated views.
+
+Home, Games, Activity and Account form the signed-in navigation. Highlight the owning section on details and subpages. Permission and route controls belong to Games. Session and route-check reports belong to Activity. Pass, device and purchase views belong to Account. Returning from a detail restores its parent context. Signed-out screens use the platform shell and sign-in actions. After authentication, load the account's plan, limits and history before replacing the first-run state. Preserve that account snapshot across tabs and clear it on sign-out. A fresh account shows the available lifetime allowance and empty history. A returning account resumes its verified pass and history.
+
 ## U02 / Real imagery is a release requirement
 
 Use real game imagery wherever a surface depicts a game or character. Source artwork from the publisher's media kit, verified official game pages or store listings, licensed campaign art, or permitted screenshots captured in the actual game. Use real game covers in game cards and pickers, and use publisher art or real gameplay screenshots on game details, marketing pages, website visuals, native clients and Figma. Generated character art and generic gaming stock are ineligible for these placements.
@@ -23,6 +30,8 @@ Keep the approved original in the asset library and publish optimized derivative
 Use distinct UI states for Checking route, Direct is best, Ready, Starting, Connected, Reconnecting and Unavailable. Ready means a qualified path is offered. Connected requires confirmed forwarding and local tunnel validation. Direct play remains a normal outcome. Preserve the game and game-server region across measurement, permission, reconnect and session history. Show relay region in its own control.
 
 Label RTT by source and show units and sample freshness. Real in-game telemetry can be called in-game ping. Probe data retains its probe label. Use shape and text as well as color for loss, outages and warnings. Keep measured results separate from sample values shown in design previews.
+
+After sign-in, Home shows the current plan and remaining access, a 7-day or 30-day paired probe trend, recent sessions and account limits. Keep Home, Games, Activity and Account reachable on each platform. Use authentic key art for recent game rows. Open the associated report from each row. The Player Analytics specification defines matching, daily gaps, accessible chart alternatives and first-run, offline and expired-pass states.
 
 Use shared copy for free time, paid expiry, pending wallet verification and access changes. New sessions automatically use shared approved destinations when available. End users need no endpoint setup for a previously reviewed profile. Show direct or temporarily unavailable when a profile cannot start. A future diagnostic contribution must clearly disclose the captured metadata and use affirmative opt-in.
 
