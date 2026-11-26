@@ -24,3 +24,29 @@ Run a specific Figma screen interactively with:
 ```sh
 FLAGG_FRAME=home cargo +1.95.0 run --locked
 ```
+
+
+## Desktop preview releases
+
+From a clean checkout of the current default-branch tip, with PowerShell 7,
+Rust 1.95.0, and authenticated Git access:
+
+```powershell
+pwsh -NoProfile -File apps/desktop/scripts/release.ps1 -WhatIf
+pwsh -NoProfile -File apps/desktop/scripts/release.ps1
+```
+
+The first command previews the annotated tag. The second pushes only
+`desktop-v<version>`, using the version committed in `apps/desktop/Cargo.toml`.
+For a new version, update that manifest and its matching `Cargo.lock` entry,
+then land the change on the default branch first.
+
+The [release workflow](../../.github/workflows/desktop-release.yml) tests Windows
+x64 and creates a draft named **Flagg Desktop v0.1.0-preview.1 (Windows x64)** for
+`desktop-v0.1.0-preview.1`. It attaches `flagg-desktop-windows-x64.zip` and
+`SHA256SUMS.txt`. Use `Get-FileHash .\flagg-desktop-windows-x64.zip -Algorithm SHA256`
+to verify the download against the checksum file. The executable is unsigned.
+
+Keep the preview internal. Review artwork rights and complete the Windows smoke
+checks in the [release handoff](../../docs/WINDOWS-RELEASE.md) before publishing.
+This build is not a production routing client.

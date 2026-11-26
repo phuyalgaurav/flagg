@@ -1,0 +1,142 @@
+name: Desktop Windows build and release
+
+on:
+  pull_request:
+    paths:
+      - 'apps/desktop/**'
+      - '.github/workflows/desktop-release.yml'
+      - 'docs/artifacts/design/Flagg-Brand-Kit/icons/flagg-64.png'
+      - 'docs/design/windows/art/**'
+      - 'routing/internal/games/catalog.json'
+      - 'web/public/art/games/**'
+      - 'web/public/fonts/inter*'
+  workflow_dispatch:
+  push:
+    tags:
+      - 'desktop-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and package Windows x64
+    runs-on: windows-2025
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      commit: ${{ steps.version.outputs.commit }}
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/apps/desktop/target
+      CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: '-C target-feature=+crt-static'
+      CARGO_TERM_COLOR: always
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: apps/desktop
+    steps:
+      - name: Check out the monorepo
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: ${{ github.event_name == 'push' && '0' || '1' }}
+
+      - name: Install the pinned Windows x64 toolchain
+        run: rustup toolchain install 1.95.0 --profile minimal --component rustfmt --target x86_64-pc-windows-msvc
+
+      - name: Read the desktop version and validate release tags
+        id: version
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $metadata = cargo +1.95.0 metadata --locked --no-deps --format-version 1 | ConvertFrom-Json
+          $version = ($metadata.packages | Where-Object name -eq 'flagg-desktop').version
+          if (-not $version -or $version.Contains('+')) {
+            throw 'Set a desktop SemVer version without build metadata in apps/desktop/Cargo.toml.'
+          }
+          if ($env:EVENT_NAME -eq 'push') {
+            if ($env:GITHUB_REF_NAME -cne "desktop-v$version") {
+              throw "Release tag must match apps/desktop/Cargo.toml: desktop-v$version"
+            }
+            git merge-base --is-ancestor HEAD "refs/remotes/origin/$env:DEFAULT_BRANCH"
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          $commit = git rev-parse HEAD
+          "commit=$commit" >> $env:GITHUB_OUTPUT
+
+      - name: Check formatting
+        run: cargo +1.95.0 fmt --all -- --check
+
+      - name: Run desktop tests
+        run: cargo +1.95.0 test --locked --target x86_64-pc-windows-msvc
+
+      - name: Build the portable executable
+        run: cargo +1.95.0 build --locked --release --target x86_64-pc-windows-msvc --bin flagg-desktop
+
+      - name: Package files
+        working-directory: .
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          ./apps/desktop/scripts/package-release.ps1 `
+            -Exe apps/desktop/target/x86_64-pc-windows-msvc/release/flagg-desktop.exe `
+            -Version $env:VERSION -OutputDirectory dist/desktop-release
+
+      - name: Store the portable build
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: flagg-desktop-windows-x64
+          path: |
+            dist/desktop-release/flagg-desktop-windows-x64.zip
+            dist/desktop-release/SHA256SUMS.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  draft-release:
+    name: Create draft GitHub Release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/desktop-v')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: desktop-release-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - name: Download the tested build
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: flagg-desktop-windows-x64
+          path: release
+
+      - name: Verify and attach the release assets
+        working-directory: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.build.outputs.version }}
+          BUILD_COMMIT: ${{ needs.build.outputs.commit }}
+        run: |
+          sha256sum --check --strict SHA256SUMS.txt
+          tag_commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/tags/$RELEASE_TAG" --jq .sha)
+          if [[ "$tag_commit" != "$BUILD_COMMIT" ]]; then
+            echo 'The remote release tag no longer points at the tested commit.' >&2
+            exit 1
+          fi
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft >/dev/null 2>&1; then
+            echo "A release already exists for $RELEASE_TAG; refusing to overwrite it." >&2
+            exit 1
+          fi
+          extra=()
+          if [[ "$VERSION" == *-* ]]; then
+            extra+=(--prerelease)
+          fi
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --draft --generate-notes --title "Flagg Desktop v$VERSION (Windows x64)" \
+            --notes 'Internal Windows 11 x64 preview: this unsigned build is for UI and availability checks, not production routing. Verify the ZIP against SHA256SUMS.txt before extracting it and read the included Quick Start.' \
+            "${extra[@]}" flagg-desktop-windows-x64.zip SHA256SUMS.txt
