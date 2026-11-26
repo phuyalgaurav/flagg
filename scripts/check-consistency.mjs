@@ -41,4 +41,19 @@ const uiSpec=fs.readFileSync(new URL('06-UI-UX.tex',specRoot),'utf8');
 assert(uiSpec.includes('Real imagery is a release requirement'));
 const master=fs.readFileSync(new URL('docs/specifications/main.tex',root),'utf8');
 assert(master.includes('Django destination reader')&&master.includes('Real imagery is a release requirement'));
+const figmaPlugin = fs.readFileSync(new URL('docs/design/figma-plugin/code.js', root), 'utf8');
+const notices = [];
+const windowsPage = {
+  name: '03 · Windows app',
+  async loadAsync() {},
+  children: ['Windows components', '01 · Entry and Home'].map(name => ({ type: 'SECTION', name })),
+};
+const figma = {
+  command: 'import',
+  root: { children: [windowsPage] },
+  closePlugin(message) { notices.push(message); },
+};
+await vm.runInNewContext(figmaPlugin, { figma });
+assert.equal(notices.length, 1);
+assert.match(notices[0], /contains the current Windows design/);
 console.log(`Cross-document/UI contract checked: ${boards.length} screens, no stale prices/terms, no overlapping actions, correct game/low-balance/theme transitions, and all native Figma groups retained.`);

@@ -13,6 +13,7 @@ on:
       - 'apps/mobile/**'
       - 'docs/product/contract.json'
       - 'docs/design/src/**'
+      - 'docs/artifacts/design/Flagg-Brand-Kit/icons/flagg-64.png'
       - 'docs/specifications/**'
       - 'scripts/check-consistency.mjs'
       - 'scripts/sync-contract.mjs'
@@ -63,7 +64,8 @@ jobs:
           select_component backend backend/ deploy/gvps/ docs/product/contract.json
           select_component web web/ docs/product/contract.json
           select_component routing routing/
-          select_component desktop apps/desktop/
+          select_component desktop apps/desktop/ routing/internal/games/catalog.json web/public/art/games/ \
+            docs/artifacts/design/Flagg-Brand-Kit/icons/flagg-64.png
           select_component mobile apps/mobile/
           select_component contract docs/product/contract.json docs/design/src/ docs/specifications/ \
             scripts/check-consistency.mjs scripts/sync-contract.mjs \
@@ -201,8 +203,10 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - run: rustup toolchain install 1.95.0 --profile minimal
+      - run: rustup toolchain install 1.95.0 --profile minimal --component rustfmt --component clippy
+      - run: cargo +1.95.0 fmt --check
       - run: cargo +1.95.0 test --locked
+      - run: cargo +1.95.0 clippy --locked --all-targets -- -D warnings
 
   mobile:
     needs: scope

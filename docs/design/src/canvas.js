@@ -42,27 +42,3 @@ function organizeGroups(boards) {
   }
   return [...new Set([...flowOrder, ...gameVariants, ...groups.keys()])].filter((name) => groups.has(name)).map((name) => [name, groups.get(name).sort((a, b) => (a.flowRank ?? 10) - (b.flowRank ?? 10))]);
 }
-
-function canvasIntro(entries) {
-  const d = makeDesign();
-  const { c, board, logo, box, text, line } = d;
-  const a = board('Start here', 1440, 862, 'Start here');
-  logo(a, 64, 48);
-  box(a, 64, 124, 62, 4, c.accent, { r: 0 });
-  text(a, 64, 140, 'Flagg Product Design', 62, c.ink, { weight: 800 });
-  text(a, 66, 224, 'Select a platform to review first launch, the free hour, paywalls and game routing.', 18, c.muted);
-  const width = 640;
-  entries.forEach((entry, index) => {
-    const x = 64 + (index % 2) * (width + 32);
-    const y = 291 + Math.floor(index / 2) * 147;
-    box(a, x, y, width, 122, c.panel, { r: 7, stroke: c.line, name: entry.title });
-    box(a, x, y + 16, 3, 89, c.accent, { r: 0 });
-    text(a, x + 23, y + 17, entry.title, 26, c.ink, { weight: 750 });
-    text(a, x + 23, y + 55, entry.detail, 15, c.muted, { w: width - 48 });
-    text(a, x + 23, y + 88, 'Open canvas  ↗', 14, c.accent, { weight: 700 });
-    a.items.at(-1).destination = entry.id;
-  });
-  line(a, 64, 763, 1376, 763);
-  text(a, 64, 791, 'Prototype values and wallet orders are examples. Appearance frames show preset, custom, validation and reset states.', 14, c.muted, { w: 1280 });
-  return a;
-}

@@ -146,17 +146,24 @@ function addCanvasComponents(page, getFont, y) {
 }
 
 async function createFlaggDesign() {
+  const existing = new Map(figma.root.children.map((page) => [page.name, page]));
+  const windows = existing.get('03 · Windows app');
+  if (windows) {
+    await windows.loadAsync();
+    const sections = new Set(windows.children.filter((node) => node.type === 'SECTION').map((node) => node.name));
+    if (sections.has('Windows components') && sections.has('01 · Entry and Home')) {
+      figma.closePlugin('This file contains the current Windows design. Import these reference layouts into a separate Design file.');
+      return;
+    }
+  }
   const boards = getDesignBoards();
   const getFont = await fontCatalog();
   const pages = new Map();
   const frames = new Map();
   const links = [];
-  const existing = new Map(figma.root.children.map((page) => [page.name, page]));
   const oldBlank = existing.get('Page 1');
   if (oldBlank) await oldBlank.loadAsync();
-  const intro = existing.get('00 · Start here') || (oldBlank && oldBlank.children.length === 0 ? oldBlank : figma.createPage());
-  intro.name = '00 · Start here';
-  figma.root.insertChild(0, intro);
+  const reusableBlank = oldBlank?.children.length === 0 ? oldBlank : null;
   const revision = 'night-shift-1';
   if (figma.root.getPluginData('flaggedStyles') !== revision) {
     addLocalStyles(getFont);
@@ -165,9 +172,9 @@ async function createFlaggDesign() {
 
   for (const [pageIndex, info] of canvasPages.entries()) {
     const section = info.key;
-    const page = existing.get(info.title) || existing.get('Flagg · ' + section) || figma.createPage();
+    const page = existing.get(info.title) || existing.get('Flagg · ' + section) || (pageIndex === 0 && reusableBlank) || figma.createPage();
     page.name = info.title;
-    figma.root.insertChild(pageIndex + 1, page);
+    figma.root.insertChild(pageIndex, page);
     pages.set(section, page);
     await figma.setCurrentPageAsync(page);
     const children = page.children.flatMap((node) => node.type === 'SECTION' ? node.children : [node]);
@@ -260,7 +267,7 @@ async function createFlaggDesign() {
       try {
         const action = { type: 'NODE', destinationId: destination.node.id, navigation: 'NAVIGATE', transition: null, preserveScrollPosition: false };
         await node.setReactionsAsync([{
-          trigger: ms ? { type: 'AFTER_TIMEOUT', timeout: ms / 1000 } : { type: 'ON_CLICK' },
+          trigger: ms ? { type: 'AFTER_TIMEOUT', timeout: ms } : { type: 'ON_CLICK' },
           actions: [action],
         }]);
       } catch (error) {
@@ -270,18 +277,11 @@ async function createFlaggDesign() {
     }
   }
   if (fail.length) console.error('Flagg prototype link failures', fail.slice(0, 8));
-  await figma.setCurrentPageAsync(intro);
-  const guide = canvasIntro(canvasPages.map((page) => ({ ...page, id: frames.get(page.entry).node.id })));
-  const index = intro.children.find((node) => node.type === 'FRAME' && node.name === guide.name) || figma.createFrame();
-  place(intro, index, 0, 0);
-  index.name = guide.name;
-  index.resize(guide.w, guide.h);
-  index.fills = fillPaint(guide.bg);
-  index.children.slice().forEach((child) => child.remove());
-  guide.items.forEach((item) => insertItem(item, index, getFont, [], 'Start here'));
-  intro.selection = [];
-  figma.viewport.scrollAndZoomIntoView([index]);
-  figma.closePlugin(`${boards.length} editable screens organized on ${pages.size} pages, plus Start here.` + (fail.length ? ` ${fail.length} links failed: ${fail[0]}` : ' Prototype links saved.'));
+  const firstView = canvasPages.find((page) => page.key === 'Desktop · Windows');
+  await figma.setCurrentPageAsync(pages.get(firstView.key));
+  const entry = frames.get(firstView.entry);
+  if (entry) figma.viewport.scrollAndZoomIntoView([entry.node]);
+  figma.closePlugin(`${boards.length} editable screens organized on ${pages.size} pages.` + (fail.length ? ` ${fail.length} links failed: ${fail[0]}` : ' Prototype links saved.'));
 }
 
 const runFlaggPlugin = figma.command === 'brand' ? updateFlaggLogosOnly : createFlaggDesign;

@@ -1,10 +1,10 @@
-# Flagg UI - contract v4.1
+# Flagg UI
 
 The [UI/UX engineering specification](../artifacts/pdf/production-v4/06-UI-UX.pdf) requires publisher artwork or permitted real gameplay captures for all game depictions. The current product decisions and release status are in [../CURRENT.md](../CURRENT.md) and [../product/contract.json](../product/contract.json). Run `node ../../scripts/sync-contract.mjs` from this directory after changing shared product values.
 
 For current Windows implementation, use the [Figma handoff](windows/README.md) and [146-screen index](windows/SCREENS.md).
 
-The generated design-state preview and importer contain earlier Windows reference layouts. Use a separate Figma file when importing those layouts.
+`preview/Flagg-Design-Preview.html` and the generated artboards are reference layouts from an earlier design revision. They use sample data for sign-in, payments, and route measurements.
 
 ## Brand assets
 
@@ -12,13 +12,15 @@ The generated design-state preview and importer contain earlier Windows referenc
 
 ## Editable Design import
 
-Import `figma-plugin/manifest.json` through Figma Desktop > Plugins > Development > Import plugin from manifest, then run Flagg Design Kit in the existing generated file or a blank Design file. Choose **Import product layouts** to build native text, vector shapes, frames, styles and prototype links on numbered platform pages. Choose **Replace Flagg logos only** to patch legacy logos and add the brand components in an existing file. Every flow group, including game-specific contexts, is retained. Run `pnpm build` to generate individually editable SVGs under `preview/artboards/`. Re-running updates generated frames using their stable names/revisions.
+Import `figma-plugin/manifest.json` through Figma Desktop > Plugins > Development > Import plugin from manifest. Run **Import product layouts** in a separate Design file to build editable reference layouts on the platform pages. The importer detects the current Windows design and stops before making changes. In generated reference files, reruns update frames by their stable names and revisions. **Replace Flagg logos only** updates the brand assets independently.
+
+Run `pnpm build` to generate editable SVGs under `preview/artboards/`.
 
 The 20 November logo refresh replaced 338 legacy placements in [the existing Figma file](https://www.figma.com/design/uqmZd5X10EMsQRLyTsuTFC/Flagg-Product-Design?node-id=33-39). The logo components and preview are on the Design system page. The expanded v4.1 product flows are available through this local importer.
 
 ## Contract and behavior
 
-Website prices are NPR 149 / 7 days, NPR 299 / 30 days and NPR 999 / 180 days, with manual renewal. Windows opens pricing, checkout and receipts in the system browser. Store-provided terms apply to eligible mobile builds. Production Fonepay QR availability depends on the active CellPay merchant. The five appearance names are Night Shift, Midnight, Ember, Arcade and Custom.
+Website prices are NPR 149 / 7 days, NPR 299 / 30 days and NPR 999 / 180 days, with manual renewal. Windows opens the website for buying passes, orders and receipts. The desktop displays routing access and can refresh it after the native account connection is implemented. Mobile store terms follow the platform storefront. The five designed appearance presets are Night Shift, Midnight, Ember, Arcade and Custom.
 
 Ready offers a qualified route. Connected requires confirmed forwarding and local validation. Preserve the game, game-server region, relay preference and verified access through route and account transitions. Follow the [Windows handoff](windows/README.md#engineering-cross-check) for prototype gaps and release behavior.
 
