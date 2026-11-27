@@ -12,6 +12,15 @@ on:
       - 'web/public/fonts/inter*'
   workflow_dispatch:
   push:
+    branches: [main]
+    paths:
+      - 'apps/desktop/**'
+      - '.github/workflows/desktop-release.yml'
+      - 'docs/artifacts/design/Flagg-Brand-Kit/icons/flagg-64.png'
+      - 'docs/design/windows/art/**'
+      - 'routing/internal/games/catalog.json'
+      - 'web/public/art/games/**'
+      - 'web/public/fonts/inter*'
     tags:
       - 'desktop-v*'
 
@@ -19,13 +28,77 @@ permissions:
   contents: read
 
 jobs:
+  preflight:
+    name: Find a tested build for the release tag
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      run-id: ${{ steps.plan.outputs.run-id }}
+    steps:
+      - name: Check the tag and look for a reusable main artifact
+        id: plan
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^desktop-v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*)?$ ]]
+          # A full ref is required here; GitHub does not resolve commits/tags/<tag>.
+          tag_commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$RELEASE_TAG" --jq .sha)
+          if [[ "$tag_commit" != "$GITHUB_SHA" ]]; then
+            echo 'The remote tag no longer points at this workflow commit.' >&2
+            exit 1
+          fi
+          ancestry=$(gh api "repos/$GITHUB_REPOSITORY/compare/$tag_commit...$DEFAULT_BRANCH" --jq .status)
+          if [[ "$ancestry" != ahead && "$ancestry" != identical ]]; then
+            echo 'The release tag must point to a commit on the default branch.' >&2
+            exit 1
+          fi
+
+          if release=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets,isDraft 2>release-error); then
+            if jq -e '[.assets[] | select(.state == "uploaded").name] | index("flagg-desktop-windows-x64.zip") != null and index("SHA256SUMS.txt") != null' <<< "$release" >/dev/null; then
+              echo 'Release assets already exist; nothing needs rebuilding.'
+              echo 'mode=complete' >> "$GITHUB_OUTPUT"
+              exit 0
+            elif [[ $(jq -r '.isDraft' <<< "$release") != true ]]; then
+              echo 'An incomplete published release already exists. Repair it using the tested artifact; do not overwrite it from CI.' >&2
+              exit 1
+            fi
+          elif ! grep -qi 'release not found' release-error; then
+            cat release-error >&2
+            exit 1
+          fi
+
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/desktop-release.yml/runs" \
+            --method GET -f branch="$DEFAULT_BRANCH" -f event=push -f status=success -f head_sha="$tag_commit" -F per_page=10 \
+            --jq '.workflow_runs[].id')
+          for run_id in $runs; do
+            artifact_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" \
+              --jq '.artifacts[] | select(.name == "flagg-desktop-windows-x64" and .expired == false) | .id')
+            if [[ -n "$artifact_id" ]]; then
+              echo "Using the tested Windows artifact from main run $run_id."
+              echo 'mode=reuse' >> "$GITHUB_OUTPUT"
+              echo "run-id=$run_id" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo 'No matching unexpired main artifact; building on Windows.'
+          echo 'mode=build' >> "$GITHUB_OUTPUT"
+
   build:
+    needs: preflight
+    if: >-
+      !cancelled() && (needs.preflight.result == 'skipped' ||
+      (needs.preflight.result == 'success' && needs.preflight.outputs.mode == 'build'))
     name: Build and package Windows x64
     runs-on: windows-2025
     timeout-minutes: 30
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-      commit: ${{ steps.version.outputs.commit }}
     env:
       CARGO_TARGET_DIR: ${{ github.workspace }}/apps/desktop/target
       CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: '-C target-feature=+crt-static'
@@ -39,15 +112,26 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-          fetch-depth: ${{ github.event_name == 'push' && '0' || '1' }}
+          fetch-depth: ${{ github.ref_type == 'tag' && '0' || '1' }}
 
       - name: Install the pinned Windows x64 toolchain
         run: rustup toolchain install 1.95.0 --profile minimal --component rustfmt --target x86_64-pc-windows-msvc
 
+      - name: Cache Windows Rust dependencies and release output
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            apps/desktop/target/x86_64-pc-windows-msvc/release
+            apps/desktop/target/release
+          key: windows-preview-rust-1.95.0-msvc-static-release-v1-${{ hashFiles('apps/desktop/Cargo.lock') }}
+          restore-keys: windows-preview-rust-1.95.0-msvc-static-release-v1-
+
       - name: Read the desktop version and validate release tags
         id: version
         env:
-          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
@@ -56,7 +140,7 @@ jobs:
           if (-not $version -or $version.Contains('+')) {
             throw 'Set a desktop SemVer version without build metadata in apps/desktop/Cargo.toml.'
           }
-          if ($env:EVENT_NAME -eq 'push') {
+          if ($env:REF_TYPE -eq 'tag') {
             if ($env:GITHUB_REF_NAME -cne "desktop-v$version") {
               throw "Release tag must match apps/desktop/Cargo.toml: desktop-v$version"
             }
@@ -70,7 +154,7 @@ jobs:
         run: cargo +1.95.0 fmt --all -- --check
 
       - name: Run desktop tests
-        run: cargo +1.95.0 test --locked --target x86_64-pc-windows-msvc
+        run: cargo +1.95.0 test --locked --release --target x86_64-pc-windows-msvc
 
       - name: Build the portable executable
         run: cargo +1.95.0 build --locked --release --target x86_64-pc-windows-msvc --bin flagg-desktop
@@ -79,10 +163,13 @@ jobs:
         working-directory: .
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          BUILD_COMMIT: ${{ steps.version.outputs.commit }}
         run: |
           ./apps/desktop/scripts/package-release.ps1 `
             -Exe apps/desktop/target/x86_64-pc-windows-msvc/release/flagg-desktop.exe `
             -Version $env:VERSION -OutputDirectory dist/desktop-release
+          @{ version = $env:VERSION; commit = $env:BUILD_COMMIT } | ConvertTo-Json -Compress |
+            Set-Content -Path dist/desktop-release/BUILD-INFO.json -Encoding utf8NoBOM
 
       - name: Store the portable build
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -91,17 +178,22 @@ jobs:
           path: |
             dist/desktop-release/flagg-desktop-windows-x64.zip
             dist/desktop-release/SHA256SUMS.txt
+            dist/desktop-release/BUILD-INFO.json
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
 
   draft-release:
     name: Create draft GitHub Release
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/desktop-v')
-    needs: build
+    if: >-
+      !cancelled() && needs.preflight.result == 'success' &&
+      (needs.preflight.outputs.mode == 'reuse' ||
+      (needs.preflight.outputs.mode == 'build' && needs.build.result == 'success'))
+    needs: [preflight, build]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
+      actions: read
       contents: write
     concurrency:
       group: desktop-release-${{ github.ref }}
@@ -112,6 +204,8 @@ jobs:
         with:
           name: flagg-desktop-windows-x64
           path: release
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.preflight.outputs.run-id || github.run_id }}
 
       - name: Verify and attach the release assets
         working-directory: release
@@ -119,24 +213,43 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
-          VERSION: ${{ needs.build.outputs.version }}
-          BUILD_COMMIT: ${{ needs.build.outputs.commit }}
         run: |
           sha256sum --check --strict SHA256SUMS.txt
-          tag_commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/tags/$RELEASE_TAG" --jq .sha)
-          if [[ "$tag_commit" != "$BUILD_COMMIT" ]]; then
-            echo 'The remote release tag no longer points at the tested commit.' >&2
+          version=$(jq -er '.version | strings' BUILD-INFO.json)
+          build_commit=$(jq -er '.commit | strings' BUILD-INFO.json)
+          tag_commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$RELEASE_TAG" --jq .sha)
+          if [[ "$tag_commit" != "$GITHUB_SHA" || "$tag_commit" != "$build_commit" || "$RELEASE_TAG" != "desktop-v$version" ]]; then
+            echo 'The tag does not match the tested commit and version.' >&2
             exit 1
           fi
-          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft >/dev/null 2>&1; then
-            echo "A release already exists for $RELEASE_TAG; refusing to overwrite it." >&2
+          assets=(flagg-desktop-windows-x64.zip SHA256SUMS.txt)
+          if release=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets,isDraft 2>release-error); then
+            missing=()
+            for file in "${assets[@]}"; do
+              if jq -e --arg name "$file" '.assets | any(.name == $name)' <<< "$release" >/dev/null; then
+                digest=$(jq -r --arg name "$file" '.assets[] | select(.name == $name) | .digest // ""' <<< "$release")
+                if [[ -z "$digest" ]]; then
+                  digest="sha256:$(gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$file" --output - | sha256sum | cut -d' ' -f1)"
+                fi
+                [[ "$digest" == "sha256:$(sha256sum "$file" | cut -d' ' -f1)" ]]
+              else
+                missing+=("$file")
+              fi
+            done
+            if (( ${#missing[@]} )); then
+              [[ $(jq -r '.isDraft' <<< "$release") == true ]]
+              gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" "${missing[@]}"
+            fi
+            exit 0
+          elif ! grep -qi 'release not found' release-error; then
+            cat release-error >&2
             exit 1
           fi
           extra=()
-          if [[ "$VERSION" == *-* ]]; then
+          if [[ "$version" == *-* ]]; then
             extra+=(--prerelease)
           fi
           gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --draft --generate-notes --title "Flagg Desktop v$VERSION (Windows x64)" \
+            --verify-tag --draft --generate-notes --title "Flagg Desktop v$version (Windows x64)" \
             --notes 'Internal Windows 11 x64 preview: this unsigned build is for UI and availability checks, not production routing. Verify the ZIP against SHA256SUMS.txt before extracting it and read the included Quick Start.' \
-            "${extra[@]}" flagg-desktop-windows-x64.zip SHA256SUMS.txt
+            "${extra[@]}" "${assets[@]}"
