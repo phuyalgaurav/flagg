@@ -3887,9 +3887,19 @@ mod tests {
         let port = listener.port();
         let state = listener.challenge().state.clone();
         let verifier = listener.challenge().code_verifier.clone();
+        // The backend must use HTTPS in a release build. Only the local
+        // browser callback uses loopback HTTP; no backend request is made here.
         let auth_url = listener
-            .authorization_url(LOCAL_BACKEND_ORIGIN, "/platform/oauth/google/login/", &[])
+            .authorization_url(
+                "https://auth.example.test",
+                "/platform/oauth/google/login/",
+                &[],
+            )
             .unwrap();
+        assert!(auth_url.starts_with("https://auth.example.test/platform/oauth/google/login/?"));
+        assert!(auth_url.contains(&format!(
+            "redirect_uri=http%3A%2F%2F127.0.0.1%3A{port}%2Foauth%2Fcallback"
+        )));
         assert!(auth_url.contains("code_challenge_method=S256"));
         let cancel = AtomicBool::new(false);
         let handle = thread::spawn(move || {
