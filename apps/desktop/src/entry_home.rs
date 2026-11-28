@@ -13,9 +13,9 @@ use crate::{
         format_duration_short, game_region_label,
     },
     theme::{
-        IconKind, NoticeTone, SP_LG, SP_MD, SP_SM, SP_XS, ThemeTokens, game_cover, ghost_link,
-        inner_card, notice_banner, page_heading, paint_flagg_mark, paint_focus_ring, paint_icon,
-        primary_button, secondary_button, section_card, status_pill,
+        IconKind, NoticeTone, SP_LG, SP_MD, SP_SM, SP_XS, TextWeight, ThemeTokens, game_cover,
+        ghost_link, inner_card, notice_banner, page_heading, paint_flagg_mark, paint_focus_ring,
+        paint_icon, primary_button, secondary_button, section_card, status_pill,
     },
 };
 
@@ -265,7 +265,7 @@ fn show_welcome_hero(
             egui::Label::new(
                 RichText::new("Get started with Flagg")
                     .size(theme.font_size(if compact { 32.0 } else { 42.0 }))
-                    .strong()
+                    .semibold()
                     .color(theme.ink),
             )
             .wrap(),
@@ -275,7 +275,7 @@ fn show_welcome_hero(
             egui::Label::new(
                 RichText::new("Check a game’s route before you play.")
                     .size(theme.font_size(17.0))
-                    .strong()
+                    .semibold()
                     .color(theme.ink),
             )
             .wrap(),
@@ -355,7 +355,7 @@ fn render_auth_card(
             egui::Label::new(
                 RichText::new(spec.title)
                     .size(theme.font_size(30.0))
-                    .strong()
+                    .semibold()
                     .color(theme.ink),
             )
             .wrap(),
@@ -365,7 +365,7 @@ fn render_auth_card(
             egui::Label::new(
                 RichText::new(spec.lead)
                     .size(theme.font_size(14.5))
-                    .strong()
+                    .semibold()
                     .color(theme.ink),
             )
             .wrap(),
@@ -422,7 +422,7 @@ fn render_what_flagg_routes_card(ui: &mut egui::Ui, theme: &ThemeTokens) {
         ui.label(
             RichText::new("What Flagg routes")
                 .size(theme.font_size(20.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);
@@ -514,8 +514,8 @@ fn show_home(
 
     if !compact && available_w >= COMPACT_BREAKPOINT {
         let gap = SP_MD;
-        let left_w = ((available_w - gap) * 0.68).clamp(480.0, 900.0);
-        let right_w = (available_w - gap - left_w).max(250.0);
+        let right_w = ((available_w - gap) * 0.32).max(270.0 * theme.text_scale);
+        let left_w = available_w - gap - right_w;
         two_up_columns(
             ui,
             left_w,
@@ -548,7 +548,7 @@ fn show_home_loading(ui: &mut egui::Ui, theme: &ThemeTokens, compact: bool) {
             ui.label(
                 RichText::new("Loading your account")
                     .size(theme.font_size(20.0))
-                    .strong()
+                    .semibold()
                     .color(theme.ink),
             );
             if theme.animations_enabled {
@@ -609,7 +609,7 @@ fn loading_placeholder_card(ui: &mut egui::Ui, theme: &ThemeTokens, heading: &st
         ui.label(
             RichText::new(heading)
                 .size(theme.font_size(16.0))
-                .strong()
+                .semibold()
                 .color(theme.muted),
         );
         ui.add_space(SP_XS);
@@ -695,7 +695,7 @@ fn show_home_hero(
             ui.label(
                 RichText::new("GET STARTED")
                     .size(theme.font_size(11.0))
-                    .strong()
+                    .semibold()
                     .color(theme.accent),
             );
             ui.add_space(2.0);
@@ -703,7 +703,7 @@ fn show_home_hero(
                 egui::Label::new(
                     RichText::new("Pick a game to get started")
                         .size(theme.font_size(if compact { 24.0 } else { 30.0 }))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 )
                 .wrap(),
@@ -732,7 +732,7 @@ fn show_home_hero(
                 ui.label(
                     RichText::new("QUICK ROUTE CHECK")
                         .size(theme.font_size(11.0))
-                        .strong()
+                        .semibold()
                         .color(theme.accent),
                 );
                 ui.add_space(2.0);
@@ -741,7 +741,7 @@ fn show_home_hero(
                 egui::Label::new(
                     RichText::new(game_name)
                         .size(theme.font_size(if compact { 24.0 } else { 30.0 }))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 )
                 .wrap(),
@@ -814,7 +814,7 @@ fn show_compact_rail(
     actions: &mut Vec<Action>,
 ) {
     let total_w = ui.available_width();
-    if total_w >= 560.0 {
+    if total_w >= 560.0 * theme.text_scale {
         let gap = SP_SM;
         let half_w = ((total_w - gap) * 0.5).max(240.0);
         two_up_columns(
@@ -844,7 +844,7 @@ fn show_plan_card(
             ui.label(
                 RichText::new("Your plan")
                     .size(theme.font_size(17.0))
-                    .strong()
+                    .semibold()
                     .color(theme.ink),
             );
             ui.with_layout(
@@ -954,7 +954,7 @@ fn show_plan_card(
         ui.label(
             RichText::new(headline)
                 .size(theme.font_size(26.0))
-                .strong()
+                .semibold()
                 .color(value_color),
         );
         ui.add(
@@ -1015,7 +1015,7 @@ fn show_account_limits_card(ui: &mut egui::Ui, account: &AccountSnapshot, theme:
         ui.label(
             RichText::new("Account limits")
                 .size(theme.font_size(17.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);
@@ -1043,7 +1043,7 @@ fn show_account_limits_card(ui: &mut egui::Ui, account: &AccountSnapshot, theme:
 }
 
 fn limit_row(ui: &mut egui::Ui, theme: &ThemeTokens, icon: IconKind, label: &str, value: &str) {
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         let (icon_rect, _) = ui.allocate_exact_size(Vec2::splat(16.0), Sense::hover());
         paint_icon(ui.painter(), icon_rect, icon, theme.muted, 1.5);
         ui.label(
@@ -1055,7 +1055,7 @@ fn limit_row(ui: &mut egui::Ui, theme: &ThemeTokens, icon: IconKind, label: &str
             ui.label(
                 RichText::new(value)
                     .size(theme.font_size(12.5))
-                    .strong()
+                    .semibold()
                     .color(theme.ink),
             );
         });
@@ -1077,7 +1077,7 @@ fn show_route_performance_card(
                     ui.label(
                         RichText::new("Route performance")
                             .size(theme.font_size(17.5))
-                            .strong()
+                            .semibold()
                             .color(theme.ink),
                     );
                     ui.label(
@@ -1096,7 +1096,7 @@ fn show_route_performance_card(
             ui.label(
                 RichText::new("Route performance")
                     .size(theme.font_size(17.5))
-                    .strong()
+                    .semibold()
                     .color(theme.ink),
             );
             ui.label(
@@ -1154,7 +1154,7 @@ fn show_route_performance_card(
                         ui.label(
                             RichText::new(title)
                                 .size(theme.font_size(16.0))
-                                .strong()
+                                .semibold()
                                 .color(theme.ink),
                         );
                         ui.add(
@@ -1201,22 +1201,17 @@ fn show_route_performance_card(
                     .size(theme.font_size(11.5))
                     .color(theme.muted),
             );
-            if let Some(cohort) = &state.analytics.cohort {
-                ui.add_space(SP_XS);
-                status_pill(
-                    ui,
-                    theme,
-                    NoticeTone::Info,
-                    &format!(
-                        "{} · {} server · Relay: {} · {}",
-                        cohort.game_name,
-                        cohort.game_region,
-                        cohort.relay_label,
-                        cohort.device_label
-                    ),
-                );
-            }
         });
+        if let Some(cohort) = &state.analytics.cohort {
+            ui.label(
+                RichText::new(format!(
+                    "{} · {} server · Relay: {} · {}",
+                    cohort.game_name, cohort.game_region, cohort.relay_label, cohort.device_label
+                ))
+                .size(theme.font_size(11.5))
+                .color(theme.muted),
+            );
+        }
 
         ui.add_space(SP_XS);
         paint_paired_probe_chart(ui, theme, points, state.analytics.days);
@@ -1251,7 +1246,7 @@ fn trend_range_toggle(
                     let btn = egui::Button::new(
                         RichText::new(label)
                             .size(theme.font_size(12.0))
-                            .strong()
+                            .semibold()
                             .color(if selected { theme.ink } else { theme.muted }),
                     )
                     .fill(if selected {
@@ -1545,7 +1540,7 @@ fn paint_paired_probe_chart(
         ui.label(
             RichText::new(inspect)
                 .size(theme.font_size(11.5))
-                .strong()
+                .semibold()
                 .color(theme.accent),
         );
     }
@@ -1654,7 +1649,7 @@ fn show_latest_check_strip(
                             ui.label(
                                 RichText::new(primary.as_str())
                                     .size(theme.font_size(15.0))
-                                    .strong()
+                                    .semibold()
                                     .color(theme.accent),
                             );
                             ui.add(
@@ -1693,7 +1688,7 @@ fn show_accessible_summary_table(
         ui.label(
             RichText::new(format!("Route probe data table ({} days)", days.count()))
                 .size(theme.font_size(12.5))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         if collapsible {
@@ -1761,7 +1756,7 @@ fn show_trend_table_grid(
                     ui.label(
                         RichText::new(hdr)
                             .size(theme.font_size(11.0))
-                            .strong()
+                            .semibold()
                             .color(theme.muted),
                     );
                 }
@@ -1834,7 +1829,7 @@ fn show_recent_sessions_card(
             ui.label(
                 RichText::new("Recent sessions")
                     .size(theme.font_size(17.5))
-                    .strong()
+                    .semibold()
                     .color(theme.ink),
             );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -1853,7 +1848,7 @@ fn show_recent_sessions_card(
                     ui.label(
                         RichText::new("No sessions yet")
                             .size(theme.font_size(15.0))
-                            .strong()
+                            .semibold()
                             .color(theme.ink),
                     );
                     ui.add(
@@ -1899,7 +1894,7 @@ fn show_recent_sessions_card(
                             ui.label(
                                 RichText::new("Game")
                                     .size(theme.font_size(11.0))
-                                    .strong()
+                                    .semibold()
                                     .color(theme.dim),
                             );
                         });
@@ -1907,7 +1902,7 @@ fn show_recent_sessions_card(
                             ui.label(
                                 RichText::new("Server region")
                                     .size(theme.font_size(11.0))
-                                    .strong()
+                                    .semibold()
                                     .color(theme.dim),
                             );
                         });
@@ -1915,14 +1910,14 @@ fn show_recent_sessions_card(
                             ui.label(
                                 RichText::new("Forwarded")
                                     .size(theme.font_size(11.0))
-                                    .strong()
+                                    .semibold()
                                     .color(theme.dim),
                             );
                         });
                         ui.label(
                             RichText::new("When")
                                 .size(theme.font_size(11.0))
-                                .strong()
+                                .semibold()
                                 .color(theme.dim),
                         );
                     });
@@ -1958,7 +1953,7 @@ fn show_recent_sessions_card(
                                     egui::Label::new(
                                         RichText::new(sess.game_name.as_str())
                                             .size(theme.font_size(12.5))
-                                            .strong()
+                                            .semibold()
                                             .color(theme.ink),
                                     )
                                     .truncate(),
@@ -1979,7 +1974,7 @@ fn show_recent_sessions_card(
                                     egui::Label::new(
                                         RichText::new(duration.as_str())
                                             .size(theme.font_size(12.5))
-                                            .strong()
+                                            .semibold()
                                             .color(theme.ink),
                                     )
                                     .truncate(),
@@ -2024,7 +2019,7 @@ fn show_recent_sessions_card(
                                 ui.label(
                                     RichText::new(sess.game_name.as_str())
                                         .size(theme.font_size(12.5))
-                                        .strong()
+                                        .semibold()
                                         .color(theme.ink),
                                 );
                                 ui.label(
@@ -2130,13 +2125,18 @@ fn paint_hero_container(
 }
 
 fn rounded_hero_scrim_shape(rect: Rect, radius: f32) -> Shape {
-    let r = radius.min(rect.width() * 0.4).min(rect.height() * 0.4);
+    let r = radius.min(rect.width() * 0.25).min(rect.height() * 0.4);
+    let corner = r / rect.width();
     let stops = [
         (0.0_f32, 248_u8),
-        (0.02, 246),
+        (corner * 0.25, 248),
+        (corner * 0.5, 247),
+        (corner, 246),
         (0.32, 232),
         (0.62, 105),
-        (0.96, 26),
+        (1.0 - corner, 26),
+        (1.0 - corner * 0.5, 29),
+        (1.0 - corner * 0.25, 31),
         (1.0, 32),
     ];
     let mut mesh = Mesh::default();

@@ -45,8 +45,8 @@ The [release workflow](../../.github/workflows/desktop-release.yml) builds and t
 Windows x64 when desktop changes land on `main`. Wait for that run to pass before
 tagging: a tag for the same commit can reuse its unexpired artifact and skip the
 Windows rebuild. If no tested artifact is available, the tag triggers a Windows
-build with the Rust cache. The workflow creates a draft named **Flagg Desktop v0.1.0-preview.1 (Windows x64)** for
-`desktop-v0.1.0-preview.1`. It attaches `flagg-desktop-windows-x64.zip` and
+build with the Rust cache. The workflow creates a draft named **Flagg Desktop v0.1.0-preview.2 (Windows x64)** for
+`desktop-v0.1.0-preview.2`. It attaches `flagg-desktop-windows-x64.zip` and
 `SHA256SUMS.txt`. Use `Get-FileHash .\flagg-desktop-windows-x64.zip -Algorithm SHA256`
 to verify the download against the checksum file. The executable is unsigned.
 

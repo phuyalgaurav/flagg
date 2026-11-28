@@ -1,5 +1,7 @@
+use std::mem::discriminant;
+
 use eframe::egui::{
-    self, Color32, Margin, RichText, Role, Stroke, UiBuilder, Vec2, ViewportCommand, WidgetInfo,
+    self, Id, Margin, RichText, Role, Stroke, UiBuilder, Vec2, ViewportCommand, WidgetInfo,
 };
 
 use crate::{
@@ -7,15 +9,16 @@ use crate::{
     catalog::{ArtStore, Catalog},
     entry_home, games_catalog, route_session, settings_support,
     state::{
-        AccountSubPage, Action, AppState, GamesSubPage, Page, RoutingPhase, format_duration_short,
+        AccountSubPage, Action, AppState, COMPACT_WIDTH_BREAKPOINT, GamesSubPage, Page,
+        RoutingPhase, format_duration_short,
     },
     theme::{
-        IconKind, NoticeTone, SP_SM, SP_XS, ThemeTokens, notice_banner, paint_flagg_mark,
-        paint_focus_ring, paint_icon, primary_button, secondary_button, status_pill,
+        IconKind, NoticeTone, SP_SM, SP_XS, TextWeight, ThemeTokens, notice_banner,
+        paint_flagg_mark, paint_focus_ring, paint_icon, primary_button, secondary_button,
+        status_pill, wrapped_status_pill,
     },
 };
 
-const COMPACT_WIDTH_BREAKPOINT: f32 = 1040.0;
 const HEADER_HEIGHT: f32 = 44.0;
 const SIDEBAR_WIDTH_COMPACT: f32 = 176.0;
 const SIDEBAR_WIDTH_STANDARD: f32 = 196.0;
@@ -32,7 +35,7 @@ pub fn render(
     let viewport_width = ui.ctx().content_rect().width();
     let compact = state.ui.compact_layout || viewport_width < COMPACT_WIDTH_BREAKPOINT;
 
-    render_header_bar(ui, state, art, theme, compact, actions);
+    render_header_bar(ui, state, art, theme, actions);
 
     if state.auth_flow.is_signed_in() {
         let rail_width = if compact {
@@ -61,16 +64,10 @@ pub fn render(
                 .inner_margin(Margin::symmetric(pad_x, pad_y)),
         )
         .show(ui, |ui| {
-            let scroll_id = (
-                state.auth_flow.is_signed_in(),
-                state.ui.page.label(),
-                format!("{:?}", state.ui.games_subpage),
-                format!("{:?}", state.ui.activity_subpage),
-                format!("{:?}", state.ui.account_subpage),
-                state.selection.game_id.as_deref(),
-            );
+            let screen = active_screen_id(state);
+            let opacity = screen_opacity(ui.ctx(), screen, theme.animations_enabled);
             egui::ScrollArea::vertical()
-                .id_salt(scroll_id)
+                .id_salt(screen)
                 .auto_shrink([false, false])
                 .show(ui, |ui| {
                     ui.set_max_width(ui.available_width().min(980.0));
@@ -88,6 +85,7 @@ pub fn render(
                         render_dismissible_notice(ui, theme, message, actions);
                         ui.add_space(SP_SM);
                     }
+                    ui.multiply_opacity(opacity);
                     dispatch_active_screen(ui, state, catalog, art, theme, actions);
                 });
         });
@@ -97,12 +95,52 @@ pub fn render(
     }
 }
 
+fn active_screen_id(state: &AppState) -> Id {
+    let root = Id::unique("flagg_screen");
+    if !state.auth_flow.is_signed_in() {
+        return root.with(discriminant(&state.auth_flow));
+    }
+
+    let section = root.with(state.ui.page);
+    match state.ui.page {
+        Page::Home => section,
+        Page::Games => {
+            let page = section.with(discriminant(&state.ui.games_subpage));
+            match state.ui.games_subpage {
+                GamesSubPage::Library | GamesSubPage::FullCatalog => page,
+                _ => page.with(state.selection.game_id.as_deref()),
+            }
+        }
+        Page::Activity => section.with(&state.ui.activity_subpage),
+        Page::Account => section.with(&state.ui.account_subpage),
+    }
+}
+
+fn screen_opacity(ctx: &egui::Context, screen: Id, animated: bool) -> f32 {
+    let now = ctx.input(|input| input.time);
+    let progress = ctx.data_mut(|data| {
+        let current = data.get_temp_mut_or(Id::unique("flagg_screen_transition"), (screen, None));
+        if current.0 != screen {
+            *current = (screen, animated.then_some(now));
+        }
+        if !animated {
+            current.1 = None;
+        }
+        current.1.map_or(1.0, |started| {
+            ((now - started) / 0.18).clamp(0.0, 1.0) as f32
+        })
+    });
+    if progress < 1.0 {
+        ctx.request_repaint();
+    }
+    egui::lerp(0.6..=1.0, egui::emath::easing::cubic_out(progress))
+}
+
 fn render_header_bar(
     ui: &mut egui::Ui,
     state: &AppState,
     art: &ArtStore,
     theme: &ThemeTokens,
-    compact: bool,
     actions: &mut Vec<Action>,
 ) {
     egui::Panel::top("flagg_header")
@@ -115,13 +153,13 @@ fn render_header_bar(
                 .inner_margin(Margin::symmetric(14, 6)),
         )
         .show(ui, |ui| {
-            ui.horizontal(|ui| {
+            ui.horizontal_centered(|ui| {
                 ui.spacing_mut().item_spacing.x = 10.0;
                 paint_flagg_mark(ui, art.flagg_mark(), 18.0, theme);
                 ui.label(
                     RichText::new("Flagg")
                         .size(theme.font_size(14.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 if state.auth_flow.is_signed_in() {
@@ -132,9 +170,6 @@ fn render_header_bar(
                     );
                     let (tone, badge_label) = header_route_badge(state);
                     status_pill(ui, theme, tone, &badge_label);
-                    if !compact && state.ui.compact_layout {
-                        status_pill(ui, theme, NoticeTone::Info, "Compact");
-                    }
                 }
 
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -143,7 +178,6 @@ fn render_header_bar(
                     {
                         actions.push(Action::RequestCloseWindow);
                     }
-                    let maximized = ui.ctx().input(|i| i.viewport().maximized.unwrap_or(false));
                     if chrome_icon_button(
                         ui,
                         theme,
@@ -153,8 +187,7 @@ fn render_header_bar(
                     )
                     .clicked()
                     {
-                        ui.ctx()
-                            .send_viewport_cmd(ViewportCommand::Maximized(!maximized));
+                        toggle_maximize(ui.ctx());
                     }
                     if chrome_icon_button(ui, theme, IconKind::Minimize, "Minimize window", false)
                         .clicked()
@@ -162,9 +195,23 @@ fn render_header_bar(
                         actions.push(Action::SetMinimized(true));
                         ui.ctx().send_viewport_cmd(ViewportCommand::Minimized(true));
                     }
+                    let (_, drag) = ui.allocate_exact_size(
+                        Vec2::new(ui.available_width(), HEADER_HEIGHT - 14.0),
+                        egui::Sense::CLICK | egui::Sense::DRAG,
+                    );
+                    if drag.double_clicked() {
+                        toggle_maximize(ui.ctx());
+                    } else if drag.drag_started() {
+                        ui.ctx().send_viewport_cmd(ViewportCommand::StartDrag);
+                    }
                 });
             });
         });
+}
+
+fn toggle_maximize(ctx: &egui::Context) {
+    let maximized = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
+    ctx.send_viewport_cmd(ViewportCommand::Maximized(!maximized));
 }
 
 fn chrome_icon_button(
@@ -177,14 +224,14 @@ fn chrome_icon_button(
     let size = Vec2::new(28.0, 26.0);
     let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
     resp.widget_info(|| WidgetInfo::labeled(Role::Button, true, label));
-    if resp.hovered() {
-        let fill = if danger_hover {
-            theme.danger_bg
-        } else {
-            theme.raised
-        };
-        ui.painter().rect_filled(rect, 6.0, fill);
-    }
+    let hover = theme.animate(ui.ctx(), resp.id.with("hover"), resp.hovered());
+    let fill = if danger_hover {
+        theme.danger_bg
+    } else {
+        theme.raised
+    };
+    ui.painter()
+        .rect_filled(rect, 6.0, fill.gamma_multiply(hover));
     let color = if danger_hover && resp.hovered() {
         theme.danger
     } else {
@@ -255,19 +302,16 @@ fn render_sidebar(
             .fill(theme.inner_surface)
             .stroke(Stroke::new(1.0, theme.border))
             .corner_radius(10)
-            .inner_margin(Margin::same(12))
+            .inner_margin(Margin::symmetric(8, 12))
             .show(ui, |ui| {
+                // The footer allocates upward from the bottom of the rail.
                 ui.set_min_width(ui.available_width());
-                ui.label(
-                    RichText::new("This PC")
-                        .size(theme.font_size(13.0))
-                        .strong()
-                        .color(theme.ink),
-                );
-                ui.add_space(4.0);
-                let (tone, _) = header_route_badge(state);
-                status_pill(ui, theme, tone, state.routing.phase.label());
-                ui.add_space(6.0);
+                if state.routing.phase.is_session_active()
+                    && secondary_button(ui, theme, "View live route", Some(IconKind::Arrow))
+                        .clicked()
+                {
+                    actions.push(Action::Navigate(Page::Games));
+                }
                 ui.label(
                     RichText::new(format!(
                         "{} · {}",
@@ -277,14 +321,14 @@ fn render_sidebar(
                     .size(theme.font_size(11.5))
                     .color(theme.muted),
                 );
-                if state.routing.phase.is_session_active() {
-                    ui.add_space(6.0);
-                    if secondary_button(ui, theme, "View live route", Some(IconKind::Arrow))
-                        .clicked()
-                    {
-                        actions.push(Action::Navigate(Page::Games));
-                    }
-                }
+                let (tone, _) = header_route_badge(state);
+                wrapped_status_pill(ui, theme, tone, state.routing.phase.label());
+                ui.label(
+                    RichText::new("This PC")
+                        .size(theme.font_size(13.0))
+                        .semibold()
+                        .color(theme.ink),
+                );
             });
     });
 }
@@ -301,18 +345,13 @@ fn nav_rail_item(
     let (rect, resp) = ui.allocate_exact_size(desired, egui::Sense::click());
     resp.widget_info(|| WidgetInfo::labeled(Role::Tab, true, label));
 
-    let fill = if selected {
-        theme.soft_accent_bg
-    } else if resp.hovered() {
-        theme.raised
-    } else {
-        Color32::TRANSPARENT
-    };
-    let stroke = if selected {
-        Stroke::new(1.0, theme.soft_accent_border)
-    } else {
-        Stroke::NONE
-    };
+    let hover = theme.animate(ui.ctx(), resp.id.with("hover"), resp.hovered());
+    let selection = theme.animate(ui.ctx(), resp.id.with("selection"), selected);
+    let fill = theme
+        .raised
+        .gamma_multiply(hover)
+        .lerp_to_gamma(theme.soft_accent_bg, selection);
+    let stroke = Stroke::new(1.0, theme.soft_accent_border.gamma_multiply(selection));
     ui.painter()
         .rect(rect, 8.0, fill, stroke, eframe::egui::StrokeKind::Inside);
 
@@ -339,7 +378,7 @@ fn nav_rail_item(
                 egui::Label::new(
                     RichText::new(label)
                         .size(theme.font_size(13.5))
-                        .strong()
+                        .semibold()
                         .color(fg),
                 )
                 .selectable(false),
@@ -430,14 +469,14 @@ fn render_quit_confirm_modal(
             ui.label(
                 RichText::new("Disconnect and quit Flagg?")
                     .size(theme.font_size(18.0))
-                    .strong()
+                    .semibold()
                     .color(theme.ink),
             );
             ui.add_space(4.0);
             ui.label(
                 RichText::new("An active Flagg routing session is running on this PC.")
                     .size(theme.font_size(14.0))
-                    .strong()
+                    .semibold()
                     .color(theme.ink),
             );
             ui.add_space(SP_XS);
@@ -564,6 +603,85 @@ mod tests {
     }
 
     #[test]
+    fn home_cards_fit_at_the_layout_breakpoint_and_with_larger_text() {
+        let catalog = Catalog::bundled();
+        let art = ArtStore::default();
+        for frame in ["home", "home30", "homeOffline", "paid", "compactHome"] {
+            for width in [960.0, 1039.0, 1040.0, 1200.0] {
+                for larger_text in [false, true] {
+                    let mut state = AppState::from_frame_key(frame).unwrap();
+                    state.preferences.window_size = [width, 800.0];
+                    state.preferences.larger_text = larger_text;
+                    let context = egui::Context::default();
+                    let size = Vec2::new(width, 800.0);
+                    render_headless_on(&context, &state, &catalog, &art, size, vec![]);
+                    let (output, _) =
+                        render_headless_on(&context, &state, &catalog, &art, size, vec![]);
+                    let theme = ThemeTokens::from_preferences(&state.preferences, false);
+                    let mut checked_cards = 0;
+                    for clipped in &output.shapes {
+                        if let Shape::Rect(card) = &clipped.shape
+                            && card.fill == theme.surface
+                            && card.rect.height() >= 64.0
+                            && card.rect.intersects(clipped.clip_rect)
+                        {
+                            checked_cards += 1;
+                            assert!(
+                                card.rect.right() <= clipped.clip_rect.right() + 1.0,
+                                "{frame} at {width}px (larger text: {larger_text}) has a card outside the viewport: {:?}, clip {:?}",
+                                card.rect,
+                                clipped.clip_rect,
+                            );
+                        }
+                    }
+                    assert!(
+                        checked_cards > 0,
+                        "{frame} at {width}px had no visible cards"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn screen_transitions_finish_and_respect_reduced_motion() {
+        let context = egui::Context::default();
+        let mut state = AppState::from_frame_key("home").unwrap();
+        let mut opacity = 0.0;
+        let render = |time, state: &AppState, opacity: &mut f32| {
+            let mut output = context.run_ui(
+                RawInput {
+                    time: Some(time),
+                    ..Default::default()
+                },
+                |ui| {
+                    *opacity = screen_opacity(
+                        ui.ctx(),
+                        active_screen_id(state),
+                        !state.preferences.reduced_motion,
+                    );
+                },
+            );
+            output.textures_delta.clear();
+        };
+        render(0.0, &state, &mut opacity);
+        assert_eq!(opacity, 1.0);
+
+        state.apply(Action::Navigate(Page::Games));
+        render(1.0, &state, &mut opacity);
+        assert_eq!(opacity, 0.6);
+        render(1.08, &state, &mut opacity);
+        assert!((0.6..1.0).contains(&opacity));
+        render(1.2, &state, &mut opacity);
+        assert_eq!(opacity, 1.0);
+
+        state.preferences.reduced_motion = true;
+        state.apply(Action::Navigate(Page::Account));
+        render(2.0, &state, &mut opacity);
+        assert_eq!(opacity, 1.0);
+    }
+
+    #[test]
     fn minimum_window_supports_offline_navigation_and_search() {
         let catalog = Catalog::bundled();
         let art = ArtStore::default();
@@ -574,6 +692,9 @@ mod tests {
         let (home_out, _) = render_headless(&state, &catalog, &art, size, vec![]);
         let games_nav = text_center(&home_out, "Games").expect("left nav must include Games");
         assert!(screen.contains(games_nav));
+        let footer_title = text_center(&home_out, "This PC").expect("sidebar status title");
+        let footer_balance = text_center(&home_out, "Free tier · 42 min").expect("sidebar balance");
+        assert!(footer_title.y > size.y - 150.0 && footer_title.y < footer_balance.y);
 
         let context = egui::Context::default();
         crate::theme::install_fonts(&context);

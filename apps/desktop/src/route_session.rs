@@ -9,7 +9,7 @@ use crate::{
         BillingBasis, ErrorCode, Page, RelayPreference, RouteComparisonSnapshot, RoutingPhase,
         WEBSITE_PRICING_URL, format_duration_short, game_region_label,
     },
-    theme::{self, IconKind, NoticeTone, SP_MD, SP_SM, SP_XS, StepState, ThemeTokens},
+    theme::{self, IconKind, NoticeTone, SP_MD, SP_SM, SP_XS, StepState, TextWeight, ThemeTokens},
 };
 
 struct RouteContext<'a> {
@@ -210,7 +210,7 @@ fn render_game_hero(
             ui.label(
                 RichText::new(&ctx.game_name)
                     .size(theme.font_size(if compact { 20.0 } else { 30.0 }))
-                    .strong()
+                    .semibold()
                     .color(theme.ink),
             );
             let sub = if compact {
@@ -293,7 +293,7 @@ fn detail_rows(ui: &mut egui::Ui, theme: &ThemeTokens, rows: &[(&str, &str)]) {
                     egui::Label::new(
                         RichText::new(*value)
                             .size(theme.font_size(12.5))
-                            .strong()
+                            .semibold()
                             .color(theme.ink),
                     )
                     .wrap(),
@@ -311,7 +311,7 @@ fn detail_rows(ui: &mut egui::Ui, theme: &ThemeTokens, rows: &[(&str, &str)]) {
                         egui::Label::new(
                             RichText::new(*value)
                                 .size(theme.font_size(12.5))
-                                .strong()
+                                .semibold()
                                 .color(theme.ink),
                         )
                         .wrap(),
@@ -345,7 +345,7 @@ fn context_pair_boxes(
                     ui.label(
                         RichText::new(val)
                             .size(theme.font_size(14.5))
-                            .strong()
+                            .semibold()
                             .color(theme.ink),
                     );
                 });
@@ -411,7 +411,7 @@ fn render_access_rail_card(
         ui.label(
             RichText::new("Routing access")
                 .size(theme.font_size(16.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);
@@ -507,14 +507,14 @@ fn render_setup(
                 ui.label(
                     RichText::new("Windows routing setup")
                         .size(theme.font_size(18.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
                 ui.label(
                     RichText::new("Install the signed Flagg routing service on this PC.")
                         .size(theme.font_size(14.5))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.label(
@@ -570,7 +570,7 @@ fn render_setup(
                 ui.label(
                     RichText::new("This PC")
                         .size(theme.font_size(17.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -614,7 +614,7 @@ fn render_setup_declined(ui: &mut egui::Ui, theme: &ThemeTokens, actions: &mut V
         ui.label(
             RichText::new("Flagg’s routing service was not installed.")
                 .size(theme.font_size(17.5))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);
@@ -665,7 +665,7 @@ fn render_installing(
         ui.label(
             RichText::new("Windows is applying the signed setup package.")
                 .size(theme.font_size(17.5))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_SM);
@@ -738,7 +738,7 @@ fn render_checking(
                 ui.label(
                     RichText::new(format!("Checking route · {}", ctx.game_name))
                         .size(theme.font_size(18.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.label(
@@ -789,7 +789,7 @@ fn render_checking(
                         ui.label(
                             RichText::new("Measuring both paths")
                                 .size(theme.font_size(14.5))
-                                .strong()
+                                .semibold()
                                 .color(theme.ink),
                         );
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -822,7 +822,7 @@ fn render_checking(
                 ui.label(
                     RichText::new("How the check works")
                         .size(theme.font_size(17.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -972,7 +972,7 @@ fn render_ready(
                 ui.label(
                     RichText::new("Route details")
                         .size(theme.font_size(17.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -1022,7 +1022,7 @@ fn render_compact_ready(
         ui.label(
             RichText::new("Route comparison")
                 .size(theme.font_size(20.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.label(
@@ -1078,7 +1078,7 @@ fn render_compact_ready(
                 ui.label(
                     RichText::new("Route details")
                         .size(theme.font_size(15.5))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(2.0);
@@ -1194,7 +1194,7 @@ fn render_direct_best(
                 ui.label(
                     RichText::new("Route details")
                         .size(theme.font_size(17.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -1247,7 +1247,7 @@ fn render_insufficient(
                 ui.label(
                     RichText::new("Not enough route data")
                         .size(theme.font_size(18.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.label(
@@ -1306,7 +1306,7 @@ fn render_insufficient(
                 ui.label(
                     RichText::new("Your connection")
                         .size(theme.font_size(17.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -1416,7 +1416,7 @@ fn render_unsupported(
                     ui.label(
                         RichText::new(heading)
                             .size(theme.font_size(18.0))
-                            .strong()
+                            .semibold()
                             .color(theme.ink),
                     );
                     theme::status_pill(ui, theme, NoticeTone::Warning, code_label);
@@ -1496,7 +1496,7 @@ fn render_unsupported(
                 ui.label(
                     RichText::new("Your connection")
                         .size(theme.font_size(17.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -1535,7 +1535,7 @@ fn render_starting(
                 ui.label(
                     RichText::new("Starting Flagg route")
                         .size(theme.font_size(18.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.label(
@@ -1599,7 +1599,7 @@ fn render_starting(
                 ui.label(
                     RichText::new("Selected route")
                         .size(theme.font_size(17.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -1656,7 +1656,7 @@ fn render_kpi_strip(
             ui.label(
                 RichText::new(value)
                     .size(theme.font_size(24.0))
-                    .strong()
+                    .semibold()
                     .color(if highlight { theme.accent } else { theme.ink }),
             );
         });
@@ -1729,7 +1729,7 @@ fn render_live(
                     ui.label(
                         RichText::new(format!("Connected · {}", sess.game_name))
                             .size(theme.font_size(18.0))
-                            .strong()
+                            .semibold()
                             .color(theme.ink),
                     );
                     theme::status_pill(ui, theme, NoticeTone::Success, "Flagg connected");
@@ -1809,7 +1809,7 @@ fn render_live(
                 ui.label(
                     RichText::new("Session details")
                         .size(theme.font_size(17.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -1856,7 +1856,7 @@ fn render_during_recheck(
         ui.label(
             RichText::new("The current relay stays active while new probes run.")
                 .size(theme.font_size(17.5))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);
@@ -1924,14 +1924,14 @@ fn render_direct_session(
                 ui.label(
                     RichText::new("Playing direct")
                         .size(theme.font_size(18.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
                 ui.label(
                     RichText::new("Your game uses your normal internet connection.")
                         .size(theme.font_size(14.5))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.label(
@@ -1966,7 +1966,7 @@ fn render_direct_session(
                 ui.label(
                     RichText::new("Game")
                         .size(theme.font_size(17.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -2011,7 +2011,7 @@ fn render_game_opened(
         ui.label(
             RichText::new("Flagg is still forwarding this game’s traffic.")
                 .size(theme.font_size(17.5))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);
@@ -2074,7 +2074,7 @@ fn render_degraded(
                 ui.label(
                     RichText::new("Connection degraded")
                         .size(theme.font_size(18.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -2087,7 +2087,7 @@ fn render_degraded(
                 ui.label(
                     RichText::new(reason)
                         .size(theme.font_size(14.5))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.label(
@@ -2140,7 +2140,7 @@ fn render_degraded(
                 ui.label(
                     RichText::new("Session health")
                         .size(theme.font_size(17.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -2198,7 +2198,7 @@ fn render_reconnect(
                 ui.label(
                     RichText::new("Reconnect this game")
                         .size(theme.font_size(18.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -2211,7 +2211,7 @@ fn render_reconnect(
                 ui.label(
                     RichText::new(reason)
                         .size(theme.font_size(14.5))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.label(
@@ -2269,7 +2269,7 @@ fn render_reconnect(
                 ui.label(
                     RichText::new("Connection change")
                         .size(theme.font_size(17.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -2316,14 +2316,14 @@ fn render_stopping(
                 ui.label(
                     RichText::new("Disconnecting")
                         .size(theme.font_size(18.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
                 ui.label(
                     RichText::new("Flagg is restoring your normal connection.")
                         .size(theme.font_size(14.5))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.label(
@@ -2363,7 +2363,7 @@ fn render_stopping(
                 ui.label(
                     RichText::new("Session")
                         .size(theme.font_size(17.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -2411,14 +2411,14 @@ fn render_service_error(
                 ui.label(
                     RichText::new("Routing service unavailable")
                         .size(theme.font_size(18.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
                 ui.label(
                     RichText::new("Flagg couldn’t connect to its Windows routing service.")
                         .size(theme.font_size(14.5))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.label(
@@ -2471,7 +2471,7 @@ fn render_service_error(
                 ui.label(
                     RichText::new("Need help?")
                         .size(theme.font_size(17.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -2527,7 +2527,7 @@ fn render_low_balance(
                 ui.label(
                     RichText::new("5 minutes of free time left")
                         .size(theme.font_size(18.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -2536,7 +2536,7 @@ fn render_low_balance(
                         "You have {remaining} of optimized routing remaining."
                     ))
                     .size(theme.font_size(14.5))
-                    .strong()
+                    .semibold()
                     .color(theme.ink),
                 );
                 ui.label(
@@ -2594,7 +2594,7 @@ fn render_low_balance(
                 ui.label(
                     RichText::new("Routing access")
                         .size(theme.font_size(17.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -2642,7 +2642,7 @@ fn render_exhausted(
                     ui.label(
                         RichText::new("Free routing time used")
                             .size(theme.font_size(18.0))
-                            .strong()
+                            .semibold()
                             .color(theme.ink),
                     );
                     theme::status_pill(
@@ -2656,7 +2656,7 @@ fn render_exhausted(
                 ui.label(
                     RichText::new("Your lifetime free hour has been used.")
                         .size(theme.font_size(14.5))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.label(
@@ -2720,7 +2720,7 @@ fn render_exhausted(
                 ui.label(
                     RichText::new("Routing access")
                         .size(theme.font_size(17.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -2761,7 +2761,7 @@ fn render_idle_fallback(
         ui.label(
             RichText::new(format!("Route setup · {}", ctx.game_name))
                 .size(theme.font_size(18.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);

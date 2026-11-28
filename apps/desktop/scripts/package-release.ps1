@@ -21,10 +21,10 @@ if ($Version -cnotmatch "\A$number\.$number\.$number(?:-$identifier(?:\.$identif
 }
 
 $exePath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Exe)
-$fonts = Join-Path $PSScriptRoot '../../../web/public/fonts'
+$fonts = Join-Path $PSScriptRoot '../assets/fonts'
 $packageFiles = [ordered]@{
     'flagg-desktop.exe' = $exePath
-    'Inter-OFL.txt'     = Join-Path $fonts 'inter-OFL.txt'
+    'Inter-OFL.txt'     = Join-Path $fonts 'Inter-OFL.txt'
 }
 foreach ($path in $packageFiles.Values) {
     if (-not [IO.File]::Exists($path)) {

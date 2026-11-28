@@ -66,14 +66,19 @@ fn main() -> eframe::Result<()> {
         initial_state.preferences.window_size[0].clamp(960.0, 1600.0),
         initial_state.preferences.window_size[1].clamp(680.0, 1080.0),
     );
-    let _ = startup_env_frame;
 
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size(initial_size)
             .with_min_inner_size([960.0, 680.0])
             .with_decorations(false)
-            .with_title("Flagg"),
+            .with_title("Flagg")
+            .with_app_id(if startup_env_frame {
+                "Flagg Preview"
+            } else {
+                "Flagg"
+            }),
+        persist_window: !startup_env_frame,
         ..Default::default()
     };
 
@@ -93,6 +98,7 @@ fn main() -> eframe::Result<()> {
             Ok(Box::new(FlaggApp::new(
                 &creation_context.egui_ctx,
                 initial_state,
+                startup_env_frame,
             )))
         }),
     )
@@ -237,10 +243,11 @@ struct FlaggApp {
     worker_rx: mpsc::Receiver<WorkerEvent>,
     last_theme_signature: (state::ThemeId, String, bool, bool, bool, bool),
     force_exit: bool,
+    preview: bool,
 }
 
 impl FlaggApp {
-    fn new(ctx: &egui::Context, state: AppState) -> Self {
+    fn new(ctx: &egui::Context, state: AppState, preview: bool) -> Self {
         let (art_tx, art_rx) = mpsc::channel();
         let repaint_ctx = ctx.clone();
         thread::spawn(move || {
@@ -276,13 +283,10 @@ impl FlaggApp {
             worker_rx,
             last_theme_signature,
             force_exit: false,
+            preview,
         };
 
-        if app.state.auth_flow.is_signed_in()
-            && std::env::var("FLAGG_FRAME")
-                .ok()
-                .is_none_or(|v| v.trim().is_empty())
-        {
+        if app.state.auth_flow.is_signed_in() && !preview {
             app.dispatch_effects(
                 ctx,
                 vec![
@@ -452,13 +456,17 @@ impl FlaggApp {
 }
 
 impl eframe::App for FlaggApp {
+    fn persist_egui_memory(&self) -> bool {
+        !self.preview
+    }
+
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.drain_background_events(ctx);
 
         let rect = ctx.content_rect();
         if rect.width().is_finite() && rect.height().is_finite() && rect.width() > 0.0 {
             self.state.preferences.window_size = [rect.width(), rect.height()];
-            let compact = rect.width() < 1040.0;
+            let compact = rect.width() < state::COMPACT_WIDTH_BREAKPOINT;
             if self.state.ui.compact_layout != compact {
                 self.state.apply(Action::ToggleCompact(compact));
             }
@@ -513,6 +521,7 @@ impl eframe::App for FlaggApp {
             }
             self.dispatch_effects(&ctx, all_effects);
             self.sync_theme(&ctx);
+            ctx.request_repaint();
         }
     }
 }
@@ -1696,7 +1705,11 @@ mod tests {
 
     #[test]
     fn late_game_region_response_is_discarded_when_selection_changes() {
-        let mut app = FlaggApp::new(&egui::Context::default(), AppState::sample_signed_in());
+        let mut app = FlaggApp::new(
+            &egui::Context::default(),
+            AppState::sample_signed_in(),
+            true,
+        );
         app.state.apply(Action::SelectGame("dota-2".into()));
         let tx = app.worker.tx.clone();
         let _ = tx.send(WorkerEvent::GameRegionsUpdated {

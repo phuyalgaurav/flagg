@@ -13,9 +13,10 @@ use crate::{
         WebsiteHandoffState, format_duration_short, game_region_label,
     },
     theme::{
-        IconKind, NoticeTone, SP_MD, SP_SM, SP_XS, ThemeTokens, empty_state_card, game_cover,
-        ghost_link, inner_card, notice_banner, page_heading, paint_focus_ring, paint_icon,
-        primary_button, primary_button_enabled, secondary_button, section_card, status_pill,
+        IconKind, NoticeTone, SP_MD, SP_SM, SP_XS, TextWeight, ThemeTokens, empty_state_card,
+        game_cover, ghost_link, inner_card, notice_banner, page_heading, paint_focus_ring,
+        paint_icon, primary_button, primary_button_enabled, secondary_button, section_card,
+        status_pill,
     },
 };
 
@@ -256,7 +257,7 @@ fn render_activity_tabs(
                 egui::Button::new(
                     RichText::new(label)
                         .size(theme.font_size(14.0))
-                        .strong()
+                        .semibold()
                         .color(text_color),
                 )
                 .frame(false)
@@ -430,7 +431,7 @@ fn render_activity_filters(
                     egui::Button::new(
                         RichText::new(label)
                             .size(theme.font_size(12.5))
-                            .strong()
+                            .semibold()
                             .color(if selected { theme.accent } else { theme.ink }),
                     )
                     .fill(if selected {
@@ -490,7 +491,7 @@ fn render_sessions_card(
         ui.label(
             RichText::new("Flagg sessions")
                 .size(theme.font_size(17.5))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);
@@ -546,7 +547,7 @@ fn render_checks_card(
         ui.label(
             RichText::new("Route checks")
                 .size(theme.font_size(17.5))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);
@@ -634,7 +635,7 @@ fn activity_row(
                     ui.label(
                         RichText::new(game_name)
                             .size(theme.font_size(13.5))
-                            .strong()
+                            .semibold()
                             .color(theme.ink),
                     );
                     ui.label(
@@ -646,7 +647,7 @@ fn activity_row(
                         ui.label(
                             RichText::new(format!("{primary_metric} · {timestamp}"))
                                 .size(theme.font_size(12.0))
-                                .strong()
+                                .semibold()
                                 .color(if accent_metric {
                                     theme.accent
                                 } else {
@@ -671,7 +672,7 @@ fn activity_row(
                         ui.label(
                             RichText::new(primary_metric)
                                 .size(theme.font_size(13.0))
-                                .strong()
+                                .semibold()
                                 .color(if accent_metric {
                                     theme.accent
                                 } else {
@@ -801,7 +802,7 @@ fn show_route_check_report(
                 ui.label(
                     RichText::new("Cohort details")
                         .size(theme.font_size(16.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -890,7 +891,7 @@ fn show_session_report(
                     ui.label(
                         RichText::new("Session summary")
                             .size(theme.font_size(18.0))
-                            .strong()
+                            .semibold()
                             .color(theme.ink),
                     );
                     let tone = match session.outcome {
@@ -947,7 +948,7 @@ fn show_session_report(
                 ui.label(
                     RichText::new(headline)
                         .size(theme.font_size(14.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.label(
@@ -971,7 +972,7 @@ fn show_session_report(
                             ui.label(
                                 RichText::new("Pre-session route check")
                                     .size(theme.font_size(17.5))
-                                    .strong()
+                                    .semibold()
                                     .color(theme.ink),
                             );
                             if let Some(linked_id) = &session.linked_check_id {
@@ -987,7 +988,7 @@ fn show_session_report(
                         ui.label(
                             RichText::new("Pre-session route check")
                                 .size(theme.font_size(17.5))
-                                .strong()
+                                .semibold()
                                 .color(theme.ink),
                         );
                         if let Some(linked_id) = &session.linked_check_id
@@ -1004,7 +1005,7 @@ fn show_session_report(
                     ui.label(
                         RichText::new("Pre-session route check")
                             .size(theme.font_size(17.5))
-                            .strong()
+                            .semibold()
                             .color(theme.ink),
                     );
                     ui.add_space(SP_XS);
@@ -1031,7 +1032,7 @@ fn show_session_report(
                 ui.label(
                     RichText::new("Session details")
                         .size(theme.font_size(16.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -1058,7 +1059,7 @@ fn render_paired_probe_report_card(
         ui.label(
             RichText::new("Paired probe results")
                 .size(theme.font_size(18.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         render_paired_probe_metrics_body(ui, theme, cmp);
@@ -1112,9 +1113,9 @@ fn render_paired_probe_metrics_body(
         .spacing([18.0, 8.0])
         .min_col_width(96.0)
         .show(ui, |ui| {
-            ui.label(RichText::new("Metric").strong().color(theme.muted));
-            ui.label(RichText::new("Direct path").strong().color(theme.muted));
-            ui.label(RichText::new("Flagg path").strong().color(theme.muted));
+            ui.label(RichText::new("Metric").semibold().color(theme.muted));
+            ui.label(RichText::new("Direct path").semibold().color(theme.muted));
+            ui.label(RichText::new("Flagg path").semibold().color(theme.muted));
             ui.end_row();
 
             probe_grid_row(
@@ -1208,7 +1209,7 @@ fn probe_grid_row(
     direct_val: &str,
     flagg_val: &str,
 ) {
-    ui.label(RichText::new(metric).strong().color(theme.ink));
+    ui.label(RichText::new(metric).semibold().color(theme.ink));
     ui.label(RichText::new(direct_val).color(theme.ink));
     ui.label(RichText::new(flagg_val).color(theme.ink));
     ui.end_row();
@@ -1239,7 +1240,7 @@ fn render_report_game_card(
         ui.label(
             RichText::new(game_name)
                 .size(theme.font_size(17.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.horizontal_wrapped(|ui| {
@@ -1300,7 +1301,7 @@ fn show_account_overview(
                     ui.label(
                         RichText::new(&state.account.display_name)
                             .size(theme.font_size(19.0))
-                            .strong()
+                            .semibold()
                             .color(theme.ink),
                     );
                     ui.label(
@@ -1333,7 +1334,7 @@ fn show_account_overview(
                     ui.label(
                         RichText::new(&state.account.display_name)
                             .size(theme.font_size(19.0))
-                            .strong()
+                            .semibold()
                             .color(theme.ink),
                     );
                     ui.label(
@@ -1364,7 +1365,7 @@ fn show_account_overview(
                 ui.label(
                     RichText::new("Manage Flagg")
                         .size(theme.font_size(17.5))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(if compact { 4.0 } else { SP_XS });
@@ -1449,7 +1450,7 @@ fn render_account_access_summary_card(
         ui.label(
             RichText::new("Routing access")
                 .size(theme.font_size(17.5))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         let rem_color = if acc.is_exhausted() {
@@ -1470,13 +1471,13 @@ fn render_account_access_summary_card(
             ui.label(
                 RichText::new(acc.remaining_display())
                     .size(theme.font_size(20.0))
-                    .strong()
+                    .semibold()
                     .color(rem_color),
             );
             ui.label(
                 RichText::new(status_text)
                     .size(theme.font_size(12.0))
-                    .strong()
+                    .semibold()
                     .color(status_color),
             );
             ui.add_space(6.0);
@@ -1511,7 +1512,7 @@ fn render_account_limits_card(
         ui.label(
             RichText::new("Account limits")
                 .size(theme.font_size(17.5))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(if compact { 4.0 } else { SP_XS });
@@ -1584,7 +1585,7 @@ fn show_passes(
                     ui.label(
                         RichText::new("Current access")
                             .size(theme.font_size(18.0))
-                            .strong()
+                            .semibold()
                             .color(theme.ink),
                     );
                     let (status_str, _) = account_status_label(acc);
@@ -1773,7 +1774,7 @@ fn show_passes(
                 ui.label(
                     RichText::new("Prepaid website passes")
                         .size(theme.font_size(17.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.label(
@@ -1788,11 +1789,11 @@ fn show_passes(
                     for plan in WEBSITE_PLANS {
                         inner_card(ui, theme, |ui| {
                             ui.set_min_width(148.0);
-                            ui.label(RichText::new(plan.name).strong().color(theme.ink));
+                            ui.label(RichText::new(plan.name).semibold().color(theme.ink));
                             ui.label(
                                 RichText::new(plan.price_label)
                                     .size(theme.font_size(18.0))
-                                    .strong()
+                                    .semibold()
                                     .color(theme.accent),
                             );
                             ui.label(
@@ -1810,7 +1811,7 @@ fn show_passes(
                 ui.label(
                     RichText::new("Your Flagg account")
                         .size(theme.font_size(17.5))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -1854,7 +1855,7 @@ fn show_web_account(ui: &mut egui::Ui, theme: &ThemeTokens, actions: &mut Vec<Ac
         ui.label(
             RichText::new("Manage your Flagg account in your browser")
                 .size(theme.font_size(18.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);
@@ -1919,7 +1920,7 @@ fn show_website_handoff(
                 ui.label(
                     RichText::new("Open Flagg in your default browser")
                         .size(theme.font_size(18.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -1981,7 +1982,7 @@ fn show_website_handoff(
                 ui.label(
                     RichText::new("Get the latest access status.")
                         .size(theme.font_size(18.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -2037,7 +2038,7 @@ fn show_website_handoff(
                 ui.label(
                     RichText::new("Open flagg.dankey.tech in your browser.")
                         .size(theme.font_size(18.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -2117,7 +2118,7 @@ fn show_restore_access(
                 ui.label(
                     RichText::new("Refresh access from your account")
                         .size(theme.font_size(18.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -2151,7 +2152,7 @@ fn show_restore_access(
                                 ui.label(
                                     RichText::new("Checking access")
                                         .size(theme.font_size(15.0))
-                                        .strong()
+                                        .semibold()
                                         .color(theme.accent),
                                 );
                                 ui.label(
@@ -2221,7 +2222,7 @@ fn show_restore_access(
                 ui.label(
                     RichText::new("Your access is ready")
                         .size(theme.font_size(18.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -2283,7 +2284,7 @@ fn show_restore_access(
                 ui.label(
                     RichText::new("Flagg couldn’t verify your access.")
                         .size(theme.font_size(18.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -2309,7 +2310,7 @@ fn show_restore_access(
                     ui.label(
                         RichText::new("Last verified entitlement")
                             .size(theme.font_size(13.5))
-                            .strong()
+                            .semibold()
                             .color(theme.ink),
                     );
                     key_value_row(ui, theme, "Plan", state.account.plan_label(), theme.ink);
@@ -2355,7 +2356,7 @@ fn show_restore_access(
                 ui.label(
                     RichText::new("Your access is tied to your Google account.")
                         .size(theme.font_size(18.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -2419,7 +2420,7 @@ fn show_switch_account(
         ui.label(
             RichText::new("Use a different Google account?")
                 .size(theme.font_size(18.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);
@@ -2498,7 +2499,7 @@ fn show_devices(
                             state.account.max_devices
                         ))
                         .size(theme.font_size(18.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                     );
                     ui.label(
@@ -2510,7 +2511,7 @@ fn show_devices(
                     ui.label(
                         RichText::new("Devices")
                             .size(theme.font_size(18.0))
-                            .strong()
+                            .semibold()
                             .color(theme.ink),
                     );
                     ui.label(
@@ -2544,7 +2545,7 @@ fn show_devices(
                                     ui.label(
                                         RichText::new(&device.label)
                                             .size(theme.font_size(14.5))
-                                            .strong()
+                                            .semibold()
                                             .color(theme.ink),
                                     );
                                     ui.label(
@@ -2589,7 +2590,7 @@ fn show_devices(
                                     ui.label(
                                         RichText::new(&device.label)
                                             .size(theme.font_size(14.5))
-                                            .strong()
+                                            .semibold()
                                             .color(theme.ink),
                                     );
                                     ui.label(
@@ -2649,7 +2650,7 @@ fn show_devices(
                 ui.label(
                     RichText::new("Device limit")
                         .size(theme.font_size(17.5))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -2699,7 +2700,7 @@ fn show_remove_device(
         ui.label(
             RichText::new(format!("Remove {device_label}?"))
                 .size(theme.font_size(18.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);
@@ -2751,7 +2752,7 @@ fn show_remove_device(
                     ui.label(
                         RichText::new("Reconciling device removal and active forwarding permits…")
                             .size(theme.font_size(13.0))
-                            .strong()
+                            .semibold()
                             .color(theme.accent),
                     );
                 });
@@ -2828,7 +2829,7 @@ fn show_device_removed(
         ui.label(
             RichText::new("A device slot is available")
                 .size(theme.font_size(18.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);
@@ -2888,7 +2889,7 @@ fn show_session_limit(
         ui.label(
             RichText::new("Flagg is already connected on another device.")
                 .size(theme.font_size(18.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);
@@ -2947,7 +2948,7 @@ fn show_sign_out_confirm(
         ui.label(
             RichText::new("Sign out of Flagg on this PC?")
                 .size(theme.font_size(18.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);
@@ -3016,7 +3017,7 @@ fn manage_nav_row(
                     ui.label(
                         RichText::new(title)
                             .size(theme.font_size(14.5))
-                            .strong()
+                            .semibold()
                             .color(theme.ink),
                     );
                     ui.label(
@@ -3063,7 +3064,7 @@ fn header_row(
                 ui.label(
                     RichText::new(title)
                         .size(theme.font_size(28.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 if !subtitle.is_empty() {
@@ -3204,7 +3205,7 @@ fn metric_tile(ui: &mut egui::Ui, theme: &ThemeTokens, label: &str, value: &str,
             ui.label(
                 RichText::new(value)
                     .size(theme.font_size(24.0))
-                    .strong()
+                    .semibold()
                     .color(if highlight { theme.accent } else { theme.ink }),
             );
         });
@@ -3229,7 +3230,7 @@ fn key_value_row(
                 ui.label(
                     RichText::new(value)
                         .size(theme.font_size(13.0))
-                        .strong()
+                        .semibold()
                         .color(value_color),
                 );
             });
@@ -3243,7 +3244,7 @@ fn key_value_row(
         ui.label(
             RichText::new(value)
                 .size(theme.font_size(13.0))
-                .strong()
+                .semibold()
                 .color(value_color),
         );
     }
@@ -3489,16 +3490,23 @@ mod tests {
     }
 
     fn text_center(output: &egui::FullOutput, needle: &str) -> Option<Pos2> {
-        fn find(shape: &Shape, needle: &str) -> Option<Pos2> {
+        find_text_center(output.shapes.iter(), |text| text.contains(needle))
+    }
+
+    fn find_text_center<'a>(
+        mut shapes: impl Iterator<Item = &'a egui::epaint::ClippedShape>,
+        matches: impl Fn(&str) -> bool,
+    ) -> Option<Pos2> {
+        fn find(shape: &Shape, matches: &impl Fn(&str) -> bool) -> Option<Pos2> {
             match shape {
-                Shape::Text(text) if text.galley.text().contains(needle) => {
+                Shape::Text(text) if matches(text.galley.text()) => {
                     Some(text.pos + text.galley.rect.center().to_vec2())
                 }
-                Shape::Vec(shapes) => shapes.iter().find_map(|s| find(s, needle)),
+                Shape::Vec(shapes) => shapes.iter().find_map(|s| find(s, matches)),
                 _ => None,
             }
         }
-        output.shapes.iter().find_map(|s| find(&s.shape, needle))
+        shapes.find_map(|s| find(&s.shape, &matches))
     }
 
     #[test]
@@ -3703,7 +3711,8 @@ mod tests {
         let (limit_out, _) = render_frame(&mut state, size, vec![]);
         assert!(collect_text(&limit_out).contains("Device limit reached"));
 
-        let remove_btn = text_center(&limit_out, "Remove  ✕").expect("Remove button");
+        let remove_btn = find_text_center(limit_out.shapes.iter(), |text| text == "Remove")
+            .expect("Remove button");
         render_and_apply(&mut state, size, remove_btn);
         assert!(matches!(
             state.ui.account_subpage,
@@ -3712,8 +3721,10 @@ mod tests {
 
         let (confirm_out, _) = render_frame(&mut state, size, vec![]);
         assert!(collect_text(&confirm_out).contains("Remove Living-room PC?"));
-        let confirm_btn =
-            text_center(&confirm_out, "Remove device  ✕").expect("Confirm Remove device");
+        let confirm_btn = find_text_center(confirm_out.shapes.iter().rev(), |text| {
+            text == "Remove device"
+        })
+        .expect("Confirm Remove device");
         render_and_apply(&mut state, size, confirm_btn);
 
         // Pending reconciliation must NOT claim "Device removed"
@@ -3782,7 +3793,9 @@ mod tests {
 
         let (confirm_out, _) = render_frame(&mut compact, compact_size, vec![]);
         assert!(collect_text(&confirm_out).contains("Sign out of Flagg on this PC?"));
-        let confirm_pos = text_center(&confirm_out, "Sign out  ✕").expect("Confirm sign out");
+        let confirm_pos =
+            find_text_center(confirm_out.shapes.iter().rev(), |text| text == "Sign out")
+                .expect("Confirm sign out button");
         let effects = render_and_apply(&mut compact, compact_size, confirm_pos);
         assert!(!compact.auth_flow.is_signed_in());
         assert!(!compact.account.signed_in);
@@ -3800,7 +3813,7 @@ mod tests {
         let mut empty = AppState::from_frame_key("activityEmpty").unwrap();
         let (empty_out, _) = render_frame(&mut empty, size, vec![]);
         assert!(collect_text(&empty_out).contains("No sessions yet"));
-        let browse = text_center(&empty_out, "Browse games  →").expect("Browse games CTA");
+        let browse = text_center(&empty_out, "Browse games").expect("Browse games CTA");
         render_and_apply(&mut empty, size, browse);
         assert_eq!(empty.ui.page, Page::Games);
 

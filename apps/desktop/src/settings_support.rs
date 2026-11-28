@@ -10,7 +10,7 @@ use crate::{
         RepairPhase, ThemeId, UpdatePhase, WEBSITE_SUPPORT_URL, contrast_ratio, game_region_label,
         relative_luminance, validate_custom_accent_hex,
     },
-    theme::{self, IconKind, NoticeTone, SP_MD, SP_SM, SP_XS, StepState, ThemeTokens},
+    theme::{self, IconKind, NoticeTone, SP_MD, SP_SM, SP_XS, StepState, TextWeight, ThemeTokens},
 };
 
 /// Renders all Section 06 screens (`Settings`, `Appearance`, `Accessibility`, `Tray`, `Support`,
@@ -403,7 +403,7 @@ fn custom_accent_editor(
                 "Set a custom accent color"
             })
             .size(theme.font_size(16.0))
-            .strong()
+            .semibold()
             .color(theme.ink),
         );
         ui.add_space(SP_XS);
@@ -602,7 +602,7 @@ fn theme_preset_card(
             ui.label(
                 RichText::new(label)
                     .size(theme.font_size(13.0))
-                    .strong()
+                    .semibold()
                     .color(label_color),
             );
         });
@@ -629,7 +629,7 @@ fn theme_preview_panel(ui: &mut Ui, outer_theme: &ThemeTokens, preview_tokens: &
             ui.label(
                 RichText::new("Route ready")
                     .size(preview_tokens.font_size(18.0))
-                    .strong()
+                    .semibold()
                     .color(preview_tokens.ink),
             );
             ui.add_space(SP_XS);
@@ -641,7 +641,7 @@ fn theme_preview_panel(ui: &mut Ui, outer_theme: &ThemeTokens, preview_tokens: &
                     ui.label(
                         RichText::new("Enable Flagg route")
                             .size(preview_tokens.font_size(13.5))
-                            .strong()
+                            .semibold()
                             .color(preview_tokens.accent_ink),
                     );
                 });
@@ -762,7 +762,7 @@ fn accessibility(ui: &mut Ui, state: &AppState, theme: &ThemeTokens, actions: &m
                         ui.label(
                             RichText::new("Keyboard navigation")
                                 .size(theme.font_size(14.5))
-                                .strong()
+                                .semibold()
                                 .color(theme.ink),
                         );
                         body_muted(ui, theme, "Use Tab and Shift+Tab to move between controls.");
@@ -1253,7 +1253,7 @@ fn service_status(ui: &mut Ui, state: &AppState, theme: &ThemeTokens, actions: &
                 ui.label(
                     RichText::new("Relay directory heartbeat & forwarding")
                         .size(theme.font_size(15.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
@@ -1307,7 +1307,7 @@ fn service_status(ui: &mut Ui, state: &AppState, theme: &ThemeTokens, actions: &
                                 ui.label(
                                     RichText::new(&relay.label)
                                         .size(theme.font_size(13.5))
-                                        .strong()
+                                        .semibold()
                                         .color(theme.ink),
                                 );
                                 body_muted(ui, theme, &relay.id);
@@ -1487,7 +1487,7 @@ fn diagnostics(ui: &mut Ui, state: &AppState, theme: &ThemeTokens, actions: &mut
         ui.label(
             RichText::new("Redacted payload preview")
                 .size(theme.font_size(14.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(4.0);
@@ -2061,7 +2061,7 @@ fn section_title(ui: &mut Ui, theme: &ThemeTokens, text: &str) {
     ui.label(
         RichText::new(text)
             .size(theme.font_size(17.5))
-            .strong()
+            .semibold()
             .color(theme.ink),
     );
 }
@@ -2084,7 +2084,7 @@ fn kv_line(ui: &mut Ui, theme: &ThemeTokens, key: &str, value: &str) {
         ui.label(
             RichText::new(value)
                 .size(theme.font_size(13.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
     });
@@ -2115,7 +2115,7 @@ fn hub_row_button(
                     ui.label(
                         RichText::new(title)
                             .size(theme.font_size(14.5))
-                            .strong()
+                            .semibold()
                             .color(theme.ink),
                     );
                     body_muted(ui, theme, subtitle);
@@ -2154,14 +2154,14 @@ fn accessibility_group_header(
         ui.label(
             RichText::new(title)
                 .size(theme.font_size(15.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             ui.label(
                 RichText::new(badge)
                     .size(theme.font_size(12.5))
-                    .strong()
+                    .semibold()
                     .color(theme.muted),
             );
         });
@@ -2264,7 +2264,7 @@ fn radio_option_pill(
                 ui.label(
                     RichText::new(title)
                         .size(theme.font_size(13.5))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
             });
@@ -2300,7 +2300,7 @@ fn toggle_row_card(
                     ui.label(
                         RichText::new(title)
                             .size(theme.font_size(14.5))
-                            .strong()
+                            .semibold()
                             .color(theme.ink),
                     );
                     body_muted(ui, theme, subtitle);

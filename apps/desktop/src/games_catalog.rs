@@ -1,6 +1,6 @@
 use eframe::egui::{
-    self, Align, Color32, CornerRadius, Id, Layout, Pos2, Rect, RichText, Role, Sense, Stroke,
-    StrokeKind, UiBuilder, Vec2, WidgetInfo,
+    self, Align, Align2, Color32, CornerRadius, Id, Layout, Pos2, Rect, RichText, Role, Sense,
+    Stroke, StrokeKind, UiBuilder, Vec2, WidgetInfo,
 };
 
 use crate::{
@@ -10,10 +10,10 @@ use crate::{
         RelayPreference, game_region_label,
     },
     theme::{
-        IconKind, NoticeTone, SP_MD, SP_SM, SP_XS, ThemeTokens, empty_state_card, game_cover,
-        ghost_link, inner_card, notice_banner, page_heading, paint_focus_ring, paint_hero_scrim,
-        paint_icon, primary_button, primary_button_enabled, recovery_panel, secondary_button,
-        section_card, status_pill,
+        IconKind, NoticeTone, SP_MD, SP_SM, SP_XS, TextWeight, ThemeTokens, empty_state_card,
+        game_cover, ghost_link, inner_card, notice_banner, page_heading, paint_focus_ring,
+        paint_hero_scrim, paint_icon, primary_button, primary_button_enabled, recovery_panel,
+        secondary_button, section_card, status_pill,
     },
 };
 
@@ -83,6 +83,7 @@ fn render_library(
             Vec2::new(search_w, 38.0),
             egui::TextEdit::singleline(&mut query)
                 .id(Id::unique("games_search_input"))
+                .align(Align2::LEFT_CENTER)
                 .hint_text("Search games by name, genre, or publisher"),
         );
         search_resp.widget_info(|| WidgetInfo::labeled(Role::TextInput, true, "Search games"));
@@ -369,17 +370,28 @@ fn render_game_card(
             let title_w = (inner_w - fav_w - SP_XS).max(110.0);
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = SP_XS;
-                let open_btn = ui.add(
-                    egui::Button::new(
-                        RichText::new(&game.name)
-                            .size(theme.font_size(14.5))
-                            .strong()
-                            .color(theme.ink),
+                let title_size = Vec2::new(title_w, 30.0);
+                let open_btn = ui
+                    .allocate_ui_with_layout(
+                        title_size,
+                        Layout::left_to_right(Align::Center),
+                        |ui| {
+                            ui.add(
+                                egui::Button::new((
+                                    RichText::new(&game.name)
+                                        .size(theme.font_size(14.5))
+                                        .semibold()
+                                        .color(theme.ink),
+                                    egui::Atom::grow(),
+                                ))
+                                .fill(Color32::TRANSPARENT)
+                                .stroke(Stroke::NONE)
+                                .min_size(title_size)
+                                .truncate(),
+                            )
+                        },
                     )
-                    .fill(Color32::TRANSPARENT)
-                    .stroke(Stroke::NONE)
-                    .min_size(Vec2::new(title_w, if compact { 24.0 } else { 30.0 })),
-                );
+                    .inner;
                 open_btn.widget_info(|| {
                     WidgetInfo::labeled(Role::Button, true, format!("Open {}", game.name))
                 });
@@ -443,7 +455,7 @@ fn render_full_catalog(
                 ui.label(
                     RichText::new("All titles")
                         .size(theme.font_size(18.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.label(
@@ -534,7 +546,7 @@ fn render_catalog_row(
                         egui::Button::new(
                             RichText::new(&game.name)
                                 .size(theme.font_size(14.0))
-                                .strong()
+                                .semibold()
                                 .color(theme.ink),
                         )
                         .fill(Color32::TRANSPARENT)
@@ -686,7 +698,7 @@ fn render_game_hero_banner(
     overlay.label(
         RichText::new(&game.name)
             .size(theme.font_size(if compact { 25.0 } else { 32.0 }))
-            .strong()
+            .semibold()
             .color(theme.ink),
     );
     overlay.label(
@@ -726,7 +738,7 @@ fn render_route_setup_card(
             ui.label(
                 RichText::new("Route setup")
                     .size(theme.font_size(18.0))
-                    .strong()
+                    .semibold()
                     .color(theme.ink),
             );
             ui.add_space(SP_XS);
@@ -763,7 +775,7 @@ fn render_route_setup_card(
             ui.label(
                 RichText::new("Route availability")
                     .size(theme.font_size(18.0))
-                    .strong()
+                    .semibold()
                     .color(theme.ink),
             );
             ui.label(
@@ -801,7 +813,7 @@ fn render_route_setup_card(
         ui.label(
             RichText::new("Route setup")
                 .size(theme.font_size(18.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.label(
@@ -944,7 +956,7 @@ fn render_game_installation_card(
         ui.label(
             RichText::new("Game installation")
                 .size(theme.font_size(17.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);
@@ -952,7 +964,7 @@ fn render_game_installation_card(
             ui.label(
                 RichText::new(format!("{} installation detected.", info.launcher))
                     .size(theme.font_size(13.0))
-                    .strong()
+                    .semibold()
                     .color(theme.green),
             );
             ui.label(
@@ -979,7 +991,7 @@ fn render_game_installation_card(
                     hint.launcher.label()
                 ))
                 .size(theme.font_size(13.0))
-                .strong()
+                .semibold()
                 .color(theme.amber),
             );
             ui.label(
@@ -1009,7 +1021,7 @@ fn render_routing_access_summary_card(ui: &mut egui::Ui, state: &AppState, theme
         ui.label(
             RichText::new("Routing access")
                 .size(theme.font_size(17.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);
@@ -1042,7 +1054,7 @@ fn render_routing_access_summary_card(ui: &mut egui::Ui, state: &AppState, theme
                     ui.label(
                         RichText::new(v)
                             .size(theme.font_size(12.5))
-                            .strong()
+                            .semibold()
                             .color(theme.ink),
                     );
                 });
@@ -1110,7 +1122,7 @@ fn render_region_picker(
             ui.label(
                 RichText::new("Game-server region")
                     .size(theme.font_size(18.0))
-                    .strong()
+                    .semibold()
                     .color(theme.ink),
             );
             ui.label(
@@ -1198,7 +1210,7 @@ fn render_relay_picker(
             ui.label(
                 RichText::new("Relay preference")
                     .size(theme.font_size(18.0))
-                    .strong()
+                    .semibold()
                     .color(theme.ink),
             );
             ui.label(
@@ -1272,7 +1284,7 @@ fn render_region_and_relay_info_card(ui: &mut egui::Ui, theme: &ThemeTokens) {
         ui.label(
             RichText::new("Region and relay")
                 .size(theme.font_size(17.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);
@@ -1331,7 +1343,7 @@ fn render_missing_install(
     overlay.label(
         RichText::new(&game.name)
             .size(theme.font_size(if compact { 25.0 } else { 32.0 }))
-            .strong()
+            .semibold()
             .color(theme.ink),
     );
     overlay.label(
@@ -1356,7 +1368,7 @@ fn render_missing_install(
             ui.label(
                 RichText::new(format!("{} · Installation missing", game.name))
                     .size(theme.font_size(18.0))
-                    .strong()
+                    .semibold()
                     .color(theme.ink),
             );
             ui.label(
@@ -1474,7 +1486,7 @@ fn render_locate_game(
     overlay.label(
         RichText::new(&game.name)
             .size(theme.font_size(if compact { 22.0 } else { 26.0 }))
-            .strong()
+            .semibold()
             .color(theme.ink),
     );
     overlay.label(
@@ -1499,7 +1511,7 @@ fn render_locate_game(
             ui.label(
                 RichText::new("Locate an installed game")
                     .size(theme.font_size(18.0))
-                    .strong()
+                    .semibold()
                     .color(theme.ink),
             );
             ui.label(
@@ -1545,7 +1557,7 @@ fn render_locate_game(
                         hint.launcher.label()
                     ))
                     .size(theme.font_size(13.0))
-                    .strong()
+                    .semibold()
                     .color(theme.ink),
                 );
                 if !hint.folder_names.is_empty() {
@@ -1667,7 +1679,7 @@ fn render_located_verified(
         ui.label(
             RichText::new("Flagg recognized this installed game from its launcher files.")
                 .size(theme.font_size(17.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);
@@ -1713,7 +1725,7 @@ fn render_your_connection_card(
         ui.label(
             RichText::new("Your connection")
                 .size(theme.font_size(17.0))
-                .strong()
+                .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);
@@ -1817,7 +1829,7 @@ fn render_selector_tile(
     text_ui.label(
         RichText::new(value)
             .size(theme.font_size(14.0))
-            .strong()
+            .semibold()
             .color(theme.ink),
     );
     resp
@@ -1895,7 +1907,7 @@ fn render_picker_option(
         ui.label(
             RichText::new(title)
                 .size(theme.font_size(14.5))
-                .strong()
+                .semibold()
                 .color(if selected { theme.accent } else { theme.ink }),
         );
         if selected {
@@ -1933,7 +1945,7 @@ fn filter_tab_button(
         egui::Button::new(
             RichText::new(label)
                 .size(theme.font_size(13.0))
-                .strong()
+                .semibold()
                 .color(text_color),
         )
         .fill(fill)
@@ -1953,30 +1965,23 @@ fn favorite_toggle_button(
     favorite: bool,
     width: f32,
 ) -> egui::Response {
-    let glyph = if favorite { "★" } else { "☆" };
-    let color = if favorite { theme.accent } else { theme.muted };
-    let fill = if favorite {
-        theme.soft_accent_bg
-    } else {
-        theme.raised
-    };
-    let stroke = if favorite {
-        theme.soft_accent_border
-    } else {
-        theme.control_border
-    };
-    let resp = ui.add(
-        egui::Button::new(
-            RichText::new(glyph)
-                .size(theme.font_size(14.0))
-                .strong()
-                .color(color),
-        )
-        .fill(fill)
-        .stroke(Stroke::new(1.0, stroke))
-        .corner_radius(7)
-        .min_size(Vec2::new(width, 30.0)),
+    let (rect, resp) = ui.allocate_exact_size(Vec2::new(width, 36.0), Sense::click());
+    let selection = theme.animate(ui.ctx(), resp.id.with("selection"), favorite);
+    let hover = theme.animate(ui.ctx(), resp.id.with("hover"), resp.hovered());
+    let fill = theme.raised.lerp_to_gamma(theme.soft_accent_bg, selection);
+    let stroke = theme
+        .control_border
+        .lerp_to_gamma(theme.soft_accent_border, selection);
+    let color = theme.muted.lerp_to_gamma(theme.accent, selection);
+    ui.painter().rect(
+        rect,
+        7.0,
+        fill.lerp_to_gamma(theme.ink, 0.12 * hover),
+        Stroke::new(1.0, stroke),
+        StrokeKind::Inside,
     );
+    let icon_rect = Rect::from_center_size(rect.center(), Vec2::splat(theme.font_size(17.0)));
+    paint_icon(ui.painter(), icon_rect, IconKind::Star, color, 1.6);
     resp.widget_info(|| {
         WidgetInfo::selected(
             Role::CheckBox,

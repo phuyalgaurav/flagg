@@ -11,35 +11,46 @@ use crate::{
     },
 };
 
-pub const INTER_WOFF2: &[u8] = include_bytes!("../../../web/public/fonts/inter.woff2");
+const INTER_REGULAR: &[u8] = include_bytes!("../assets/fonts/Inter-Regular.ttf");
+const INTER_SEMIBOLD: &[u8] = include_bytes!("../assets/fonts/Inter-SemiBold.ttf");
 
 pub const SP_XS: f32 = 8.0;
 pub const SP_SM: f32 = 12.0;
 pub const SP_MD: f32 = 20.0;
 pub const SP_LG: f32 = 24.0;
 
-/// Checks whether font bytes begin with an uncompressed SFNT header (`TTF` / `OTF` / `TTC`).
-/// Note: `epaint::text::Family` panics if WOFF2 bytes (`wOF2`) are registered directly.
-pub fn is_supported_sfnt(bytes: &[u8]) -> bool {
-    bytes.len() >= 4
-        && matches!(
-            &bytes[..4],
-            [0x00, 0x01, 0x00, 0x00] | b"OTTO" | b"ttcf" | b"true"
-        )
+fn semibold_family() -> egui::FontFamily {
+    egui::FontFamily::Name("Inter SemiBold".into())
 }
 
-/// Installs bundled typography when SFNT-compatible, falling back cleanly to `egui` defaults.
+pub trait TextWeight {
+    fn semibold(self) -> Self;
+}
+
+impl TextWeight for RichText {
+    fn semibold(self) -> Self {
+        self.family(semibold_family()).strong()
+    }
+}
+
 pub fn install_fonts(context: &egui::Context) {
     let mut defs = egui::FontDefinitions::default();
-    if is_supported_sfnt(INTER_WOFF2) {
-        defs.font_data.insert(
-            "Inter".into(),
-            egui::FontData::from_static(INTER_WOFF2).into(),
-        );
-        if let Some(family) = defs.families.get_mut(&egui::FontFamily::Proportional) {
-            family.insert(0, "Inter".into());
-        }
-    }
+    defs.font_data.insert(
+        "Inter Regular".into(),
+        egui::FontData::from_static(INTER_REGULAR).into(),
+    );
+    defs.font_data.insert(
+        "Inter SemiBold".into(),
+        egui::FontData::from_static(INTER_SEMIBOLD).into(),
+    );
+    let regular = defs
+        .families
+        .entry(egui::FontFamily::Proportional)
+        .or_default();
+    let mut semibold = regular.clone();
+    regular.insert(0, "Inter Regular".into());
+    semibold.insert(0, "Inter SemiBold".into());
+    defs.families.insert(semibold_family(), semibold);
     context.set_fonts(defs);
 }
 
@@ -82,6 +93,7 @@ pub enum IconKind {
     Bolt,
     Card,
     Clock,
+    Star,
 }
 
 #[derive(Clone, Debug)]
@@ -241,6 +253,11 @@ impl ThemeTokens {
         base * self.text_scale
     }
 
+    pub fn animate(&self, ctx: &egui::Context, id: egui::Id, active: bool) -> f32 {
+        let duration = if self.animations_enabled { 0.16 } else { 0.0 };
+        ctx.animate_bool_with_time_and_easing(id, active, duration, egui::emath::easing::cubic_out)
+    }
+
     pub fn tone_colors(&self, tone: NoticeTone) -> (Color32, Color32, IconKind) {
         match tone {
             NoticeTone::Info => (self.blue, self.blue_bg, IconKind::Info),
@@ -286,15 +303,16 @@ pub fn configure(
         style.spacing.item_spacing = Vec2::new(SP_SM, SP_SM);
         style.spacing.interact_size.y = 36.0;
         style.animation_time = if tokens.animations_enabled { 0.16 } else { 0.0 };
-        for (text_style, size) in [
-            (egui::TextStyle::Small, 11.5),
-            (egui::TextStyle::Body, 13.5),
-            (egui::TextStyle::Button, 13.5),
-            (egui::TextStyle::Heading, 19.0),
+        for (text_style, size, family) in [
+            (egui::TextStyle::Small, 11.5, egui::FontFamily::Proportional),
+            (egui::TextStyle::Body, 13.5, egui::FontFamily::Proportional),
+            (egui::TextStyle::Button, 13.5, semibold_family()),
+            (egui::TextStyle::Heading, 19.0, semibold_family()),
         ] {
-            if let Some(font) = style.text_styles.get_mut(&text_style) {
-                font.size = size * tokens.text_scale;
-            }
+            style.text_styles.insert(
+                text_style,
+                egui::FontId::new(tokens.font_size(size), family),
+            );
         }
     });
 
@@ -461,6 +479,21 @@ pub fn paint_icon(painter: &egui::Painter, rect: Rect, icon: IconKind, color: Co
             painter.circle_stroke(pt(12.0, 12.0), rect.width() * (10.0 / 24.0), stroke);
             poly(&[(12.0, 6.0), (12.0, 12.0), (16.0, 14.0)]);
         }
+        IconKind::Star => {
+            poly(&[
+                (12.0, 2.5),
+                (14.8, 8.8),
+                (21.6, 9.5),
+                (16.5, 14.0),
+                (18.0, 20.7),
+                (12.0, 17.2),
+                (6.0, 20.7),
+                (7.5, 14.0),
+                (2.4, 9.5),
+                (9.2, 8.8),
+                (12.0, 2.5),
+            ]);
+        }
     }
 }
 
@@ -514,7 +547,7 @@ pub fn page_heading(ui: &mut egui::Ui, theme: &ThemeTokens, title: &str, subtitl
     ui.label(
         RichText::new(title)
             .size(theme.font_size(28.0))
-            .strong()
+            .semibold()
             .color(theme.ink),
     );
     if !subtitle.is_empty() {
@@ -552,24 +585,53 @@ pub fn inner_card(ui: &mut egui::Ui, theme: &ThemeTokens, contents: impl FnOnce(
 }
 
 pub fn status_pill(ui: &mut egui::Ui, theme: &ThemeTokens, tone: NoticeTone, label: &str) {
+    paint_status_pill(ui, theme, tone, label, egui::TextWrapMode::Truncate);
+}
+
+pub fn wrapped_status_pill(ui: &mut egui::Ui, theme: &ThemeTokens, tone: NoticeTone, label: &str) {
+    paint_status_pill(ui, theme, tone, label, egui::TextWrapMode::Wrap);
+}
+
+fn paint_status_pill(
+    ui: &mut egui::Ui,
+    theme: &ThemeTokens,
+    tone: NoticeTone,
+    label: &str,
+    wrap_mode: egui::TextWrapMode,
+) {
     let (fg, bg, _) = theme.tone_colors(tone);
-    egui::Frame::new()
-        .fill(bg)
-        .corner_radius(13)
-        .inner_margin(egui::Margin::symmetric(10, 4))
-        .show(ui, |ui| {
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 6.0;
-                let (dot_rect, _) = ui.allocate_exact_size(Vec2::splat(7.0), egui::Sense::hover());
-                ui.painter().circle_filled(dot_rect.center(), 3.5, fg);
-                ui.label(
-                    RichText::new(label)
-                        .size(theme.font_size(11.5))
-                        .strong()
-                        .color(fg),
-                );
-            });
-        });
+    let padding = 8.0;
+    let dot_size = 6.0;
+    let text_offset = padding + dot_size + 5.0;
+    let text = egui::WidgetText::from(
+        RichText::new(label)
+            .size(theme.font_size(11.5))
+            .semibold()
+            .color(fg),
+    );
+    let galley = text.into_galley(
+        ui,
+        Some(wrap_mode),
+        (ui.available_width() - text_offset - padding).max(0.0),
+        egui::TextStyle::Small,
+    );
+    let size = Vec2::new(
+        galley.size().x + text_offset + padding,
+        galley.size().y + 8.0,
+    );
+    let (rect, response) = ui.allocate_exact_size(size, egui::Sense::hover());
+    response.widget_info(|| WidgetInfo::labeled(Role::Label, true, label));
+    ui.painter().rect_filled(rect, 13.0, bg);
+    ui.painter().circle_filled(
+        Pos2::new(rect.left() + padding + dot_size / 2.0, rect.center().y),
+        dot_size / 2.0,
+        fg,
+    );
+    let text_pos = Pos2::new(rect.left() + text_offset, rect.top() + 4.0);
+    if galley.elided {
+        response.on_hover_text(label);
+    }
+    ui.painter().galley(text_pos, galley, fg);
 }
 
 pub fn notice_banner(
@@ -599,7 +661,7 @@ pub fn notice_banner(
                     ui.label(
                         RichText::new(title)
                             .size(theme.font_size(14.0))
-                            .strong()
+                            .semibold()
                             .color(theme.ink),
                     );
                     if !body.is_empty() {
@@ -650,15 +712,6 @@ fn action_button(
     primary: bool,
     enabled: bool,
 ) -> egui::Response {
-    let text = match icon {
-        Some(IconKind::Arrow) => format!("{label}  →"),
-        Some(IconKind::Back) => format!("←  {label}"),
-        Some(IconKind::Refresh) => format!("{label}  ↻"),
-        Some(IconKind::Bolt) => format!("{label}  ⚡"),
-        Some(IconKind::Close) => format!("{label}  ✕"),
-        Some(IconKind::Check) => format!("{label}  ✓"),
-        _ => label.to_owned(),
-    };
     let (fill, fg, stroke) = if primary {
         (
             theme.accent,
@@ -675,18 +728,54 @@ fn action_button(
             ),
         )
     };
-    let btn = egui::Button::new(
-        RichText::new(text)
-            .size(theme.font_size(13.0))
-            .strong()
-            .color(fg),
-    )
-    .fill(fill)
-    .stroke(stroke)
-    .corner_radius(8)
+    let text = RichText::new(label)
+        .size(theme.font_size(13.0))
+        .semibold()
+        .color(fg);
+    let button = if let Some(icon) = icon {
+        let icon_atom = egui::Atom::paint(Vec2::splat(theme.font_size(15.0)), move |ui, args| {
+            paint_icon(ui.painter(), args.rect, icon, fg, 1.6)
+        });
+        if icon == IconKind::Back {
+            egui::Button::new((icon_atom, text))
+        } else {
+            egui::Button::new((text, icon_atom))
+        }
+    } else {
+        egui::Button::new(text)
+    }
+    .gap(6.0)
+    .fill(Color32::TRANSPARENT)
+    .stroke(Stroke::NONE)
     .min_size(Vec2::new(0.0, 38.0));
 
-    let resp = ui.add_enabled(enabled, btn);
+    let resp = ui
+        .scope(|ui| {
+            if !enabled {
+                ui.disable();
+            }
+            let background = ui.painter().add(Shape::Noop);
+            let resp = ui.add(button);
+            let hover = theme.animate(ui.ctx(), resp.id.with("hover"), resp.hovered());
+            let hover_fill = if primary {
+                fill.lerp_to_gamma(Color32::WHITE, 0.2)
+            } else {
+                fill.lerp_to_gamma(theme.ink, 0.12)
+            };
+            let fill = if resp.is_pointer_button_down_on() {
+                fill.lerp_to_gamma(theme.canvas_bg, 0.18)
+            } else {
+                fill.lerp_to_gamma(hover_fill, hover)
+            };
+            ui.painter()
+                .set(background, Shape::rect_filled(resp.rect, 8.0, fill));
+            if stroke != Stroke::NONE {
+                ui.painter()
+                    .rect_stroke(resp.rect, 8.0, stroke, StrokeKind::Inside);
+            }
+            resp
+        })
+        .inner;
     resp.widget_info(|| WidgetInfo::labeled(Role::Button, enabled, label));
     paint_focus_ring(ui, theme, &resp, 8.0);
     resp
@@ -697,7 +786,7 @@ pub fn ghost_link(ui: &mut egui::Ui, theme: &ThemeTokens, label: &str) -> egui::
         egui::Button::new(
             RichText::new(format!("{label} ›"))
                 .size(theme.font_size(13.0))
-                .strong()
+                .semibold()
                 .color(theme.accent),
         )
         .frame(false)
@@ -787,7 +876,7 @@ pub fn route_comparison_card(
             ui.label(
                 RichText::new("Paired route comparison")
                     .size(theme.font_size(17.0))
-                    .strong()
+                    .semibold()
                     .color(theme.ink),
             );
             if cmp.is_sample_data {
@@ -816,9 +905,9 @@ pub fn route_comparison_card(
             .spacing([20.0, 8.0])
             .min_col_width(110.0)
             .show(ui, |ui| {
-                ui.label(RichText::new("Metric").strong().color(theme.muted));
-                ui.label(RichText::new("Direct path").strong().color(theme.muted));
-                ui.label(RichText::new(flagg_col).strong().color(theme.muted));
+                ui.label(RichText::new("Metric").semibold().color(theme.muted));
+                ui.label(RichText::new("Direct path").semibold().color(theme.muted));
+                ui.label(RichText::new(flagg_col).semibold().color(theme.muted));
                 ui.end_row();
 
                 let fmt_ms = |v: Option<f32>| match v {
@@ -897,13 +986,17 @@ fn comparison_row(
     flagg_val: &str,
     highlight_flagg: bool,
 ) {
-    ui.label(RichText::new(metric).strong().color(theme.ink));
+    ui.label(RichText::new(metric).semibold().color(theme.ink));
     ui.label(RichText::new(direct_val).color(theme.ink));
-    ui.label(RichText::new(flagg_val).strong().color(if highlight_flagg {
-        theme.accent
-    } else {
-        theme.ink
-    }));
+    ui.label(
+        RichText::new(flagg_val)
+            .semibold()
+            .color(if highlight_flagg {
+                theme.accent
+            } else {
+                theme.ink
+            }),
+    );
     ui.end_row();
 }
 
@@ -914,7 +1007,7 @@ pub fn progress_steps(ui: &mut egui::Ui, theme: &ThemeTokens, steps: &[(&str, St
             StepState::Done => {
                 let (r, _) = ui.allocate_exact_size(Vec2::splat(16.0), egui::Sense::hover());
                 paint_icon(ui.painter(), r, IconKind::Check, theme.green, 1.8);
-                ui.label(RichText::new(*label).strong().color(theme.ink));
+                ui.label(RichText::new(*label).semibold().color(theme.ink));
             }
             StepState::Active => {
                 if theme.animations_enabled {
@@ -923,7 +1016,7 @@ pub fn progress_steps(ui: &mut egui::Ui, theme: &ThemeTokens, steps: &[(&str, St
                     let (r, _) = ui.allocate_exact_size(Vec2::splat(16.0), egui::Sense::hover());
                     ui.painter().circle_filled(r.center(), 4.5, theme.accent);
                 }
-                ui.label(RichText::new(*label).strong().color(theme.accent));
+                ui.label(RichText::new(*label).semibold().color(theme.accent));
             }
             StepState::Pending => {
                 let (r, _) = ui.allocate_exact_size(Vec2::splat(16.0), egui::Sense::hover());
@@ -955,7 +1048,7 @@ pub fn empty_state_card(
                 ui.label(
                     RichText::new(title)
                         .size(theme.font_size(18.0))
-                        .strong()
+                        .semibold()
                         .color(theme.ink),
                 );
                 ui.label(
@@ -1024,10 +1117,34 @@ mod tests {
     use super::*;
 
     #[test]
-    fn configures_all_five_contract_themes_and_accessibility_modes() {
+    fn native_fonts_render_regular_and_semibold_inter() {
         let context = egui::Context::default();
         install_fonts(&context);
-        assert!(!is_supported_sfnt(INTER_WOFF2));
+        let mut output = context.run_ui(egui::RawInput::default(), |ui| {
+            ui.fonts_mut(|fonts| {
+                for (family, name, bytes) in [
+                    (
+                        egui::FontFamily::Proportional,
+                        "Inter Regular",
+                        INTER_REGULAR,
+                    ),
+                    (semibold_family(), "Inter SemiBold", INTER_SEMIBOLD),
+                ] {
+                    let definitions = fonts.definitions();
+                    assert_eq!(definitions.families[&family][0], name);
+                    assert_eq!(definitions.font_data[name].font.as_ref().as_ref(), bytes);
+                    let font = egui::FontId::new(16.0, family);
+                    assert!(fonts.has_glyph(&font, 'A'));
+                    assert!(fonts.has_glyph(&font, 'é'));
+                }
+            });
+        });
+        output.textures_delta.clear();
+    }
+
+    #[test]
+    fn configures_all_five_contract_themes_and_accessibility_modes() {
+        let context = egui::Context::default();
 
         let expected_accents = [
             (ThemeId::NightShift, Color32::from_rgb(0xDE, 0xFC, 0x6C)),

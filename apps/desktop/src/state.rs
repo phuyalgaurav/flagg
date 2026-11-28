@@ -57,6 +57,8 @@ pub enum Page {
     Account,
 }
 
+pub const COMPACT_WIDTH_BREAKPOINT: f32 = 1040.0;
+
 impl Page {
     pub const ALL: [Self; 4] = [Self::Home, Self::Games, Self::Activity, Self::Account];
 
@@ -137,7 +139,7 @@ pub enum ActivityTab {
     All,
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub enum ActivitySubPage {
     #[default]
     List,
@@ -149,7 +151,7 @@ pub enum ActivitySubPage {
     },
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub enum AccountSubPage {
     #[default]
     Overview,
@@ -1496,7 +1498,7 @@ impl AppState {
     }
 
     pub fn is_compact(&self) -> bool {
-        self.ui.compact_layout || self.preferences.window_size[0] < 1040.0
+        self.ui.compact_layout || self.preferences.window_size[0] < COMPACT_WIDTH_BREAKPOINT
     }
 
     /// Ticks monotonic session duration and free-time countdown presentation.
