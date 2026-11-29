@@ -86,11 +86,12 @@ def sign_in(request):
         return redirect(destination)
     target = urlsplit(destination)
     checkout_next = target.path == reverse("checkout")
+    desktop_next = target.path == reverse("desktop_connect")
     selected_plan = parse_qs(target.query).get("plan", ["monthly"])[0]
     plan = PLANS.get(selected_plan) if checkout_next else None
     return render_page(
         request, "sign_in", google_enabled=settings.GOOGLE_ENABLED, form=form,
-        destination=destination, checkout_next=checkout_next, plan=plan,
+        destination=destination, checkout_next=checkout_next, desktop_next=desktop_next, plan=plan,
         quote=promos.Quote(plan["amountMinor"], 0) if plan else None,
     )
 

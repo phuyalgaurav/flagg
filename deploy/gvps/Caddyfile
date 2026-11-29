@@ -26,6 +26,42 @@ backend.flagg.dankey.tech {
     encode gzip
     redir /quadmin /quadmin/ 308
 
+    @desktopPreviewEntry {
+        method GET
+        path /platform/oauth/google/desktop/
+    }
+    handle @desktopPreviewEntry {
+        header Cache-Control "no-store"
+        redir https://{$FLAGG_SITE_HOST}/platform/desktop/connect/?{http.request.uri.query} 302
+    }
+
+    @desktopPreviewExchange {
+        method POST
+        path /platform/api/v1/auth/desktop/exchange/
+    }
+    @desktopPreviewAccount {
+        method GET
+        path /platform/api/v1/account/
+    }
+    @desktopPreviewDevices {
+        method GET
+        path /platform/api/v1/routing/devices/
+    }
+    @desktopPreviewAPI path /platform/api/v1/auth/desktop/exchange/ /platform/api/v1/account/ /platform/api/v1/routing/devices/
+    handle @desktopPreviewAPI {
+        route {
+            rewrite @desktopPreviewExchange /platform/desktop/legacy/exchange/
+            rewrite @desktopPreviewAccount /platform/desktop/legacy/account/
+            rewrite @desktopPreviewDevices /platform/desktop/legacy/devices/
+            @desktopLegacy path /platform/desktop/legacy/exchange/ /platform/desktop/legacy/account/ /platform/desktop/legacy/devices/
+            reverse_proxy @desktopLegacy 127.0.0.1:8000 {
+                header_up X-Forwarded-Host backend.flagg.dankey.tech
+                header_up -Cookie
+            }
+            respond 404
+        }
+    }
+
     handle_path /quadmin/static/* {
         root * /opt/flagg/current/backend/staticfiles
         file_server
