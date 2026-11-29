@@ -99,19 +99,35 @@ class DesktopSignInTests(TestCase):
 
     @override_settings(
         ADMIN_HOST="backend.flagg.test",
-        ALLOWED_HOSTS=["testserver", "backend.flagg.test"],
+        ALLOWED_HOSTS=["testserver", "backend.flagg.test", "127.0.0.1"],
+        SITE_ORIGIN="https://flagg.test",
         VERCEL_TEAM_SLUG="example-team",
         VERCEL_PROJECT_NAME="flagg-platform",
     )
     def test_released_preview_uses_device_credentials_on_the_backend_host(self):
+        native = Client()
+        entry = "/platform/oauth/google/desktop/"
+        self.assertEqual(entry, reverse("desktop_preview_entry"))
+        local = {"HTTP_HOST": "127.0.0.1", "secure": True}
+        self.assertEqual(native.get(entry, **local).status_code, 400)
+        response = native.get(entry, self.authorization, **local)
+        self.assertEqual(response.status_code, 302)
+        destination = urlsplit(response.url)
+        self.assertEqual(destination.scheme, "https")
+        self.assertEqual(destination.hostname, "flagg.test")
+        self.assertEqual(destination.path, reverse("desktop_connect"))
+        self.assertEqual(set(parse_qs(destination.query)), {"request"})
+        self.assertEqual(response["Referrer-Policy"], "no-referrer")
+        malformed = {**self.authorization, "redirect_uri": "https://outside.test/oauth/callback"}
+        self.assertEqual(native.get(entry, malformed, **local).status_code, 400)
+
         # The browser receives a website session behind the trusted edge.
         with override_settings(VERCEL_TEAM_SLUG="", VERCEL_PROJECT_NAME=""):
             self.browser = Client(enforce_csrf_checks=True)
             self.browser.force_login(self.account)
-            payload = self.approve(self.connect_url())
+            payload = self.approve(destination.path + "?" + destination.query)
         del payload["installationId"]
 
-        native = Client()
         host = {"HTTP_HOST": "backend.flagg.test", "secure": True}
         path = reverse("desktop_legacy_exchange")
         self.assertEqual(native.post(path, payload, content_type="application/json", secure=True).status_code, 404)

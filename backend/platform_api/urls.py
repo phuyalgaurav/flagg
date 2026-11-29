@@ -8,6 +8,7 @@ urlpatterns = [
     path("readyz", views.ready),
     path("api/v1/catalog/", views.catalog, name="catalog"),
     path("api/v1/account/", views.account_json, name="account_json"),
+    path("oauth/google/desktop/", desktop_sign_in.preview_entry, name="desktop_preview_entry"),
     path("desktop/connect/", desktop_sign_in.connect, name="desktop_connect"),
     path("api/v1/auth/desktop/exchange/", desktop_sign_in.exchange, name="desktop_exchange"),
     path("api/v1/auth/desktop/access/", desktop_sign_in.access, name="desktop_access"),

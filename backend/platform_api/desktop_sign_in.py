@@ -10,6 +10,7 @@ from hmac import compare_digest
 from urllib.parse import urlencode
 from uuid import UUID
 
+from django.conf import settings
 from django.contrib.auth import logout
 from django.core import signing
 from django.db import transaction
@@ -48,20 +49,41 @@ def connect_page(request, *, status=200, **context):
     return response
 
 
+def sign_connect_request(query):
+    state = query.get("state", "")
+    challenge = query.get("code_challenge", "")
+    uri = query.get("redirect_uri", "")
+    if (query.get("response_type") != "code" or query.get("platform") != "windows"
+            or query.get("code_challenge_method") != "S256"
+            or not TOKEN.fullmatch(state) or not TOKEN.fullmatch(challenge) or not valid_redirect(uri)):
+        return None
+    return signing.dumps([state, challenge, uri], salt=REQUEST_SALT)
+
+
+def connect_destination(ticket):
+    return reverse("desktop_connect") + "?" + urlencode({"request": ticket})
+
+
+@never_cache
+@require_GET
+def preview_entry(request):
+    ticket = sign_connect_request(request.GET)
+    if ticket is None:
+        return connect_page(request, status=400, expired=True)
+    response = redirect(settings.SITE_ORIGIN + connect_destination(ticket))
+    response["Referrer-Policy"] = "no-referrer"
+    return response
+
+
 @never_cache
 @require_http_methods(["GET", "POST"])
 def connect(request):
     ticket = request.POST.get("request", "") if request.method == "POST" else request.GET.get("request", "")
     if request.method == "GET" and not ticket:
-        state = request.GET.get("state", "")
-        challenge = request.GET.get("code_challenge", "")
-        uri = request.GET.get("redirect_uri", "")
-        if (request.GET.get("response_type") != "code" or request.GET.get("platform") != "windows"
-                or request.GET.get("code_challenge_method") != "S256"
-                or not TOKEN.fullmatch(state) or not TOKEN.fullmatch(challenge) or not valid_redirect(uri)):
+        ticket = sign_connect_request(request.GET)
+        if ticket is None:
             return connect_page(request, status=400, expired=True)
-        ticket = signing.dumps([state, challenge, uri], salt=REQUEST_SALT)
-        return redirect(reverse("desktop_connect") + "?" + urlencode({"request": ticket}))
+        return redirect(connect_destination(ticket))
 
     try:
         if len(ticket) > 512:
@@ -70,7 +92,7 @@ def connect(request):
     except signing.BadSignature:
         return connect_page(request, status=400, expired=True)
 
-    destination = reverse("desktop_connect") + "?" + urlencode({"request": ticket})
+    destination = connect_destination(ticket)
     sign_in = reverse("sign_in") + "?" + urlencode({"next": destination})
     if not request.user.is_authenticated:
         return redirect(sign_in)
