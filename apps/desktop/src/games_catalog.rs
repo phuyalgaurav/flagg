@@ -63,7 +63,7 @@ fn render_library(
     let subtitle = if state.ui.catalog_offline {
         "Offline · Showing the library saved on this PC."
     } else {
-        "Choose a game and check the route to its server."
+        "Find your game. Flagg checks for a faster connection before you queue."
     };
     page_heading(ui, theme, "Games", subtitle);
 
@@ -764,7 +764,7 @@ fn render_route_setup_card(
             "Approved server regions unavailable",
             err,
             Some(("Retry", Action::SelectGame(game.id.clone()))),
-            Some(("Play direct", Action::PlayDirect)),
+            Some(("Connect", Action::Connect)),
             actions,
         );
         return;
@@ -795,8 +795,8 @@ fn render_route_setup_card(
             ui.separator();
             ui.add_space(SP_SM);
             ui.horizontal_wrapped(|ui| {
-                if primary_button(ui, theme, "Play direct", Some(IconKind::Arrow)).clicked() {
-                    actions.push(Action::PlayDirect);
+                if primary_button(ui, theme, "Connect", Some(IconKind::Bolt)).clicked() {
+                    actions.push(Action::Connect);
                 }
                 if secondary_button(ui, theme, "View all Windows games", None).clicked() {
                     actions.push(Action::OpenFullCatalog);
@@ -817,11 +817,9 @@ fn render_route_setup_card(
                 .color(theme.ink),
         );
         ui.label(
-            RichText::new(
-                "Match the server region you selected in the game. Relay preference is kept separate.",
-            )
-            .size(theme.font_size(12.5))
-            .color(theme.muted),
+            RichText::new("Pick the region you queue in. Flagg can choose a relay automatically.")
+                .size(theme.font_size(12.5))
+                .color(theme.muted),
         );
         ui.add_space(SP_SM);
 
@@ -895,8 +893,8 @@ fn render_route_setup_card(
             ui,
             theme,
             NoticeTone::Info,
-            "Checks use no routing time",
-            "Flagg samples the direct path and an eligible relay for this destination.",
+            "Connection checks are free",
+            "Save your free minutes for playing with Flagg.",
         );
 
         if let Some(unavailable) = &state.selection.unavailable_selected_relay {
@@ -918,16 +916,10 @@ fn render_route_setup_card(
 
         let region_chosen = !state.selection.game_region.trim().is_empty();
         ui.horizontal_wrapped(|ui| {
-            if primary_button_enabled(
-                ui,
-                theme,
-                "Check route",
-                Some(IconKind::Bolt),
-                region_chosen,
-            )
-            .clicked()
+            if primary_button_enabled(ui, theme, "Connect", Some(IconKind::Bolt), region_chosen)
+                .clicked()
             {
-                actions.push(Action::CheckRoute);
+                actions.push(Action::Connect);
             }
             if secondary_button(ui, theme, "Play direct", Some(IconKind::Arrow)).clicked() {
                 actions.push(Action::PlayDirect);
@@ -1401,9 +1393,9 @@ fn render_missing_install(
                 }
                 if is_game_profile_approved(&game, catalog, &state.selection)
                     && !state.selection.game_region.is_empty()
-                    && secondary_button(ui, theme, "Check route", Some(IconKind::Bolt)).clicked()
+                    && secondary_button(ui, theme, "Connect", Some(IconKind::Bolt)).clicked()
                 {
-                    actions.push(Action::CheckRoute);
+                    actions.push(Action::Connect);
                 }
                 if secondary_button(ui, theme, "Back to Games", Some(IconKind::Back)).clicked() {
                     actions.push(Action::BackToGamesLibrary);
@@ -2425,7 +2417,7 @@ mod tests {
 
         // Preserved across Check route -> Cancel -> Play direct -> End direct.
         let (detail3, _) = run_frame(&context, screen, &mut state, &catalog, &art, vec![]);
-        let check_btn = text_center(&detail3, "Check route").expect("Check route CTA");
+        let check_btn = exact_text_center(&detail3, "Connect").expect("Connect CTA");
         let effects = click_pos(&context, screen, &mut state, &catalog, &art, check_btn);
         assert!(effects.iter().any(|e| matches!(
             e,
@@ -2451,7 +2443,7 @@ mod tests {
         let (unsup_out, _) = run_frame(&context, screen, &mut state, &live_catalog, &art, vec![]);
         assert!(text_center(&unsup_out, "No approved Windows routing profile yet").is_some());
         assert!(text_center(&unsup_out, "Check route").is_none());
-        assert!(text_center(&unsup_out, "Play direct").is_some());
+        assert!(text_center(&unsup_out, "Connect").is_some());
     }
 
     #[test]
@@ -2522,7 +2514,7 @@ mod tests {
             "Counter-Strike 2",
             "Game-server region",
             "Relay preference",
-            "Check route",
+            "Connect",
             "Play direct",
         ] {
             let pos = text_center(&game_out, label).expect(label);

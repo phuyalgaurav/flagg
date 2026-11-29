@@ -70,7 +70,9 @@ pub fn render(
                 .id_salt(screen)
                 .auto_shrink([false, false])
                 .show(ui, |ui| {
-                    ui.set_max_width(ui.available_width().min(980.0));
+                    if state.auth_flow.is_signed_in() {
+                        ui.set_max_width(ui.available_width().min(980.0));
+                    }
                     if state.ui.quit_disconnect_pending {
                         notice_banner(
                             ui,
@@ -244,22 +246,38 @@ fn chrome_icon_button(
 }
 
 fn header_route_badge(state: &AppState) -> (NoticeTone, String) {
+    if state.routing.phase == RoutingPhase::DirectSession {
+        return (NoticeTone::Success, "Flagg On".into());
+    }
     if let Some(session) = &state.routing.active_session {
         let tone = match state.routing.phase {
             RoutingPhase::Degraded | RoutingPhase::Reconnecting => NoticeTone::Danger,
             RoutingPhase::LowBalance => NoticeTone::Warning,
             _ => NoticeTone::Success,
         };
+        let phase_label = if matches!(
+            state.routing.phase,
+            RoutingPhase::Connected
+                | RoutingPhase::DuringRecheck
+                | RoutingPhase::GameOpened
+                | RoutingPhase::LowBalance
+        ) {
+            "Flagg On"
+        } else {
+            state.routing.phase.label()
+        };
         let label = format!(
             "{} · {} ({})",
-            state.routing.phase.label(),
+            phase_label,
             session.game_name,
             format_duration_short(session.elapsed_seconds)
         );
         return (tone, label);
     }
     let tone = match state.routing.phase {
-        RoutingPhase::Ready | RoutingPhase::Connected => NoticeTone::Success,
+        RoutingPhase::Ready | RoutingPhase::Connected | RoutingPhase::DirectSession => {
+            NoticeTone::Success
+        }
         RoutingPhase::Measuring | RoutingPhase::Starting | RoutingPhase::InstallingService => {
             NoticeTone::Info
         }
@@ -306,11 +324,11 @@ fn render_sidebar(
             .show(ui, |ui| {
                 // The footer allocates upward from the bottom of the rail.
                 ui.set_min_width(ui.available_width());
-                if state.routing.phase.is_session_active()
-                    && secondary_button(ui, theme, "View live route", Some(IconKind::Arrow))
-                        .clicked()
+                if (state.routing.phase.is_session_active()
+                    || state.routing.phase == RoutingPhase::DirectSession)
+                    && secondary_button(ui, theme, "View session", Some(IconKind::Arrow)).clicked()
                 {
-                    actions.push(Action::Navigate(Page::Games));
+                    actions.push(Action::OpenCurrentSession);
                 }
                 ui.label(
                     RichText::new(format!(
@@ -321,8 +339,17 @@ fn render_sidebar(
                     .size(theme.font_size(11.5))
                     .color(theme.muted),
                 );
-                let (tone, _) = header_route_badge(state);
-                wrapped_status_pill(ui, theme, tone, state.routing.phase.label());
+                let (tone, label) = header_route_badge(state);
+                wrapped_status_pill(
+                    ui,
+                    theme,
+                    tone,
+                    if label.starts_with("Flagg On") {
+                        "Flagg On"
+                    } else {
+                        state.routing.phase.label()
+                    },
+                );
                 ui.label(
                     RichText::new("This PC")
                         .size(theme.font_size(13.0))

@@ -1,6 +1,6 @@
 use std::{
     collections::{HashMap, HashSet},
-    time::Instant,
+    time::{Duration, Instant},
 };
 
 use serde::{Deserialize, Serialize};
@@ -82,9 +82,19 @@ pub enum AuthFlowState {
     },
     AuthCanceled,
     AuthOffline,
+    AuthFailure(SignInFailure),
     AuthExpired,
     SignedOut,
     SignedIn,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SignInFailure {
+    Browser,
+    TimedOut,
+    SiteUnavailable,
+    DeviceLimit,
+    LocalStorage,
 }
 
 impl AuthFlowState {
@@ -418,6 +428,7 @@ pub struct AccountSnapshot {
     pub entitlement: EntitlementState,
     /// Lifetime free balance tracked independently so active passes leave unused free seconds intact.
     pub free_remaining_seconds: u32,
+    pub free_balance_known: bool,
     pub devices: Vec<RegisteredDevice>,
     pub max_devices: u8,
     pub active_sessions_count: u8,
@@ -435,6 +446,7 @@ impl Default for AccountSnapshot {
             display_name: "Flagg player".into(),
             entitlement: EntitlementState::default(),
             free_remaining_seconds: FREE_ALLOWANCE_SECONDS,
+            free_balance_known: true,
             devices: vec![RegisteredDevice {
                 id: "dev-this-pc".into(),
                 label: "This PC".into(),
@@ -479,12 +491,13 @@ impl AccountSnapshot {
 
     pub fn is_low_free_balance(&self) -> bool {
         !self.active_pass()
+            && self.free_balance_known
             && self.free_remaining_seconds > 0
             && self.free_remaining_seconds <= LOW_BALANCE_WARNING_SECONDS
     }
 
     pub fn is_exhausted(&self) -> bool {
-        !self.active_pass() && self.free_remaining_seconds == 0
+        !self.active_pass() && self.free_balance_known && self.free_remaining_seconds == 0
     }
 
     pub fn has_usable_access(&self) -> bool {
@@ -513,12 +526,23 @@ impl AccountSnapshot {
                 }
             }
             EntitlementState::FreeTier { .. } | EntitlementState::ExpiredPass { .. } => {
-                format_duration_short(self.free_remaining_seconds)
+                self.free_balance_display()
             }
         }
     }
 
+    pub fn free_balance_display(&self) -> String {
+        if self.free_balance_known {
+            format_duration_short(self.free_remaining_seconds)
+        } else {
+            "Balance unavailable".into()
+        }
+    }
+
     pub fn progress_fraction(&self) -> f32 {
+        if !self.active_pass() && !self.free_balance_known {
+            return 0.0;
+        }
         match &self.entitlement {
             EntitlementState::PaidPass {
                 days_total,
@@ -833,24 +857,26 @@ impl RoutingPhase {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Idle => "Direct connection",
+            Self::Idle => "No active session",
             Self::PermissionRequired => "Setup required",
             Self::SetupDeclined => "Setup canceled",
             Self::InstallingService => "Installing setup",
             Self::Preparing => "Preparing check",
-            Self::Measuring => "Checking route",
-            Self::Ready => "Flagg route ready",
-            Self::DirectBest => "Direct is best",
+            Self::Measuring => "Checking connection",
+            Self::Ready => "Flagg is ready",
+            Self::DirectBest => "Connection checked",
             Self::NoEvidence => "Not enough route data",
             Self::Unsupported => "Route unavailable",
             Self::Starting => "Starting",
-            Self::Connected | Self::DuringRecheck | Self::GameOpened => "Flagg connected",
-            Self::DirectSession => "Playing direct",
+            Self::Connected
+            | Self::DuringRecheck
+            | Self::GameOpened
+            | Self::DirectSession
+            | Self::LowBalance => "Connected",
             Self::Degraded => "Connection degraded",
             Self::Reconnecting => "Reconnecting",
             Self::Stopping => "Disconnecting",
             Self::ServiceUnavailable => "Service unavailable",
-            Self::LowBalance => "5 minutes left",
             Self::Exhausted => "Free time used",
             Self::AccessDenied => "Access denied",
         }
@@ -885,6 +911,27 @@ pub struct ActiveSessionState {
     pub five_min_warning_dismissed: bool,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DirectSessionState {
+    pub game_id: String,
+    pub game_region: String,
+    pub started_at: Instant,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ConnectionSample {
+    ServiceResponse { ms: u32 },
+    ServiceUnreachable,
+    ForwardingConfirmed,
+    ForwardingUnconfirmed,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum AfterStop {
+    Connect,
+    PlayDirect,
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct RoutingState {
     pub phase: RoutingPhase,
@@ -897,6 +944,12 @@ pub struct RoutingState {
     pub probes_total: u32,
     pub comparison: Option<RouteComparisonSnapshot>,
     pub active_session: Option<ActiveSessionState>,
+    pub direct_session: Option<DirectSessionState>,
+    pub connection_sample: Option<ConnectionSample>,
+    next_connection_sample: Option<Instant>,
+    connection_sample_pending: bool,
+    connect_requested: bool,
+    after_stop: Option<AfterStop>,
     pub error_code: Option<ErrorCode>,
     pub error_detail: Option<String>,
 }
@@ -909,6 +962,11 @@ impl RoutingState {
         self.probes_completed = 0;
         self.start_step = 0;
         self.comparison = None;
+        self.connection_sample = None;
+        self.next_connection_sample = None;
+        self.connection_sample_pending = false;
+        self.connect_requested = false;
+        self.after_stop = None;
         self.error_code = None;
         self.error_detail = None;
         self.attempt_id
@@ -965,7 +1023,7 @@ impl CheckOutcome {
     pub fn label(self) -> &'static str {
         match self {
             Self::FlaggReady => "Flagg ready",
-            Self::DirectBest => "Direct best",
+            Self::DirectBest => "Direct connection",
             Self::InsufficientEvidence => "No result",
             Self::Unavailable => "Unavailable",
         }
@@ -1279,7 +1337,7 @@ pub enum Action {
     SignInCompleted {
         account: AccountSnapshot,
     },
-    SignInFailedOffline,
+    SignInFailed(SignInFailure),
     SessionExpired,
     ConfirmSignOut,
     CancelSignOut,
@@ -1298,7 +1356,8 @@ pub enum Action {
     // Home & Analytics
     SetTrendDays(TrendDays),
     RetryHomeLoad,
-    QuickCheckFromHome,
+    Connect,
+    OpenCurrentSession,
     OpenSessionReport(String),
     OpenRouteCheckReport(String),
 
@@ -1347,6 +1406,17 @@ pub enum Action {
     EndRoutingSession,
     SessionStopped {
         record: Option<SessionRecord>,
+    },
+    SessionStopFailed {
+        attempt_id: u64,
+    },
+    ConnectionSampled {
+        attempt_id: u64,
+        sample: ConnectionSample,
+    },
+    GameLaunchFailed {
+        attempt_id: u64,
+        message: String,
     },
     DismissLowBalanceWarning,
     StartWindowsSetup,
@@ -1447,7 +1517,12 @@ pub enum SideEffect {
         relay_id: String,
     },
     RecheckActiveSession {
+        attempt_id: u64,
         session_id: String,
+    },
+    SampleConnection {
+        attempt_id: u64,
+        session_id: Option<String>,
     },
     StopRoutingSession {
         request_id: String,
@@ -1505,7 +1580,30 @@ impl AppState {
     pub fn tick(&mut self, now: Instant) -> Vec<SideEffect> {
         let mut effects = Vec::new();
         let phase = self.routing.phase;
-        if !phase.is_connected_forwarding() {
+        let relay_session_id = self
+            .routing
+            .active_session
+            .as_ref()
+            .and_then(|session| session.session_id.clone());
+        let direct_active =
+            phase == RoutingPhase::DirectSession && self.routing.direct_session.is_some();
+        let relay_active = phase.is_connected_forwarding() && relay_session_id.is_some();
+        if (direct_active || relay_active)
+            && !self.routing.connection_sample_pending
+            && self
+                .routing
+                .next_connection_sample
+                .is_none_or(|next| now >= next)
+        {
+            self.routing.connection_sample_pending = true;
+            self.routing.next_connection_sample =
+                Some(now + Duration::from_secs(if relay_active { 2 } else { 10 }));
+            effects.push(SideEffect::SampleConnection {
+                attempt_id: self.routing.attempt_id,
+                session_id: if relay_active { relay_session_id } else { None },
+            });
+        }
+        if !phase.is_connected_forwarding() || phase == RoutingPhase::Degraded {
             return effects;
         }
         let Some(session) = self.routing.active_session.as_mut() else {
@@ -1518,7 +1616,7 @@ impl AppState {
         }
         session.last_tick_at = Some(now);
         session.elapsed_seconds = session.elapsed_seconds.saturating_add(delta_secs);
-        if session.billing_basis == BillingBasis::Free {
+        if session.billing_basis == BillingBasis::Free && self.account.free_balance_known {
             self.account.consume_free_seconds(delta_secs);
             if self.account.free_remaining_seconds == 0 {
                 let req_id = format!("stop-{}", self.routing.attempt_id);
@@ -1571,25 +1669,35 @@ impl AppState {
                     days: self.analytics.days,
                 });
                 effects.push(SideEffect::RefreshAccountAccess);
+                effects.push(SideEffect::CheckServiceStatus);
             }
-            Action::SignInFailedOffline => {
-                self.auth_flow = AuthFlowState::AuthOffline;
+            Action::SignInFailed(reason) => {
+                self.auth_flow = AuthFlowState::AuthFailure(reason);
             }
             Action::SessionExpired => {
                 self.auth_flow = AuthFlowState::AuthExpired;
-                if self.routing.phase.is_session_active() {
+                if self.routing.phase.is_session_active()
+                    || self.routing.phase == RoutingPhase::DirectSession
+                    || self.routing.connect_requested
+                {
                     let sid = self
                         .routing
                         .active_session
                         .as_ref()
                         .and_then(|s| s.session_id.clone());
                     let req = format!("stop-expired-{}", self.routing.attempt_id);
-                    self.routing.phase = RoutingPhase::Idle;
-                    self.routing.active_session = None;
-                    effects.push(SideEffect::StopRoutingSession {
-                        request_id: req,
-                        session_id: sid,
+                    effects.push(SideEffect::CancelRouteCheck {
+                        attempt_id: self.routing.attempt_id,
                     });
+                    self.routing.advance_attempt();
+                    self.routing.phase = RoutingPhase::Idle;
+                    self.routing.direct_session = None;
+                    if self.routing.active_session.take().is_some() {
+                        effects.push(SideEffect::StopRoutingSession {
+                            request_id: req,
+                            session_id: sid,
+                        });
+                    }
                 }
             }
             Action::OpenSignOutConfirm => {
@@ -1600,6 +1708,9 @@ impl AppState {
                 self.ui.account_subpage = AccountSubPage::Overview;
             }
             Action::ConfirmSignOut => {
+                effects.push(SideEffect::CancelRouteCheck {
+                    attempt_id: self.routing.attempt_id,
+                });
                 if self.routing.phase.is_session_active() {
                     let sid = self
                         .routing
@@ -1611,7 +1722,10 @@ impl AppState {
                         session_id: sid,
                     });
                 }
-                self.routing = RoutingState::default();
+                self.routing = RoutingState {
+                    attempt_id: self.routing.attempt_id.wrapping_add(1),
+                    ..Default::default()
+                };
                 self.account = AccountSnapshot::default();
                 self.analytics = HomeAnalytics::default();
                 self.activity = ActivityState::default();
@@ -1710,13 +1824,32 @@ impl AppState {
                 });
                 effects.push(SideEffect::RefreshAccountAccess);
             }
-            Action::QuickCheckFromHome => {
+            Action::OpenCurrentSession | Action::Connect
+                if self.routing.phase.is_session_active()
+                    || self.routing.phase == RoutingPhase::DirectSession
+                    || self.routing.phase == RoutingPhase::Measuring =>
+            {
+                self.ui.page = Page::Games;
+                self.ui.games_subpage = GamesSubPage::RouteWorkflow;
+            }
+            Action::OpenCurrentSession => {}
+            Action::Connect => {
                 if self.selection.game_id.is_none() {
                     self.selection.game_id = Some("counter-strike-2".into());
                 }
                 self.ui.page = Page::Games;
                 self.ui.games_subpage = GamesSubPage::RouteWorkflow;
-                effects.extend(self.start_route_check_internal());
+                if self.service.installed
+                    && self.service.running
+                    && self.service.driver_healthy
+                    && self.account.has_usable_access()
+                    && !self.selection.game_region.is_empty()
+                {
+                    effects.extend(self.start_route_check_internal());
+                    self.routing.connect_requested = true;
+                } else {
+                    effects.extend(self.apply(Action::PlayDirect));
+                }
             }
             Action::OpenSessionReport(session_id) => {
                 self.ui.page = Page::Activity;
@@ -1748,7 +1881,15 @@ impl AppState {
                 self.selection.game_id = Some(game_id.clone());
                 self.ui.page = Page::Games;
                 self.ui.games_subpage = GamesSubPage::GameDetail;
-                if changed && !self.routing.phase.is_session_active() {
+                if changed
+                    && !self.routing.phase.is_session_active()
+                    && self.routing.phase != RoutingPhase::DirectSession
+                {
+                    if self.routing.phase == RoutingPhase::Measuring {
+                        effects.push(SideEffect::CancelRouteCheck {
+                            attempt_id: self.routing.attempt_id,
+                        });
+                    }
                     self.routing.advance_attempt();
                     self.routing.phase = RoutingPhase::Idle;
                     self.selection.unavailable_selected_relay = None;
@@ -1762,19 +1903,28 @@ impl AppState {
                 effects.push(SideEffect::PersistPreferences);
             }
             Action::OpenRegionPicker => {
-                if !self.routing.phase.is_session_active() {
+                if !self.routing.phase.is_session_active()
+                    && self.routing.phase != RoutingPhase::DirectSession
+                    && !self.routing.connect_requested
+                {
                     self.ui.page = Page::Games;
                     self.ui.games_subpage = GamesSubPage::RegionPicker;
                 }
             }
             Action::OpenRelayPicker => {
-                if !self.routing.phase.is_session_active() {
+                if !self.routing.phase.is_session_active()
+                    && self.routing.phase != RoutingPhase::DirectSession
+                    && !self.routing.connect_requested
+                {
                     self.ui.page = Page::Games;
                     self.ui.games_subpage = GamesSubPage::RelayPicker;
                 }
             }
             Action::SelectGameRegion(region) => {
-                if !self.routing.phase.is_session_active() {
+                if !self.routing.phase.is_session_active()
+                    && self.routing.phase != RoutingPhase::DirectSession
+                    && !self.routing.connect_requested
+                {
                     if self.selection.game_region != region {
                         self.selection.game_region = region;
                         self.routing.advance_attempt();
@@ -1785,7 +1935,10 @@ impl AppState {
                 }
             }
             Action::SelectRelayPreference(relay) => {
-                if !self.routing.phase.is_session_active() {
+                if !self.routing.phase.is_session_active()
+                    && self.routing.phase != RoutingPhase::DirectSession
+                    && !self.routing.connect_requested
+                {
                     if self.selection.relay_preference != relay {
                         self.selection.relay_preference = relay;
                         self.routing.advance_attempt();
@@ -1798,7 +1951,10 @@ impl AppState {
             Action::BackToGameDetail => {
                 self.ui.page = Page::Games;
                 self.ui.games_subpage = GamesSubPage::GameDetail;
-                if !self.routing.phase.is_session_active() {
+                if !self.routing.phase.is_session_active()
+                    && self.routing.phase != RoutingPhase::DirectSession
+                    && !self.routing.connect_requested
+                {
                     self.routing.phase = RoutingPhase::Idle;
                 }
             }
@@ -1851,7 +2007,11 @@ impl AppState {
             Action::CheckRoute => {
                 self.ui.page = Page::Games;
                 self.ui.games_subpage = GamesSubPage::RouteWorkflow;
-                effects.extend(self.start_route_check_internal());
+                if !self.routing.phase.is_session_active()
+                    && self.routing.phase != RoutingPhase::DirectSession
+                {
+                    effects.extend(self.start_route_check_internal());
+                }
             }
             Action::CancelRouteCheck => {
                 let canceled_attempt = self.routing.attempt_id;
@@ -1868,6 +2028,9 @@ impl AppState {
                 phase,
             } => {
                 if self.routing.attempt_id != attempt_id {
+                    return effects;
+                }
+                if self.routing.phase != RoutingPhase::Measuring {
                     return effects;
                 }
                 self.routing.probe_progress = 1.0;
@@ -1901,9 +2064,20 @@ impl AppState {
                         },
                     );
                 }
+                if self.routing.connect_requested {
+                    if phase == RoutingPhase::Ready {
+                        effects.extend(self.apply(Action::EnableFlaggRoute));
+                    } else {
+                        effects.extend(self.apply(Action::PlayDirect));
+                    }
+                }
             }
             Action::EnableFlaggRoute => {
-                if !self.service.installed || !self.service.running {
+                if !self.service.installed || !self.service.running || !self.service.driver_healthy
+                {
+                    if self.routing.connect_requested {
+                        return self.apply(Action::PlayDirect);
+                    }
                     self.routing.phase = if !self.service.installed {
                         RoutingPhase::PermissionRequired
                     } else {
@@ -1913,11 +2087,28 @@ impl AppState {
                     return effects;
                 }
                 if !self.account.has_usable_access() {
+                    if self.routing.connect_requested {
+                        return self.apply(Action::PlayDirect);
+                    }
                     self.routing.phase = RoutingPhase::Exhausted;
                     self.routing.error_code = Some(ErrorCode::AccessExhausted);
                     self.ui.games_subpage = GamesSubPage::RouteWorkflow;
                     return effects;
                 }
+                let Some(relay_id) = self.routing.comparison.as_ref().and_then(|comparison| {
+                    (self.selection.game_id.as_deref() == Some(comparison.game_id.as_str())
+                        && self.selection.game_region == comparison.game_region
+                        && !comparison.direct_won)
+                        .then(|| comparison.relay_id.clone())
+                        .flatten()
+                }) else {
+                    if self.routing.connect_requested {
+                        effects.extend(self.apply(Action::PlayDirect));
+                    } else {
+                        self.routing.phase = RoutingPhase::NoEvidence;
+                    }
+                    return effects;
+                };
                 let attempt_id = self.routing.attempt_id;
                 let req_id = format!("start-{attempt_id}");
                 self.routing.active_request_id = Some(req_id.clone());
@@ -1929,15 +2120,6 @@ impl AppState {
                     .game_id
                     .clone()
                     .unwrap_or_else(|| "counter-strike-2".into());
-                let relay_id = self
-                    .routing
-                    .comparison
-                    .as_ref()
-                    .and_then(|c| c.relay_id.clone())
-                    .unwrap_or_else(|| match self.selection.relay_preference {
-                        RelayPreference::Singapore => "sg-sin-01".into(),
-                        RelayPreference::India | RelayPreference::Auto => "in-blr-01".into(),
-                    });
                 effects.push(SideEffect::StartRoutingSession {
                     attempt_id,
                     request_id: req_id,
@@ -1957,6 +2139,9 @@ impl AppState {
                     .active_request_id
                     .clone()
                     .unwrap_or_else(|| format!("stop-cancel-{}", self.routing.attempt_id));
+                effects.push(SideEffect::CancelRouteCheck {
+                    attempt_id: self.routing.attempt_id,
+                });
                 self.routing.advance_attempt();
                 self.routing.phase = RoutingPhase::Idle;
                 self.routing.active_session = None;
@@ -1978,6 +2163,8 @@ impl AppState {
                     self.routing.phase = RoutingPhase::Starting;
                     return effects;
                 }
+                self.routing.connect_requested = false;
+                self.routing.connection_sample = Some(ConnectionSample::ForwardingConfirmed);
                 let now = Instant::now();
                 session.started_at.get_or_insert(now);
                 session.last_tick_at = Some(now);
@@ -1991,29 +2178,40 @@ impl AppState {
                 self.ui.games_subpage = GamesSubPage::RouteWorkflow;
             }
             Action::PlayDirect => {
-                if self.routing.phase.is_session_active() {
-                    let sid = self
-                        .routing
-                        .active_session
-                        .as_ref()
-                        .and_then(|s| s.session_id.clone());
-                    let req = self
-                        .routing
-                        .active_request_id
-                        .clone()
-                        .unwrap_or_else(|| format!("stop-direct-{}", self.routing.attempt_id));
-                    self.routing.active_session = None;
-                    self.account.active_sessions_count = 0;
-                    effects.push(SideEffect::StopRoutingSession {
-                        request_id: req,
-                        session_id: sid,
+                if self.routing.phase == RoutingPhase::DirectSession {
+                    return effects;
+                }
+                if matches!(
+                    self.routing.phase,
+                    RoutingPhase::Measuring | RoutingPhase::Starting
+                ) {
+                    effects.push(SideEffect::CancelRouteCheck {
+                        attempt_id: self.routing.attempt_id,
                     });
                 }
+                if let Some(session) = self.routing.active_session.as_ref() {
+                    self.selection.game_id = Some(session.game_id.clone());
+                    self.selection.game_region = session.game_region.clone();
+                    self.routing.after_stop = Some(AfterStop::PlayDirect);
+                    return self.apply(Action::EndRoutingSession);
+                }
+                self.routing.advance_attempt();
+                self.routing.direct_session = Some(DirectSessionState {
+                    game_id: self
+                        .selection
+                        .game_id
+                        .clone()
+                        .unwrap_or_else(|| "counter-strike-2".into()),
+                    game_region: self.selection.game_region.clone(),
+                    started_at: Instant::now(),
+                });
                 self.routing.phase = RoutingPhase::DirectSession;
                 self.ui.page = Page::Games;
                 self.ui.games_subpage = GamesSubPage::RouteWorkflow;
             }
             Action::EndDirectSession => {
+                self.routing.advance_attempt();
+                self.routing.direct_session = None;
                 self.routing.phase = RoutingPhase::Idle;
                 self.ui.games_subpage = GamesSubPage::GameDetail;
             }
@@ -2022,6 +2220,7 @@ impl AppState {
                     self.routing.phase = RoutingPhase::DuringRecheck;
                     if let Some(sid) = &session.session_id {
                         effects.push(SideEffect::RecheckActiveSession {
+                            attempt_id: self.routing.attempt_id,
                             session_id: sid.clone(),
                         });
                     }
@@ -2037,13 +2236,15 @@ impl AppState {
                 }
             }
             Action::OpenGameWindow => {
-                if self.routing.active_session.is_some() {
-                    self.routing.phase = RoutingPhase::GameOpened;
-                }
-                if let Some(game_id) = &self.selection.game_id {
-                    effects.push(SideEffect::OpenGameLauncher {
-                        game_id: game_id.clone(),
-                    });
+                let game_id = if let Some(session) = &self.routing.active_session {
+                    Some(session.game_id.clone())
+                } else if let Some(session) = &self.routing.direct_session {
+                    Some(session.game_id.clone())
+                } else {
+                    self.selection.game_id.clone()
+                };
+                if let Some(game_id) = game_id {
+                    effects.push(SideEffect::OpenGameLauncher { game_id });
                 }
             }
             Action::OpenReconnectPrompt => {
@@ -2054,25 +2255,17 @@ impl AppState {
                 }
             }
             Action::ReconnectFlaggRoute => {
-                if self.routing.phase.is_session_active() || self.routing.active_session.is_some() {
-                    let old_sid = self
-                        .routing
-                        .active_session
-                        .as_ref()
-                        .and_then(|s| s.session_id.clone());
-                    let stop_req = format!("stop-reconnect-{}", self.routing.attempt_id);
-                    self.routing.active_session = None;
-                    self.account.active_sessions_count = 0;
-                    effects.push(SideEffect::StopRoutingSession {
-                        request_id: stop_req,
-                        session_id: old_sid,
-                    });
+                if let Some(session) = self.routing.active_session.as_ref() {
+                    self.selection.game_id = Some(session.game_id.clone());
+                    self.selection.game_region = session.game_region.clone();
+                    self.routing.after_stop = Some(AfterStop::Connect);
+                    return self.apply(Action::EndRoutingSession);
                 }
-                self.routing.attempt_id = self.routing.attempt_id.wrapping_add(1);
-                self.routing.active_request_id = None;
-                effects.extend(self.apply(Action::EnableFlaggRoute));
             }
             Action::EndRoutingSession => {
+                effects.push(SideEffect::CancelRouteCheck {
+                    attempt_id: self.routing.attempt_id,
+                });
                 self.routing.phase = RoutingPhase::Stopping;
                 let sid = self
                     .routing
@@ -2093,23 +2286,90 @@ impl AppState {
                     effects.push(SideEffect::ExitProcess);
                     return effects;
                 }
+                if let Some(next) = self.routing.after_stop.take() {
+                    if let Some(record) = record {
+                        self.activity.sessions.insert(0, record);
+                    }
+                    self.routing.phase = RoutingPhase::Idle;
+                    return self.apply(match next {
+                        AfterStop::Connect => Action::Connect,
+                        AfterStop::PlayDirect => Action::PlayDirect,
+                    });
+                }
                 if matches!(
                     self.routing.phase,
-                    RoutingPhase::DirectSession | RoutingPhase::Starting
+                    RoutingPhase::DirectSession | RoutingPhase::Starting | RoutingPhase::Exhausted
                 ) {
                     if let Some(record) = record {
                         self.activity.sessions.insert(0, record);
                     }
                     return effects;
                 }
+                self.routing.phase = RoutingPhase::Idle;
                 if let Some(record) = record {
                     let id = record.id.clone();
                     self.activity.sessions.insert(0, record);
                     self.ui.page = Page::Activity;
                     self.ui.activity_subpage = ActivitySubPage::SessionReport { session_id: id };
                 } else {
-                    self.routing.phase = RoutingPhase::Idle;
                     self.ui.games_subpage = GamesSubPage::GameDetail;
+                }
+            }
+            Action::SessionStopFailed { attempt_id } => {
+                if self.routing.attempt_id == attempt_id
+                    && self.routing.phase == RoutingPhase::Stopping
+                {
+                    self.routing.after_stop = None;
+                    self.routing.phase = RoutingPhase::Degraded;
+                    self.ui.quit_disconnect_pending = false;
+                    self.ui.notice_banner =
+                        Some("Could not confirm disconnect. Try again from the session.".into());
+                }
+            }
+            Action::ConnectionSampled { attempt_id, sample } => {
+                if self.routing.attempt_id != attempt_id {
+                    return effects;
+                }
+                self.routing.connection_sample_pending = false;
+                match sample {
+                    ConnectionSample::ServiceResponse { .. }
+                    | ConnectionSample::ServiceUnreachable
+                        if self.routing.phase == RoutingPhase::DirectSession =>
+                    {
+                        self.routing.connection_sample = Some(sample);
+                    }
+                    ConnectionSample::ForwardingConfirmed
+                    | ConnectionSample::ForwardingUnconfirmed
+                        if self.routing.phase.is_connected_forwarding() =>
+                    {
+                        self.routing.connection_sample = Some(sample);
+                        if sample == ConnectionSample::ForwardingUnconfirmed {
+                            self.routing.phase = RoutingPhase::Degraded;
+                            if let Some(session) = self.routing.active_session.as_mut() {
+                                session.last_tick_at = Some(Instant::now());
+                                session.degraded_reason =
+                                    Some("Windows could not confirm relay forwarding.".into());
+                            }
+                        } else if matches!(
+                            self.routing.phase,
+                            RoutingPhase::Degraded | RoutingPhase::DuringRecheck
+                        ) {
+                            if let Some(session) = self.routing.active_session.as_mut() {
+                                session.last_tick_at = Some(Instant::now());
+                            }
+                            self.routing.phase = RoutingPhase::Connected;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            Action::GameLaunchFailed {
+                attempt_id,
+                message,
+            } => {
+                if self.routing.attempt_id == attempt_id && self.routing.phase != RoutingPhase::Idle
+                {
+                    self.ui.notice_banner = Some(message);
                 }
             }
             Action::DismissLowBalanceWarning => {
@@ -2150,9 +2410,11 @@ impl AppState {
                 code,
                 detail,
             } => {
-                if self.routing.attempt_id != attempt_id && !self.routing.phase.is_session_active()
-                {
+                if self.routing.attempt_id != attempt_id {
                     return effects;
+                }
+                if self.routing.connect_requested {
+                    return self.apply(Action::PlayDirect);
                 }
                 self.routing.phase = phase;
                 self.routing.error_code = Some(code);
@@ -2220,8 +2482,12 @@ impl AppState {
                 self.account.access_check = AccessCheckState::Checking;
                 effects.push(SideEffect::RefreshAccountAccess);
             }
+            Action::AccessRefreshed(_) if !self.auth_flow.is_signed_in() => {}
             Action::AccessRefreshed(result) => match result {
                 Ok(mut refreshed) => {
+                    if refreshed.account_id != self.account.account_id {
+                        return effects;
+                    }
                     let confirmed_at = refreshed
                         .last_confirmed_at
                         .clone()
@@ -2233,8 +2499,13 @@ impl AppState {
                     self.account = refreshed;
                 }
                 Err((ErrorCode::AuthRequired, msg)) => {
-                    self.account.access_check =
-                        AccessCheckState::WrongAccount { expected_hint: msg };
+                    if self.account.last_confirmed_at.is_none() {
+                        self.account.signed_in = false;
+                        self.auth_flow = AuthFlowState::AuthExpired;
+                    } else {
+                        self.account.access_check =
+                            AccessCheckState::WrongAccount { expected_hint: msg };
+                    }
                 }
                 Err((_, msg)) => {
                     // W07: Preserve prior verified entitlement on offline/failure!
@@ -2451,7 +2722,7 @@ impl AppState {
             self.routing.phase = RoutingPhase::PermissionRequired;
             return Vec::new();
         }
-        if !self.service.running {
+        if !self.service.running || !self.service.driver_healthy {
             self.routing.phase = RoutingPhase::ServiceUnavailable;
             self.routing.error_code = Some(ErrorCode::ServiceUnavailable);
             return Vec::new();
@@ -3316,6 +3587,7 @@ impl AppState {
                     total_seconds: FREE_ALLOWANCE_SECONDS,
                 },
                 free_remaining_seconds: 42 * 60,
+                free_balance_known: true,
                 devices: vec![RegisteredDevice {
                     id: "dev-this-pc".into(),
                     label: "This PC".into(),
@@ -3911,6 +4183,76 @@ mod tests {
     }
 
     #[test]
+    fn connect_uses_direct_and_keeps_the_session_when_the_windows_service_is_missing() {
+        let mut state = AppState::sample_signed_in();
+        state.service.installed = false;
+        let free_time = state.account.free_remaining_seconds;
+
+        assert!(state.apply(Action::Connect).is_empty());
+        assert_eq!(state.routing.phase, RoutingPhase::DirectSession);
+        assert_eq!(state.routing.phase.label(), "Connected");
+        let attempt_id = state.routing.attempt_id;
+        let now = Instant::now();
+        assert_eq!(
+            state.tick(now),
+            vec![SideEffect::SampleConnection {
+                attempt_id,
+                session_id: None
+            }]
+        );
+        assert!(state.tick(now + Duration::from_secs(5)).is_empty());
+        let sample = ConnectionSample::ServiceResponse { ms: 35 };
+        state.apply(Action::ConnectionSampled { attempt_id, sample });
+        assert_eq!(state.routing.connection_sample, Some(sample));
+
+        state.apply(Action::SelectGame("dota-2".into()));
+        state.apply(Action::Connect);
+        assert_eq!(state.ui.games_subpage, GamesSubPage::RouteWorkflow);
+        assert_eq!(
+            state.routing.direct_session.as_ref().unwrap().game_id,
+            "counter-strike-2"
+        );
+        assert_eq!(state.account.free_remaining_seconds, free_time);
+        assert_eq!(state.account.active_sessions_count, 0);
+
+        state.apply(Action::EndDirectSession);
+        state.apply(Action::ConnectionSampled { attempt_id, sample });
+        assert_eq!(state.routing.phase, RoutingPhase::Idle);
+        assert!(state.routing.connection_sample.is_none());
+    }
+
+    #[test]
+    fn connect_starts_only_the_measured_relay_and_falls_back_on_failure() {
+        let mut state = AppState::sample_signed_in();
+        let effects = state.apply(Action::Connect);
+        assert!(matches!(
+            effects.as_slice(),
+            [SideEffect::RunRouteCheck { .. }]
+        ));
+        let attempt_id = state.routing.attempt_id;
+        let effects = state.apply(Action::MeasurementFinished {
+            attempt_id,
+            comparison: sample_flagg_ready_comparison("sg", "Bengaluru"),
+            phase: RoutingPhase::Ready,
+        });
+        assert!(matches!(
+            effects.as_slice(),
+            [SideEffect::StartRoutingSession { relay_id, .. }] if relay_id == "in-blr-01"
+        ));
+        assert_eq!(state.routing.phase, RoutingPhase::Starting);
+        assert!(state.apply(Action::Connect).is_empty());
+
+        state.apply(Action::RouteFailure {
+            attempt_id,
+            phase: RoutingPhase::ServiceUnavailable,
+            code: ErrorCode::ServiceUnavailable,
+            detail: "Windows service unavailable.".into(),
+        });
+        assert_eq!(state.routing.phase, RoutingPhase::DirectSession);
+        assert!(state.routing.active_session.is_none());
+    }
+
+    #[test]
     fn late_measurement_from_old_attempt_id_is_ignored() {
         let mut state = AppState::sample_signed_in();
         state.apply(Action::CheckRoute);
@@ -3994,45 +4336,45 @@ mod tests {
         assert_eq!(state.routing.phase, RoutingPhase::Reconnecting);
 
         let effects = state.apply(Action::PlayDirect);
+        assert_eq!(state.routing.phase, RoutingPhase::Stopping);
+        assert!(state.routing.active_session.is_some());
+        assert!(
+            effects
+                .iter()
+                .any(|e| matches!(e, SideEffect::StopRoutingSession { .. }))
+        );
+
+        state.apply(Action::SessionStopped { record: None });
         assert_eq!(state.routing.phase, RoutingPhase::DirectSession);
         assert!(state.routing.active_session.is_none());
         assert_eq!(state.account.active_sessions_count, 0);
-        assert!(
-            effects
-                .iter()
-                .any(|e| matches!(e, SideEffect::StopRoutingSession { .. }))
-        );
-
-        state.apply(Action::SessionStopped { record: None });
-        assert_eq!(state.routing.phase, RoutingPhase::DirectSession);
     }
 
     #[test]
-    fn reconnect_advances_attempt_id_stops_old_session_and_uses_fresh_request_id() {
+    fn reconnect_waits_for_stop_before_checking_the_active_game_again() {
         let mut state = AppState::from_frame_key("reconnect").unwrap();
         let old_attempt = state.routing.attempt_id;
-        let old_req = state.routing.active_request_id.clone();
 
         let effects = state.apply(Action::ReconnectFlaggRoute);
-        assert_ne!(state.routing.attempt_id, old_attempt);
-        assert_eq!(state.routing.phase, RoutingPhase::Starting);
+        assert_eq!(state.routing.phase, RoutingPhase::Stopping);
         assert!(
             effects
                 .iter()
-                .any(|e| matches!(e, SideEffect::StopRoutingSession { .. }))
+                .any(|effect| matches!(effect, SideEffect::StopRoutingSession { .. }))
         );
-        let new_start_req = effects.iter().find_map(|e| match e {
-            SideEffect::StartRoutingSession { request_id, .. } => Some(request_id.clone()),
-            _ => None,
-        });
-        assert_eq!(
-            new_start_req.as_deref(),
-            Some(format!("start-{}", state.routing.attempt_id).as_str())
+        assert!(
+            !effects
+                .iter()
+                .any(|effect| matches!(effect, SideEffect::StartRoutingSession { .. }))
         );
-        assert_ne!(new_start_req, old_req);
 
-        // Late stop confirmation for previous session must not clobber Starting phase.
-        state.apply(Action::SessionStopped { record: None });
-        assert_eq!(state.routing.phase, RoutingPhase::Starting);
+        let effects = state.apply(Action::SessionStopped { record: None });
+        assert_ne!(state.routing.attempt_id, old_attempt);
+        assert_eq!(state.routing.phase, RoutingPhase::Measuring);
+        assert!(
+            effects
+                .iter()
+                .any(|effect| matches!(effect, SideEffect::RunRouteCheck { .. }))
+        );
     }
 }

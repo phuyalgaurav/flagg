@@ -51,9 +51,12 @@ Extract the ZIP and run flagg-desktop.exe. The app is portable and unsigned;
 Windows may warn about it. Verify the release source and compare the ZIP's
 SHA-256 hash with SHA256SUMS.txt before running the app.
 
-This is an internal UI and availability preview, not a production routing
-client. Windows service/driver integration, native enrollment and routing
-qualification are not complete. Account and purchase actions use the site.
+Select Sign in on Flagg website. In your browser, sign in with Google and
+choose Connect Windows app. Return to Flagg when the browser confirms.
+Pass purchases and receipts are managed on the website.
+
+This is an internal UI and account preview. The Windows routing service,
+driver integration and traffic-forwarding qualification are still pending.
 
 Use the default Flagg service endpoints unless your operator provides trusted
 HTTPS overrides. Remove FLAGG_FRAME for normal use: a frame selected through

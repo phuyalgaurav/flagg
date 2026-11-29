@@ -1159,6 +1159,13 @@ fn support_hub(ui: &mut Ui, state: &AppState, theme: &ThemeTokens, actions: &mut
                 {
                     actions.push(Action::SetAnalyticsEnabled(analytics));
                 }
+                ui.label(
+                    RichText::new(
+                        "Sends connection timings, path status, and probe counts to improve Flagg.",
+                    )
+                    .size(theme.font_size(11.5))
+                    .color(theme.muted),
+                );
             });
         },
     );

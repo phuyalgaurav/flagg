@@ -9,8 +9,8 @@ use crate::{
     catalog::{ArtStore, ArtVariant, Catalog},
     state::{
         AccountSnapshot, AccountSubPage, Action, AppState, AuthFlowState, EntitlementState,
-        FREE_ALLOWANCE_SECONDS, Page, TrendDays, TrendPoint, WEBSITE_PRICING_URL,
-        format_duration_short, game_region_label,
+        FREE_ALLOWANCE_SECONDS, Page, RoutingPhase, SignInFailure, TrendDays, TrendPoint,
+        WEBSITE_PRICING_URL, format_duration_short, game_region_label,
     },
     theme::{
         IconKind, NoticeTone, SP_LG, SP_MD, SP_SM, SP_XS, TextWeight, ThemeTokens, game_cover,
@@ -20,7 +20,6 @@ use crate::{
 };
 
 const COMPACT_BREAKPOINT: f32 = 860.0;
-const AUTH_SPLIT_BREAKPOINT: f32 = 760.0;
 
 /// Renders the signed-out entry/authentication flow or the signed-in Home dashboard.
 pub fn show(
@@ -38,20 +37,6 @@ pub fn show(
     }
 }
 
-struct AuthCardSpec<'a> {
-    title: &'a str,
-    lead: &'a str,
-    body_lines: &'a [&'a str],
-    notice: Option<(NoticeTone, &'a str, &'a str)>,
-    primary_label: &'a str,
-    primary_icon: IconKind,
-    primary_action: Action,
-    secondary_label: Option<&'a str>,
-    secondary_icon: Option<IconKind>,
-    secondary_action: Option<Action>,
-    show_shield_rail: bool,
-}
-
 fn show_auth_flow(
     ui: &mut egui::Ui,
     state: &AppState,
@@ -59,399 +44,254 @@ fn show_auth_flow(
     theme: &ThemeTokens,
     actions: &mut Vec<Action>,
 ) {
-    let has_prior_snapshot =
-        !state.account.account_id.is_empty() || !state.activity.sessions.is_empty();
-
-    match &state.auth_flow {
-        AuthFlowState::Welcome => {
-            show_welcome_hero(ui, art, theme, actions);
-        }
-        AuthFlowState::Consent => {
-            show_auth_with_optional_shield(
-                ui,
-                art,
-                theme,
-                AuthCardSpec {
-                    title: "Set up Flagg",
-                    lead: "Sign in to activate your account’s routing access.",
-                    body_lines: &[
-                        "Your account includes one lifetime hour of optimized routing.",
-                        "Route checks are free. Time is used while Flagg forwards game traffic.",
-                        "The app stays disconnected until you explicitly enable a route.",
-                    ],
-                    notice: None,
-                    primary_label: "Continue with Google",
-                    primary_icon: IconKind::Arrow,
-                    primary_action: Action::StartGoogleSignIn { returning: false },
-                    secondary_label: Some("Back"),
-                    secondary_icon: Some(IconKind::Back),
-                    secondary_action: Some(Action::BackToWelcome),
-                    show_shield_rail: true,
-                },
-                None,
-                actions,
-            );
-        }
-        AuthFlowState::BrowserAuth { returning } => {
-            let returning_note = if *returning && has_prior_snapshot {
-                Some(
-                    "Returning account: your prior plan, balance, and history stay preserved if you cancel.",
-                )
-            } else {
-                None
-            };
-            show_auth_with_optional_shield(
-                ui,
-                art,
-                theme,
-                AuthCardSpec {
-                    title: "Finish signing in",
-                    lead: "Continue in your default browser.",
-                    body_lines: &[
-                        "Choose the Google account you want to use with Flagg.",
-                        "Return to this window when the browser confirms sign-in.",
-                    ],
-                    notice: Some((
-                        NoticeTone::Info,
-                        "Waiting for sign-in",
-                        "This window will update when Flagg receives the browser response.",
-                    )),
-                    primary_label: "Open browser again",
-                    primary_icon: IconKind::Arrow,
-                    primary_action: Action::StartGoogleSignIn {
-                        returning: *returning,
-                    },
-                    secondary_label: Some("Cancel sign-in"),
-                    secondary_icon: Some(IconKind::Close),
-                    secondary_action: Some(Action::CancelSignIn),
-                    show_shield_rail: true,
-                },
-                returning_note,
-                actions,
-            );
-        }
-        AuthFlowState::AuthCanceled => {
-            let returning_note = if has_prior_snapshot {
-                Some(
-                    "Your prior returning-user plan, balance, and history remain preserved on this PC.",
-                )
-            } else {
-                None
-            };
-            show_auth_with_optional_shield(
-                ui,
-                art,
-                theme,
-                AuthCardSpec {
-                    title: "Sign-in canceled",
-                    lead: "You can try again whenever you’re ready.",
-                    body_lines: &[
-                        "No account was connected on this PC.",
-                        "If you closed the browser, open it again to continue.",
-                    ],
-                    notice: None,
-                    primary_label: "Try Google sign-in",
-                    primary_icon: IconKind::Arrow,
-                    primary_action: Action::StartGoogleSignIn {
-                        returning: has_prior_snapshot,
-                    },
-                    secondary_label: Some("Back to welcome"),
-                    secondary_icon: Some(IconKind::Back),
-                    secondary_action: Some(Action::BackToWelcome),
-                    show_shield_rail: true,
-                },
-                returning_note,
-                actions,
-            );
-        }
-        AuthFlowState::AuthOffline => {
-            show_auth_with_optional_shield(
-                ui,
-                art,
-                theme,
-                AuthCardSpec {
-                    title: "Sign-in unavailable",
-                    lead: "Flagg couldn’t reach the sign-in service.",
-                    body_lines: &[
-                        "Check your internet connection, then try again.",
-                        "You can still use your normal connection to play games.",
-                    ],
-                    notice: Some((
-                        NoticeTone::Warning,
-                        "Connection unavailable",
-                        "Signing in requires a connection to Flagg.",
-                    )),
-                    primary_label: "Try again",
-                    primary_icon: IconKind::Refresh,
-                    primary_action: Action::StartGoogleSignIn {
-                        returning: has_prior_snapshot,
-                    },
-                    secondary_label: Some("Back to welcome"),
-                    secondary_icon: Some(IconKind::Back),
-                    secondary_action: Some(Action::BackToWelcome),
-                    show_shield_rail: true,
-                },
-                None,
-                actions,
-            );
-        }
-        AuthFlowState::AuthExpired => {
-            show_auth_with_optional_shield(
-                ui,
-                art,
-                theme,
-                AuthCardSpec {
-                    title: "Sign in again",
-                    lead: "Your sign-in expired on this PC.",
-                    body_lines: &[
-                        "Use the same Google account to recover your pass and history.",
-                        "Any optimized route on this PC has ended.",
-                    ],
-                    notice: None,
-                    primary_label: "Continue with Google",
-                    primary_icon: IconKind::Arrow,
-                    primary_action: Action::StartGoogleSignIn { returning: true },
-                    secondary_label: Some("Back to welcome"),
-                    secondary_icon: Some(IconKind::Back),
-                    secondary_action: Some(Action::BackToWelcome),
-                    show_shield_rail: true,
-                },
-                None,
-                actions,
-            );
-        }
-        AuthFlowState::SignedOut => {
-            show_auth_with_optional_shield(
-                ui,
-                art,
-                theme,
-                AuthCardSpec {
-                    title: "You’re signed out",
-                    lead: "Sign in with Google to use your passes, devices and route history.",
-                    body_lines: &[],
-                    notice: None,
-                    primary_label: "Sign in with Google",
-                    primary_icon: IconKind::Arrow,
-                    primary_action: Action::StartGoogleSignIn { returning: true },
-                    secondary_label: None,
-                    secondary_icon: None,
-                    secondary_action: None,
-                    show_shield_rail: false,
-                },
-                None,
-                actions,
-            );
-        }
-        AuthFlowState::SignedIn => {}
+    if state.auth_flow == AuthFlowState::Welcome {
+        show_welcome(ui, art, theme, actions);
+        return;
     }
-}
 
-fn show_welcome_hero(
-    ui: &mut egui::Ui,
-    art: &ArtStore,
-    theme: &ThemeTokens,
-    actions: &mut Vec<Action>,
-) {
-    let available_w = ui.available_width();
-    let compact = available_w < COMPACT_BREAKPOINT;
-    let pad = if compact { 24 } else { 40 };
-    let min_h = if compact { 380.0 } else { 520.0 };
+    let returning = !state.account.account_id.is_empty();
+    let sign_in = Action::StartGoogleSignIn { returning };
+    let (heading, detail, primary, secondary) = match state.auth_flow {
+        AuthFlowState::Consent => (
+            "What Flagg routes",
+            "Flagg looks for a faster path to your game. Your first hour with Flagg is free and connection checks leave your balance intact.",
+            ("Sign in on Flagg website", sign_in),
+            Some(("Back", Action::BackToWelcome)),
+        ),
+        AuthFlowState::BrowserAuth { returning } => (
+            "Finish signing in in your browser",
+            "Sign in with Google on the Flagg website, then select Connect Windows app. This window will update when you’re connected.",
+            (
+                "Open a new sign-in link",
+                Action::StartGoogleSignIn { returning },
+            ),
+            Some(("Cancel sign-in", Action::CancelSignIn)),
+        ),
+        AuthFlowState::AuthCanceled => (
+            "Sign-in canceled",
+            "You can open a new sign-in link whenever you’re ready.",
+            ("Try again on Flagg website", sign_in),
+            Some(("Back to welcome", Action::BackToWelcome)),
+        ),
+        AuthFlowState::AuthExpired => (
+            "Sign in again",
+            "Reconnect this PC with the Google account you use on the Flagg website.",
+            (
+                "Sign in on Flagg website",
+                Action::StartGoogleSignIn { returning: true },
+            ),
+            Some(("Back to welcome", Action::BackToWelcome)),
+        ),
+        AuthFlowState::SignedOut => (
+            "You’re signed out",
+            "Sign in on the website to connect this PC to your Flagg account.",
+            (
+                "Sign in on Flagg website",
+                Action::StartGoogleSignIn { returning: true },
+            ),
+            None,
+        ),
+        AuthFlowState::AuthOffline | AuthFlowState::AuthFailure(_) => {
+            let (heading, detail) = match state.auth_flow {
+                AuthFlowState::AuthFailure(SignInFailure::Browser) => (
+                    "Couldn’t open your browser",
+                    "Check that Windows has a default web browser, then try again.",
+                ),
+                AuthFlowState::AuthFailure(SignInFailure::TimedOut) => (
+                    "Sign-in link expired",
+                    "Open a new link and complete sign-in on the Flagg website.",
+                ),
+                AuthFlowState::AuthFailure(SignInFailure::DeviceLimit) => (
+                    "This account has no free device slots",
+                    "Check your devices on the Flagg website or connect using a different account.",
+                ),
+                AuthFlowState::AuthFailure(SignInFailure::LocalStorage) => (
+                    "Couldn’t save sign-in on this PC",
+                    "Make sure Flagg can save files to your Windows profile, then try again.",
+                ),
+                _ => (
+                    "Couldn’t complete sign-in",
+                    "Check your connection and start again from Flagg.",
+                ),
+            };
+            (
+                heading,
+                detail,
+                ("Try again on Flagg website", sign_in),
+                Some(("Back to welcome", Action::BackToWelcome)),
+            )
+        }
+        AuthFlowState::Welcome | AuthFlowState::SignedIn => return,
+    };
 
-    paint_hero_container(ui, theme, art.welcome_hero(), min_h, pad, 0.48, |ui| {
-        ui.add_space(if compact { 12.0 } else { 36.0 });
-        paint_flagg_mark(ui, art.flagg_mark(), 48.0, theme);
-        ui.add_space(SP_MD);
-        ui.add(
-            egui::Label::new(
-                RichText::new("Get started with Flagg")
-                    .size(theme.font_size(if compact { 32.0 } else { 42.0 }))
-                    .semibold()
-                    .color(theme.ink),
-            )
-            .wrap(),
-        );
-        ui.add_space(SP_XS);
-        ui.add(
-            egui::Label::new(
-                RichText::new("Check a game’s route before you play.")
-                    .size(theme.font_size(17.0))
-                    .semibold()
-                    .color(theme.ink),
-            )
-            .wrap(),
-        );
-        ui.add(
-            egui::Label::new(
-                RichText::new("Your account includes one free hour of optimized routing.")
-                    .size(theme.font_size(14.0))
-                    .color(theme.muted),
-            )
-            .wrap(),
-        );
-        ui.add_space(SP_LG);
-        ui.horizontal_wrapped(|ui| {
-            if primary_button(ui, theme, "Get started", Some(IconKind::Arrow)).clicked() {
-                actions.push(Action::OpenConsent);
+    centered_entry(ui, 600.0, 430.0, |ui| {
+        entry_panel(ui, theme, 0.0, |ui| {
+            paint_flagg_mark(ui, art.flagg_mark(), 42.0, theme);
+            ui.add_space(SP_MD);
+            entry_heading(ui, theme, heading, 30.0);
+            ui.add_space(SP_SM);
+            entry_detail(ui, theme, detail);
+            if matches!(state.auth_flow, AuthFlowState::BrowserAuth { .. }) {
+                ui.add_space(SP_MD);
+                ui.horizontal(|ui| {
+                    if !state.preferences.reduced_motion {
+                        ui.add(egui::Spinner::new().size(15.0).color(theme.accent));
+                    }
+                    status_pill(ui, theme, NoticeTone::Info, "Waiting for sign-in");
+                });
             }
-            if secondary_button(ui, theme, "Sign in", Some(IconKind::Arrow)).clicked() {
-                actions.push(Action::StartGoogleSignIn { returning: true });
-            }
+            ui.add_space(SP_LG);
+            ui.horizontal_wrapped(|ui| {
+                if primary_button(ui, theme, primary.0, Some(IconKind::Arrow)).clicked() {
+                    actions.push(primary.1);
+                }
+                if let Some((label, action)) = secondary
+                    && secondary_button(ui, theme, label, None).clicked()
+                {
+                    actions.push(action);
+                }
+            });
         });
-        ui.add_space(if compact { 12.0 } else { 24.0 });
     });
 }
 
-fn show_auth_with_optional_shield(
+fn centered_entry(
     ui: &mut egui::Ui,
-    art: &ArtStore,
-    theme: &ThemeTokens,
-    spec: AuthCardSpec<'_>,
-    returning_note: Option<&str>,
-    actions: &mut Vec<Action>,
+    max_width: f32,
+    height: f32,
+    content: impl FnOnce(&mut egui::Ui),
 ) {
-    let total_w = ui.available_width();
-    if spec.show_shield_rail && total_w >= AUTH_SPLIT_BREAKPOINT {
-        let gap = SP_MD;
-        let left_w = ((total_w - gap) * 0.61).clamp(380.0, 700.0);
-        let right_w = (total_w - gap - left_w).max(240.0);
-        two_up_columns(
-            ui,
-            left_w,
-            right_w,
-            gap,
-            actions,
-            |ui, actions| render_auth_card(ui, art, theme, &spec, returning_note, actions),
-            |ui, _| render_what_flagg_routes_card(ui, theme),
-        );
-    } else if spec.show_shield_rail {
-        render_auth_card(ui, art, theme, &spec, returning_note, actions);
-        ui.add_space(SP_SM);
-        render_what_flagg_routes_card(ui, theme);
-    } else {
-        let card_w = total_w.min(686.0);
+    let available = ui.available_width();
+    let width = available.min(max_width);
+    let top = ((ui.ctx().content_rect().height() - 88.0 - height) / 2.0).clamp(16.0, 110.0);
+    ui.add_space(top);
+    ui.horizontal_top(|ui| {
+        ui.spacing_mut().item_spacing.x = 0.0;
+        ui.add_space((available - width) / 2.0);
         ui.allocate_ui_with_layout(
-            Vec2::new(card_w, 0.0),
+            Vec2::new(width, 0.0),
             egui::Layout::top_down(egui::Align::Min),
             |ui| {
-                ui.set_min_width(card_w);
-                render_auth_card(ui, art, theme, &spec, returning_note, actions);
+                ui.set_max_width(width);
+                ui.set_min_width(width);
+                content(ui);
             },
         );
-    }
+    });
 }
 
-fn render_auth_card(
+fn entry_panel(
     ui: &mut egui::Ui,
-    art: &ArtStore,
     theme: &ThemeTokens,
-    spec: &AuthCardSpec<'_>,
-    returning_note: Option<&str>,
-    actions: &mut Vec<Action>,
+    height: f32,
+    contents: impl FnOnce(&mut egui::Ui),
 ) {
-    section_card(ui, theme, |ui| {
-        paint_flagg_mark(ui, art.flagg_mark(), 42.0, theme);
-        ui.add_space(SP_SM);
-        ui.add(
-            egui::Label::new(
-                RichText::new(spec.title)
-                    .size(theme.font_size(30.0))
-                    .semibold()
-                    .color(theme.ink),
-            )
-            .wrap(),
-        );
-        ui.add_space(SP_XS);
-        ui.add(
-            egui::Label::new(
-                RichText::new(spec.lead)
-                    .size(theme.font_size(14.5))
-                    .semibold()
-                    .color(theme.ink),
-            )
-            .wrap(),
-        );
-        if !spec.body_lines.is_empty() {
-            ui.add_space(SP_XS);
-            for line in spec.body_lines {
+    let width = ui.available_width();
+    egui::Frame::new()
+        .fill(theme.surface)
+        .stroke(Stroke::new(
+            if theme.high_contrast { 1.5 } else { 1.0 },
+            theme.border,
+        ))
+        .corner_radius(14)
+        .inner_margin(Margin::same(30))
+        .show(ui, |ui| {
+            ui.set_min_width((width - 62.0).max(140.0));
+            ui.set_min_height((height - 62.0).max(0.0));
+            contents(ui);
+        });
+}
+
+fn entry_heading(ui: &mut egui::Ui, theme: &ThemeTokens, text: &str, size: f32) {
+    ui.add(
+        egui::Label::new(
+            RichText::new(text)
+                .size(theme.font_size(size))
+                .semibold()
+                .color(theme.ink),
+        )
+        .wrap(),
+    );
+}
+
+fn entry_detail(ui: &mut egui::Ui, theme: &ThemeTokens, text: &str) {
+    ui.add(
+        egui::Label::new(
+            RichText::new(text)
+                .size(theme.font_size(16.0))
+                .color(theme.muted),
+        )
+        .wrap(),
+    );
+}
+
+fn show_welcome(ui: &mut egui::Ui, art: &ArtStore, theme: &ThemeTokens, actions: &mut Vec<Action>) {
+    const HEIGHT: f32 = 440.0;
+    centered_entry(ui, 1040.0, HEIGHT, |ui| {
+        let width = ui.available_width();
+        let gap = SP_SM;
+        let split = width >= 730.0;
+        let form_width = if split { (width - gap) * 0.53 } else { width };
+        let form = |ui: &mut egui::Ui, actions: &mut Vec<Action>| {
+            entry_panel(ui, theme, if split { HEIGHT } else { 0.0 }, |ui| {
+                let compact = form_width < 470.0;
+                ui.add_space(if compact { SP_SM } else { SP_LG });
+                paint_flagg_mark(ui, art.flagg_mark(), 54.0, theme);
+                ui.add_space(SP_LG);
+                entry_heading(
+                    ui,
+                    theme,
+                    "Stay in the fight.",
+                    if compact { 34.0 } else { 42.0 },
+                );
+                ui.add_space(SP_SM);
+                ui.label(
+                    RichText::new("Your first hour is free.")
+                        .size(theme.font_size(21.0))
+                        .semibold()
+                        .color(theme.accent),
+                );
+                entry_detail(
+                    ui,
+                    theme,
+                    "Flagg looks for a faster path to your game server. Setup and connection checks leave your free time intact.",
+                );
+                ui.add_space(SP_LG);
+                if primary_button(ui, theme, "Sign in on Flagg website", Some(IconKind::Arrow))
+                    .clicked()
+                {
+                    actions.push(Action::StartGoogleSignIn { returning: false });
+                }
+                ui.add_space(SP_XS);
                 ui.add(
                     egui::Label::new(
-                        RichText::new(*line)
-                            .size(theme.font_size(14.0))
+                        RichText::new("Use your Google account in your browser.")
+                            .size(theme.font_size(13.0))
                             .color(theme.muted),
                     )
                     .wrap(),
                 );
-            }
-        }
-        if let Some(note) = returning_note {
-            ui.add_space(SP_XS);
-            ui.add(
-                egui::Label::new(
-                    RichText::new(note)
-                        .size(theme.font_size(12.5))
-                        .color(theme.accent),
-                )
-                .wrap(),
+                ui.add_space(SP_MD);
+                if ghost_link(ui, theme, "How routing works").clicked() {
+                    actions.push(Action::OpenConsent);
+                }
+            });
+        };
+        if split {
+            two_up_columns(
+                ui,
+                form_width,
+                width - form_width - gap,
+                gap,
+                actions,
+                form,
+                |ui, _| {
+                    paint_hero_container(ui, theme, art.welcome_hero(), HEIGHT, 0, 0.5, |_| {});
+                },
             );
+        } else {
+            form(ui, actions);
         }
-        if let Some((tone, banner_title, banner_body)) = spec.notice {
-            ui.add_space(SP_SM);
-            notice_banner(ui, theme, tone, banner_title, banner_body);
-        }
-        ui.add_space(SP_MD);
-        ui.separator();
-        ui.add_space(SP_SM);
-        ui.horizontal_wrapped(|ui| {
-            if primary_button(ui, theme, spec.primary_label, Some(spec.primary_icon)).clicked() {
-                actions.push(spec.primary_action.clone());
-            }
-            if let (Some(sec_label), Some(sec_act)) = (spec.secondary_label, &spec.secondary_action)
-                && secondary_button(ui, theme, sec_label, spec.secondary_icon).clicked()
-            {
-                actions.push(sec_act.clone());
-            }
-        });
-    });
-}
-
-fn render_what_flagg_routes_card(ui: &mut egui::Ui, theme: &ThemeTokens) {
-    section_card(ui, theme, |ui| {
-        let (icon_rect, _) = ui.allocate_exact_size(Vec2::splat(28.0), Sense::hover());
-        paint_icon(ui.painter(), icon_rect, IconKind::Shield, theme.accent, 2.0);
-        ui.add_space(SP_XS);
-        ui.label(
-            RichText::new("What Flagg routes")
-                .size(theme.font_size(20.0))
-                .semibold()
-                .color(theme.ink),
-        );
-        ui.add_space(SP_XS);
-        for line in [
-            "Flagg checks routes before you enable routing.",
-            "When enabled, routing applies to the selected game. Other apps use your normal connection.",
-            "You can end routing from the game screen.",
-        ] {
-            ui.add(
-                egui::Label::new(
-                    RichText::new(line)
-                        .size(theme.font_size(13.5))
-                        .color(theme.muted),
-                )
-                .wrap(),
-            );
-            ui.add_space(4.0);
-        }
-        ui.add_space(SP_SM);
-        ui.separator();
-        ui.add_space(SP_XS);
-        ui.add(
-            egui::Label::new(
-                RichText::new("Google sign-in opens in your default browser.")
-                    .size(theme.font_size(12.5))
-                    .color(theme.muted),
-            )
-            .wrap(),
-        );
     });
 }
 
@@ -478,12 +318,8 @@ fn show_home(
         "Checking your account and recent activity."
     } else if is_offline {
         "Connection unavailable · Your last access status is shown below."
-    } else if is_fresh {
-        "Set up your first route check."
-    } else if compact {
-        "Check a route, see recent sessions, and review your access."
     } else {
-        "Your routes, recent sessions and plan."
+        "Get ready to play and see what Flagg did for your games."
     };
 
     ui.horizontal_wrapped(|ui| {
@@ -500,6 +336,8 @@ fn show_home(
     });
 
     if is_loading {
+        show_home_hero(ui, state, catalog, art, theme, true, actions);
+        ui.add_space(SP_SM);
         show_home_loading(ui, theme, compact);
         return;
     }
@@ -509,17 +347,33 @@ fn show_home(
         ui.add_space(SP_SM);
     }
 
-    show_home_hero(ui, state, catalog, art, theme, is_fresh, actions);
-    ui.add_space(SP_SM);
+    let gap = SP_MD;
+    let plan_w = (available_w * 0.32).max(244.0 * theme.text_scale);
+    let play_w = available_w - gap - plan_w;
+    let show_split = play_w >= 370.0 * theme.text_scale;
 
-    if !compact && available_w >= COMPACT_BREAKPOINT {
-        let gap = SP_MD;
-        let right_w = ((available_w - gap) * 0.32).max(270.0 * theme.text_scale);
-        let left_w = available_w - gap - right_w;
+    if show_split {
         two_up_columns(
             ui,
-            left_w,
-            right_w,
+            play_w,
+            plan_w,
+            gap,
+            actions,
+            |ui, actions| show_home_hero(ui, state, catalog, art, theme, is_fresh, actions),
+            |ui, actions| show_plan_card(ui, &state.account, theme, actions),
+        );
+    } else {
+        show_home_hero(ui, state, catalog, art, theme, is_fresh, actions);
+        ui.add_space(SP_SM);
+        show_plan_card(ui, &state.account, theme, actions);
+    }
+    ui.add_space(SP_MD);
+
+    if !compact && show_split {
+        two_up_columns(
+            ui,
+            play_w,
+            plan_w,
             gap,
             actions,
             |ui, actions| {
@@ -527,18 +381,14 @@ fn show_home(
                 ui.add_space(SP_SM);
                 show_recent_sessions_card(ui, state, art, theme, actions);
             },
-            |ui, actions| {
-                show_plan_card(ui, &state.account, theme, actions);
-                ui.add_space(SP_SM);
-                show_account_limits_card(ui, &state.account, theme);
-            },
+            |ui, _| show_account_limits_card(ui, &state.account, theme),
         );
     } else {
         show_route_performance_card(ui, state, theme, is_offline, actions);
         ui.add_space(SP_SM);
-        show_compact_rail(ui, &state.account, theme, actions);
-        ui.add_space(SP_SM);
         show_recent_sessions_card(ui, state, art, theme, actions);
+        ui.add_space(SP_SM);
+        show_account_limits_card(ui, &state.account, theme);
     }
 }
 
@@ -585,18 +435,18 @@ fn show_home_loading(ui: &mut egui::Ui, theme: &ThemeTokens, compact: bool) {
             gap,
             &mut empty,
             |ui, _| {
-                loading_placeholder_card(ui, theme, "Route performance", 180.0);
+                loading_placeholder_card(ui, theme, "Connection history", 180.0);
                 ui.add_space(SP_SM);
                 loading_placeholder_card(ui, theme, "Recent sessions", 120.0);
             },
             |ui, _| {
-                loading_placeholder_card(ui, theme, "Your plan", 150.0);
+                loading_placeholder_card(ui, theme, "Your play time", 150.0);
                 ui.add_space(SP_SM);
                 loading_placeholder_card(ui, theme, "Account limits", 110.0);
             },
         );
     } else {
-        loading_placeholder_card(ui, theme, "Route performance", 160.0);
+        loading_placeholder_card(ui, theme, "Connection history", 160.0);
         ui.add_space(SP_SM);
         loading_placeholder_card(ui, theme, "Your plan & limits", 120.0);
         ui.add_space(SP_SM);
@@ -672,106 +522,116 @@ fn show_home_hero(
     is_fresh: bool,
     actions: &mut Vec<Action>,
 ) {
-    let compact = state.ui.compact_layout || ui.available_width() < COMPACT_BREAKPOINT;
-    let game_id = if is_fresh {
-        "counter-strike-2"
-    } else {
-        state
-            .selection
-            .game_id
-            .as_deref()
-            .unwrap_or("counter-strike-2")
-    };
-    let game_name = catalog
-        .find(game_id)
-        .map(|g| g.name.as_str())
+    let compact = state.ui.compact_layout || ui.available_width() < 550.0;
+    let live = state.routing.active_session.as_ref();
+    let direct = state.routing.direct_session.as_ref();
+    let session_in_progress = state.routing.phase.is_session_active()
+        || state.routing.phase == RoutingPhase::DirectSession
+        || state.routing.phase == RoutingPhase::Measuring;
+    let game_id = live
+        .map(|session| session.game_id.as_str())
+        .or_else(|| direct.map(|session| session.game_id.as_str()))
+        .or(state.selection.game_id.as_deref())
+        .unwrap_or("counter-strike-2");
+    let game_name = live
+        .map(|session| session.game_name.as_str())
+        .or_else(|| catalog.find(game_id).map(|game| game.name.as_str()))
         .unwrap_or("Counter-Strike 2");
-    let hero_tex = art.get(game_id, ArtVariant::Hero);
-    let pad = if compact { 16 } else { 22 };
-    let min_h = if compact { 114.0 } else { 142.0 };
+    let game_region = live
+        .map(|session| session.game_region.as_str())
+        .or_else(|| direct.map(|session| session.game_region.as_str()))
+        .unwrap_or(&state.selection.game_region);
+    let eyebrow = if matches!(
+        state.routing.phase,
+        RoutingPhase::Connected
+            | RoutingPhase::DirectSession
+            | RoutingPhase::LowBalance
+            | RoutingPhase::DuringRecheck
+            | RoutingPhase::GameOpened
+    ) {
+        "Flagg On"
+    } else if session_in_progress {
+        state.routing.phase.label()
+    } else {
+        "Get ready to play"
+    };
+    let title = if is_fresh && !session_in_progress {
+        "Pick a game to get started"
+    } else {
+        game_name
+    };
+    let detail = if let Some(session) = live.filter(|session| session.forwarding_confirmed)
+        && state.routing.phase.is_connected_forwarding()
+    {
+        format!(
+            "{} server · {} with Flagg",
+            game_region_label(game_region),
+            format_duration_short(session.elapsed_seconds)
+        )
+    } else if state.routing.phase == RoutingPhase::DirectSession {
+        format!(
+            "Direct connection · {} server",
+            game_region_label(game_region)
+        )
+    } else if is_fresh && !session_in_progress {
+        "Choose a game and connect in one click.".to_owned()
+    } else if game_region.trim().is_empty() {
+        "Choose where you play to get started.".to_owned()
+    } else {
+        format!("{} server", game_region_label(game_region))
+    };
 
+    let hero_tex = art.get(game_id, ArtVariant::Hero);
+    let pad = if compact { 14 } else { 22 };
+    let min_h = if compact { 154.0 } else { 172.0 };
     paint_hero_container(ui, theme, hero_tex, min_h, pad, 0.36, |ui| {
-        if is_fresh {
-            ui.label(
-                RichText::new("GET STARTED")
-                    .size(theme.font_size(11.0))
+        let tone = match state.routing.phase {
+            RoutingPhase::Degraded | RoutingPhase::Reconnecting => NoticeTone::Warning,
+            _ if state.routing.phase.is_connected_forwarding()
+                || state.routing.phase == RoutingPhase::DirectSession =>
+            {
+                NoticeTone::Success
+            }
+            _ => NoticeTone::Info,
+        };
+        status_pill(ui, theme, tone, eyebrow);
+        ui.add_space(2.0);
+        ui.add(
+            egui::Label::new(
+                RichText::new(title)
+                    .size(theme.font_size(if compact { 26.0 } else { 34.0 }))
                     .semibold()
-                    .color(theme.accent),
-            );
-            ui.add_space(2.0);
-            ui.add(
-                egui::Label::new(
-                    RichText::new("Pick a game to get started")
-                        .size(theme.font_size(if compact { 24.0 } else { 30.0 }))
-                        .semibold()
-                        .color(theme.ink),
-                )
-                .wrap(),
-            );
-            ui.add(
-                egui::Label::new(
-                    RichText::new(
-                        "Compare the direct connection with a Flagg route before you play.",
-                    )
+                    .color(theme.ink),
+            )
+            .wrap(),
+        );
+        ui.add(
+            egui::Label::new(
+                RichText::new(detail)
                     .size(theme.font_size(13.0))
                     .color(theme.ink),
-                )
-                .wrap(),
-            );
-            ui.add_space(SP_SM);
-            ui.horizontal_wrapped(|ui| {
-                if primary_button(ui, theme, "Browse games", Some(IconKind::Arrow)).clicked() {
-                    actions.push(Action::Navigate(Page::Games));
+            )
+            .wrap(),
+        );
+        ui.add_space(SP_SM);
+        ui.horizontal_wrapped(|ui| {
+            if session_in_progress {
+                if primary_button(ui, theme, "View session", Some(IconKind::Arrow)).clicked() {
+                    actions.push(Action::OpenCurrentSession);
                 }
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    status_pill(ui, theme, NoticeTone::Info, "Featured · Counter-Strike 2");
-                });
-            });
-        } else {
-            if !compact {
-                ui.label(
-                    RichText::new("QUICK ROUTE CHECK")
-                        .size(theme.font_size(11.0))
-                        .semibold()
-                        .color(theme.accent),
-                );
-                ui.add_space(2.0);
-            }
-            ui.add(
-                egui::Label::new(
-                    RichText::new(game_name)
-                        .size(theme.font_size(if compact { 24.0 } else { 30.0 }))
-                        .semibold()
-                        .color(theme.ink),
-                )
-                .wrap(),
-            );
-            ui.add(
-                egui::Label::new(
-                    RichText::new(format!(
-                        "Game server: {}   ·   Relay preference: {}",
-                        game_region_label(&state.selection.game_region),
-                        state.selection.relay_preference.label()
-                    ))
-                    .size(theme.font_size(13.0))
-                    .color(theme.muted),
-                )
-                .wrap(),
-            );
-            ui.add_space(SP_SM);
-            ui.horizontal_wrapped(|ui| {
-                if state.account.is_exhausted() {
-                    if primary_button(ui, theme, "Manage access", Some(IconKind::Bolt)).clicked() {
-                        actions.push(Action::OpenAccountSubPage(AccountSubPage::Passes));
-                    }
-                } else if primary_button(ui, theme, "Check route", Some(IconKind::Bolt)).clicked() {
-                    actions.push(Action::QuickCheckFromHome);
+            } else if is_fresh {
+                if primary_button(ui, theme, "Find your game", Some(IconKind::Arrow)).clicked() {
+                    actions.push(Action::BackToGamesLibrary);
+                }
+            } else {
+                if primary_button(ui, theme, "Connect", Some(IconKind::Bolt)).clicked() {
+                    actions.push(Action::Connect);
                 }
                 if secondary_button(ui, theme, "Change game", None).clicked() {
-                    actions.push(Action::Navigate(Page::Games));
+                    actions.push(Action::BackToGamesLibrary);
                 }
-            });
-        }
+            }
+        });
     });
 }
 
@@ -807,207 +667,170 @@ fn two_up_columns<S>(
     });
 }
 
-fn show_compact_rail(
-    ui: &mut egui::Ui,
-    account: &AccountSnapshot,
-    theme: &ThemeTokens,
-    actions: &mut Vec<Action>,
-) {
-    let total_w = ui.available_width();
-    if total_w >= 560.0 * theme.text_scale {
-        let gap = SP_SM;
-        let half_w = ((total_w - gap) * 0.5).max(240.0);
-        two_up_columns(
-            ui,
-            half_w,
-            half_w,
-            gap,
-            actions,
-            |ui, actions| show_plan_card(ui, account, theme, actions),
-            |ui, _| show_account_limits_card(ui, account, theme),
-        );
-    } else {
-        show_plan_card(ui, account, theme, actions);
-        ui.add_space(SP_SM);
-        show_account_limits_card(ui, account, theme);
-    }
-}
-
 fn show_plan_card(
     ui: &mut egui::Ui,
     account: &AccountSnapshot,
     theme: &ThemeTokens,
     actions: &mut Vec<Action>,
 ) {
-    section_card(ui, theme, |ui| {
-        ui.horizontal_wrapped(|ui| {
-            ui.label(
-                RichText::new("Your plan")
-                    .size(theme.font_size(17.0))
-                    .semibold()
-                    .color(theme.ink),
-            );
-            ui.with_layout(
-                egui::Layout::right_to_left(egui::Align::Center),
-                |ui| match &account.entitlement {
+    let width = ui.available_width();
+    egui::Frame::new()
+        .fill(theme.surface)
+        .stroke(Stroke::new(1.0, theme.soft_accent_border))
+        .corner_radius(12)
+        .inner_margin(14)
+        .show(ui, |ui| {
+            ui.set_min_width((width - 30.0).max(160.0));
+            ui.horizontal_wrapped(|ui| {
+                let (icon, _) = ui.allocate_exact_size(Vec2::splat(17.0), Sense::hover());
+                paint_icon(ui.painter(), icon, IconKind::Clock, theme.accent, 1.6);
+                ui.label(
+                    RichText::new("Your play time")
+                        .size(theme.font_size(16.0))
+                        .semibold()
+                        .color(theme.ink),
+                );
+            });
+            ui.add_space(SP_XS);
+
+            let (headline, subtitle, detail_line, value_color, bar_color) =
+                match &account.entitlement {
                     EntitlementState::FreeTier { .. } => {
-                        let tone = if account.is_exhausted() {
-                            NoticeTone::Danger
+                        let headline = if !account.free_balance_known {
+                            "Balance unavailable".to_owned()
+                        } else if account.free_remaining_seconds == FREE_ALLOWANCE_SECONDS {
+                            "1 hour".to_owned()
+                        } else {
+                            format_duration_short(account.free_remaining_seconds)
+                        };
+                        let subtitle = if !account.free_balance_known {
+                            "Your free time will be checked when you start routing"
+                        } else if account.is_exhausted() {
+                            "Your lifetime free hour is used"
+                        } else if account.free_remaining_seconds == FREE_ALLOWANCE_SECONDS {
+                            "of optimized play, on us"
+                        } else {
+                            "left of your free hour"
+                        };
+                        let color = if account.is_exhausted() {
+                            theme.danger
                         } else if account.is_low_free_balance() {
-                            NoticeTone::Warning
+                            theme.amber
                         } else {
-                            NoticeTone::Success
+                            theme.ink
                         };
-                        status_pill(ui, theme, tone, "Free tier");
-                    }
-                    EntitlementState::PaidPass { plan_name, .. } => {
-                        let tone = if account.is_pass_expiring_soon() {
-                            NoticeTone::Warning
+                        let bar = if account.is_exhausted() {
+                            theme.danger
+                        } else if account.is_low_free_balance() {
+                            theme.amber
                         } else {
-                            NoticeTone::Success
+                            theme.accent
                         };
-                        status_pill(ui, theme, tone, plan_name);
+                        (headline, subtitle.to_owned(), None, color, bar)
                     }
-                    EntitlementState::ExpiredPass { .. } => {
-                        status_pill(ui, theme, NoticeTone::Warning, "Expired pass");
+                    EntitlementState::PaidPass {
+                        expires_at_label,
+                        remaining_hours,
+                        ..
+                    } => {
+                        let headline = paid_pass_remaining_value(*remaining_hours);
+                        let soon = account.is_pass_expiring_soon();
+                        let subtitle = if soon {
+                            format!("Expires soon · {expires_at_label}")
+                        } else {
+                            format!("remaining on your pass · Expires {expires_at_label}")
+                        };
+                        let free_note = (account.free_balance_known
+                            && account.free_remaining_seconds > 0)
+                            .then(|| {
+                                format!(
+                                    "Free balance intact: {}",
+                                    format_duration_short(account.free_remaining_seconds)
+                                )
+                            });
+                        let color = if soon { theme.amber } else { theme.ink };
+                        let bar = if soon { theme.amber } else { theme.green };
+                        (headline, subtitle, free_note, color, bar)
                     }
-                },
+                    EntitlementState::ExpiredPass {
+                        plan_name,
+                        expired_at_label,
+                        free_remaining_seconds,
+                    } => {
+                        let headline = "Pass expired".to_owned();
+                        let subtitle = format!("{plan_name} expired on {expired_at_label}");
+                        let balance_note = if *free_remaining_seconds > 0 {
+                            format!(
+                                "Free balance available: {} of 60 min",
+                                format_duration_short(*free_remaining_seconds)
+                            )
+                        } else {
+                            "No free balance remaining · Renew to start routing".to_owned()
+                        };
+                        (
+                            headline,
+                            subtitle,
+                            Some(balance_note),
+                            theme.amber,
+                            theme.amber,
+                        )
+                    }
+                };
+
+            ui.label(
+                RichText::new(headline)
+                    .size(theme.font_size(26.0))
+                    .semibold()
+                    .color(value_color),
             );
-        });
-        ui.add_space(SP_XS);
-
-        let (headline, subtitle, detail_line, value_color, bar_color) = match &account.entitlement {
-            EntitlementState::FreeTier { .. } => {
-                let headline = if account.free_remaining_seconds == FREE_ALLOWANCE_SECONDS {
-                    "1 hour".to_owned()
-                } else {
-                    format_duration_short(account.free_remaining_seconds)
-                };
-                let subtitle = if account.is_exhausted() {
-                    "Your lifetime free hour is used"
-                } else {
-                    "of 60 min available"
-                };
-                let color = if account.is_exhausted() {
-                    theme.danger
-                } else if account.is_low_free_balance() {
-                    theme.amber
-                } else {
-                    theme.ink
-                };
-                let bar = if account.is_exhausted() {
-                    theme.danger
-                } else if account.is_low_free_balance() {
-                    theme.amber
-                } else {
-                    theme.accent
-                };
-                (headline, subtitle.to_owned(), None, color, bar)
-            }
-            EntitlementState::PaidPass {
-                expires_at_label,
-                remaining_hours,
-                ..
-            } => {
-                let headline = paid_pass_remaining_value(*remaining_hours);
-                let soon = account.is_pass_expiring_soon();
-                let subtitle = if soon {
-                    format!("Expires soon · {expires_at_label}")
-                } else {
-                    format!("remaining on your pass · Expires {expires_at_label}")
-                };
-                let free_note = (account.free_remaining_seconds > 0).then(|| {
-                    format!(
-                        "Free balance intact: {}",
-                        format_duration_short(account.free_remaining_seconds)
-                    )
-                });
-                let color = if soon { theme.amber } else { theme.ink };
-                let bar = if soon { theme.amber } else { theme.green };
-                (headline, subtitle, free_note, color, bar)
-            }
-            EntitlementState::ExpiredPass {
-                plan_name,
-                expired_at_label,
-                free_remaining_seconds,
-            } => {
-                let headline = "Pass expired".to_owned();
-                let subtitle = format!("{plan_name} expired on {expired_at_label}");
-                let balance_note = if *free_remaining_seconds > 0 {
-                    format!(
-                        "Free balance available: {} of 60 min",
-                        format_duration_short(*free_remaining_seconds)
-                    )
-                } else {
-                    "No free balance remaining · Renew to start routing".to_owned()
-                };
-                (
-                    headline,
-                    subtitle,
-                    Some(balance_note),
-                    theme.amber,
-                    theme.amber,
-                )
-            }
-        };
-
-        ui.label(
-            RichText::new(headline)
-                .size(theme.font_size(26.0))
-                .semibold()
-                .color(value_color),
-        );
-        ui.add(
-            egui::Label::new(
-                RichText::new(subtitle)
-                    .size(theme.font_size(12.5))
-                    .color(theme.muted),
-            )
-            .wrap(),
-        );
-        if let Some(detail) = detail_line {
             ui.add(
                 egui::Label::new(
-                    RichText::new(detail)
-                        .size(theme.font_size(12.0))
-                        .color(theme.ink),
+                    RichText::new(subtitle)
+                        .size(theme.font_size(12.5))
+                        .color(theme.muted),
                 )
                 .wrap(),
             );
-        }
+            if let Some(detail) = detail_line {
+                ui.add(
+                    egui::Label::new(
+                        RichText::new(detail)
+                            .size(theme.font_size(12.0))
+                            .color(theme.ink),
+                    )
+                    .wrap(),
+                );
+            }
 
-        ui.add_space(SP_XS);
-        let bar_w = ui.available_width().max(100.0);
-        let (bar_rect, _) = ui.allocate_exact_size(Vec2::new(bar_w, 6.0), Sense::hover());
-        ui.painter().rect_filled(bar_rect, 3.0, theme.raised);
-        let frac = account.progress_fraction();
-        if frac > 0.0 {
-            let fill_w = (bar_w * frac).max(4.0);
-            let fill_rect = Rect::from_min_size(bar_rect.min, Vec2::new(fill_w, 6.0));
-            ui.painter().rect_filled(fill_rect, 3.0, bar_color);
-        }
+            ui.add_space(SP_XS);
+            let bar_w = ui.available_width();
+            let (bar_rect, _) = ui.allocate_exact_size(Vec2::new(bar_w, 6.0), Sense::hover());
+            ui.painter().rect_filled(bar_rect, 3.0, theme.raised);
+            let frac = account.progress_fraction();
+            if frac > 0.0 {
+                let fill_w = (bar_w * frac).max(4.0);
+                let fill_rect = Rect::from_min_size(bar_rect.min, Vec2::new(fill_w, 6.0));
+                ui.painter().rect_filled(fill_rect, 3.0, bar_color);
+            }
 
-        ui.add_space(SP_SM);
-        let needs_website_cta = account.is_exhausted()
-            || matches!(account.entitlement, EntitlementState::ExpiredPass { .. });
-        if needs_website_cta {
-            ui.horizontal_wrapped(|ui| {
-                if primary_button(ui, theme, "View passes on website", Some(IconKind::Arrow))
-                    .clicked()
-                {
-                    actions.push(Action::OpenWebsiteUrl {
-                        url: WEBSITE_PRICING_URL.into(),
-                        for_passes: true,
-                    });
-                }
-                if secondary_button(ui, theme, "Manage access", Some(IconKind::Arrow)).clicked() {
-                    actions.push(Action::OpenAccountSubPage(AccountSubPage::Passes));
-                }
-            });
-        } else if secondary_button(ui, theme, "Manage access", Some(IconKind::Arrow)).clicked() {
-            actions.push(Action::OpenAccountSubPage(AccountSubPage::Passes));
-        }
-    });
+            ui.add_space(SP_SM);
+            let needs_website_cta = account.is_exhausted()
+                || matches!(account.entitlement, EntitlementState::ExpiredPass { .. });
+            if needs_website_cta {
+                ui.horizontal_wrapped(|ui| {
+                    if primary_button(ui, theme, "View passes on website", Some(IconKind::Arrow))
+                        .clicked()
+                    {
+                        actions.push(Action::OpenWebsiteUrl {
+                            url: WEBSITE_PRICING_URL.into(),
+                            for_passes: true,
+                        });
+                    }
+                });
+            } else if ghost_link(ui, theme, "Passes and free time").clicked() {
+                actions.push(Action::OpenAccountSubPage(AccountSubPage::Passes));
+            }
+        });
 }
 
 fn show_account_limits_card(ui: &mut egui::Ui, account: &AccountSnapshot, theme: &ThemeTokens) {
@@ -1070,18 +893,28 @@ fn show_route_performance_card(
     actions: &mut Vec<Action>,
 ) {
     let points = state.analytics.active_points();
+    let summary = state
+        .analytics
+        .latest_check
+        .as_ref()
+        .and_then(|check| check.paired_diff_ms)
+        .filter(|gain| state.preferences.analytics_enabled && gain.is_finite() && *gain >= 1.0)
+        .map_or_else(
+            || "Paired target probe RTT · Median ms".to_owned(),
+            |gain| format!("Latest check: {gain:.0} ms lower median"),
+        );
     section_card(ui, theme, |ui| {
         if ui.available_width() >= 420.0 {
             ui.horizontal(|ui| {
                 ui.vertical(|ui| {
                     ui.label(
-                        RichText::new("Route performance")
+                        RichText::new("Connection history")
                             .size(theme.font_size(17.5))
                             .semibold()
                             .color(theme.ink),
                     );
                     ui.label(
-                        RichText::new("Paired target probe RTT · Median ms")
+                        RichText::new(&summary)
                             .size(theme.font_size(12.0))
                             .color(theme.muted),
                     );
@@ -1094,13 +927,13 @@ fn show_route_performance_card(
             });
         } else {
             ui.label(
-                RichText::new("Route performance")
+                RichText::new("Connection history")
                     .size(theme.font_size(17.5))
                     .semibold()
                     .color(theme.ink),
             );
             ui.label(
-                RichText::new("Paired target probe RTT · Median ms")
+                RichText::new(&summary)
                     .size(theme.font_size(12.0))
                     .color(theme.muted),
             );
@@ -1136,7 +969,11 @@ fn show_route_performance_card(
                         ui.painter(),
                         icon_rect,
                         IconKind::Signal,
-                        if is_offline { theme.amber } else { theme.accent },
+                        if is_offline {
+                            theme.amber
+                        } else {
+                            theme.accent
+                        },
                         1.8,
                     );
                     ui.vertical(|ui| {
@@ -1148,7 +985,7 @@ fn show_route_performance_card(
                         } else {
                             (
                                 "No route checks yet",
-                                "Run a check to compare probe RTT on a direct connection and a Flagg route.",
+                                "Run a connection check to start your history.",
                             )
                         };
                         ui.label(
@@ -1213,10 +1050,16 @@ fn show_route_performance_card(
             );
         }
 
+        let viewport_is_compact = state.is_compact()
+            || ui.ctx().content_rect().width() < crate::state::COMPACT_WIDTH_BREAKPOINT;
+        if viewport_is_compact && let Some(latest) = &state.analytics.latest_check {
+            ui.add_space(SP_XS);
+            show_latest_check_strip(ui, theme, latest);
+        }
         ui.add_space(SP_XS);
         paint_paired_probe_chart(ui, theme, points, state.analytics.days);
 
-        if let Some(latest) = &state.analytics.latest_check {
+        if !viewport_is_compact && let Some(latest) = &state.analytics.latest_check {
             ui.add_space(SP_SM);
             show_latest_check_strip(ui, theme, latest);
         }
@@ -1854,7 +1697,7 @@ fn show_recent_sessions_card(
                     ui.add(
                         egui::Label::new(
                             RichText::new(
-                                "Your history will appear after your first optimized session.",
+                                "Play with Flagg to see your games and time played here.",
                             )
                             .size(theme.font_size(12.5))
                             .color(theme.muted),
@@ -1908,7 +1751,7 @@ fn show_recent_sessions_card(
                         });
                         cell_box(ui, w_dur, &mut |ui| {
                             ui.label(
-                                RichText::new("Forwarded")
+                                RichText::new("Time with Flagg")
                                     .size(theme.font_size(11.0))
                                     .semibold()
                                     .color(theme.dim),
@@ -2298,13 +2141,13 @@ mod tests {
         let mut state = AppState::from_frame_key("welcome").unwrap();
 
         let (out, _) = render_at(&context, &state, &catalog, &art, 1200.0, 800.0, vec![]);
-        let get_started = text_center(&out, "Get started").expect("welcome CTA");
+        let get_started = text_center(&out, "How routing works").expect("routing info link");
         click_pos(&context, &mut state, &catalog, &art, get_started);
         assert_eq!(state.auth_flow, AuthFlowState::Consent);
 
         let (out, _) = render_at(&context, &state, &catalog, &art, 1200.0, 800.0, vec![]);
         assert!(text_center(&out, "What Flagg routes").is_some());
-        let continue_btn = text_center(&out, "Continue with Google").expect("consent CTA");
+        let continue_btn = text_center(&out, "Sign in on Flagg website").expect("consent CTA");
         click_pos(&context, &mut state, &catalog, &art, continue_btn);
         assert_eq!(
             state.auth_flow,
@@ -2319,6 +2162,36 @@ mod tests {
 
         let (out, _) = render_at(&context, &state, &catalog, &art, 1200.0, 800.0, vec![]);
         assert!(text_center(&out, "Sign-in canceled").is_some());
+    }
+
+    #[test]
+    fn home_returns_to_the_active_session_for_the_game_that_started_it() {
+        let context = egui::Context::default();
+        let catalog = Catalog::bundled();
+        let art = ArtStore::default();
+        let mut state = AppState::from_frame_key("live").unwrap();
+        state.apply(Action::SelectGame("valorant".into()));
+        state.apply(Action::Navigate(Page::Home));
+        let session = state.routing.active_session.clone();
+
+        let (out, _) = render_at(&context, &state, &catalog, &art, 1200.0, 800.0, vec![]);
+        assert!(text_center(&out, "Counter-Strike 2").is_some());
+        assert!(text_center(&out, "12 min with Flagg").is_some());
+        assert!(text_center(&out, "Check connection").is_none());
+
+        let cta = text_center(&out, "View session").expect("active session CTA");
+        let actions = click_pos(&context, &mut state, &catalog, &art, cta);
+        assert!(actions.contains(&Action::OpenCurrentSession));
+        assert_eq!(state.ui.page, Page::Games);
+        assert_eq!(
+            state.ui.games_subpage,
+            crate::state::GamesSubPage::RouteWorkflow
+        );
+        assert_eq!(state.routing.active_session, session);
+        assert!(state.apply(Action::OpenGameWindow).iter().any(|effect| matches!(
+            effect,
+            crate::state::SideEffect::OpenGameLauncher { game_id } if game_id == "counter-strike-2"
+        )));
     }
 
     #[test]
@@ -2423,7 +2296,7 @@ mod tests {
         let (out_used, _) = render_at(&context, &used, &catalog, &art, 1200.0, 800.0, vec![]);
         assert!(text_center(&out_used, "0 min").is_some());
         assert!(text_center(&out_used, "Your lifetime free hour is used").is_some());
-        assert!(text_center(&out_used, "Check route").is_none());
+        assert!(text_center(&out_used, "Check connection").is_none());
         assert!(text_center(&out_used, "View passes on website").is_some());
     }
 

@@ -1178,7 +1178,7 @@ mod tests {
 
     #[test]
     fn loads_flagg_mark_png_cleanly() {
-        let decoded = crate::catalog::DecodedArt::decode_all();
+        let decoded = crate::catalog::DecodedArt::decode_hero_art();
         assert!(decoded.flagg_mark.is_some());
     }
 }

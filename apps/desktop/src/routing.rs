@@ -4,7 +4,7 @@ use std::{
     collections::{BTreeMap, HashMap},
     fmt,
     io::{BufRead, BufReader, Write},
-    net::{SocketAddr, TcpListener, TcpStream, UdpSocket},
+    net::{TcpListener, TcpStream},
     sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
@@ -12,6 +12,9 @@ use std::{
     thread,
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
+
+#[cfg(test)]
+use std::net::{SocketAddr, UdpSocket};
 
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use ureq::{
@@ -42,7 +45,7 @@ const MAX_ANALYTICS_BYTES: u64 = 64 * 1024;
 const MAX_SMALL_JSON_BYTES: u64 = 32 * 1024;
 const MAX_ERROR_BODY_BYTES: u64 = 4 * 1024;
 const MAX_OAUTH_CALLBACK_BYTES: usize = 8 * 1024;
-#[allow(dead_code)]
+#[cfg(test)]
 const PROBE_MAGIC: [u8; 4] = *b"FLGP";
 
 /// Secret-redacted device bearer credential (`frt1_...`).
@@ -78,9 +81,11 @@ impl fmt::Display for DeviceCredential {
 }
 
 /// Secret-redacted bearer or session cookie token.
+#[cfg(test)]
 #[derive(Clone, PartialEq, Eq)]
 pub struct SecretToken(String);
 
+#[cfg(test)]
 impl SecretToken {
     /// Validates that a secret token is non-empty, bounded, and free of control characters.
     pub fn new(token: impl Into<String>) -> Result<Self, &'static str> {
@@ -97,12 +102,14 @@ impl SecretToken {
     }
 }
 
+#[cfg(test)]
 impl fmt::Debug for SecretToken {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str("SecretToken([REDACTED])")
     }
 }
 
+#[cfg(test)]
 impl fmt::Display for SecretToken {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str("[REDACTED]")
@@ -212,11 +219,6 @@ impl CancellationToken {
     /// Returns whether cancellation has been requested.
     pub fn is_cancelled(&self) -> bool {
         self.cancelled.load(Ordering::Acquire)
-    }
-
-    /// Exposes the underlying `AtomicBool`.
-    pub fn as_atomic(&self) -> &AtomicBool {
-        &self.cancelled
     }
 }
 
@@ -419,6 +421,24 @@ impl RoutingClient {
             }
         }
         Ok(directory)
+    }
+
+    /// Measures a fresh HTTPS health response for Flagg's control service.
+    pub fn control_response_ms(&self) -> Result<u32, ApiError> {
+        #[derive(Deserialize)]
+        struct Health {
+            status: String,
+        }
+
+        let started = Instant::now();
+        let response: Health = self.get_json("/healthz", MAX_SMALL_JSON_BYTES)?;
+        if response.status != "ok" {
+            return Err(ApiError::new(
+                ApiErrorCode::UnexpectedResponse,
+                "Flagg did not return a healthy control response.",
+            ));
+        }
+        Ok(started.elapsed().as_millis().clamp(1, u128::from(u32::MAX)) as u32)
     }
 
     /// Measures relay HTTPS reachability only (`GET /v1/probe`), never game-server ping.
@@ -948,6 +968,7 @@ fn is_better_comparison(left: &PairedPathComparison, right: &PairedPathCompariso
 }
 
 /// Configuration for running a paired non-ICMP probe check.
+#[cfg(test)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PairedProbeConfig {
     pub comparable_target: String,
@@ -957,6 +978,7 @@ pub struct PairedProbeConfig {
     pub payload_bytes: u16,
 }
 
+#[cfg(test)]
 impl PairedProbeConfig {
     /// Default W06 policy (`20` probes, `5000ms` window, `225ms` deadline, `48B` payload).
     pub fn default_for_target(comparable_target: impl Into<String>) -> Self {
@@ -987,12 +1009,14 @@ impl PairedProbeConfig {
     }
 }
 
+#[cfg(test)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ProbePath<'a> {
     Direct { target: &'a str },
     Relay { relay_id: &'a str, target: &'a str },
 }
 
+#[cfg(test)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ProbeProgress {
     pub attempt_id: u64,
@@ -1000,6 +1024,7 @@ pub struct ProbeProgress {
     pub total_rounds: usize,
 }
 
+#[cfg(test)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ProbeError {
     InvalidConfig(&'static str),
@@ -1007,6 +1032,7 @@ pub enum ProbeError {
     Transport(&'static str),
 }
 
+#[cfg(test)]
 impl fmt::Display for ProbeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -1016,9 +1042,11 @@ impl fmt::Display for ProbeError {
     }
 }
 
+#[cfg(test)]
 impl std::error::Error for ProbeError {}
 
 /// Non-ICMP probe transport interface (UDP echo, TCP connect, or Windows service helper).
+#[cfg(test)]
 pub trait ProbeTransport {
     /// Sends one bounded probe over `path` and returns `Some(rtt_ms)` if replied before `deadline`,
     /// `None` on timeout/late reply, or `Err(ProbeError::Cancelled)` if cancelled.
@@ -1033,63 +1061,21 @@ pub trait ProbeTransport {
 }
 
 /// Clock abstraction enabling deterministic pacing tests and real-time measurement.
+#[cfg(test)]
 pub trait ProbeClock {
     fn elapsed(&self) -> Duration;
     fn system_now(&self) -> SystemTime;
     fn sleep_or_cancel(&mut self, duration: Duration, cancel: &AtomicBool) -> bool;
 }
 
-/// Production wall/monotonic clock with responsive cancellation polling.
-#[derive(Debug)]
-pub struct SystemProbeClock {
-    started: Instant,
-}
-
-impl SystemProbeClock {
-    pub fn new() -> Self {
-        Self {
-            started: Instant::now(),
-        }
-    }
-}
-
-impl Default for SystemProbeClock {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-impl ProbeClock for SystemProbeClock {
-    fn elapsed(&self) -> Duration {
-        self.started.elapsed()
-    }
-
-    fn system_now(&self) -> SystemTime {
-        SystemTime::now()
-    }
-
-    fn sleep_or_cancel(&mut self, duration: Duration, cancel: &AtomicBool) -> bool {
-        let end = Instant::now() + duration;
-        loop {
-            if cancel.load(Ordering::Acquire) {
-                return false;
-            }
-            let now = Instant::now();
-            if now >= end {
-                return true;
-            }
-            thread::sleep((end - now).min(Duration::from_millis(25)));
-        }
-    }
-}
-
 /// Non-ICMP UDP echo probe transport with nonce verification and duplicate suppression.
-#[allow(dead_code)]
+#[cfg(test)]
 pub struct UdpProbeTransport {
     direct_addr: SocketAddr,
     relay_addrs: HashMap<String, SocketAddr>,
 }
 
+#[cfg(test)]
 impl UdpProbeTransport {
     #[allow(dead_code)]
     pub fn new(direct_addr: SocketAddr, relay_addrs: HashMap<String, SocketAddr>) -> Self {
@@ -1100,6 +1086,7 @@ impl UdpProbeTransport {
     }
 }
 
+#[cfg(test)]
 impl ProbeTransport for UdpProbeTransport {
     fn probe_once(
         &mut self,
@@ -1177,60 +1164,10 @@ impl ProbeTransport for UdpProbeTransport {
     }
 }
 
-/// Non-ICMP TCP connect RTT probe transport (works when targets block ICMP).
-pub struct TcpProbeTransport {
-    direct_addr: SocketAddr,
-    relay_addrs: HashMap<String, SocketAddr>,
-}
-
-impl TcpProbeTransport {
-    pub fn new(direct_addr: SocketAddr, relay_addrs: HashMap<String, SocketAddr>) -> Self {
-        Self {
-            direct_addr,
-            relay_addrs,
-        }
-    }
-}
-
-impl ProbeTransport for TcpProbeTransport {
-    fn probe_once(
-        &mut self,
-        path: ProbePath<'_>,
-        _seq: usize,
-        _payload_bytes: u16,
-        deadline: Duration,
-        cancel: &AtomicBool,
-    ) -> Result<Option<u16>, ProbeError> {
-        if cancel.load(Ordering::Acquire) {
-            return Err(ProbeError::Cancelled);
-        }
-        let target_addr = match path {
-            ProbePath::Direct { .. } => self.direct_addr,
-            ProbePath::Relay { relay_id, .. } => *self
-                .relay_addrs
-                .get(relay_id)
-                .ok_or(ProbeError::Transport("Missing probe target for relay."))?,
-        };
-        let started = Instant::now();
-        match TcpStream::connect_timeout(&target_addr, deadline) {
-            Ok(_stream) => {
-                if cancel.load(Ordering::Acquire) {
-                    return Err(ProbeError::Cancelled);
-                }
-                let elapsed_ms = started.elapsed().as_millis();
-                if elapsed_ms > deadline.as_millis() {
-                    return Ok(None);
-                }
-                Ok(Some((elapsed_ms as u16).max(1)))
-            }
-            Err(_) => Ok(None),
-        }
-    }
-}
-
 /// Runs a paired target measurement across `Direct` and `relay_ids` over at least `config.window_ms`.
 ///
 /// Aborts immediately without emitting partial evidence if `cancel` is toggled (e.g. `attempt_id` changed).
+#[cfg(test)]
 pub fn run_paired_probe_measurement(
     attempt_id: u64,
     cancel: &AtomicBool,
@@ -1343,6 +1280,7 @@ pub fn run_paired_probe_measurement(
     })
 }
 
+#[cfg(test)]
 fn normalize_probe_sample(sample: Option<u16>, deadline_ms: u16) -> u16 {
     match sample {
         Some(rtt) if rtt <= deadline_ms => rtt.max(1),
@@ -1776,6 +1714,7 @@ fn parse_query_params(raw: &str) -> Result<HashMap<String, String>, &'static str
 }
 
 /// Authentication material for Django `/platform/api/v1/*` endpoints.
+#[cfg(test)]
 #[derive(Clone, Debug)]
 pub enum AccountAuth {
     Bearer(SecretToken),
@@ -1786,31 +1725,29 @@ pub enum AccountAuth {
     },
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct OAuthCodeExchangeRequest {
+struct OAuthCodeExchangeRequest {
     pub code: String,
     pub code_verifier: String,
     pub redirect_uri: String,
     pub state: String,
     pub platform: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub peer_key: Option<String>,
+    pub peer_key: String,
+    pub installation_id: String,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub replace_peer_key: bool,
 }
 
 #[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct OAuthCodeExchangeResponse {
     pub account_id: String,
-    #[allow(dead_code)]
     #[serde(default)]
     pub email: String,
-    #[serde(default)]
-    pub access_token: Option<String>,
-    #[serde(default)]
-    pub device_id: Option<String>,
-    #[serde(default)]
-    pub credential: Option<String>,
+    pub device_id: String,
+    pub credential: String,
+    pub peer_key: String,
 }
 
 impl fmt::Debug for OAuthCodeExchangeResponse {
@@ -1818,19 +1755,32 @@ impl fmt::Debug for OAuthCodeExchangeResponse {
         f.debug_struct("OAuthCodeExchangeResponse")
             .field("account_id", &self.account_id)
             .field("email", &"[REDACTED]")
-            .field(
-                "access_token",
-                &self.access_token.as_ref().map(|_| "[REDACTED]"),
-            )
             .field("device_id", &self.device_id)
-            .field(
-                "credential",
-                &self.credential.as_ref().map(|_| "frt1_[REDACTED]"),
-            )
+            .field("credential", &"[REDACTED]")
             .finish()
     }
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DesktopAccessSnapshot {
+    pub account_id: String,
+    pub email: String,
+    pub device_id: String,
+    pub paid_until: Option<String>,
+    pub free_remaining_seconds: Option<u32>,
+    pub max_devices: u8,
+    pub checked_at: String,
+    pub devices: Vec<DesktopDevice>,
+}
+
+#[derive(Deserialize)]
+pub struct DesktopDevice {
+    pub id: String,
+    pub platform: String,
+}
+
+#[cfg(test)]
 #[derive(Clone, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountAccess {
@@ -1847,6 +1797,7 @@ pub struct AccountAccess {
     pub access_reason: Option<String>,
 }
 
+#[cfg(test)]
 impl fmt::Debug for AccountAccess {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("AccountAccess")
@@ -1861,6 +1812,7 @@ impl fmt::Debug for AccountAccess {
 }
 
 /// Django `/platform/api/v1/account/` returns UUID string or integer primary key in tests.
+#[cfg(test)]
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 #[serde(untagged)]
 pub enum AccountIdValue {
@@ -1868,6 +1820,7 @@ pub enum AccountIdValue {
     Integer(u64),
 }
 
+#[cfg(test)]
 impl AccountIdValue {
     pub fn as_string(&self) -> String {
         match self {
@@ -1877,6 +1830,7 @@ impl AccountIdValue {
     }
 }
 
+#[cfg(test)]
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 pub struct DeviceRecord {
     pub id: DeviceIdValue,
@@ -1886,6 +1840,7 @@ pub struct DeviceRecord {
     pub revoked_at: Option<String>,
 }
 
+#[cfg(test)]
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 #[serde(untagged)]
 pub enum DeviceIdValue {
@@ -1893,15 +1848,7 @@ pub enum DeviceIdValue {
     Integer(u64),
 }
 
-impl DeviceIdValue {
-    pub fn as_string(&self) -> String {
-        match self {
-            Self::String(s) => s.clone(),
-            Self::Integer(n) => n.to_string(),
-        }
-    }
-}
-
+#[cfg(test)]
 #[derive(Clone, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct DeviceDirectory {
@@ -1910,6 +1857,7 @@ pub struct DeviceDirectory {
     pub csrf_token: String,
 }
 
+#[cfg(test)]
 impl fmt::Debug for DeviceDirectory {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("DeviceDirectory")
@@ -1919,6 +1867,7 @@ impl fmt::Debug for DeviceDirectory {
     }
 }
 
+#[cfg(test)]
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct DeviceEnrollRequest {
@@ -1928,10 +1877,12 @@ pub struct DeviceEnrollRequest {
     pub rotate: bool,
 }
 
+#[cfg(test)]
 fn is_false(value: &bool) -> bool {
     !*value
 }
 
+#[cfg(test)]
 #[derive(Clone, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct EnrolledDevice {
@@ -1939,6 +1890,7 @@ pub struct EnrolledDevice {
     pub credential: String,
 }
 
+#[cfg(test)]
 impl EnrolledDevice {
     /// Validates and extracts the secret-redacted `DeviceCredential`.
     #[allow(dead_code)]
@@ -1948,6 +1900,7 @@ impl EnrolledDevice {
     }
 }
 
+#[cfg(test)]
 impl fmt::Debug for EnrolledDevice {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("EnrolledDevice")
@@ -1958,6 +1911,7 @@ impl fmt::Debug for EnrolledDevice {
 }
 
 /// Combined read-only authenticated access + device status snapshot (`W07`, `B04`).
+#[cfg(test)]
 #[derive(Clone, PartialEq, Eq)]
 pub struct AccessSnapshot {
     pub account_id: String,
@@ -1972,16 +1926,7 @@ pub struct AccessSnapshot {
     pub active_device_revoked: Option<bool>,
 }
 
-impl AccessSnapshot {
-    /// Returns true if `paid_until` is strictly after `now`.
-    pub fn is_paid_active_at(&self, now: SystemTime) -> bool {
-        self.paid_until
-            .as_deref()
-            .and_then(parse_rfc3339_utc)
-            .is_some_and(|until| until > now)
-    }
-}
-
+#[cfg(test)]
 impl fmt::Debug for AccessSnapshot {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("AccessSnapshot")
@@ -2029,29 +1974,7 @@ pub struct SessionStopRequest {
     pub session_id: String,
 }
 
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-pub struct TunnelDestination {
-    pub address: String,
-    pub protocol: String,
-    pub port: u16,
-    #[serde(default)]
-    pub port_end: Option<u16>,
-}
-
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-pub struct TunnelConfig {
-    pub address: String,
-    pub endpoint: String,
-    pub relay_public_key: String,
-    #[serde(default)]
-    pub destinations: Vec<TunnelDestination>,
-    #[serde(default)]
-    pub traffic_scope: Option<String>,
-}
-
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionResponse {
     #[serde(default)]
@@ -2073,7 +1996,15 @@ pub struct SessionResponse {
     #[serde(default)]
     pub billing_basis: Option<String>,
     #[serde(default)]
-    pub tunnel: Option<TunnelConfig>,
+    pub client_grant: Option<String>,
+}
+
+impl fmt::Debug for SessionResponse {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("SessionResponse")
+            .field("state", &self.state)
+            .finish_non_exhaustive()
+    }
 }
 
 /// Enforces `B04` / `W03` mutation idempotency: a `requestId` may only be retried with the exact same payload.
@@ -2262,6 +2193,24 @@ pub struct BackendClient {
 }
 
 impl BackendClient {
+    pub fn website() -> Result<Self, &'static str> {
+        let debug = cfg!(debug_assertions);
+        let origin = debug
+            .then(|| std::env::var("FLAGG_WEBSITE_ORIGIN").ok())
+            .flatten();
+        Self::new(
+            origin.as_deref().unwrap_or("https://flagg.dankey.tech"),
+            debug,
+        )
+    }
+
+    pub fn desktop_sign_in_url(
+        &self,
+        listener: &LoopbackOAuthListener,
+    ) -> Result<String, &'static str> {
+        listener.authorization_url(&self.origin, "/platform/desktop/connect/", &[])
+    }
+
     /// Builds a client from `FLAGG_BACKEND_ORIGIN`, enforcing HTTPS in release.
     pub fn configured() -> Result<Self, &'static str> {
         let origin = std::env::var("FLAGG_BACKEND_ORIGIN").ok();
@@ -2297,25 +2246,12 @@ impl BackendClient {
     /// Exchanges a one-time authorization code and PKCE verifier with the backend native auth broker.
     pub fn exchange_oauth_code(
         &self,
-        path: &str,
         callback: &OAuthCallbackResult,
-        peer_key: Option<&str>,
+        peer_key: &str,
+        installation_id: &str,
+        replace_peer_key: bool,
     ) -> Result<OAuthCodeExchangeResponse, ApiError> {
-        if !path.starts_with('/')
-            || path.contains('?')
-            || path.contains('#')
-            || path
-                .bytes()
-                .any(|b| b.is_ascii_control() || b.is_ascii_whitespace())
-        {
-            return Err(ApiError::new(
-                ApiErrorCode::InvalidRequest,
-                "Invalid OAuth exchange path.",
-            ));
-        }
-        if let Some(key) = peer_key
-            && !is_valid_peer_key(key)
-        {
+        if !is_valid_peer_key(peer_key) {
             return Err(ApiError::new(
                 ApiErrorCode::InvalidRequest,
                 "Invalid WireGuard public key.",
@@ -2327,7 +2263,9 @@ impl BackendClient {
             redirect_uri: callback.redirect_uri.clone(),
             state: callback.state.clone(),
             platform: "windows".into(),
-            peer_key: peer_key.map(str::to_owned),
+            peer_key: peer_key.to_owned(),
+            installation_id: installation_id.to_owned(),
+            replace_peer_key,
         };
         let body = serde_json::to_vec(&payload).map_err(|_| {
             ApiError::new(
@@ -2335,7 +2273,7 @@ impl BackendClient {
                 "Failed to serialize OAuth exchange payload.",
             )
         })?;
-        let url = format!("{}{path}", self.origin);
+        let url = format!("{}/platform/api/v1/auth/desktop/exchange/", self.origin);
         call_json_url(
             &self.agent,
             "POST",
@@ -2346,7 +2284,24 @@ impl BackendClient {
         )
     }
 
+    pub fn read_desktop_access(
+        &self,
+        token: &DeviceCredential,
+    ) -> Result<DesktopAccessSnapshot, ApiError> {
+        let url = format!("{}/platform/api/v1/auth/desktop/access/", self.origin);
+        let authorization = format!("Bearer {}", token.as_str());
+        call_json_url(
+            &self.agent,
+            "GET",
+            &url,
+            None,
+            &[("Authorization", &authorization)],
+            MAX_SMALL_JSON_BYTES,
+        )
+    }
+
     /// Reads the authenticated account snapshot (`GET /platform/api/v1/account/`).
+    #[cfg(test)]
     pub fn account_access(&self, auth: &AccountAuth) -> Result<AccountAccess, ApiError> {
         let headers = build_account_headers(auth, None);
         let url = format!("{}/platform/api/v1/account/", self.origin);
@@ -2361,6 +2316,7 @@ impl BackendClient {
     }
 
     /// Lists enrolled devices (`GET /platform/api/v1/routing/devices/`).
+    #[cfg(test)]
     pub fn devices(&self, auth: &AccountAuth) -> Result<DeviceDirectory, ApiError> {
         let headers = build_account_headers(auth, None);
         let url = format!("{}/platform/api/v1/routing/devices/", self.origin);
@@ -2375,6 +2331,7 @@ impl BackendClient {
     }
 
     /// Enrolls or rotates a Windows device key (`POST /platform/api/v1/routing/devices/`).
+    #[cfg(test)]
     pub fn enroll_device(
         &self,
         auth: &AccountAuth,
@@ -2433,6 +2390,7 @@ impl BackendClient {
     }
 
     /// Performs a read-only authenticated access + device status snapshot (`W07`, `B04`).
+    #[cfg(test)]
     pub fn read_access_snapshot(
         &self,
         auth: &AccountAuth,
@@ -2638,6 +2596,18 @@ impl BackendClient {
         Ok(report)
     }
 
+    pub fn post_telemetry(
+        &self,
+        credential: &DeviceCredential,
+        events: &[serde_json::Value],
+    ) -> Result<(), ApiError> {
+        let body = serde_json::to_vec(events)
+            .map_err(|_| ApiError::new(ApiErrorCode::InvalidRequest, "Invalid telemetry batch."))?;
+        let _: serde_json::Value =
+            self.post_device_json("/routing/v1/analytics/telemetry", credential, &body)?;
+        Ok(())
+    }
+
     fn post_device_json<T: DeserializeOwned>(
         &self,
         path: &str,
@@ -2657,6 +2627,7 @@ impl BackendClient {
     }
 }
 
+#[cfg(test)]
 fn build_account_headers(auth: &AccountAuth, fetched_csrf: Option<&str>) -> Vec<(String, String)> {
     let mut out = Vec::new();
     match auth {
@@ -2698,6 +2669,7 @@ struct ServerErrorEnvelope {
     revision: Option<String>,
 }
 
+#[cfg(test)]
 fn call_json_url_owned<T: DeserializeOwned>(
     agent: &ureq::Agent,
     method: &str,
@@ -3634,6 +3606,14 @@ mod tests {
             .unwrap();
         });
         RoutingClient::new(&origin, true).unwrap()
+    }
+
+    #[test]
+    fn control_response_uses_only_a_successful_health_reply() {
+        let healthy = mock("/routing/healthz", r#"{"status":"ok"}"#);
+        assert!(healthy.control_response_ms().unwrap() > 0);
+        let unhealthy = mock("/routing/healthz", r#"{"status":"unavailable"}"#);
+        assert!(unhealthy.control_response_ms().is_err());
     }
 
     #[test]
