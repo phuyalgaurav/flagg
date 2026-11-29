@@ -928,6 +928,7 @@ function drawDesktop(d) {
 function drawWebsite(d) {
   const { c, board, box, text, line, pill, button, logo, tile, label, poly, gameArt } = d;
   const desktop = "Website · Desktop";
+  const entryPrice = productContract.plans.reduce((lowest, plan) => plan.amountMinor < lowest.amountMinor ? plan : lowest).label;
   const phone = "Website · Phone";
   const screens = {
     home: "01 Website · Desktop · Home",
@@ -965,10 +966,10 @@ function drawWebsite(d) {
     text(a, isPhone ? 179 : 1080, y + 23, "Support   ·   Privacy", 12, c.muted);
   }
 
-  function sample(a, x, y, w, mobile = false) {
+  function freeHourPanel(a, x, y, w, mobile = false) {
     box(a, x, y, w, mobile ? 335 : 470, c.dark, { r: 20, stroke: c.line });
-    label(a, x + 20, y + 19, "ROUTE DEMO");
-    pill(a, x + w - 145, y + 13, "Sample data", { w: 128 });
+    label(a, x + 20, y + 19, "HOW FLAGG HELPS");
+    pill(a, x + w - 145, y + 13, "First session", { w: 128 });
     line(a, x, y + 56, x + w, y + 56);
     if (mobile) {
       tile(a, x + 14, y + 69, w - 28, 54, "Mobile Legends", "Southeast Asia", { selected: true, tone: "amber" });
@@ -983,26 +984,14 @@ function drawWebsite(d) {
     const cw = mobile ? w - 28 : w - 238;
     const ch = mobile ? 179 : 367;
     box(a, cx, cy, cw, ch, c.panel, { r: 13, stroke: c.line });
-    text(a, cx + 15, cy + 14, "Route comparison", mobile ? 14 : 16, c.ink, { weight: 700 });
+    text(a, cx + 15, cy + 14, "Your first hour", mobile ? 14 : 16, c.ink, { weight: 700 });
     const py = cy + (mobile ? 41 : 54);
-    text(a, cx + 15, py, mobile ? "52" : "48", mobile ? 35 : 62, c.accent, { weight: 750 });
-    text(a, cx + (mobile ? 63 : 95), py + (mobile ? 15 : 31), "ms via Flagg", mobile ? 12 : 16, c.muted);
-    pill(a, cx + cw - (mobile ? 111 : 135), py + 11, mobile ? "−28 ms" : "−30 ms sample", {
+    text(a, cx + 15, py, "Play free", mobile ? 35 : 62, c.accent, { weight: 750 });
+    pill(a, cx + cw - (mobile ? 111 : 135), py + 11, "No auto-renew", {
       w: mobile ? 96 : 119, color: c.green, fill: c.soft,
     });
-    if (!mobile) {
-      text(a, cx + 18, cy + 129, "Direct connection  ·  78 ms", 15, c.muted);
-      text(a, cx + 18, cy + 170, "PING OVER 30 SECONDS", 10, c.muted, { mono: true, weight: 700 });
-    }
-    const gx = cx + 16;
-    const gy = cy + (mobile ? 94 : 258);
-    const gw = cw - 32;
-    const n = mobile ? 1 : 1.45;
-    const graph = (values, hue) => poly(a, values.map((v, i) => [gx + i * gw / (values.length - 1), gy + v * n]), hue, 2);
-    for (const level of [0, 20, 40]) line(a, gx, gy + level, gx + gw, gy + level, c.line);
-    graph([13, 11, 12, 0, 8, 6, 17, 10, 14, 7, 10], c.muted);
-    graph([49, 47, 42, 46, 44, 46, 39, 43, 41, 44, 40], c.accent);
-    text(a, cx + 16, cy + ch - 20, "Results vary by game and network.", 10, c.muted);
+    text(a, cx + 16, cy + (mobile ? 104 : 129), "Setup and connection checks are free.", 14, c.muted, { w: cw - 32 });
+    if (!mobile) text(a, cx + 16, cy + 170, "Prepaid passes when you want more time.", 14, c.muted, { w: cw - 32 });
   }
 
   function walletRows(a, x, y, width, selected) {
@@ -1055,7 +1044,7 @@ function drawWebsite(d) {
   text(home, 88, 444, "Check your connection and send supported game traffic through the faster measured path when available.", 19, c.muted, { w: 553 });
   button(home, 88, 534, 218, "See plans & downloads", { to: screens.plans });
   button(home, 318, 534, 160, "Sign in with Google", { kind: "secondary", to: screens.signin });
-  sample(home, 699, 123, 652);
+  freeHourPanel(home, 699, 123, 652);
   line(home, 0, 635, 1440, 635);
   text(home, 88, 704, "How it works", 31, c.ink, { weight: 750 });
   [
@@ -1073,7 +1062,7 @@ function drawWebsite(d) {
   const plans = board(screens.plans, 1440, 925, desktop);
   header(plans);
   text(plans, 88, 134, "One pass for your PC and phone", 49, c.ink, { weight: 760 });
-  text(plans, 88, 202, "Start with 60 minutes of optimized routing on every Flagg account.", 18, c.muted);
+  text(plans, 88, 202, `Play free first. Passes from ${entryPrice}.`, 18, c.muted);
   box(plans, 88, 274, 520, 415, c.panel, { r: 16, stroke: c.line });
   pill(plans, 110, 296, "Sandbox price");
   text(plans, 110, 348, "Flagg Plus", 27, c.ink, { weight: 750 });
@@ -1169,15 +1158,15 @@ function drawWebsite(d) {
   label(phoneHome, 20, 111, "GAME ROUTE OPTIMIZATION");
   text(phoneHome, 20, 150, "Pick your game.", 42, c.ink, { weight: 770 });
   text(phoneHome, 20, 206, "Find a lower-ping\nroute.", 42, c.accent, { weight: 770, w: 350 });
-  text(phoneHome, 20, 323, "Flagg checks your connection for a faster route to supported games.", 16, c.muted, { w: 350 });
+  text(phoneHome, 20, 290, "Flagg checks your connection for a faster route to supported games.", 16, c.muted, { w: 350 });
   button(phoneHome, 20, 407, 350, "See plans & downloads", { to: screens.phonePlans });
-  sample(phoneHome, 20, 479, 350, true);
+  freeHourPanel(phoneHome, 20, 479, 350, true);
   footer(phoneHome, 891, true);
 
   const phonePlans = board(screens.phonePlans, 390, 811, phone);
   header(phonePlans, true);
   text(phonePlans, 20, 104, "Flagg Plus", 40, c.ink, { weight: 770 });
-  text(phonePlans, 20, 162, "One free hour per account. Buy a pass for continued access.", 16, c.muted, { w: 350 });
+  text(phonePlans, 20, 162, `Play free first. Passes from ${entryPrice}.`, 16, c.muted, { w: 350 });
   orderSummary(phonePlans, 20, 220, 350, true);
   button(phonePlans, 20, 388, 350, "Continue to checkout", { to: screens.phoneSignIn });
   text(phonePlans, 20, 453, "Sample price for sandbox testing. Use test wallet credentials.", 14, c.muted, { w: 350 });
@@ -1847,50 +1836,55 @@ function polishProduct(d) {
   if(home){
     const old=home.items.filter(i=>i.role==='Button');
     const plans=old.find(i=>i.name==='See plans & downloads');
-    const sign=old.find(i=>i.name==='Sign in with Google');
     home.items=home.items.filter(i=>i.y<76||(i.type==='poly'&&Math.max(...i.points.map(p=>p[1]))<76));home.h=1080;
     for(const i of home.items.filter(i=>i.role==='Button'))i.items[0].stroke=null;
-    text(home,88,150,'BUILT FOR YOUR NEXT MATCH',11,c.accent,{mono:true,weight:600});
-    text(home,84,193,'LESS WAITING.',82,c.ink,{weight:800,w:610});
-    text(home,84,291,'MORE PLAY.',82,c.accent,{weight:800,w:610});
-    text(home,88,414,'Pick your game. Flagg checks the available routes and connects you to the best measured path.',20,c.muted,{w:535});
-    button(home,88,531,240,'Find your route',{h:52,to:plans.to});
-    button(home,344,531,202,'Sign in with Google',{kind:'secondary',h:52,to:sign.to});
-    text(home,88,605,'1 hour free · No card required',13,c.muted,{w:530});
+    text(home,88,150,'YOUR FIRST HOUR IS FREE',11,c.accent,{mono:true,weight:600});
+    text(home,84,193,'STAY IN',82,c.ink,{weight:800,w:610});
+    text(home,84,291,'THE FIGHT.',82,c.accent,{weight:800,w:610});
+    text(home,88,414,'Flagg looks for a faster way to your game server, so you can spend more time in the match.',20,c.muted,{w:535});
+    button(home,88,531,240,'See app availability',{h:52,to:plans.to});
+    button(home,344,531,202,'Find your game',{kind:'secondary',h:52,to:'Website · Desktop · Supported games'});
+    text(home,88,605,'Setup and connection checks are free.',13,c.muted,{w:530});
     box(home,734,139,618,517,c.dark,{stroke:c.line,r:10});
-    text(home,756,159,'FLAGG / WINDOWS',11,c.muted,{mono:true,weight:600});
-    pill(home,1178,151,'Route ready',{w:150,color:c.green});
+    text(home,756,159,'HOW FLAGG HELPS',11,c.muted,{mono:true,weight:600});
+    pill(home,1178,151,'First session',{w:150,color:c.green});
     gameArt(home,754,198,578,194,'VALORANT');
     box(home,754,338,578,54,'#0B0C0DEB',{r:0});
     text(home,774,350,'VALORANT',28,c.ink,{weight:750});
     text(home,1162,357,'Singapore',12,c.muted,{w:148,align:'right'});
-    text(home,774,417,'DIRECT',10,c.muted,{mono:true});
-    text(home,774,440,'84 ms',35,c.muted,{weight:700});
-    text(home,1021,417,'VIA FLAGG',10,c.accent,{mono:true});
-    text(home,1021,440,'58 ms',35,c.accent,{weight:750});
-    line(home,990,416,990,488);
-    text(home,774,500,'Sample route measurement · Results vary by network.',11,c.muted,{w:530});
-    box(home,774,543,538,48,c.accent,{r:6});
-    text(home,774,558,'READY TO PLAY',13,c.dark,{weight:700,w:538,align:'center'});
-    text(home,774,614,'Supported games only. Direct stays available.',11,c.muted,{w:530});
+    text(home,774,420,'Your first hour',15,c.muted,{weight:650});
+    text(home,774,456,'Play free',46,c.accent,{weight:750});
+    text(home,774,531,'One hour of optimized play per account.',16,c.ink,{w:530});
+    text(home,774,575,'Prepaid passes when you want more time.',14,c.muted,{w:530});
+    text(home,774,614,'No automatic renewal.',12,c.muted,{w:530});
     line(home,88,712,1352,712);
-    text(home,88,748,'YOUR GAME. ONE CLICK CLOSER.',33,c.ink,{weight:750,w:1000});
-    [['01','Pick your game','Your library, on PC or phone.'],['02','Check the route','Compare latency, jitter and loss.'],['03','Queue up','Use the best measured connection.']].forEach(([n,h,b],k)=>{
-      const x=88+k*428;text(home,x,824,n,12,c.accent,{mono:true,weight:600});
-      text(home,x,856,h,23,c.ink,{weight:700});text(home,x,897,b,15,c.muted,{w:390});
+    text(home,88,748,'SAVE YOUR FREE HOUR FOR PLAY.',33,c.ink,{weight:750,w:1000});
+    [
+      ['Pick your game','Start with a supported title and the region you play in.'],
+      ['Let Flagg handle the connection','Flagg checks for a faster path before you queue.'],
+      ['See your time with Flagg','See which games you used Flagg with and for how long.'],
+    ].forEach(([title, detail], index) => {
+      const x = 88 + index * 428;
+      text(home,x,842,title,23,c.ink,{weight:700});
+      text(home,x,885,detail,15,c.muted,{w:390});
     });
     line(home,88,990,1352,990);logo(home,88,1020);
     text(home,1000,1028,'Windows  /  Android  /  iOS',13,c.muted,{w:352,align:'right'});
   }
+  const monthlyPass=productContract.plans.find(plan=>plan.id==='monthly');
+  const longPass=productContract.plans.find(plan=>plan.id==='half-year');
+  const monthlyTotal=monthlyPass.amountMinor*(longPass.days/monthlyPass.days);
+  const passSaving=Math.floor(100*(monthlyTotal-longPass.amountMinor)/monthlyTotal);
+  const savingCopy='Save '+passSaving+'% vs. monthly';
   const pricing=d.boards.find(a=>a.name==='02 Website · Desktop · Pricing & downloads');
   if(pricing){
     const destinations=pricing.items.filter(i=>i.role==='Button');
     const buy=destinations.find(i=>i.name==='Continue to checkout');
     pricing.items=pricing.items.filter(i=>i.y<100||(i.type==='poly'&&Math.max(...i.points.map(p=>p[1]))<100));pricing.h=1120;
-    text(pricing,88,130,'A pass for every kind of player.',57,c.ink,{weight:800,w:1264});
+    text(pricing,88,130,'Flagg passes.',57,c.ink,{weight:800,w:1264});
     text(pricing,90,213,'Start with one free hour. Pick a prepaid pass when you’re ready.',18,c.muted,{w:1200});
-    pill(pricing,90,260,'ONE ACCOUNT · PC + PHONE',{w:254});
-    const plans=productContract.plans.map((p,i)=>[p.name.toUpperCase(),String(p.amountMinor/100),p.days+' days',['For the weekend grind.','Your everyday queue.','For the long game.'][i]]);
+    pill(pricing,90,260,'ONE HOUR FREE',{w:254});
+    const plans=productContract.plans.map((p,i)=>[p.name.toUpperCase(),String(p.amountMinor/100),p.days+' days',['For the weekend grind.','Your everyday queue.',savingCopy][i]]);
     plans.forEach(([name,price,duration,desc],k)=>{
       const x=88+k*428;
       box(pricing,x,328,408,390,k===1?'#20251A':c.panel,{stroke:k===1?c.accent:c.line,r:9});
@@ -1905,7 +1899,7 @@ function polishProduct(d) {
     text(pricing,88,761,'Get your setup ready.',32,c.ink,{weight:750});
     text(pricing,88,812,'Windows  ·  Android  ·  iOS',17,c.muted);
     text(pricing,88,848,'Installers and store releases are pending. Your pass stays with your account.',14,c.muted,{w:850});
-    text(pricing,88,921,'eSewa + Khalti',19,c.ink,{weight:650});
+    text(pricing,88,921,'Payment options depend on availability',19,c.ink,{weight:650});
     text(pricing,88,955,'Prepaid access. Manual renewal. No automatic charges.',14,c.muted);
     line(pricing,88,1030,1352,1030);logo(pricing,88,1057);
   }
@@ -1931,18 +1925,19 @@ function polishProduct(d) {
   const phonePlans=d.boards.find(a=>a.name==='08 Website · Phone · Pricing');
   if(phonePlans){
     phonePlans.h=1080;phonePlans.items=phonePlans.items.filter(i=>i.y<70||(i.type==='poly'&&Math.max(...i.points.map(p=>p[1]))<70));
-    text(phonePlans,24,106,'Your game. Your pass.',37,c.ink,{weight:800,w:342});
-    text(phonePlans,24,164,'One free hour to find your route.',15,c.muted,{w:342});
-    const options=[['Weekly','149','7 days',' · Weekly'],['Monthly','299','1 month',''],['Six months','999','6 months',' · Six months']];
+    text(phonePlans,24,106,'Flagg passes.',37,c.ink,{weight:800,w:342});
+    text(phonePlans,24,164,'Your first hour of optimized play is free.',15,c.muted,{w:342});
+    const options=productContract.plans.map((plan,index)=>[plan.name,String(plan.amountMinor/100),plan.days+' days',[' · Weekly','',' · Six months'][index]]);
     options.forEach(([name,price,duration,suffix],k)=>{
       const y=222+k*224;
       box(phonePlans,24,y,342,204,k===1?'#20251A':c.panel,{stroke:k===1?c.accent:c.line,r:8});
       text(phonePlans,42,y+18,name.toUpperCase(),11,k===1?c.accent:c.muted,{mono:true,weight:600});
       text(phonePlans,41,y+45,'NPR '+price,44,c.ink,{weight:800});
       text(phonePlans,42,y+104,duration+' · One-time payment',13,c.muted);
+      if(k===2)text(phonePlans,42,y+124,savingCopy,13,c.accent,{weight:700});
       button(phonePlans,42,y+146,306,'Choose '+duration,{kind:k===1?'primary':'secondary',h:42,to:'09 Website · Phone · Google sign-in'+suffix});
     });
-    text(phonePlans,24,932,'eSewa + Khalti',17,c.ink,{weight:650});
+    text(phonePlans,24,932,'Payment options depend on availability',17,c.ink,{weight:650});
     text(phonePlans,24,970,'PC + phone. Manual renewal. No auto charges.',12,c.muted,{w:342});
     text(phonePlans,24,1016,'Google sign-in keeps your access together.',12,c.muted,{w:342});
   }
@@ -2174,7 +2169,7 @@ function drawProductUI(d) {
   box(a,x,mobile?255:320,w,mobile?289:235,c.panel,{stroke:c.line});eyebrow(a,x+20,mobile?276:344,'PAYMENT VERIFIED');text(a,x+18,mobile?315:385,'Monthly pass',32,c.ink,{weight:750});text(a,x+18,mobile?365:438,'NPR 299 · 30 days · One-time payment',15,c.muted,{w:w-36});text(a,x+18,mobile?415:478,'Khalti · Example order FG-2026-0142',13,c.muted,{w:w-36});
   button(a,x,mobile?599:615,mobile?w:408,'Back to my account',{to:prefix+'Customer portal'});text(a,x,mobile?677:704,'Pending wallet returns do not unlock a pass. We verify payment with the provider first.',14,c.muted,{w:mobile?w:810});
   // Wire new pages into both existing sales home layouts.
-  const old=get(home);button(old,mobile?20:920,mobile?874:935,mobile?350:432,'Browse supported games',{kind:'secondary',h:43,to:prefix+'Supported games'});
+  const old=get(home);if(mobile)button(old,20,874,350,'Browse supported games',{kind:'secondary',h:43,to:prefix+'Supported games'});
  }
  // Put the new component vocabulary on the system page for handoff.
  let a=board('Expanded product components',1360,900,'Design system');a.flow='Foundations';a.revision='product-ui-4';logo(a,48,34);text(a,48,111,'A complete play experience.',54,c.ink,{weight:800});text(a,48,186,'Discovery · Route control · Account access · Personalization · Recovery',17,c.muted);
@@ -2191,7 +2186,7 @@ function reconcileDesign(d) {
  const walk=(items,fn)=>items.forEach(i=>{fn(i);if(i.items)walk(i.items,fn);});
  function rename(i,value,to){i.name=value;const t=i.items?.find(n=>n.type==='text');if(t)t.value=value;if(to)i.to=to;}
  for(const b of d.boards){
-  b.revision='contract-'+productContract.version;
+  b.revision='contract-'+productContract.version+'-2026-11-29';
   if(b.auto&&/Measuring|Comparing paths|Free measuring/i.test(b.name))b.auto.ms=Math.max(5000,b.auto.ms);
   walk(b.items,i=>{
    if(i.value)i.value=i.value.replaceAll('NPR 399','NPR 299').replaceAll('6 months','180 days').replaceAll('6-month','180-day').replaceAll('6 MONTHS','180 DAYS').replaceAll('1 month','30 days').replaceAll('Ice','Midnight').replaceAll('93 ms','84 ms').replaceAll('−35 ms','−26 ms').replaceAll('nisha@example.com','player@example.com').replaceAll('Nisha','Player').replaceAll('History','Sessions');
@@ -2276,6 +2271,61 @@ function reconcileDesign(d) {
  }
  // Relabel durations in action names without changing stable frame IDs.
  for(const b of d.boards)walk(b.items,i=>{if(i.role==='Button'&&i.name?.includes('Choose '))i.name=i.name.replace('1 month','30 days').replace('6 months','180 days');});
+ // Update visible copy after cloning states so frame keys and prototype destinations stay stable.
+ const copy = new Map([
+  ["Flagg tests available routes before you play.", "Flagg looks for a faster path before you queue."],
+  ["Flagg checks your route and uses the connection that performs best.", "Flagg looks for a faster way to your game server."],
+  ["Choose a game to compare available routes.", "Pick a game and let Flagg check your connection."],
+  ["Choose a game to check its route.", "Find your game and get ready to play."],
+  ["Keep Flagg open for the connection check.", "Keep Flagg open during the check."],
+  ["Testing your route", "Checking your connection"],
+  ["Checking routes", "Checking connection"],
+  ["Direct is best", "Connection checked"],
+  ["Direct best", "Connection checked"],
+  ["Direct route best", "Connection checked"],
+  ["Your usual connection measured better in this check.", "Your connection is already the better option. Keep your free minutes for another match."],
+  ["Direct connection selected", "Free minutes saved"],
+  ["Your device can keep using its direct connection.", "You can still play over your usual connection."],
+  ["Play directly", "Continue to game"],
+  ["See direct-route outcome", "See another check result"],
+  ["Route ready", "Flagg is ready"],
+  ["Flagg relay · Connection active", "Playing with Flagg"],
+  ["Route active", "Playing with Flagg"],
+  ["Connection is active", "Playing with Flagg"],
+  ["Return here to review the route or disconnect.", "View details or disconnect here."],
+  ["Route comparison", "Connection results"],
+  ["ROUTE COMPARISON", "CONNECTION RESULTS"],
+  ["Free tier", "Free hour"],
+  ["Start with 1 hour free", "Your first hour is free"],
+  ["The optimized route is active. Your free balance is shared by all devices on this account.", "Flagg is carrying your game traffic. Your free time follows your account."],
+  ["Your free hour is used", "You’ve used your free hour"],
+  ["Buy a pass to use optimized routes again on devices signed in to this Flagg account.", "Ready for another match? Get a prepaid pass to keep playing with Flagg."],
+  ["Use Flagg on a supported device to spend your 60 free minutes. You can also buy a pass on this website.", "Play your first hour with Flagg free on a supported device. Get a pass when you want more time."],
+  ["Choose a pass for your Flagg account.", "Pick how long you want to play with Flagg."],
+  ["Find a lower-ping\nroute.", "the fight."],
+  ["Pick your game.", "Stay in"],
+  ["GAME ROUTE OPTIMIZATION", "YOUR FIRST HOUR IS FREE"],
+  ["Flagg checks your connection for a faster route to supported games.", "Flagg looks for faster paths to your game server."],
+  ["See plans & downloads", "See app availability"],
+  ["ROUTE DEMO", "HOW FLAGG HELPS"],
+  ["Results vary by game and network.", "Example only. Results vary."],
+  ["Flagg Plus", "Monthly pass"],
+  ["Comparison", "Results"],
+ ]);
+ for (const board of d.boards) walk(board.items, item => {
+  if (item.type !== 'text') return;
+  if (board.section.startsWith('Mobile') && /Home/.test(board.name)) {
+   if (item.value === 'Direct connection') item.value = 'No active session';
+   if (item.value === 'Network performance') item.value = 'Connection history';
+   if (item.value === 'Plan tiers') item.value = 'See passes';
+   item.value = item.value.replace(/^Latest paired check · /, 'Connection check · ');
+  }
+  if (item.value === 'Optimize & play') {
+   item.value = /Optimized|Ready/.test(board.name) ? 'Turn on Flagg' : 'Check connection';
+  }
+  if (copy.has(item.value)) item.value = copy.get(item.value);
+ });
+
 }
 
 const canvasPages = [

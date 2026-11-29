@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parent
 WORKSPACE = ROOT.parents[2]
 SPEC_VERSION = '4.2'
-SPEC_DATE = '2026-11-25'
+SPEC_DATE = '2026-11-29'
 SOURCES={
 'WFP':('Windows Filtering Platform','https://learn.microsoft.com/en-us/windows/win32/fwp/about-windows-filtering-platform'),
 'Driver':('Callout driver signing','https://learn.microsoft.com/en-us/windows-hardware/drivers/network/digital-signatures-for-callout-drivers'),
@@ -35,7 +35,10 @@ SOURCES={
 'AppleTrace':('Apple iPhone packet trace with a connected Mac','https://developer.apple.com/documentation/network/recording-a-packet-trace'),
 }
 DOCS={}
-DOCS['01-Windows-Frontend']=('Windows Frontend','Rust application, privileged service boundary and production interaction design',['WFP','Driver','Egui','OAuth','MatchFlow','WindowsDesign'],r'''
+DOCS['01-Windows-Frontend']=('Windows Frontend','A fast path from game selection to a measured result and confirmed play',['WFP','Driver','Egui','OAuth','MatchFlow','WindowsDesign'],r'''
+## Player outcome / Get into the next match
+Show the player that Flagg is checking the connection, what it found, and how to play. The first hour with Flagg is free. Offer the qualified gain as the headline of a ready result, with the full measurement and source underneath. When no route qualifies, show Connection checked and explain that free time was saved. Put the technical route choice in details. Show Playing with Flagg only after the service and local validation confirm forwarding.
+
 ## W01 / Scope and architectural decisions
 The current Rust foundation shows the relay directory. The production design adds game discovery, Google authentication, account access, one lifetime free hour, purchasing handoff, measured routing, live sessions, recovery, history, support, appearance, installation and updates. macOS and Linux are outside this Windows acceptance matrix.
 
@@ -46,11 +49,11 @@ Use four trust boundaries: unprivileged UI; per-user session broker; privileged 
 Target Windows 11 x64 on supported Microsoft servicing releases. Qualify ARM64 independently before listing it as supported. Run ordinary interaction without elevation; request elevation only for signed installation, repair or service/driver changes. The release must work with Secure Boot and Memory Integrity enabled.
 
 ## W02 / Product information architecture and visual system
-Sign-in opens Home, which shows paired route trends, recent sessions, account limits and remaining access. Use a 1200 by 800 reference layout, a minimum 960 by 680 window and adaptive scaling at 100, 125, 150 and 200 percent. A narrow sidebar contains Home, Games, Activity and Account. Games owns game selection and route setup. Check route can start from Games or the matching Home game context. A qualified result offers Enable Flagg route. Appearance and support remain within Account. Follow the Player Analytics specification for reporting and evidence and use the repository's Windows Figma screen index for frame-level implementation references. [WindowsDesign]
+Sign-in opens Home, which shows paired route trends, recent sessions, account limits and remaining access. Use a 1200 by 800 reference layout, a minimum 960 by 680 window and adaptive scaling at 100, 125, 150 and 200 percent. A narrow sidebar contains Home, Games, Activity and Account. Games owns game selection and route setup. Check route can start from Games or the matching Home game context. A qualified result offers Turn on Flagg. Appearance and support remain within Account. Follow the Player Analytics specification for reporting and evidence and use the repository's Windows Figma screen index for frame-level implementation references. [WindowsDesign]
 
 Apply approved colors and components from Figma. Use real publisher game art and permitted gameplay captures as required by the shared UI and UX specification. Reserve the brightest action color for the primary action and current selection. Avoid decorative metrics that have no measurement source. Local components include GameCover, AccessBalance, RouteComparison, SessionHealth, ProgressSteps, EmptyState, RecoveryPanel and PlanHandoff. Tokens control color, spacing, typography, focus ring, density and motion rather than per-screen hardcoded styling.
 
-Every measurement component carries units, sample age, source and confidence state. Display relay-probe RTT as relay RTT; never label it in-game ping. A graph must expose a readable summary, distinguish missing samples from zero, and preserve independent color and line-style encodings. The direct path is a valid winning result, with no artificial success animation implying a gain.
+Every measurement component carries units, sample age, source and confidence state. Display relay-probe RTT as relay RTT; never label it in-game ping. A graph must expose a readable summary, distinguish missing samples from zero, and preserve independent color and line-style encodings. When the current connection stays in place, lead with the completed check and preserved free time. The evidence remains available on demand.
 
 Required complete surfaces:
 - First launch, consent explanation, Google browser handoff, canceled login, unavailable login and expired session.
@@ -130,7 +133,10 @@ Uninstall ends sessions, removes owned filters, tunnel adapters and scheduled ta
 
 Production sign-off requires keyboard and screen-reader testing; eight-hour active and 24-hour idle runs; process-tree and PID reuse tests; IPv4/IPv6 and MTU coverage; other-VPN conflicts; service/GUI crash recovery; real supported-game sessions on multiple Nepal ISP cohorts; and confirmation that unrelated application traffic is unchanged. Driver signing and anti-cheat compatibility are release blockers, not backlog items. Unit tests and screenshots alone cannot establish these results.
 ''')
-DOCS['02-React-Native-Mobile']=('Mobile Frontend','One React Native codebase for iOS and Android, with native tunnel adapters',['RN','Android','AppleVPN','AppleReview','PlayVPN','OAuth','MatchFlow'],r'''
+DOCS['02-React-Native-Mobile']=('Mobile Frontend','Find your game, try your free hour and see your play history',['RN','Android','AppleVPN','AppleReview','PlayVPN','OAuth','MatchFlow'],r'''
+## Player outcome / Try Flagg from your phone
+Players should find their game, see where they can play, and use the free hour before deciding whether to buy more time. Use plain labels for checking, ready, active play, saved minutes and a required reconnect. Present system permissions at the moment the player needs them. The current foundation shows Flagg network availability while native game optimization is in development.
+
 ## M01 / Shared application and native boundaries
 The current mobile foundation displays the relay directory and the native routing adapters are release targets. Maintain one React Native TypeScript repository and one shared product state machine for Android and iOS. Share navigation, game catalog, identity orchestration, access presentation, comparison logic, telemetry models, account screens, themes, localization and API clients. Use the supported React Native architecture and typed native module interfaces. Pin dependencies and native build tools after qualification rather than freezing this document to an untested latest release. [RN]
 
@@ -265,7 +271,7 @@ COMMON=r'''
 \urlstyle{same}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\textcolor{muted}{FLAGG / PRODUCTION ENGINEERING}}
-\fancyhead[R]{\small\textcolor{muted}{v4.2 / 25 NOV 2026}}
+\fancyhead[R]{\small\textcolor{muted}{v4.2 / 29 NOV 2026}}
 \fancyfoot[L]{\small\textcolor{muted}{Specification / implementation and acceptance required}}
 \fancyfoot[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
@@ -385,7 +391,7 @@ def document(key,title,subtitle,refs,content):
 \vspace{8mm}
 \begin{tabularx}{\textwidth}{@{}lX@{}}\toprule
 Scope & Production requirements and implementation status\\
-Document date & 25 November 2026 / Asia-Kathmandu\\
+Document date & 29 November 2026 / Asia-Kathmandu\\
 Status & Dated deployment evidence and release requirements\\
 Topology & Django and Go on gvps, with regional WireGuard relays and PostgreSQL\\
 Access model & Google identity; one lifetime free hour per account; prepaid passes\\
@@ -406,7 +412,9 @@ The engineering specifications share one source build. Django owns identity, com
 '''
     if analytics:
         cover = cover.split(r'\section*{Reading contract}', 1)[0]
-        cover = cover.replace(r'\vfill', r'\vspace{6mm}\tableofcontents\vfill', 1)
+        cover = cover.replace(r'\vspace{17mm}', r'\vspace{9mm}', 1)
+        cover = cover.replace(r'\vspace{12mm}', r'\vspace{8mm}', 1)
+        cover = cover.replace(r'\vfill', r'\vspace{4mm}\tableofcontents\vfill', 1)
         cover = cover.replace(
             r'\hypersetup{pageanchor=true}\pagenumbering{roman}' + '\n'
             + r'\tableofcontents\clearpage\pagenumbering{arabic}',
@@ -481,9 +489,9 @@ def main():
 
     archive = WORKSPACE / 'docs/artifacts' / f'Flagg-Technical-Specifications-v{SPEC_VERSION}-TeX-and-PDF.zip'
     package_files = [
-        WORKSPACE / 'docs/CURRENT.md', WORKSPACE / 'docs/FOUNDATIONS.md',
+        WORKSPACE / 'docs/CURRENT.md', WORKSPACE / 'docs/CHANGELOG.md', WORKSPACE / 'docs/FOUNDATIONS.md',
         WORKSPACE / 'docs/WINDOWS-RELEASE.md', WORKSPACE / 'docs/product/contract.json',
-        WORKSPACE / 'docs/CONSISTENCY-AUDIT.md', ROOT / 'README.md', Path(__file__).resolve(), manifest, master,
+        WORKSPACE / 'docs/CONSISTENCY-AUDIT.md', WORKSPACE / 'docs/product/POSITIONING.md', ROOT / 'README.md', Path(__file__).resolve(), manifest, master,
         *sorted((ROOT / 'sections').glob('*.md')), *sources, master_pdf, combined, *compiled,
     ]
     with ZipFile(archive, 'w', compression=ZIP_DEFLATED) as bundle:

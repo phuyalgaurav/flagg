@@ -1,3 +1,7 @@
+## Player outcome / Make the next action obvious
+
+Use game artwork and a short benefit-led headline to bring players into the free hour. The game selection, connection check and play controls should read like one journey. On the website, place game discovery ahead of the prepaid offer. Pricing keeps the free hour visible ahead of the paid cards and shows the catalog-derived long-pass saving. The dashboard earns the next session by showing the work confirmed by the product and how much play time remains.
+
 ## U01 / Design source and engineering handoff
 
 Use Flagg Product Design in Figma for approved layouts, responsive behavior, components and interaction flows. Record the exact frames and revision used in implementation. For Windows, use the repository's Windows Figma screen index and implementation guide to identify the reference frames and release requirements. Document deliberate platform adaptations in the handoff. Preserve the typography, grid, hierarchy, components, intent and progression of the approved design. Use native permission and authentication controls for the owning platform. Native store controls apply only to eligible mobile builds. [Design] [WindowsDesign]
@@ -15,7 +19,7 @@ Home, Games, Activity and Account form the signed-in navigation. Highlight the o
 
 Use real game imagery wherever a surface depicts a game or character. Source artwork from the publisher's media kit, verified official game pages or store listings, licensed campaign art, or permitted screenshots captured in the actual game. Use real game covers in game cards and pickers, and use publisher art or real gameplay screenshots on game details, marketing pages, website visuals, native clients and Figma. Generated character art and generic gaming stock are ineligible for these placements.
 
-The homepage hero combines authentic source art for Jett from VALORANT, Ahri from League of Legends, Kelly from Free Fire, an official PUBG MOBILE character or gameplay asset, and Miya from Mobile Legends. Preserve each game's visual identity. Cropping, masking, transparent cutouts, color grading, shadows and compositing are acceptable where the asset terms allow. Keep the Flagg headline, actions and comparison controls legible over the composition. Crop deliberately for desktop, tablet and phone. [WebArt]
+The homepage hero combines authentic source art for Jett from VALORANT, Ahri from League of Legends, Kelly from Free Fire, an official PUBG MOBILE character or gameplay asset, and Miya from Mobile Legends. Preserve each game's visual identity. Cropping, masking, transparent cutouts, color grading, shadows and compositing are acceptable where the asset terms allow. Keep the Flagg headline, free-hour offer and primary action legible over the composition. Crop deliberately for desktop, tablet and phone. [WebArt]
 
 When approved art is unavailable, display the title and a neutral Flagg surface in that placement. Artwork and support status are independent. A real cover or hero image carries no implication that the game has a public route. Give each game, edition and mobile variant its own asset mapping.
 
@@ -27,7 +31,7 @@ Keep the approved original in the asset library and publish optimized derivative
 
 ## U04 / Routing and account states
 
-Use distinct UI states for Checking route, Direct is best, Ready, Starting, Connected, Reconnecting and Unavailable. Ready means a qualified path is offered. Connected requires confirmed forwarding and local tunnel validation. Direct play remains a normal outcome. Preserve the game and game-server region across measurement, permission, reconnect and session history. Show relay region in its own control.
+Use Checking connection while measurement runs, Flagg is ready for a qualified result and Playing with Flagg after forwarding and local validation. When the usual connection stays in place, use Connection checked and explain that setup and checking consumed no free time. Keep start, reconnect and unavailable states distinct. Preserve the game and game-server region across measurement, permission, reconnect and session history. Show relay region in its own control.
 
 Label RTT by source and show units and sample freshness. Real in-game telemetry can be called in-game ping. Probe data retains its probe label. Use shape and text as well as color for loss, outages and warnings. Keep measured results separate from sample values shown in design previews.
 

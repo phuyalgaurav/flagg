@@ -14,7 +14,7 @@
 \urlstyle{same}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\textcolor{muted}{FLAGG / PRODUCTION ENGINEERING}}
-\fancyhead[R]{\small\textcolor{muted}{v4.2 / 25 NOV 2026}}
+\fancyhead[R]{\small\textcolor{muted}{v4.2 / 29 NOV 2026}}
 \fancyfoot[L]{\small\textcolor{muted}{Specification / implementation and acceptance required}}
 \fancyfoot[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
@@ -43,7 +43,7 @@
 \vspace{8mm}
 \begin{tabularx}{\textwidth}{@{}lX@{}}\toprule
 Scope & Production requirements and implementation status\\
-Document date & 25 November 2026 / Asia-Kathmandu\\
+Document date & 29 November 2026 / Asia-Kathmandu\\
 Status & Dated deployment evidence and release requirements\\
 Topology & Django and Go on gvps, with regional WireGuard relays and PostgreSQL\\
 Access model & Google identity; one lifetime free hour per account; prepaid passes\\
@@ -61,6 +61,9 @@ The words must and required identify release obligations. The deployment snapsho
 The release uses the product values in docs/product/contract.json (v4.1). Website passes are prepaid for exact durations of 7, 30 and 180 days. Native store terms follow the approved storefront. The lifetime allowance belongs to the account. Relay preference and game-server region are independent.
 
 The engineering specifications share one source build. Django owns identity, commerce and reviewed match observations. Go owns session admission and relay policy distribution. The routing and client specifications govern data-plane enforcement. The UI/UX specification governs design handoff and real game imagery. The Player Analytics specification defines Home reporting and its evidence requirements.
+\Needspace{7\baselineskip}\section{Player outcome / Buy more time with confidence}
+A player gets a single account for free time, confirmed sessions and prepaid passes. Show the pass duration, exact price and manual renewal up front. Preserve the chosen pass across sign-in and return, grant it after provider verification, and make any pending order easy to find again. Report confirmed game activity independently of access reservations.
+
 \Needspace{7\baselineskip}\section{B01 / Ownership and deployment}
 Django owns Google identity, browser sessions, account UUIDs, device enrollment, the website plan catalog, payment and promo state, pass expiry, and match destination review. Go owns the game and relay directory, path recommendations, device-bound admission, free-time reservation, forwarding leases, agent commands and receipts, and accepted destination snapshots. PostgreSQL is durable authority for both services. The production application database and routing database are distinct, with separate roles on gvps. Data flows through authenticated service interfaces.
 

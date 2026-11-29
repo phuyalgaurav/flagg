@@ -1,5 +1,7 @@
 # Flagg engineering foundations
 
+The product experience goes from finding a game to checking its connection, playing with Flagg, seeing confirmed activity and buying more time when the player needs it. Each service owns a part of that promise.
+
 The [monorepo](../README.md) contains the application code and engineering specifications. The [current index](CURRENT.md) links the current specifications and artifacts.
 
 | Directory | Responsibility |

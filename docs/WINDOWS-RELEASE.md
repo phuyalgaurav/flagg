@@ -1,5 +1,7 @@
 # Flagg Windows engineering handoff
 
+Players should reach the first connection result quickly, see a qualified gain when one is measured, and know what their free hour covered. The release gates below define the evidence behind each step.
+
 The [Windows Figma design package](design/windows/README.md) links the 146 editable frames, previews, and implementation data. The [first-launch prototype](https://www.figma.com/proto/uqmZd5X10EMsQRLyTsuTFC/Flagg-Product-Design?node-id=11-14743&starting-point-node-id=11%3A14743&page-id=1%3A3968) uses sample account and routing data. The [Windows spec](artifacts/pdf/production-v4/01-Windows-Frontend.pdf) defines supported Windows versions, accessibility, routing behavior and release acceptance.
 
 ## Rust availability viewer under development

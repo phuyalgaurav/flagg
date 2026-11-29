@@ -1,6 +1,8 @@
 # Flagg technical specifications v4.2
 
-Rebuilt for the 25 November 2026 Windows design handoff. The shared product values remain in the v4.1 product contract. The [current index](../../CURRENT.md) links the source, compiled PDFs and bundle. The [Windows Figma package](../../design/windows/README.md) provides the screen and interaction references.
+The seven specifications define how to deliver the player experience behind **Stay in the fight**. Each starts with the player outcome and retains the engineering and release criteria needed to support it.
+
+Rebuilt on 29 November 2026 for the live free-hour website release and the existing Windows design handoff. See the [changelog](../../CHANGELOG.md) for the production commit and verification. The shared product values remain in the v4.1 product contract. The [current index](../../CURRENT.md) links the source, compiled PDFs and bundle. The [Windows Figma package](../../design/windows/README.md) provides the screen and interaction references.
 
 | Document | Coverage |
 | --- | --- |

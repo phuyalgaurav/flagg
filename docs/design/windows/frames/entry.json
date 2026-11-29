@@ -18,8 +18,8 @@
       {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 608, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
       {"type": "logo", "name": "Flagg", "x": 46, "y": 95, "w": 48, "h": 48},
       {"type": "text", "name": "Get started with Flagg", "x": 46, "y": 176, "text": "Get started with Flagg", "size": 45, "fill": "#F3F5F7", "weight": 720, "tracking": -1.5},
-      {"type": "text", "name": "Check a game’s route before you play.", "x": 48, "y": 252, "text": "Check a game’s route before you play.", "size": 17, "fill": "#F3F5F7", "weight": 550},
-      {"type": "text", "name": "Your account includes one free hour of optimized routing.", "x": 48, "y": 289, "text": "Your account includes one free hour of optimized routing.", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "Check a game’s route before you play.", "x": 48, "y": 252, "text": "Find a faster path before you queue.", "size": 17, "fill": "#F3F5F7", "weight": 550},
+      {"type": "text", "name": "Your account includes one free hour of optimized routing.", "x": 48, "y": 289, "text": "Your first hour of play with Flagg is free.", "size": 14, "fill": "#A9B0BC", "weight": 450},
       {"type": "group", "name": "Get started", "x": 48, "y": 362, "w": 184, "h": 46, "to": "consent", "nodes": [
         {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 184, "h": 46, "fill": "#DEFC6C", "r": 8},
         {"type": "text", "name": "Get started", "x": 14, "y": 14, "text": "Get started", "size": 13, "fill": "#1D2511", "weight": 650},
@@ -50,8 +50,8 @@
       {"type": "logo", "name": "Flagg", "x": 28, "y": 26, "w": 42, "h": 42},
       {"type": "text", "name": "Set up Flagg", "x": 28, "y": 95, "text": "Set up Flagg", "size": 34, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
       {"type": "text", "name": "Sign in to activate your account’s routing access.", "x": 29, "y": 151, "text": "Sign in to activate your account’s routing access.", "size": 15, "fill": "#F3F5F7", "weight": 550},
-      {"type": "text", "name": "Your account includes one lifetime hour of optimized routing.", "x": 29, "y": 185, "text": "Your account includes one lifetime hour of optimized routing.", "size": 15, "fill": "#A9B0BC", "weight": 450},
-      {"type": "text", "name": "Route checks are free. Time is used while Flagg forwards game traffic.", "x": 29, "y": 212, "text": "Route checks are free. Time is used while Flagg forwards game traffic.", "size": 15, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "Your account includes one lifetime hour of optimized routing.", "x": 29, "y": 185, "text": "Your first hour of play with Flagg is free.", "size": 15, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "Route checks are free. Time is used while Flagg forwards game traffic.", "x": 29, "y": 212, "text": "Checks are free. Your time goes toward sessions with Flagg.", "size": 15, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "The app stays disconnected until you explicitly enable a route.", "x": 29, "y": 239, "text": "The app stays disconnected until you explicitly enable a route.", "size": 15, "fill": "#A9B0BC", "weight": 450},
       {"type": "rect", "name": "Divider", "x": 20, "y": 304, "w": 630, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "group", "name": "Continue with Google", "x": 20, "y": 321, "w": 235, "h": 42, "to": "browserAuth", "nodes": [
@@ -353,7 +353,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -409,7 +409,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -421,7 +421,7 @@
       {"type": "rect", "name": "Artwork frame", "x": 0, "y": 0, "w": 1176, "h": 204, "fill": null, "r": 12, "stroke": "#353A42"},
       {"type": "text", "name": "GET STARTED", "x": 24, "y": 21, "text": "GET STARTED", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
       {"type": "text", "name": "Pick a game to get started", "x": 24, "y": 46, "text": "Pick a game to get started", "size": 32, "fill": "#F3F5F7", "weight": 720, "tracking": -1},
-      {"type": "text", "name": "Compare the direct connection with a Flagg route before you play.", "x": 25, "y": 91, "text": "Compare the direct connection with a Flagg route before you play.", "size": 13, "fill": "#F3F5F7", "weight": 450},
+      {"type": "text", "name": "Compare the direct connection with a Flagg route before you play.", "x": 25, "y": 91, "text": "Find a faster path before you queue.", "size": 13, "fill": "#F3F5F7", "weight": 450},
       {"type": "group", "name": "Browse games", "x": 24, "y": 135, "w": 160, "h": 40, "to": "games", "nodes": [
         {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 160, "h": 40, "fill": "#DEFC6C", "r": 8},
         {"type": "text", "name": "Browse games", "x": 14, "y": 11, "text": "Browse games", "size": 13, "fill": "#1D2511", "weight": 650},
@@ -432,12 +432,12 @@
     ]},
     {"type": "group", "name": "Route performance", "x": 232, "y": 367, "w": 816, "h": 252, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 252, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
-      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Route performance", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Connection history", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Paired route probes · RTT", "x": 18, "y": 44, "text": "Paired route probes · RTT", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "rect", "name": "Surface", "x": 18, "y": 75, "w": 780, "h": 158, "fill": "#14171B", "r": 8, "stroke": "#30353D"},
       {"type": "icon", "name": "signal", "x": 36, "y": 95, "size": 25, "d": "M4 20v-3m5 3v-6m5 6v-10m5 10V5", "stroke": "#DEFC6C"},
       {"type": "text", "name": "No route checks yet", "x": 74, "y": 91, "text": "No route checks yet", "size": 16, "fill": "#F3F5F7", "weight": 650},
-      {"type": "text", "name": "Run a check to compare latency on a direct connection and a Flagg route.", "x": 74, "y": 120, "text": "Run a check to compare latency on a direct connection and a Flagg route.", "size": 13, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "Run a check to compare latency on a direct connection and a Flagg route.", "x": 74, "y": 120, "text": "Run a connection check to start your history.", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "group", "name": "Choose a game", "x": 74, "y": 161, "w": 149, "h": 37, "to": "games", "nodes": [
         {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 149, "h": 37, "fill": "#23272D", "r": 8, "stroke": "#687383"},
         {"type": "text", "name": "Choose a game", "x": 14, "y": 10, "text": "Choose a game", "size": 13, "fill": "#F3F5F7", "weight": 650},
@@ -448,7 +448,7 @@
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 214, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
       {"type": "text", "name": "Your plan", "x": 18, "y": 16, "text": "Your plan", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "rect", "name": "Status background", "x": 210, "y": 15, "w": 106, "h": 26, "fill": "#252D1F", "r": 13},
-      {"type": "text", "name": "Free tier", "x": 220, "y": 20, "text": "Free tier", "size": 11, "fill": "#DEFC6C", "weight": 650},
+      {"type": "text", "name": "Free tier", "x": 220, "y": 20, "text": "Free hour", "size": 11, "fill": "#DEFC6C", "weight": 650},
       {"type": "text", "name": "1 hour", "x": 18, "y": 55, "text": "1 hour", "size": 28, "fill": "#F3F5F7", "weight": 710, "tracking": -0.6},
       {"type": "text", "name": "of 60 min available", "x": 18, "y": 92, "text": "of 60 min available", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "rect", "name": "Surface", "x": 18, "y": 118, "w": 298, "h": 6, "fill": "#23272D", "r": 3},
@@ -469,7 +469,7 @@
       ]},
       {"type": "icon", "name": "clock", "x": 19, "y": 70, "size": 24, "d": "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M12 6v6l4 2", "stroke": "#89939F"},
       {"type": "text", "name": "No sessions yet", "x": 57, "y": 65, "text": "No sessions yet", "size": 15, "fill": "#F3F5F7", "weight": 650},
-      {"type": "text", "name": "Your history will appear after your first optimized session.", "x": 57, "y": 94, "text": "Your history will appear after your first optimized session.", "size": 12, "fill": "#A9B0BC", "weight": 450}
+      {"type": "text", "name": "Your history will appear after your first optimized session.", "x": 57, "y": 94, "text": "Play your first session with Flagg to start your history.", "size": 12, "fill": "#A9B0BC", "weight": 450}
     ]},
     {"type": "group", "name": "Device and session limits", "x": 1072, "y": 601, "w": 336, "h": 142, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 142, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
@@ -521,19 +521,19 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
     {"type": "text", "name": "Home", "x": 232, "y": 67, "text": "Home", "size": 34, "fill": "#F3F5F7", "weight": 700, "tracking": -0.9},
-    {"type": "text", "name": "Your routes, recent sessions and plan.", "x": 233, "y": 111, "text": "Your routes, recent sessions and plan.", "size": 13, "fill": "#A9B0BC", "weight": 450},
+    {"type": "text", "name": "Your routes, recent sessions and plan.", "x": 233, "y": 111, "text": "See what Flagg did and how much play time you have left.", "size": 13, "fill": "#A9B0BC", "weight": 450},
     {"type": "rect", "name": "Status background", "x": 1287, "y": 81, "w": 121, "h": 26, "fill": "#23272D", "r": 13},
     {"type": "text", "name": "Sample data", "x": 1297, "y": 86, "text": "Sample data", "size": 11, "fill": "#A9B0BC", "weight": 650},
     {"type": "group", "name": "Quick route check", "x": 232, "y": 143, "w": 1176, "h": 204, "nodes": [
       {"type": "image", "name": "counter-strike-2", "x": 0, "y": 0, "w": 1176, "h": 204, "key": "counter-strike-2", "r": 12},
       {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 204, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
       {"type": "rect", "name": "Artwork frame", "x": 0, "y": 0, "w": 1176, "h": 204, "fill": null, "r": 12, "stroke": "#353A42"},
-      {"type": "text", "name": "QUICK ROUTE CHECK", "x": 24, "y": 21, "text": "QUICK ROUTE CHECK", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
+      {"type": "text", "name": "QUICK ROUTE CHECK", "x": 24, "y": 21, "text": "GET READY TO PLAY", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
       {"type": "text", "name": "Counter-Strike 2", "x": 24, "y": 46, "text": "Counter-Strike 2", "size": 32, "fill": "#F3F5F7", "weight": 720, "tracking": -1},
       {"type": "text", "name": "Game server: Singapore   ·   Relay preference: Automatic", "x": 25, "y": 91, "text": "Game server: Singapore   ·   Relay preference: Automatic", "size": 13, "fill": "#F3F5F7", "weight": 450},
       {"type": "group", "name": "Check route", "x": 24, "y": 135, "w": 160, "h": 40, "to": "checking", "nodes": [
@@ -548,7 +548,7 @@
     ]},
     {"type": "group", "name": "Route performance", "x": 232, "y": 367, "w": 816, "h": 252, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 252, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
-      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Route performance", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Connection history", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Paired route probes · RTT", "x": 18, "y": 44, "text": "Paired route probes · RTT", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "group", "name": "Date range", "x": 633, "y": 17, "w": 165, "h": 34, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 165, "h": 34, "fill": "#14171B", "r": 7, "stroke": "#30353D"},
@@ -583,13 +583,13 @@
       {"type": "text", "name": "Direct", "x": 490, "y": 24, "text": "Direct", "size": 11, "fill": "#A9B0BC", "weight": 550},
       {"type": "rect", "name": "Surface", "x": 544, "y": 32, "w": 16, "h": 2, "fill": "#DEFC6C", "r": 1},
       {"type": "text", "name": "Flagg", "x": 567, "y": 24, "text": "Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550},
-      {"type": "text", "name": "Latest pair · 80 ms direct / 47 ms Flagg", "x": 20, "y": 230, "text": "Latest pair · 80 ms direct / 47 ms Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550}
+      {"type": "text", "name": "Latest pair · 80 ms direct / 47 ms Flagg", "x": 20, "y": 230, "text": "33 ms lower median in the latest check", "size": 11, "fill": "#A9B0BC", "weight": 550}
     ]},
     {"type": "group", "name": "Plan and remaining access", "x": 1072, "y": 367, "w": 336, "h": 214, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 214, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
       {"type": "text", "name": "Your plan", "x": 18, "y": 16, "text": "Your plan", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "rect", "name": "Status background", "x": 210, "y": 15, "w": 106, "h": 26, "fill": "#252D1F", "r": 13},
-      {"type": "text", "name": "Free tier", "x": 220, "y": 20, "text": "Free tier", "size": 11, "fill": "#DEFC6C", "weight": 650},
+      {"type": "text", "name": "Free tier", "x": 220, "y": 20, "text": "Free hour", "size": 11, "fill": "#DEFC6C", "weight": 650},
       {"type": "text", "name": "42 min", "x": 18, "y": 55, "text": "42 min", "size": 28, "fill": "#F3F5F7", "weight": 710, "tracking": -0.6},
       {"type": "text", "name": "of 60 min available", "x": 18, "y": 92, "text": "of 60 min available", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "rect", "name": "Surface", "x": 18, "y": 118, "w": 298, "h": 6, "fill": "#23272D", "r": 3},
@@ -610,7 +610,7 @@
       ]},
       {"type": "text", "name": "Game", "x": 18, "y": 56, "text": "Game", "size": 11, "fill": "#89939F", "weight": 650},
       {"type": "text", "name": "Server region", "x": 351, "y": 56, "text": "Server region", "size": 11, "fill": "#89939F", "weight": 650},
-      {"type": "text", "name": "Forwarded", "x": 498, "y": 56, "text": "Forwarded", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "Forwarded", "x": 498, "y": 56, "text": "Time with Flagg", "size": 11, "fill": "#89939F", "weight": 650},
       {"type": "text", "name": "When", "x": 620, "y": 56, "text": "When", "size": 11, "fill": "#89939F", "weight": 650},
       {"type": "group", "name": "Counter-Strike 2", "x": 0, "y": 79, "w": 816, "h": 45, "to": "sessionReport", "nodes": [
         {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
@@ -690,19 +690,19 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
     {"type": "text", "name": "Home", "x": 232, "y": 67, "text": "Home", "size": 34, "fill": "#F3F5F7", "weight": 700, "tracking": -0.9},
-    {"type": "text", "name": "Your routes, recent sessions and plan.", "x": 233, "y": 111, "text": "Your routes, recent sessions and plan.", "size": 13, "fill": "#A9B0BC", "weight": 450},
+    {"type": "text", "name": "Your routes, recent sessions and plan.", "x": 233, "y": 111, "text": "See what Flagg did and how much play time you have left.", "size": 13, "fill": "#A9B0BC", "weight": 450},
     {"type": "rect", "name": "Status background", "x": 1287, "y": 81, "w": 121, "h": 26, "fill": "#23272D", "r": 13},
     {"type": "text", "name": "Sample data", "x": 1297, "y": 86, "text": "Sample data", "size": 11, "fill": "#A9B0BC", "weight": 650},
     {"type": "group", "name": "Quick route check", "x": 232, "y": 143, "w": 1176, "h": 204, "nodes": [
       {"type": "image", "name": "counter-strike-2", "x": 0, "y": 0, "w": 1176, "h": 204, "key": "counter-strike-2", "r": 12},
       {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 204, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
       {"type": "rect", "name": "Artwork frame", "x": 0, "y": 0, "w": 1176, "h": 204, "fill": null, "r": 12, "stroke": "#353A42"},
-      {"type": "text", "name": "QUICK ROUTE CHECK", "x": 24, "y": 21, "text": "QUICK ROUTE CHECK", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
+      {"type": "text", "name": "QUICK ROUTE CHECK", "x": 24, "y": 21, "text": "GET READY TO PLAY", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
       {"type": "text", "name": "Counter-Strike 2", "x": 24, "y": 46, "text": "Counter-Strike 2", "size": 32, "fill": "#F3F5F7", "weight": 720, "tracking": -1},
       {"type": "text", "name": "Game server: Singapore   ·   Relay preference: Automatic", "x": 25, "y": 91, "text": "Game server: Singapore   ·   Relay preference: Automatic", "size": 13, "fill": "#F3F5F7", "weight": 450},
       {"type": "group", "name": "Check route", "x": 24, "y": 135, "w": 160, "h": 40, "to": "checking", "nodes": [
@@ -717,7 +717,7 @@
     ]},
     {"type": "group", "name": "Route performance", "x": 232, "y": 367, "w": 816, "h": 252, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 252, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
-      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Route performance", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Connection history", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Paired route probes · RTT", "x": 18, "y": 44, "text": "Paired route probes · RTT", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "group", "name": "Date range", "x": 633, "y": 17, "w": 165, "h": 34, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 165, "h": 34, "fill": "#14171B", "r": 7, "stroke": "#30353D"},
@@ -751,13 +751,13 @@
       {"type": "text", "name": "Direct", "x": 490, "y": 24, "text": "Direct", "size": 11, "fill": "#A9B0BC", "weight": 550},
       {"type": "rect", "name": "Surface", "x": 544, "y": 32, "w": 16, "h": 2, "fill": "#DEFC6C", "r": 1},
       {"type": "text", "name": "Flagg", "x": 567, "y": 24, "text": "Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550},
-      {"type": "text", "name": "Latest pair · 80 ms direct / 47 ms Flagg", "x": 20, "y": 230, "text": "Latest pair · 80 ms direct / 47 ms Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550}
+      {"type": "text", "name": "Latest pair · 80 ms direct / 47 ms Flagg", "x": 20, "y": 230, "text": "33 ms lower median in the latest check", "size": 11, "fill": "#A9B0BC", "weight": 550}
     ]},
     {"type": "group", "name": "Plan and remaining access", "x": 1072, "y": 367, "w": 336, "h": 214, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 214, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
       {"type": "text", "name": "Your plan", "x": 18, "y": 16, "text": "Your plan", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "rect", "name": "Status background", "x": 210, "y": 15, "w": 106, "h": 26, "fill": "#252D1F", "r": 13},
-      {"type": "text", "name": "Free tier", "x": 220, "y": 20, "text": "Free tier", "size": 11, "fill": "#DEFC6C", "weight": 650},
+      {"type": "text", "name": "Free tier", "x": 220, "y": 20, "text": "Free hour", "size": 11, "fill": "#DEFC6C", "weight": 650},
       {"type": "text", "name": "42 min", "x": 18, "y": 55, "text": "42 min", "size": 28, "fill": "#F3F5F7", "weight": 710, "tracking": -0.6},
       {"type": "text", "name": "of 60 min available", "x": 18, "y": 92, "text": "of 60 min available", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "rect", "name": "Surface", "x": 18, "y": 118, "w": 298, "h": 6, "fill": "#23272D", "r": 3},
@@ -778,7 +778,7 @@
       ]},
       {"type": "text", "name": "Game", "x": 18, "y": 56, "text": "Game", "size": 11, "fill": "#89939F", "weight": 650},
       {"type": "text", "name": "Server region", "x": 351, "y": 56, "text": "Server region", "size": 11, "fill": "#89939F", "weight": 650},
-      {"type": "text", "name": "Forwarded", "x": 498, "y": 56, "text": "Forwarded", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "Forwarded", "x": 498, "y": 56, "text": "Time with Flagg", "size": 11, "fill": "#89939F", "weight": 650},
       {"type": "text", "name": "When", "x": 620, "y": 56, "text": "When", "size": 11, "fill": "#89939F", "weight": 650},
       {"type": "group", "name": "Counter-Strike 2", "x": 0, "y": 79, "w": 816, "h": 45, "to": "sessionReport", "nodes": [
         {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
@@ -858,7 +858,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -870,7 +870,7 @@
       {"type": "rect", "name": "Artwork frame", "x": 0, "y": 0, "w": 1176, "h": 204, "fill": null, "r": 12, "stroke": "#353A42"},
       {"type": "text", "name": "GET STARTED", "x": 24, "y": 21, "text": "GET STARTED", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
       {"type": "text", "name": "Pick a game to get started", "x": 24, "y": 46, "text": "Pick a game to get started", "size": 32, "fill": "#F3F5F7", "weight": 720, "tracking": -1},
-      {"type": "text", "name": "Compare the direct connection with a Flagg route before you play.", "x": 25, "y": 91, "text": "Compare the direct connection with a Flagg route before you play.", "size": 13, "fill": "#F3F5F7", "weight": 450},
+      {"type": "text", "name": "Compare the direct connection with a Flagg route before you play.", "x": 25, "y": 91, "text": "Find a faster path before you queue.", "size": 13, "fill": "#F3F5F7", "weight": 450},
       {"type": "group", "name": "Browse games", "x": 24, "y": 135, "w": 160, "h": 40, "to": "gamesOffline", "nodes": [
         {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 160, "h": 40, "fill": "#DEFC6C", "r": 8},
         {"type": "text", "name": "Browse games", "x": 14, "y": 11, "text": "Browse games", "size": 13, "fill": "#1D2511", "weight": 650},
@@ -881,7 +881,7 @@
     ]},
     {"type": "group", "name": "Route performance", "x": 232, "y": 367, "w": 816, "h": 252, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 252, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
-      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Route performance", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Connection history", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Paired route probes · RTT", "x": 18, "y": 44, "text": "Paired route probes · RTT", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "rect", "name": "Surface", "x": 18, "y": 75, "w": 780, "h": 158, "fill": "#14171B", "r": 8, "stroke": "#30353D"},
       {"type": "icon", "name": "signal", "x": 36, "y": 95, "size": 25, "d": "M4 20v-3m5 3v-6m5 6v-10m5 10V5", "stroke": "#DEFC6C"},
@@ -897,14 +897,14 @@
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 214, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
       {"type": "text", "name": "Your plan", "x": 18, "y": 16, "text": "Your plan", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "rect", "name": "Status background", "x": 210, "y": 15, "w": 106, "h": 26, "fill": "#252D1F", "r": 13},
-      {"type": "text", "name": "Free tier", "x": 220, "y": 20, "text": "Free tier", "size": 11, "fill": "#DEFC6C", "weight": 650},
+      {"type": "text", "name": "Free tier", "x": 220, "y": 20, "text": "Free hour", "size": 11, "fill": "#DEFC6C", "weight": 650},
       {"type": "text", "name": "1 hour", "x": 18, "y": 55, "text": "1 hour", "size": 28, "fill": "#F3F5F7", "weight": 710, "tracking": -0.6},
       {"type": "text", "name": "of 60 min available", "x": 18, "y": 92, "text": "of 60 min available", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "rect", "name": "Surface", "x": 18, "y": 118, "w": 298, "h": 6, "fill": "#23272D", "r": 3},
       {"type": "rect", "name": "Surface", "x": 18, "y": 118, "w": 298, "h": 6, "fill": "#DEFC6C", "r": 3},
       {"type": "group", "name": "See passes", "x": 18, "y": 151, "w": 298, "h": 40, "to": "passes", "nodes": [
         {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 298, "h": 40, "fill": "#23272D", "r": 8, "stroke": "#687383"},
-        {"type": "text", "name": "See passes", "x": 14, "y": 11, "text": "See passes", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "See passes", "x": 14, "y": 11, "text": "Get a pass", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "icon", "name": "arrow", "x": 265, "y": 12, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
       ]}
     ]},
@@ -918,7 +918,7 @@
       ]},
       {"type": "icon", "name": "clock", "x": 19, "y": 70, "size": 24, "d": "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M12 6v6l4 2", "stroke": "#89939F"},
       {"type": "text", "name": "No sessions yet", "x": 57, "y": 65, "text": "No sessions yet", "size": 15, "fill": "#F3F5F7", "weight": 650},
-      {"type": "text", "name": "Your history will appear after your first optimized session.", "x": 57, "y": 94, "text": "Your history will appear after your first optimized session.", "size": 12, "fill": "#A9B0BC", "weight": 450}
+      {"type": "text", "name": "Your history will appear after your first optimized session.", "x": 57, "y": 94, "text": "Play your first session with Flagg to start your history.", "size": 12, "fill": "#A9B0BC", "weight": 450}
     ]},
     {"type": "group", "name": "Device and session limits", "x": 1072, "y": 601, "w": 336, "h": 142, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 142, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
@@ -970,19 +970,19 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
     {"type": "text", "name": "Home", "x": 232, "y": 67, "text": "Home", "size": 34, "fill": "#F3F5F7", "weight": 700, "tracking": -0.9},
-    {"type": "text", "name": "Your routes, recent sessions and plan.", "x": 233, "y": 111, "text": "Your routes, recent sessions and plan.", "size": 13, "fill": "#A9B0BC", "weight": 450},
+    {"type": "text", "name": "Your routes, recent sessions and plan.", "x": 233, "y": 111, "text": "See what Flagg did and how much play time you have left.", "size": 13, "fill": "#A9B0BC", "weight": 450},
     {"type": "rect", "name": "Status background", "x": 1287, "y": 81, "w": 121, "h": 26, "fill": "#23272D", "r": 13},
     {"type": "text", "name": "Sample data", "x": 1297, "y": 86, "text": "Sample data", "size": 11, "fill": "#A9B0BC", "weight": 650},
     {"type": "group", "name": "Quick route check", "x": 232, "y": 143, "w": 1176, "h": 204, "nodes": [
       {"type": "image", "name": "counter-strike-2", "x": 0, "y": 0, "w": 1176, "h": 204, "key": "counter-strike-2", "r": 12},
       {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 204, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
       {"type": "rect", "name": "Artwork frame", "x": 0, "y": 0, "w": 1176, "h": 204, "fill": null, "r": 12, "stroke": "#353A42"},
-      {"type": "text", "name": "QUICK ROUTE CHECK", "x": 24, "y": 21, "text": "QUICK ROUTE CHECK", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
+      {"type": "text", "name": "QUICK ROUTE CHECK", "x": 24, "y": 21, "text": "GET READY TO PLAY", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
       {"type": "text", "name": "Counter-Strike 2", "x": 24, "y": 46, "text": "Counter-Strike 2", "size": 32, "fill": "#F3F5F7", "weight": 720, "tracking": -1},
       {"type": "text", "name": "Game server: Singapore   ·   Relay preference: Automatic", "x": 25, "y": 91, "text": "Game server: Singapore   ·   Relay preference: Automatic", "size": 13, "fill": "#F3F5F7", "weight": 450},
       {"type": "group", "name": "Check route", "x": 24, "y": 135, "w": 160, "h": 40, "to": "checking", "nodes": [
@@ -997,7 +997,7 @@
     ]},
     {"type": "group", "name": "Route performance", "x": 232, "y": 367, "w": 816, "h": 252, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 252, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
-      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Route performance", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Connection history", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Paired route probes · RTT", "x": 18, "y": 44, "text": "Paired route probes · RTT", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "group", "name": "Date range", "x": 633, "y": 17, "w": 165, "h": 34, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 165, "h": 34, "fill": "#14171B", "r": 7, "stroke": "#30353D"},
@@ -1032,7 +1032,7 @@
       {"type": "text", "name": "Direct", "x": 490, "y": 24, "text": "Direct", "size": 11, "fill": "#A9B0BC", "weight": 550},
       {"type": "rect", "name": "Surface", "x": 544, "y": 32, "w": 16, "h": 2, "fill": "#DEFC6C", "r": 1},
       {"type": "text", "name": "Flagg", "x": 567, "y": 24, "text": "Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550},
-      {"type": "text", "name": "Latest pair · 80 ms direct / 47 ms Flagg", "x": 20, "y": 230, "text": "Latest pair · 80 ms direct / 47 ms Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550}
+      {"type": "text", "name": "Latest pair · 80 ms direct / 47 ms Flagg", "x": 20, "y": 230, "text": "33 ms lower median in the latest check", "size": 11, "fill": "#A9B0BC", "weight": 550}
     ]},
     {"type": "group", "name": "Plan and remaining access", "x": 1072, "y": 367, "w": 336, "h": 214, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 214, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
@@ -1059,7 +1059,7 @@
       ]},
       {"type": "text", "name": "Game", "x": 18, "y": 56, "text": "Game", "size": 11, "fill": "#89939F", "weight": 650},
       {"type": "text", "name": "Server region", "x": 351, "y": 56, "text": "Server region", "size": 11, "fill": "#89939F", "weight": 650},
-      {"type": "text", "name": "Forwarded", "x": 498, "y": 56, "text": "Forwarded", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "Forwarded", "x": 498, "y": 56, "text": "Time with Flagg", "size": 11, "fill": "#89939F", "weight": 650},
       {"type": "text", "name": "When", "x": 620, "y": 56, "text": "When", "size": 11, "fill": "#89939F", "weight": 650},
       {"type": "group", "name": "Counter-Strike 2", "x": 0, "y": 79, "w": 816, "h": 45, "to": "sessionReport", "nodes": [
         {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
@@ -1139,19 +1139,19 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
     {"type": "text", "name": "Home", "x": 232, "y": 67, "text": "Home", "size": 34, "fill": "#F3F5F7", "weight": 700, "tracking": -0.9},
-    {"type": "text", "name": "Your routes, recent sessions and plan.", "x": 233, "y": 111, "text": "Your routes, recent sessions and plan.", "size": 13, "fill": "#A9B0BC", "weight": 450},
+    {"type": "text", "name": "Your routes, recent sessions and plan.", "x": 233, "y": 111, "text": "See what Flagg did and how much play time you have left.", "size": 13, "fill": "#A9B0BC", "weight": 450},
     {"type": "rect", "name": "Status background", "x": 1287, "y": 81, "w": 121, "h": 26, "fill": "#23272D", "r": 13},
     {"type": "text", "name": "Sample data", "x": 1297, "y": 86, "text": "Sample data", "size": 11, "fill": "#A9B0BC", "weight": 650},
     {"type": "group", "name": "Quick route check", "x": 232, "y": 143, "w": 1176, "h": 204, "nodes": [
       {"type": "image", "name": "counter-strike-2", "x": 0, "y": 0, "w": 1176, "h": 204, "key": "counter-strike-2", "r": 12},
       {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 204, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
       {"type": "rect", "name": "Artwork frame", "x": 0, "y": 0, "w": 1176, "h": 204, "fill": null, "r": 12, "stroke": "#353A42"},
-      {"type": "text", "name": "QUICK ROUTE CHECK", "x": 24, "y": 21, "text": "QUICK ROUTE CHECK", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
+      {"type": "text", "name": "QUICK ROUTE CHECK", "x": 24, "y": 21, "text": "GET READY TO PLAY", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
       {"type": "text", "name": "Counter-Strike 2", "x": 24, "y": 46, "text": "Counter-Strike 2", "size": 32, "fill": "#F3F5F7", "weight": 720, "tracking": -1},
       {"type": "text", "name": "Game server: Singapore   ·   Relay preference: Automatic", "x": 25, "y": 91, "text": "Game server: Singapore   ·   Relay preference: Automatic", "size": 13, "fill": "#F3F5F7", "weight": 450},
       {"type": "group", "name": "Check route", "x": 24, "y": 135, "w": 160, "h": 40, "to": "checking", "nodes": [
@@ -1166,7 +1166,7 @@
     ]},
     {"type": "group", "name": "Route performance", "x": 232, "y": 367, "w": 816, "h": 252, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 252, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
-      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Route performance", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Connection history", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Paired route probes · RTT", "x": 18, "y": 44, "text": "Paired route probes · RTT", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "group", "name": "Date range", "x": 633, "y": 17, "w": 165, "h": 34, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 165, "h": 34, "fill": "#14171B", "r": 7, "stroke": "#30353D"},
@@ -1201,7 +1201,7 @@
       {"type": "text", "name": "Direct", "x": 490, "y": 24, "text": "Direct", "size": 11, "fill": "#A9B0BC", "weight": 550},
       {"type": "rect", "name": "Surface", "x": 544, "y": 32, "w": 16, "h": 2, "fill": "#DEFC6C", "r": 1},
       {"type": "text", "name": "Flagg", "x": 567, "y": 24, "text": "Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550},
-      {"type": "text", "name": "Latest pair · 80 ms direct / 47 ms Flagg", "x": 20, "y": 230, "text": "Latest pair · 80 ms direct / 47 ms Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550}
+      {"type": "text", "name": "Latest pair · 80 ms direct / 47 ms Flagg", "x": 20, "y": 230, "text": "33 ms lower median in the latest check", "size": 11, "fill": "#A9B0BC", "weight": 550}
     ]},
     {"type": "group", "name": "Plan and remaining access", "x": 1072, "y": 367, "w": 336, "h": 214, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 214, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
@@ -1228,7 +1228,7 @@
       ]},
       {"type": "text", "name": "Game", "x": 18, "y": 56, "text": "Game", "size": 11, "fill": "#89939F", "weight": 650},
       {"type": "text", "name": "Server region", "x": 351, "y": 56, "text": "Server region", "size": 11, "fill": "#89939F", "weight": 650},
-      {"type": "text", "name": "Forwarded", "x": 498, "y": 56, "text": "Forwarded", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "Forwarded", "x": 498, "y": 56, "text": "Time with Flagg", "size": 11, "fill": "#89939F", "weight": 650},
       {"type": "text", "name": "When", "x": 620, "y": 56, "text": "When", "size": 11, "fill": "#89939F", "weight": 650},
       {"type": "group", "name": "Counter-Strike 2", "x": 0, "y": 79, "w": 816, "h": 45, "to": "sessionReport", "nodes": [
         {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
@@ -1308,19 +1308,19 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
     {"type": "text", "name": "Home", "x": 232, "y": 67, "text": "Home", "size": 34, "fill": "#F3F5F7", "weight": 700, "tracking": -0.9},
-    {"type": "text", "name": "Your routes, recent sessions and plan.", "x": 233, "y": 111, "text": "Your routes, recent sessions and plan.", "size": 13, "fill": "#A9B0BC", "weight": 450},
+    {"type": "text", "name": "Your routes, recent sessions and plan.", "x": 233, "y": 111, "text": "See what Flagg did and how much play time you have left.", "size": 13, "fill": "#A9B0BC", "weight": 450},
     {"type": "rect", "name": "Status background", "x": 1287, "y": 81, "w": 121, "h": 26, "fill": "#23272D", "r": 13},
     {"type": "text", "name": "Sample data", "x": 1297, "y": 86, "text": "Sample data", "size": 11, "fill": "#A9B0BC", "weight": 650},
     {"type": "group", "name": "Quick route check", "x": 232, "y": 143, "w": 1176, "h": 204, "nodes": [
       {"type": "image", "name": "counter-strike-2", "x": 0, "y": 0, "w": 1176, "h": 204, "key": "counter-strike-2", "r": 12},
       {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 204, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
       {"type": "rect", "name": "Artwork frame", "x": 0, "y": 0, "w": 1176, "h": 204, "fill": null, "r": 12, "stroke": "#353A42"},
-      {"type": "text", "name": "QUICK ROUTE CHECK", "x": 24, "y": 21, "text": "QUICK ROUTE CHECK", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
+      {"type": "text", "name": "QUICK ROUTE CHECK", "x": 24, "y": 21, "text": "GET READY TO PLAY", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
       {"type": "text", "name": "Counter-Strike 2", "x": 24, "y": 46, "text": "Counter-Strike 2", "size": 32, "fill": "#F3F5F7", "weight": 720, "tracking": -1},
       {"type": "text", "name": "Game server: Singapore   ·   Relay preference: Automatic", "x": 25, "y": 91, "text": "Game server: Singapore   ·   Relay preference: Automatic", "size": 13, "fill": "#F3F5F7", "weight": 450},
       {"type": "group", "name": "Check route", "x": 24, "y": 135, "w": 160, "h": 40, "to": "passesExpired", "nodes": [
@@ -1335,7 +1335,7 @@
     ]},
     {"type": "group", "name": "Route performance", "x": 232, "y": 367, "w": 816, "h": 252, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 252, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
-      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Route performance", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Connection history", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Paired route probes · RTT", "x": 18, "y": 44, "text": "Paired route probes · RTT", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "group", "name": "Date range", "x": 633, "y": 17, "w": 165, "h": 34, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 165, "h": 34, "fill": "#14171B", "r": 7, "stroke": "#30353D"},
@@ -1370,7 +1370,7 @@
       {"type": "text", "name": "Direct", "x": 490, "y": 24, "text": "Direct", "size": 11, "fill": "#A9B0BC", "weight": 550},
       {"type": "rect", "name": "Surface", "x": 544, "y": 32, "w": 16, "h": 2, "fill": "#DEFC6C", "r": 1},
       {"type": "text", "name": "Flagg", "x": 567, "y": 24, "text": "Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550},
-      {"type": "text", "name": "Latest pair · 80 ms direct / 47 ms Flagg", "x": 20, "y": 230, "text": "Latest pair · 80 ms direct / 47 ms Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550}
+      {"type": "text", "name": "Latest pair · 80 ms direct / 47 ms Flagg", "x": 20, "y": 230, "text": "33 ms lower median in the latest check", "size": 11, "fill": "#A9B0BC", "weight": 550}
     ]},
     {"type": "group", "name": "Plan and remaining access", "x": 1072, "y": 367, "w": 336, "h": 214, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 214, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
@@ -1396,7 +1396,7 @@
       ]},
       {"type": "text", "name": "Game", "x": 18, "y": 56, "text": "Game", "size": 11, "fill": "#89939F", "weight": 650},
       {"type": "text", "name": "Server region", "x": 351, "y": 56, "text": "Server region", "size": 11, "fill": "#89939F", "weight": 650},
-      {"type": "text", "name": "Forwarded", "x": 498, "y": 56, "text": "Forwarded", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "Forwarded", "x": 498, "y": 56, "text": "Time with Flagg", "size": 11, "fill": "#89939F", "weight": 650},
       {"type": "text", "name": "When", "x": 620, "y": 56, "text": "When", "size": 11, "fill": "#89939F", "weight": 650},
       {"type": "group", "name": "Counter-Strike 2", "x": 0, "y": 79, "w": 816, "h": 45, "to": "sessionReport", "nodes": [
         {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},
@@ -1476,19 +1476,19 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
     {"type": "text", "name": "Home", "x": 232, "y": 67, "text": "Home", "size": 34, "fill": "#F3F5F7", "weight": 700, "tracking": -0.9},
-    {"type": "text", "name": "Your routes, recent sessions and plan.", "x": 233, "y": 111, "text": "Your routes, recent sessions and plan.", "size": 13, "fill": "#A9B0BC", "weight": 450},
+    {"type": "text", "name": "Your routes, recent sessions and plan.", "x": 233, "y": 111, "text": "See what Flagg did and how much play time you have left.", "size": 13, "fill": "#A9B0BC", "weight": 450},
     {"type": "rect", "name": "Status background", "x": 1287, "y": 81, "w": 121, "h": 26, "fill": "#23272D", "r": 13},
     {"type": "text", "name": "Sample data", "x": 1297, "y": 86, "text": "Sample data", "size": 11, "fill": "#A9B0BC", "weight": 650},
     {"type": "group", "name": "Quick route check", "x": 232, "y": 143, "w": 1176, "h": 204, "nodes": [
       {"type": "image", "name": "counter-strike-2", "x": 0, "y": 0, "w": 1176, "h": 204, "key": "counter-strike-2", "r": 12},
       {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 204, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
       {"type": "rect", "name": "Artwork frame", "x": 0, "y": 0, "w": 1176, "h": 204, "fill": null, "r": 12, "stroke": "#353A42"},
-      {"type": "text", "name": "QUICK ROUTE CHECK", "x": 24, "y": 21, "text": "QUICK ROUTE CHECK", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
+      {"type": "text", "name": "QUICK ROUTE CHECK", "x": 24, "y": 21, "text": "GET READY TO PLAY", "size": 11, "fill": "#DEFC6C", "weight": 700, "tracking": 1.3},
       {"type": "text", "name": "Counter-Strike 2", "x": 24, "y": 46, "text": "Counter-Strike 2", "size": 32, "fill": "#F3F5F7", "weight": 720, "tracking": -1},
       {"type": "text", "name": "Game server: Singapore   ·   Relay preference: Automatic", "x": 25, "y": 91, "text": "Game server: Singapore   ·   Relay preference: Automatic", "size": 13, "fill": "#F3F5F7", "weight": 450},
       {"type": "group", "name": "Check route", "x": 24, "y": 135, "w": 160, "h": 40, "to": "passesUsed", "nodes": [
@@ -1503,7 +1503,7 @@
     ]},
     {"type": "group", "name": "Route performance", "x": 232, "y": 367, "w": 816, "h": 252, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 816, "h": 252, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
-      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Route performance", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Route performance", "x": 18, "y": 15, "text": "Connection history", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Paired route probes · RTT", "x": 18, "y": 44, "text": "Paired route probes · RTT", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "group", "name": "Date range", "x": 633, "y": 17, "w": 165, "h": 34, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 165, "h": 34, "fill": "#14171B", "r": 7, "stroke": "#30353D"},
@@ -1538,13 +1538,13 @@
       {"type": "text", "name": "Direct", "x": 490, "y": 24, "text": "Direct", "size": 11, "fill": "#A9B0BC", "weight": 550},
       {"type": "rect", "name": "Surface", "x": 544, "y": 32, "w": 16, "h": 2, "fill": "#DEFC6C", "r": 1},
       {"type": "text", "name": "Flagg", "x": 567, "y": 24, "text": "Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550},
-      {"type": "text", "name": "Latest pair · 80 ms direct / 47 ms Flagg", "x": 20, "y": 230, "text": "Latest pair · 80 ms direct / 47 ms Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550}
+      {"type": "text", "name": "Latest pair · 80 ms direct / 47 ms Flagg", "x": 20, "y": 230, "text": "33 ms lower median in the latest check", "size": 11, "fill": "#A9B0BC", "weight": 550}
     ]},
     {"type": "group", "name": "Plan and remaining access", "x": 1072, "y": 367, "w": 336, "h": 214, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 336, "h": 214, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
       {"type": "text", "name": "Your plan", "x": 18, "y": 16, "text": "Your plan", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "rect", "name": "Status background", "x": 210, "y": 15, "w": 106, "h": 26, "fill": "#362A21", "r": 13},
-      {"type": "text", "name": "Free tier", "x": 220, "y": 20, "text": "Free tier", "size": 11, "fill": "#FAC88B", "weight": 650},
+      {"type": "text", "name": "Free tier", "x": 220, "y": 20, "text": "Free hour", "size": 11, "fill": "#FAC88B", "weight": 650},
       {"type": "text", "name": "0 min", "x": 18, "y": 55, "text": "0 min", "size": 28, "fill": "#F3F5F7", "weight": 710, "tracking": -0.6},
       {"type": "text", "name": "Your lifetime free hour is used", "x": 18, "y": 92, "text": "Your lifetime free hour is used", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "rect", "name": "Surface", "x": 18, "y": 118, "w": 298, "h": 6, "fill": "#23272D", "r": 3},
@@ -1564,7 +1564,7 @@
       ]},
       {"type": "text", "name": "Game", "x": 18, "y": 56, "text": "Game", "size": 11, "fill": "#89939F", "weight": 650},
       {"type": "text", "name": "Server region", "x": 351, "y": 56, "text": "Server region", "size": 11, "fill": "#89939F", "weight": 650},
-      {"type": "text", "name": "Forwarded", "x": 498, "y": 56, "text": "Forwarded", "size": 11, "fill": "#89939F", "weight": 650},
+      {"type": "text", "name": "Forwarded", "x": 498, "y": 56, "text": "Time with Flagg", "size": 11, "fill": "#89939F", "weight": 650},
       {"type": "text", "name": "When", "x": 620, "y": 56, "text": "When", "size": 11, "fill": "#89939F", "weight": 650},
       {"type": "group", "name": "Counter-Strike 2", "x": 0, "y": 79, "w": 816, "h": 45, "to": "sessionReport", "nodes": [
         {"type": "rect", "name": "Divider", "x": 18, "y": 0, "w": 780, "h": 1, "fill": "#30353D", "r": 0},

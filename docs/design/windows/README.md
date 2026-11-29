@@ -1,5 +1,7 @@
 # Flagg Windows Figma handoff
 
+Start with the player’s next match. Surface the result of the check, time with Flagg and pass access. Use the linked Figma frames for current copy and the original preview exports for layout reference.
+
 Use the [screen index](SCREENS.md) to find the editable Figma node, preview, and layer data for each of the 146 Windows screens. It includes 25 named prototype starting points. The snapshot is dated 25 November 2026 and covers the seven sections on the [Windows Figma page](https://www.figma.com/design/uqmZd5X10EMsQRLyTsuTFC/Flagg-Product-Design?node-id=1-3968).
 
 | Resource | How to use it |
@@ -18,7 +20,7 @@ The saved frame inventory was checked against the final Figma placement. The off
 - Standard frames are 1200 × 800. Source positions use a 1440-unit grid multiplied by 1200/1440. The six compact frames are 960 × 680 and use their own 1:1 coordinates. Group coordinates are relative to the parent. Preserve spacing, hierarchy and responsive behavior with native layouts. Use [the readiness checks](../../WINDOWS-RELEASE.md#windows-figma-audit) for accessibility and reflow.
 - Use Inter and the palette in the manifest. `nodes` are in paint order. Rectangles, text, icons, image placements, gradients and paths carry their visual properties. Image keys map to `art/<key>-<width>x<height>.jpg` using the source layer dimensions. The Flagg mark comes from the [brand kit](../../artifacts/design/Flagg-Brand-Kit/).
 - A layer's `to` names either another frame or a website destination. A board's `after` and `delay` describe the prototype's timed transition in milliseconds. Production transitions depend on actual browser, service, and server results. The prototype's timers, user names, access amounts, latency and session records are fixtures.
-- Preserve the selected game, game-server region, relay preference, verified account and access, session status, and saved preferences independently. Bind selection and recovery to the same context. Use **Check route** to begin a comparison, **Enable Flagg route** on a qualified result, and **Connected** after confirmed forwarding and native validation.
+- Preserve the selected game, game-server region, relay preference, verified account and access, session status, and saved preferences independently. Bind selection and recovery to the same context. Use **Check route** to begin a comparison, **Turn on Flagg** on a qualified result, and **Connected** after confirmed forwarding and native validation.
 - Windows opens pricing, checkout and receipts in the browser. In the desktop, **Recheck access** initiates an authenticated read and **Checking access** describes that read. Preserve the previous verified access on cancellation or failure, with its timestamp and a retry where relevant.
 
 ## Engineering cross-check

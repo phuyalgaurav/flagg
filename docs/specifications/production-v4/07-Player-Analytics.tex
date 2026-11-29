@@ -14,7 +14,7 @@
 \urlstyle{same}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\textcolor{muted}{FLAGG / PRODUCTION ENGINEERING}}
-\fancyhead[R]{\small\textcolor{muted}{v4.2 / 25 NOV 2026}}
+\fancyhead[R]{\small\textcolor{muted}{v4.2 / 29 NOV 2026}}
 \fancyfoot[L]{\small\textcolor{muted}{Specification / implementation and acceptance required}}
 \fancyfoot[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
@@ -32,9 +32,9 @@
 \vspace*{10mm}
 {\Huge\bfseries\color{ink} FLAGG\par}
 \vspace{7mm}{\Large\color{brand} Production specification / v4.2\par}
-\vspace{17mm}{\huge\bfseries Player Analytics\par}
+\vspace{9mm}{\huge\bfseries Player Analytics\par}
 \vspace{5mm}{\large Home dashboards, comparable route evidence, session history and reporting contracts\par}
-\vspace{12mm}\begin{center}\begin{tikzpicture}[node distance=5mm,box/.style={draw=brand,fill=pale,rounded corners=2pt,align=center,text width=42mm,minimum height=14mm,font=\small},arr/.style={-{Latex},thick,brand}]
+\vspace{8mm}\begin{center}\begin{tikzpicture}[node distance=5mm,box/.style={draw=brand,fill=pale,rounded corners=2pt,align=center,text width=42mm,minimum height=14mm,font=\small},arr/.style={-{Latex},thick,brand}]
 \node[box](a){Approved route checks and session evidence};
 \node[box,right=of a](b){Go analytics and PostgreSQL};
 \node[box,right=of b](c){Device broker and player reports};
@@ -43,20 +43,22 @@
 \vspace{8mm}
 \begin{tabularx}{\textwidth}{@{}lX@{}}\toprule
 Scope & Production requirements and implementation status\\
-Document date & 25 November 2026 / Asia-Kathmandu\\
+Document date & 29 November 2026 / Asia-Kathmandu\\
 Status & Dated deployment evidence and release requirements\\
 Topology & Django and Go on gvps, with regional WireGuard relays and PostgreSQL\\
 Access model & Google identity; one lifetime free hour per account; prepaid passes\\
 Website passes & NPR 149 / 7 days, NPR 299 / 30 days, NPR 999 / 180 days\\
 Review owners & Client engineering, backend engineering, networking, security and release operations\\\bottomrule
 \end{tabularx}
-\vspace{6mm}\tableofcontents\vfill
+\vspace{4mm}\tableofcontents\vfill
 {\small\color{muted}Platform references and project evidence appear at the end of each document. Store approval, kernel safety and in-game performance require separate qualification.}
 \end{titlepage}
 \hypersetup{pageanchor=true}\pagenumbering{arabic}
 \noindent\textcolor{muted}{\small
 Requirements for native Home, Activity and session reports. Measurements in the chart are illustrative.}
 \Needspace{7\baselineskip}\section{A01 / Home and reporting surfaces}
+Make confirmed Time with Flagg, games played and session history easy to find. On the live web dashboard, this duration comes from acknowledged forwarding. Session detail says when a connection check is unavailable. Lead each qualified check with the observed result and its unit. If the check found no qualified gain, show the completed check and saved free time. Keep the paired path evidence, source and sample count available for players who want to inspect it.
+
 Home opens after sign-in on Windows, Android and iOS. Use a game artwork header and show the plan, remaining time, network performance and recent sessions. Windows pairs the chart and session list with a plan and limits rail. Mobile stacks the plan and limits together beneath the header, followed by performance and sessions. Keep Home, Games, Activity and Account reachable during scrolling. Session rows open a report for that session.
 
 
@@ -103,7 +105,7 @@ Home opens after sign-in on Windows, Android and iOS. Use a game artwork header 
 \clearpage
 \Needspace{7\baselineskip}\section{A02 / Source and metric definitions}
 \Needspace{4\baselineskip}\subsection{Paired target checks}
-Use the same approved target, transport, payload, deadline, probe method and bounded measurement window for direct and Flagg. Each admitted comparison uses 20 to 160 transmitted probes per path over at least five seconds and at least 15 valid replies on both paths. Read limits from the current routing policy and record its revision. Keep cancelled, stale or incomparable checks out of the comparison series. Graph both measured paths when the pair is valid, including when Direct is best. The reporting pipeline never changes route decisions.
+Use the same approved target, transport, payload, deadline, probe method and bounded measurement window for direct and Flagg. Each admitted comparison uses 20 to 160 transmitted probes per path over at least five seconds and at least 15 valid replies on both paths. Read limits from the current routing policy and record its revision. Keep cancelled, stale or incomparable checks out of the comparison series. Graph both measured paths in the evidence views when the pair is valid, including when the usual connection stays in place. The reporting pipeline never changes route decisions.
 
 \begin{itemize}
 \item Median RTT is the median of valid round-trip durations measured with a monotonic clock. Compute p95 as nearest rank at index ceil(0.95 times n), using sorted samples and one-based indexes. Show milliseconds and the valid reply count.

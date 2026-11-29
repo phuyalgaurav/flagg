@@ -1,6 +1,7 @@
 function drawWebsite(d) {
   const { c, board, box, text, line, pill, button, logo, tile, label, poly, gameArt } = d;
   const desktop = "Website · Desktop";
+  const entryPrice = productContract.plans.reduce((lowest, plan) => plan.amountMinor < lowest.amountMinor ? plan : lowest).label;
   const phone = "Website · Phone";
   const screens = {
     home: "01 Website · Desktop · Home",
@@ -38,10 +39,10 @@ function drawWebsite(d) {
     text(a, isPhone ? 179 : 1080, y + 23, "Support   ·   Privacy", 12, c.muted);
   }
 
-  function sample(a, x, y, w, mobile = false) {
+  function freeHourPanel(a, x, y, w, mobile = false) {
     box(a, x, y, w, mobile ? 335 : 470, c.dark, { r: 20, stroke: c.line });
-    label(a, x + 20, y + 19, "ROUTE DEMO");
-    pill(a, x + w - 145, y + 13, "Sample data", { w: 128 });
+    label(a, x + 20, y + 19, "HOW FLAGG HELPS");
+    pill(a, x + w - 145, y + 13, "First session", { w: 128 });
     line(a, x, y + 56, x + w, y + 56);
     if (mobile) {
       tile(a, x + 14, y + 69, w - 28, 54, "Mobile Legends", "Southeast Asia", { selected: true, tone: "amber" });
@@ -56,26 +57,14 @@ function drawWebsite(d) {
     const cw = mobile ? w - 28 : w - 238;
     const ch = mobile ? 179 : 367;
     box(a, cx, cy, cw, ch, c.panel, { r: 13, stroke: c.line });
-    text(a, cx + 15, cy + 14, "Route comparison", mobile ? 14 : 16, c.ink, { weight: 700 });
+    text(a, cx + 15, cy + 14, "Your first hour", mobile ? 14 : 16, c.ink, { weight: 700 });
     const py = cy + (mobile ? 41 : 54);
-    text(a, cx + 15, py, mobile ? "52" : "48", mobile ? 35 : 62, c.accent, { weight: 750 });
-    text(a, cx + (mobile ? 63 : 95), py + (mobile ? 15 : 31), "ms via Flagg", mobile ? 12 : 16, c.muted);
-    pill(a, cx + cw - (mobile ? 111 : 135), py + 11, mobile ? "−28 ms" : "−30 ms sample", {
+    text(a, cx + 15, py, "Play free", mobile ? 35 : 62, c.accent, { weight: 750 });
+    pill(a, cx + cw - (mobile ? 111 : 135), py + 11, "No auto-renew", {
       w: mobile ? 96 : 119, color: c.green, fill: c.soft,
     });
-    if (!mobile) {
-      text(a, cx + 18, cy + 129, "Direct connection  ·  78 ms", 15, c.muted);
-      text(a, cx + 18, cy + 170, "PING OVER 30 SECONDS", 10, c.muted, { mono: true, weight: 700 });
-    }
-    const gx = cx + 16;
-    const gy = cy + (mobile ? 94 : 258);
-    const gw = cw - 32;
-    const n = mobile ? 1 : 1.45;
-    const graph = (values, hue) => poly(a, values.map((v, i) => [gx + i * gw / (values.length - 1), gy + v * n]), hue, 2);
-    for (const level of [0, 20, 40]) line(a, gx, gy + level, gx + gw, gy + level, c.line);
-    graph([13, 11, 12, 0, 8, 6, 17, 10, 14, 7, 10], c.muted);
-    graph([49, 47, 42, 46, 44, 46, 39, 43, 41, 44, 40], c.accent);
-    text(a, cx + 16, cy + ch - 20, "Results vary by game and network.", 10, c.muted);
+    text(a, cx + 16, cy + (mobile ? 104 : 129), "Setup and connection checks are free.", 14, c.muted, { w: cw - 32 });
+    if (!mobile) text(a, cx + 16, cy + 170, "Prepaid passes when you want more time.", 14, c.muted, { w: cw - 32 });
   }
 
   function walletRows(a, x, y, width, selected) {
@@ -128,7 +117,7 @@ function drawWebsite(d) {
   text(home, 88, 444, "Check your connection and send supported game traffic through the faster measured path when available.", 19, c.muted, { w: 553 });
   button(home, 88, 534, 218, "See plans & downloads", { to: screens.plans });
   button(home, 318, 534, 160, "Sign in with Google", { kind: "secondary", to: screens.signin });
-  sample(home, 699, 123, 652);
+  freeHourPanel(home, 699, 123, 652);
   line(home, 0, 635, 1440, 635);
   text(home, 88, 704, "How it works", 31, c.ink, { weight: 750 });
   [
@@ -146,7 +135,7 @@ function drawWebsite(d) {
   const plans = board(screens.plans, 1440, 925, desktop);
   header(plans);
   text(plans, 88, 134, "One pass for your PC and phone", 49, c.ink, { weight: 760 });
-  text(plans, 88, 202, "Start with 60 minutes of optimized routing on every Flagg account.", 18, c.muted);
+  text(plans, 88, 202, `Play free first. Passes from ${entryPrice}.`, 18, c.muted);
   box(plans, 88, 274, 520, 415, c.panel, { r: 16, stroke: c.line });
   pill(plans, 110, 296, "Sandbox price");
   text(plans, 110, 348, "Flagg Plus", 27, c.ink, { weight: 750 });
@@ -242,15 +231,15 @@ function drawWebsite(d) {
   label(phoneHome, 20, 111, "GAME ROUTE OPTIMIZATION");
   text(phoneHome, 20, 150, "Pick your game.", 42, c.ink, { weight: 770 });
   text(phoneHome, 20, 206, "Find a lower-ping\nroute.", 42, c.accent, { weight: 770, w: 350 });
-  text(phoneHome, 20, 323, "Flagg checks your connection for a faster route to supported games.", 16, c.muted, { w: 350 });
+  text(phoneHome, 20, 290, "Flagg checks your connection for a faster route to supported games.", 16, c.muted, { w: 350 });
   button(phoneHome, 20, 407, 350, "See plans & downloads", { to: screens.phonePlans });
-  sample(phoneHome, 20, 479, 350, true);
+  freeHourPanel(phoneHome, 20, 479, 350, true);
   footer(phoneHome, 891, true);
 
   const phonePlans = board(screens.phonePlans, 390, 811, phone);
   header(phonePlans, true);
   text(phonePlans, 20, 104, "Flagg Plus", 40, c.ink, { weight: 770 });
-  text(phonePlans, 20, 162, "One free hour per account. Buy a pass for continued access.", 16, c.muted, { w: 350 });
+  text(phonePlans, 20, 162, `Play free first. Passes from ${entryPrice}.`, 16, c.muted, { w: 350 });
   orderSummary(phonePlans, 20, 220, 350, true);
   button(phonePlans, 20, 388, 350, "Continue to checkout", { to: screens.phoneSignIn });
   text(phonePlans, 20, 453, "Sample price for sandbox testing. Use test wallet credentials.", 14, c.muted, { w: 350 });

@@ -37,7 +37,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -75,7 +75,7 @@
       ]},
       {"type": "group", "name": "Play direct", "x": 243, "y": 328, "w": 150, "h": 42, "to": "directSession", "nodes": [
         {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 150, "h": 42, "fill": "#23272D", "r": 8, "stroke": "#687383"},
-        {"type": "text", "name": "Play direct", "x": 14, "y": 12, "text": "Play direct", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Play direct", "x": 14, "y": 12, "text": "Continue to game", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "icon", "name": "arrow", "x": 117, "y": 13, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
       ]}
     ]},
@@ -130,7 +130,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -154,7 +154,7 @@
       ]},
       {"type": "group", "name": "Play direct", "x": 242, "y": 226, "w": 151, "h": 42, "to": "directSession", "nodes": [
         {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 151, "h": 42, "fill": "#23272D", "r": 8, "stroke": "#687383"},
-        {"type": "text", "name": "Play direct", "x": 14, "y": 12, "text": "Play direct", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Play direct", "x": 14, "y": 12, "text": "Continue to game", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "icon", "name": "arrow", "x": 118, "y": 13, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
       ]}
     ]}
@@ -197,7 +197,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -257,7 +257,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -270,14 +270,14 @@
       {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 252, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
       {"type": "rect", "name": "Status background", "x": 24, "y": 25, "w": 152, "h": 26, "fill": "#23272D", "r": 13},
       {"type": "rect", "name": "Status dot", "x": 34, "y": 34, "w": 7, "h": 7, "fill": "#FAC88B", "r": 3.5},
-      {"type": "text", "name": "Checking route", "x": 47, "y": 30, "text": "Checking route", "size": 11, "fill": "#FAC88B", "weight": 650},
+      {"type": "text", "name": "Checking route", "x": 47, "y": 30, "text": "Checking connection", "size": 11, "fill": "#FAC88B", "weight": 650},
       {"type": "text", "name": "Counter-Strike 2", "x": 24, "y": 67, "text": "Counter-Strike 2", "size": 44, "fill": "#F3F5F7", "weight": 720, "tracking": -1.5},
       {"type": "text", "name": "Game server: Singapore", "x": 26, "y": 125, "text": "Game server: Singapore", "size": 15, "fill": "#F3F5F7", "weight": 500},
       {"type": "text", "name": "Windows  ·  Tactical shooter", "x": 26, "y": 160, "text": "Windows  ·  Tactical shooter", "size": 13, "fill": "#A9B0BC", "weight": 500}
     ]},
     {"type": "group", "name": "Route setup and comparison", "x": 232, "y": 386, "w": 768, "h": 420, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 768, "h": 420, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
-      {"type": "text", "name": "Checking route", "x": 20, "y": 18, "text": "Checking route", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Checking route", "x": 20, "y": 18, "text": "Checking connection", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Sampling the direct connection and the eligible Flagg route.", "x": 20, "y": 47, "text": "Sampling the direct connection and the eligible Flagg route.", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "group", "name": "Game-server region", "x": 20, "y": 78, "w": 356, "h": 69, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 356, "h": 69, "fill": "#14171B", "r": 12, "stroke": "#30353D"},
@@ -293,7 +293,7 @@
       ]},
       {"type": "rect", "name": "Surface", "x": 20, "y": 176, "w": 728, "h": 95, "fill": "#14171B", "r": 9, "stroke": "#30353D"},
       {"type": "text", "name": "Measuring both paths", "x": 35, "y": 192, "text": "Measuring both paths", "size": 15, "fill": "#F3F5F7", "weight": 650},
-      {"type": "text", "name": "Probe traffic uses no free time.", "x": 35, "y": 217, "text": "Probe traffic uses no free time.", "size": 12, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "Probe traffic uses no free time.", "x": 35, "y": 217, "text": "Connection checks are free.", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "rect", "name": "Surface", "x": 35, "y": 245, "w": 698, "h": 4, "fill": "#23272D", "r": 2},
       {"type": "rect", "name": "Surface", "x": 35, "y": 245, "w": 435, "h": 4, "fill": "#DEFC6C", "r": 2},
       {"type": "rect", "name": "Divider", "x": 20, "y": 329, "w": 728, "h": 1, "fill": "#30353D", "r": 0},
@@ -360,7 +360,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -373,13 +373,13 @@
       {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 212, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
       {"type": "rect", "name": "Status background", "x": 22, "y": 18, "w": 211, "h": 26, "fill": "#20322A", "r": 13},
       {"type": "rect", "name": "Status dot", "x": 32, "y": 27, "w": 7, "h": 7, "fill": "#83E5B5", "r": 3.5},
-      {"type": "text", "name": "Flagg route ready", "x": 45, "y": 23, "text": "Flagg route ready", "size": 11, "fill": "#83E5B5", "weight": 650},
+      {"type": "text", "name": "Flagg route ready", "x": 45, "y": 23, "text": "Flagg is ready", "size": 11, "fill": "#83E5B5", "weight": 650},
       {"type": "text", "name": "Counter-Strike 2", "x": 22, "y": 62, "text": "Counter-Strike 2", "size": 38, "fill": "#F3F5F7", "weight": 720, "tracking": -1},
       {"type": "text", "name": "Windows  ·  Tactical shooter", "x": 23, "y": 124, "text": "Windows  ·  Tactical shooter", "size": 13, "fill": "#A9B0BC", "weight": 450}
     ]},
     {"type": "group", "name": "Paired route comparison", "x": 232, "y": 347, "w": 768, "h": 471, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 768, "h": 471, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
-      {"type": "text", "name": "Paired route comparison", "x": 20, "y": 16, "text": "Paired route comparison", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Paired route comparison", "x": 20, "y": 16, "text": "Connection results", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Singapore game server  ·  Comparable-target probes  ·  Checked just now", "x": 20, "y": 45, "text": "Singapore game server  ·  Comparable-target probes  ·  Checked just now", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Metric", "x": 20, "y": 75, "text": "Metric", "size": 12, "fill": "#A9B0BC", "weight": 650},
       {"type": "text", "name": "Direct path", "x": 342, "y": 75, "text": "Direct path", "size": 12, "fill": "#A9B0BC", "weight": 650},
@@ -409,12 +409,12 @@
       {"type": "rect", "name": "Divider", "x": 20, "y": 390, "w": 728, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "group", "name": "Enable Flagg route", "x": 20, "y": 407, "w": 201, "h": 42, "to": "startingRoute", "nodes": [
         {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 201, "h": 42, "fill": "#DEFC6C", "r": 8},
-        {"type": "text", "name": "Enable Flagg route", "x": 14, "y": 12, "text": "Enable Flagg route", "size": 13, "fill": "#1D2511", "weight": 650},
+        {"type": "text", "name": "Enable Flagg route", "x": 14, "y": 12, "text": "Turn on Flagg", "size": 13, "fill": "#1D2511", "weight": 650},
         {"type": "icon", "name": "bolt", "x": 168, "y": 13, "size": 16, "d": "m13 2-9 12h7l-1 8 10-12h-7z", "stroke": "#1D2511"}
       ]},
       {"type": "group", "name": "Play direct", "x": 233, "y": 407, "w": 151, "h": 42, "to": "directSession", "nodes": [
         {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 151, "h": 42, "fill": "#23272D", "r": 8, "stroke": "#687383"},
-        {"type": "text", "name": "Play direct", "x": 14, "y": 12, "text": "Play direct", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Play direct", "x": 14, "y": 12, "text": "Continue to game", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "icon", "name": "arrow", "x": 118, "y": 13, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
       ]}
     ]},
@@ -434,7 +434,7 @@
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 384, "h": 172, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
       {"type": "text", "name": "Routing access", "x": 20, "y": 17, "text": "Routing access", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Current plan", "x": 20, "y": 59, "text": "Current plan", "size": 13, "fill": "#A9B0BC", "weight": 450},
-      {"type": "text", "name": "Free tier", "x": 205.76000000000002, "y": 59, "text": "Free tier", "size": 13, "fill": "#F3F5F7", "weight": 620},
+      {"type": "text", "name": "Free tier", "x": 205.76000000000002, "y": 59, "text": "Free hour", "size": 13, "fill": "#F3F5F7", "weight": 620},
       {"type": "rect", "name": "Divider", "x": 20, "y": 95, "w": 344, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "text", "name": "Remaining access", "x": 20, "y": 103, "text": "Remaining access", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "42 min", "x": 205.76000000000002, "y": 103, "text": "42 min", "size": 13, "fill": "#F3F5F7", "weight": 620},
@@ -481,7 +481,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -494,13 +494,13 @@
       {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 212, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
       {"type": "rect", "name": "Status background", "x": 22, "y": 18, "w": 211, "h": 26, "fill": "#20322A", "r": 13},
       {"type": "rect", "name": "Status dot", "x": 32, "y": 27, "w": 7, "h": 7, "fill": "#83E5B5", "r": 3.5},
-      {"type": "text", "name": "Direct is best", "x": 45, "y": 23, "text": "Direct is best", "size": 11, "fill": "#83E5B5", "weight": 650},
+      {"type": "text", "name": "Direct is best", "x": 45, "y": 23, "text": "Connection checked", "size": 11, "fill": "#83E5B5", "weight": 650},
       {"type": "text", "name": "Counter-Strike 2", "x": 22, "y": 62, "text": "Counter-Strike 2", "size": 38, "fill": "#F3F5F7", "weight": 720, "tracking": -1},
       {"type": "text", "name": "Windows  ·  Tactical shooter", "x": 23, "y": 124, "text": "Windows  ·  Tactical shooter", "size": 13, "fill": "#A9B0BC", "weight": 450}
     ]},
     {"type": "group", "name": "Paired route comparison", "x": 232, "y": 347, "w": 768, "h": 471, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 768, "h": 471, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
-      {"type": "text", "name": "Paired route comparison", "x": 20, "y": 16, "text": "Paired route comparison", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Paired route comparison", "x": 20, "y": 16, "text": "Connection results", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Singapore game server  ·  Comparable-target probes  ·  Checked just now", "x": 20, "y": 45, "text": "Singapore game server  ·  Comparable-target probes  ·  Checked just now", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Metric", "x": 20, "y": 75, "text": "Metric", "size": 12, "fill": "#A9B0BC", "weight": 650},
       {"type": "text", "name": "Direct path", "x": 342, "y": 75, "text": "Direct path", "size": 12, "fill": "#A9B0BC", "weight": 650},
@@ -530,7 +530,7 @@
       {"type": "rect", "name": "Divider", "x": 20, "y": 390, "w": 728, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "group", "name": "Play direct", "x": 20, "y": 407, "w": 149, "h": 42, "to": "directSession", "nodes": [
         {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 149, "h": 42, "fill": "#DEFC6C", "r": 8},
-        {"type": "text", "name": "Play direct", "x": 14, "y": 12, "text": "Play direct", "size": 13, "fill": "#1D2511", "weight": 650},
+        {"type": "text", "name": "Play direct", "x": 14, "y": 12, "text": "Continue to game", "size": 13, "fill": "#1D2511", "weight": 650},
         {"type": "icon", "name": "arrow", "x": 116, "y": 13, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#1D2511"}
       ]},
       {"type": "group", "name": "Check again", "x": 181, "y": 407, "w": 156, "h": 42, "to": "checking", "nodes": [
@@ -555,7 +555,7 @@
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 384, "h": 172, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
       {"type": "text", "name": "Routing access", "x": 20, "y": 17, "text": "Routing access", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Current plan", "x": 20, "y": 59, "text": "Current plan", "size": 13, "fill": "#A9B0BC", "weight": 450},
-      {"type": "text", "name": "Free tier", "x": 205.76000000000002, "y": 59, "text": "Free tier", "size": 13, "fill": "#F3F5F7", "weight": 620},
+      {"type": "text", "name": "Free tier", "x": 205.76000000000002, "y": 59, "text": "Free hour", "size": 13, "fill": "#F3F5F7", "weight": 620},
       {"type": "rect", "name": "Divider", "x": 20, "y": 95, "w": 344, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "text", "name": "Remaining access", "x": 20, "y": 103, "text": "Remaining access", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "42 min", "x": 205.76000000000002, "y": 103, "text": "42 min", "size": 13, "fill": "#F3F5F7", "weight": 620},
@@ -602,7 +602,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -637,7 +637,7 @@
       ]},
       {"type": "group", "name": "Play direct", "x": 181, "y": 237, "w": 152, "h": 42, "to": "directSession", "nodes": [
         {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 152, "h": 42, "fill": "#23272D", "r": 8, "stroke": "#687383"},
-        {"type": "text", "name": "Play direct", "x": 14, "y": 12, "text": "Play direct", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Play direct", "x": 14, "y": 12, "text": "Continue to game", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "icon", "name": "arrow", "x": 119, "y": 13, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
       ]}
     ]},
@@ -645,7 +645,7 @@
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 384, "h": 184, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
       {"type": "text", "name": "Your connection", "x": 20, "y": 17, "text": "Your connection", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Direct play uses your normal connection.", "x": 20, "y": 60, "text": "Direct play uses your normal connection.", "size": 13, "fill": "#A9B0BC", "weight": 450},
-      {"type": "text", "name": "Route checks use no free time.", "x": 20, "y": 84, "text": "Route checks use no free time.", "size": 13, "fill": "#A9B0BC", "weight": 450}
+      {"type": "text", "name": "Route checks use no free time.", "x": 20, "y": 84, "text": "Connection checks are free.", "size": 13, "fill": "#A9B0BC", "weight": 450}
     ]}
   ]},
   {"key": "unsupported", "name": "Route unavailable", "tab": "games", "nodes": [
@@ -686,7 +686,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -716,7 +716,7 @@
       {"type": "rect", "name": "Divider", "x": 20, "y": 220, "w": 728, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "group", "name": "Play direct", "x": 20, "y": 237, "w": 148, "h": 42, "to": "directSession", "nodes": [
         {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 148, "h": 42, "fill": "#DEFC6C", "r": 8},
-        {"type": "text", "name": "Play direct", "x": 14, "y": 12, "text": "Play direct", "size": 13, "fill": "#1D2511", "weight": 650},
+        {"type": "text", "name": "Play direct", "x": 14, "y": 12, "text": "Continue to game", "size": 13, "fill": "#1D2511", "weight": 650},
         {"type": "icon", "name": "arrow", "x": 115, "y": 13, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#1D2511"}
       ]},
       {"type": "group", "name": "Choose another game", "x": 180, "y": 237, "w": 205, "h": 42, "to": "games", "nodes": [
@@ -729,7 +729,7 @@
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 384, "h": 184, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
       {"type": "text", "name": "Your connection", "x": 20, "y": 17, "text": "Your connection", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Direct play uses your normal connection.", "x": 20, "y": 60, "text": "Direct play uses your normal connection.", "size": 13, "fill": "#A9B0BC", "weight": 450},
-      {"type": "text", "name": "Route checks use no free time.", "x": 20, "y": 84, "text": "Route checks use no free time.", "size": 13, "fill": "#A9B0BC", "weight": 450}
+      {"type": "text", "name": "Route checks use no free time.", "x": 20, "y": 84, "text": "Connection checks are free.", "size": 13, "fill": "#A9B0BC", "weight": 450}
     ]}
   ]},
   {"key": "startingRoute", "name": "Starting Flagg route", "tab": "games", "after": "live", "delay": 1400, "nodes": [
@@ -853,7 +853,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#83E5B5", "r": 3.5},
-        {"type": "text", "name": "Flagg connected", "x": 27, "y": 37, "text": "Flagg connected", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Flagg connected", "x": 27, "y": 37, "text": "Playing with Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -866,14 +866,14 @@
       {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 252, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
       {"type": "rect", "name": "Status background", "x": 24, "y": 25, "w": 152, "h": 26, "fill": "#23272D", "r": 13},
       {"type": "rect", "name": "Status dot", "x": 34, "y": 34, "w": 7, "h": 7, "fill": "#83E5B5", "r": 3.5},
-      {"type": "text", "name": "Flagg connected", "x": 47, "y": 30, "text": "Flagg connected", "size": 11, "fill": "#83E5B5", "weight": 650},
+      {"type": "text", "name": "Flagg connected", "x": 47, "y": 30, "text": "Playing with Flagg", "size": 11, "fill": "#83E5B5", "weight": 650},
       {"type": "text", "name": "Counter-Strike 2", "x": 24, "y": 67, "text": "Counter-Strike 2", "size": 44, "fill": "#F3F5F7", "weight": 720, "tracking": -1.5},
       {"type": "text", "name": "Game server: Singapore", "x": 26, "y": 125, "text": "Game server: Singapore", "size": 15, "fill": "#F3F5F7", "weight": 500},
       {"type": "text", "name": "Windows  ·  Tactical shooter", "x": 26, "y": 160, "text": "Windows  ·  Tactical shooter", "size": 13, "fill": "#A9B0BC", "weight": 500}
     ]},
     {"type": "group", "name": "Route setup and comparison", "x": 232, "y": 386, "w": 768, "h": 420, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 768, "h": 420, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
-      {"type": "text", "name": "Flagg connected", "x": 20, "y": 18, "text": "Flagg connected", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Flagg connected", "x": 20, "y": 18, "text": "Playing with Flagg", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Forwarding is active for this game on this PC.", "x": 20, "y": 47, "text": "Forwarding is active for this game on this PC.", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "group", "name": "Game-server region", "x": 20, "y": 78, "w": 356, "h": 69, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 356, "h": 69, "fill": "#14171B", "r": 12, "stroke": "#30353D"},
@@ -982,7 +982,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#83E5B5", "r": 3.5},
-        {"type": "text", "name": "Flagg connected", "x": 27, "y": 37, "text": "Flagg connected", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Flagg connected", "x": 27, "y": 37, "text": "Playing with Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -1042,7 +1042,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -1061,9 +1061,9 @@
     ]},
     {"type": "group", "name": "Playing direct", "x": 232, "y": 347, "w": 768, "h": 312, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 768, "h": 312, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
-      {"type": "text", "name": "Playing direct", "x": 20, "y": 17, "text": "Playing direct", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Playing direct", "x": 20, "y": 17, "text": "Playing without Flagg", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Your game uses your normal internet connection.", "x": 20, "y": 64, "text": "Your game uses your normal internet connection.", "size": 15, "fill": "#F3F5F7", "weight": 570},
-      {"type": "text", "name": "No optimized route is active.", "x": 20, "y": 105, "text": "No optimized route is active.", "size": 14, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "No optimized route is active.", "x": 20, "y": 105, "text": "Flagg is off. Your free minutes are safe.", "size": 14, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Direct play does not use your free balance.", "x": 20, "y": 134, "text": "Direct play does not use your free balance.", "size": 14, "fill": "#A9B0BC", "weight": 450},
       {"type": "rect", "name": "Divider", "x": 20, "y": 230, "w": 728, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "group", "name": "Back to game", "x": 20, "y": 247, "w": 174, "h": 42, "to": "game", "nodes": [
@@ -1127,7 +1127,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#83E5B5", "r": 3.5},
-        {"type": "text", "name": "Flagg connected", "x": 27, "y": 37, "text": "Flagg connected", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Flagg connected", "x": 27, "y": 37, "text": "Playing with Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -1187,7 +1187,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#83E5B5", "r": 3.5},
-        {"type": "text", "name": "Flagg connected", "x": 27, "y": 37, "text": "Flagg connected", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Flagg connected", "x": 27, "y": 37, "text": "Playing with Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -1447,7 +1447,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -1484,7 +1484,7 @@
       ]},
       {"type": "group", "name": "Play direct", "x": 252, "y": 328, "w": 150, "h": 42, "to": "directSession", "nodes": [
         {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 150, "h": 42, "fill": "#23272D", "r": 8, "stroke": "#687383"},
-        {"type": "text", "name": "Play direct", "x": 14, "y": 12, "text": "Play direct", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Play direct", "x": 14, "y": 12, "text": "Continue to game", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "icon", "name": "arrow", "x": 117, "y": 13, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
       ]}
     ]},
@@ -1538,7 +1538,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#83E5B5", "r": 3.5},
-        {"type": "text", "name": "Flagg connected", "x": 27, "y": 37, "text": "Flagg connected", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Flagg connected", "x": 27, "y": 37, "text": "Playing with Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -1551,7 +1551,7 @@
       {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 212, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
       {"type": "rect", "name": "Status background", "x": 22, "y": 18, "w": 211, "h": 26, "fill": "#33271F", "r": 13},
       {"type": "rect", "name": "Status dot", "x": 32, "y": 27, "w": 7, "h": 7, "fill": "#FAC88B", "r": 3.5},
-      {"type": "text", "name": "Flagg connected", "x": 45, "y": 23, "text": "Flagg connected", "size": 11, "fill": "#FAC88B", "weight": 650},
+      {"type": "text", "name": "Flagg connected", "x": 45, "y": 23, "text": "Playing with Flagg", "size": 11, "fill": "#FAC88B", "weight": 650},
       {"type": "text", "name": "Counter-Strike 2", "x": 22, "y": 62, "text": "Counter-Strike 2", "size": 38, "fill": "#F3F5F7", "weight": 720, "tracking": -1},
       {"type": "text", "name": "Windows  ·  Tactical shooter", "x": 23, "y": 124, "text": "Windows  ·  Tactical shooter", "size": 13, "fill": "#A9B0BC", "weight": 450}
     ]},
@@ -1630,7 +1630,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -1661,7 +1661,7 @@
       ]},
       {"type": "group", "name": "Play direct", "x": 210, "y": 247, "w": 150, "h": 42, "to": "directSession", "nodes": [
         {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 150, "h": 42, "fill": "#23272D", "r": 8, "stroke": "#687383"},
-        {"type": "text", "name": "Play direct", "x": 14, "y": 12, "text": "Play direct", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Play direct", "x": 14, "y": 12, "text": "Continue to game", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "icon", "name": "arrow", "x": 117, "y": 13, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
       ]}
     ]},
@@ -1711,7 +1711,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -1724,14 +1724,14 @@
       {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 252, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
       {"type": "rect", "name": "Status background", "x": 24, "y": 25, "w": 152, "h": 26, "fill": "#23272D", "r": 13},
       {"type": "rect", "name": "Status dot", "x": 34, "y": 34, "w": 7, "h": 7, "fill": "#FAC88B", "r": 3.5},
-      {"type": "text", "name": "Checking route", "x": 47, "y": 30, "text": "Checking route", "size": 11, "fill": "#FAC88B", "weight": 650},
+      {"type": "text", "name": "Checking route", "x": 47, "y": 30, "text": "Checking connection", "size": 11, "fill": "#FAC88B", "weight": 650},
       {"type": "text", "name": "Counter-Strike 2", "x": 24, "y": 67, "text": "Counter-Strike 2", "size": 44, "fill": "#F3F5F7", "weight": 720, "tracking": -1.5},
       {"type": "text", "name": "Game server: Mumbai", "x": 26, "y": 125, "text": "Game server: Mumbai", "size": 15, "fill": "#F3F5F7", "weight": 500},
       {"type": "text", "name": "Windows  ·  Tactical shooter", "x": 26, "y": 160, "text": "Windows  ·  Tactical shooter", "size": 13, "fill": "#A9B0BC", "weight": 500}
     ]},
     {"type": "group", "name": "Route setup and comparison", "x": 232, "y": 386, "w": 768, "h": 420, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 768, "h": 420, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
-      {"type": "text", "name": "Checking route", "x": 20, "y": 18, "text": "Checking route", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Checking route", "x": 20, "y": 18, "text": "Checking connection", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Sampling the direct connection and the eligible Flagg route.", "x": 20, "y": 47, "text": "Sampling the direct connection and the eligible Flagg route.", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "group", "name": "Game-server region", "x": 20, "y": 78, "w": 356, "h": 69, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 356, "h": 69, "fill": "#14171B", "r": 12, "stroke": "#30353D"},
@@ -1747,7 +1747,7 @@
       ]},
       {"type": "rect", "name": "Surface", "x": 20, "y": 176, "w": 728, "h": 95, "fill": "#14171B", "r": 9, "stroke": "#30353D"},
       {"type": "text", "name": "Measuring both paths", "x": 35, "y": 192, "text": "Measuring both paths", "size": 15, "fill": "#F3F5F7", "weight": 650},
-      {"type": "text", "name": "Probe traffic uses no free time.", "x": 35, "y": 217, "text": "Probe traffic uses no free time.", "size": 12, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "Probe traffic uses no free time.", "x": 35, "y": 217, "text": "Connection checks are free.", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "rect", "name": "Surface", "x": 35, "y": 245, "w": 698, "h": 4, "fill": "#23272D", "r": 2},
       {"type": "rect", "name": "Surface", "x": 35, "y": 245, "w": 435, "h": 4, "fill": "#DEFC6C", "r": 2},
       {"type": "rect", "name": "Divider", "x": 20, "y": 329, "w": 728, "h": 1, "fill": "#30353D", "r": 0},
@@ -1814,7 +1814,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -1827,13 +1827,13 @@
       {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 212, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
       {"type": "rect", "name": "Status background", "x": 22, "y": 18, "w": 211, "h": 26, "fill": "#20322A", "r": 13},
       {"type": "rect", "name": "Status dot", "x": 32, "y": 27, "w": 7, "h": 7, "fill": "#83E5B5", "r": 3.5},
-      {"type": "text", "name": "Flagg route ready", "x": 45, "y": 23, "text": "Flagg route ready", "size": 11, "fill": "#83E5B5", "weight": 650},
+      {"type": "text", "name": "Flagg route ready", "x": 45, "y": 23, "text": "Flagg is ready", "size": 11, "fill": "#83E5B5", "weight": 650},
       {"type": "text", "name": "Counter-Strike 2", "x": 22, "y": 62, "text": "Counter-Strike 2", "size": 38, "fill": "#F3F5F7", "weight": 720, "tracking": -1},
       {"type": "text", "name": "Windows  ·  Tactical shooter", "x": 23, "y": 124, "text": "Windows  ·  Tactical shooter", "size": 13, "fill": "#A9B0BC", "weight": 450}
     ]},
     {"type": "group", "name": "Paired route comparison", "x": 232, "y": 347, "w": 768, "h": 471, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 768, "h": 471, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
-      {"type": "text", "name": "Paired route comparison", "x": 20, "y": 16, "text": "Paired route comparison", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Paired route comparison", "x": 20, "y": 16, "text": "Connection results", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Mumbai game server  ·  Comparable-target probes  ·  Checked just now", "x": 20, "y": 45, "text": "Mumbai game server  ·  Comparable-target probes  ·  Checked just now", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Metric", "x": 20, "y": 75, "text": "Metric", "size": 12, "fill": "#A9B0BC", "weight": 650},
       {"type": "text", "name": "Direct path", "x": 342, "y": 75, "text": "Direct path", "size": 12, "fill": "#A9B0BC", "weight": 650},
@@ -1863,12 +1863,12 @@
       {"type": "rect", "name": "Divider", "x": 20, "y": 390, "w": 728, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "group", "name": "Enable Flagg route", "x": 20, "y": 407, "w": 201, "h": 42, "to": "gameMumbaiCheckStart", "nodes": [
         {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 201, "h": 42, "fill": "#DEFC6C", "r": 8},
-        {"type": "text", "name": "Enable Flagg route", "x": 14, "y": 12, "text": "Enable Flagg route", "size": 13, "fill": "#1D2511", "weight": 650},
+        {"type": "text", "name": "Enable Flagg route", "x": 14, "y": 12, "text": "Turn on Flagg", "size": 13, "fill": "#1D2511", "weight": 650},
         {"type": "icon", "name": "bolt", "x": 168, "y": 13, "size": 16, "d": "m13 2-9 12h7l-1 8 10-12h-7z", "stroke": "#1D2511"}
       ]},
       {"type": "group", "name": "Play direct", "x": 233, "y": 407, "w": 151, "h": 42, "to": "directSession", "nodes": [
         {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 151, "h": 42, "fill": "#23272D", "r": 8, "stroke": "#687383"},
-        {"type": "text", "name": "Play direct", "x": 14, "y": 12, "text": "Play direct", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Play direct", "x": 14, "y": 12, "text": "Continue to game", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "icon", "name": "arrow", "x": 118, "y": 13, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
       ]}
     ]},
@@ -1888,7 +1888,7 @@
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 384, "h": 172, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
       {"type": "text", "name": "Routing access", "x": 20, "y": 17, "text": "Routing access", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Current plan", "x": 20, "y": 59, "text": "Current plan", "size": 13, "fill": "#A9B0BC", "weight": 450},
-      {"type": "text", "name": "Free tier", "x": 205.76000000000002, "y": 59, "text": "Free tier", "size": 13, "fill": "#F3F5F7", "weight": 620},
+      {"type": "text", "name": "Free tier", "x": 205.76000000000002, "y": 59, "text": "Free hour", "size": 13, "fill": "#F3F5F7", "weight": 620},
       {"type": "rect", "name": "Divider", "x": 20, "y": 95, "w": 344, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "text", "name": "Remaining access", "x": 20, "y": 103, "text": "Remaining access", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "42 min", "x": 205.76000000000002, "y": 103, "text": "42 min", "size": 13, "fill": "#F3F5F7", "weight": 620},
@@ -2018,7 +2018,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#83E5B5", "r": 3.5},
-        {"type": "text", "name": "Flagg connected", "x": 27, "y": 37, "text": "Flagg connected", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Flagg connected", "x": 27, "y": 37, "text": "Playing with Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -2031,14 +2031,14 @@
       {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 252, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
       {"type": "rect", "name": "Status background", "x": 24, "y": 25, "w": 152, "h": 26, "fill": "#23272D", "r": 13},
       {"type": "rect", "name": "Status dot", "x": 34, "y": 34, "w": 7, "h": 7, "fill": "#83E5B5", "r": 3.5},
-      {"type": "text", "name": "Flagg connected", "x": 47, "y": 30, "text": "Flagg connected", "size": 11, "fill": "#83E5B5", "weight": 650},
+      {"type": "text", "name": "Flagg connected", "x": 47, "y": 30, "text": "Playing with Flagg", "size": 11, "fill": "#83E5B5", "weight": 650},
       {"type": "text", "name": "Counter-Strike 2", "x": 24, "y": 67, "text": "Counter-Strike 2", "size": 44, "fill": "#F3F5F7", "weight": 720, "tracking": -1.5},
       {"type": "text", "name": "Game server: Mumbai", "x": 26, "y": 125, "text": "Game server: Mumbai", "size": 15, "fill": "#F3F5F7", "weight": 500},
       {"type": "text", "name": "Windows  ·  Tactical shooter", "x": 26, "y": 160, "text": "Windows  ·  Tactical shooter", "size": 13, "fill": "#A9B0BC", "weight": 500}
     ]},
     {"type": "group", "name": "Route setup and comparison", "x": 232, "y": 386, "w": 768, "h": 420, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 768, "h": 420, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
-      {"type": "text", "name": "Flagg connected", "x": 20, "y": 18, "text": "Flagg connected", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Flagg connected", "x": 20, "y": 18, "text": "Playing with Flagg", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Forwarding is active for this game on this PC.", "x": 20, "y": 47, "text": "Forwarding is active for this game on this PC.", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "group", "name": "Game-server region", "x": 20, "y": 78, "w": 356, "h": 69, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 356, "h": 69, "fill": "#14171B", "r": 12, "stroke": "#30353D"},
@@ -2147,7 +2147,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#83E5B5", "r": 3.5},
-        {"type": "text", "name": "Flagg connected", "x": 27, "y": 37, "text": "Flagg connected", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Flagg connected", "x": 27, "y": 37, "text": "Playing with Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -2283,7 +2283,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -2364,7 +2364,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -2377,14 +2377,14 @@
       {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 252, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
       {"type": "rect", "name": "Status background", "x": 24, "y": 25, "w": 152, "h": 26, "fill": "#23272D", "r": 13},
       {"type": "rect", "name": "Status dot", "x": 34, "y": 34, "w": 7, "h": 7, "fill": "#FAC88B", "r": 3.5},
-      {"type": "text", "name": "Checking route", "x": 47, "y": 30, "text": "Checking route", "size": 11, "fill": "#FAC88B", "weight": 650},
+      {"type": "text", "name": "Checking route", "x": 47, "y": 30, "text": "Checking connection", "size": 11, "fill": "#FAC88B", "weight": 650},
       {"type": "text", "name": "Counter-Strike 2", "x": 24, "y": 67, "text": "Counter-Strike 2", "size": 44, "fill": "#F3F5F7", "weight": 720, "tracking": -1.5},
       {"type": "text", "name": "Game server: Singapore", "x": 26, "y": 125, "text": "Game server: Singapore", "size": 15, "fill": "#F3F5F7", "weight": 500},
       {"type": "text", "name": "Windows  ·  Tactical shooter", "x": 26, "y": 160, "text": "Windows  ·  Tactical shooter", "size": 13, "fill": "#A9B0BC", "weight": 500}
     ]},
     {"type": "group", "name": "Route setup and comparison", "x": 232, "y": 386, "w": 768, "h": 420, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 768, "h": 420, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
-      {"type": "text", "name": "Checking route", "x": 20, "y": 18, "text": "Checking route", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Checking route", "x": 20, "y": 18, "text": "Checking connection", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Sampling the direct connection and the eligible Flagg route.", "x": 20, "y": 47, "text": "Sampling the direct connection and the eligible Flagg route.", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "group", "name": "Game-server region", "x": 20, "y": 78, "w": 356, "h": 69, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 356, "h": 69, "fill": "#14171B", "r": 12, "stroke": "#30353D"},
@@ -2400,7 +2400,7 @@
       ]},
       {"type": "rect", "name": "Surface", "x": 20, "y": 176, "w": 728, "h": 95, "fill": "#14171B", "r": 9, "stroke": "#30353D"},
       {"type": "text", "name": "Measuring both paths", "x": 35, "y": 192, "text": "Measuring both paths", "size": 15, "fill": "#F3F5F7", "weight": 650},
-      {"type": "text", "name": "Probe traffic uses no free time.", "x": 35, "y": 217, "text": "Probe traffic uses no free time.", "size": 12, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "Probe traffic uses no free time.", "x": 35, "y": 217, "text": "Connection checks are free.", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "rect", "name": "Surface", "x": 35, "y": 245, "w": 698, "h": 4, "fill": "#23272D", "r": 2},
       {"type": "rect", "name": "Surface", "x": 35, "y": 245, "w": 435, "h": 4, "fill": "#DEFC6C", "r": 2},
       {"type": "rect", "name": "Divider", "x": 20, "y": 329, "w": 728, "h": 1, "fill": "#30353D", "r": 0},
@@ -2467,7 +2467,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -2480,13 +2480,13 @@
       {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 212, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
       {"type": "rect", "name": "Status background", "x": 22, "y": 18, "w": 211, "h": 26, "fill": "#20322A", "r": 13},
       {"type": "rect", "name": "Status dot", "x": 32, "y": 27, "w": 7, "h": 7, "fill": "#83E5B5", "r": 3.5},
-      {"type": "text", "name": "Flagg route ready", "x": 45, "y": 23, "text": "Flagg route ready", "size": 11, "fill": "#83E5B5", "weight": 650},
+      {"type": "text", "name": "Flagg route ready", "x": 45, "y": 23, "text": "Flagg is ready", "size": 11, "fill": "#83E5B5", "weight": 650},
       {"type": "text", "name": "Counter-Strike 2", "x": 22, "y": 62, "text": "Counter-Strike 2", "size": 38, "fill": "#F3F5F7", "weight": 720, "tracking": -1},
       {"type": "text", "name": "Windows  ·  Tactical shooter", "x": 23, "y": 124, "text": "Windows  ·  Tactical shooter", "size": 13, "fill": "#A9B0BC", "weight": 450}
     ]},
     {"type": "group", "name": "Paired route comparison", "x": 232, "y": 347, "w": 768, "h": 471, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 768, "h": 471, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
-      {"type": "text", "name": "Paired route comparison", "x": 20, "y": 16, "text": "Paired route comparison", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Paired route comparison", "x": 20, "y": 16, "text": "Connection results", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Singapore game server  ·  Comparable-target probes  ·  Checked just now", "x": 20, "y": 45, "text": "Singapore game server  ·  Comparable-target probes  ·  Checked just now", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Metric", "x": 20, "y": 75, "text": "Metric", "size": 12, "fill": "#A9B0BC", "weight": 650},
       {"type": "text", "name": "Direct path", "x": 342, "y": 75, "text": "Direct path", "size": 12, "fill": "#A9B0BC", "weight": 650},
@@ -2516,12 +2516,12 @@
       {"type": "rect", "name": "Divider", "x": 20, "y": 390, "w": 728, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "group", "name": "Enable Flagg route", "x": 20, "y": 407, "w": 201, "h": 42, "to": "gameManualCheckStart", "nodes": [
         {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 201, "h": 42, "fill": "#DEFC6C", "r": 8},
-        {"type": "text", "name": "Enable Flagg route", "x": 14, "y": 12, "text": "Enable Flagg route", "size": 13, "fill": "#1D2511", "weight": 650},
+        {"type": "text", "name": "Enable Flagg route", "x": 14, "y": 12, "text": "Turn on Flagg", "size": 13, "fill": "#1D2511", "weight": 650},
         {"type": "icon", "name": "bolt", "x": 168, "y": 13, "size": 16, "d": "m13 2-9 12h7l-1 8 10-12h-7z", "stroke": "#1D2511"}
       ]},
       {"type": "group", "name": "Play direct", "x": 233, "y": 407, "w": 151, "h": 42, "to": "directSession", "nodes": [
         {"type": "rect", "name": "Button", "x": 0, "y": 0, "w": 151, "h": 42, "fill": "#23272D", "r": 8, "stroke": "#687383"},
-        {"type": "text", "name": "Play direct", "x": 14, "y": 12, "text": "Play direct", "size": 13, "fill": "#F3F5F7", "weight": 650},
+        {"type": "text", "name": "Play direct", "x": 14, "y": 12, "text": "Continue to game", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "icon", "name": "arrow", "x": 118, "y": 13, "size": 16, "d": "M4 12h15m-6-6 6 6-6 6", "stroke": "#A9B0BC"}
       ]}
     ]},
@@ -2541,7 +2541,7 @@
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 384, "h": 172, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
       {"type": "text", "name": "Routing access", "x": 20, "y": 17, "text": "Routing access", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Current plan", "x": 20, "y": 59, "text": "Current plan", "size": 13, "fill": "#A9B0BC", "weight": 450},
-      {"type": "text", "name": "Free tier", "x": 205.76000000000002, "y": 59, "text": "Free tier", "size": 13, "fill": "#F3F5F7", "weight": 620},
+      {"type": "text", "name": "Free tier", "x": 205.76000000000002, "y": 59, "text": "Free hour", "size": 13, "fill": "#F3F5F7", "weight": 620},
       {"type": "rect", "name": "Divider", "x": 20, "y": 95, "w": 344, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "text", "name": "Remaining access", "x": 20, "y": 103, "text": "Remaining access", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "42 min", "x": 205.76000000000002, "y": 103, "text": "42 min", "size": 13, "fill": "#F3F5F7", "weight": 620},
@@ -2671,7 +2671,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#83E5B5", "r": 3.5},
-        {"type": "text", "name": "Flagg connected", "x": 27, "y": 37, "text": "Flagg connected", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Flagg connected", "x": 27, "y": 37, "text": "Playing with Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -2684,14 +2684,14 @@
       {"type": "gradient", "name": "Artwork contrast gradient", "x": 0, "y": 0, "w": 1176, "h": 252, "stops": [[0, "#12161C", 0.98], [0.3, "#12161C", 0.91], [0.56, "#12161C", 0.28], [0.86, "#12161C", 0.035], [1, "#12161C", 0.1]], "r": 12},
       {"type": "rect", "name": "Status background", "x": 24, "y": 25, "w": 152, "h": 26, "fill": "#23272D", "r": 13},
       {"type": "rect", "name": "Status dot", "x": 34, "y": 34, "w": 7, "h": 7, "fill": "#83E5B5", "r": 3.5},
-      {"type": "text", "name": "Flagg connected", "x": 47, "y": 30, "text": "Flagg connected", "size": 11, "fill": "#83E5B5", "weight": 650},
+      {"type": "text", "name": "Flagg connected", "x": 47, "y": 30, "text": "Playing with Flagg", "size": 11, "fill": "#83E5B5", "weight": 650},
       {"type": "text", "name": "Counter-Strike 2", "x": 24, "y": 67, "text": "Counter-Strike 2", "size": 44, "fill": "#F3F5F7", "weight": 720, "tracking": -1.5},
       {"type": "text", "name": "Game server: Singapore", "x": 26, "y": 125, "text": "Game server: Singapore", "size": 15, "fill": "#F3F5F7", "weight": 500},
       {"type": "text", "name": "Windows  ·  Tactical shooter", "x": 26, "y": 160, "text": "Windows  ·  Tactical shooter", "size": 13, "fill": "#A9B0BC", "weight": 500}
     ]},
     {"type": "group", "name": "Route setup and comparison", "x": 232, "y": 386, "w": 768, "h": 420, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 768, "h": 420, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
-      {"type": "text", "name": "Flagg connected", "x": 20, "y": 18, "text": "Flagg connected", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
+      {"type": "text", "name": "Flagg connected", "x": 20, "y": 18, "text": "Playing with Flagg", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Forwarding is active for this game on this PC.", "x": 20, "y": 47, "text": "Forwarding is active for this game on this PC.", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "group", "name": "Game-server region", "x": 20, "y": 78, "w": 356, "h": 69, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 356, "h": 69, "fill": "#14171B", "r": 12, "stroke": "#30353D"},
@@ -2800,7 +2800,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#83E5B5", "r": 3.5},
-        {"type": "text", "name": "Flagg connected", "x": 27, "y": 37, "text": "Flagg connected", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Flagg connected", "x": 27, "y": 37, "text": "Playing with Flagg", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -2936,7 +2936,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},

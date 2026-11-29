@@ -1,3 +1,7 @@
+## Player outcome / Let Flagg handle the connection
+
+A player picks a game and region. Flagg looks for a faster path and only offers one after it passes the comparison policy. If the usual connection stays in place, the product can show that it completed the check and kept the player's free balance. Backend decisions and forwarding evidence support both outcomes.
+
 ## R01 / Topology and current inventory
 
 Use a direct candidate and at most one regional WireGuard relay per route. The Go routing authority runs on gvps with the application services isolated in their own units. Routing state is durable in its own PostgreSQL database. A regional host runs Linux kernel WireGuard, nftables, the Go data-plane and agent services, and the destination collector as required. Region IDs identify user-facing locations. Relay IDs identify actual inventory entries.

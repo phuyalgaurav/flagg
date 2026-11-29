@@ -223,7 +223,7 @@ function drawProductUI(d) {
   box(a,x,mobile?255:320,w,mobile?289:235,c.panel,{stroke:c.line});eyebrow(a,x+20,mobile?276:344,'PAYMENT VERIFIED');text(a,x+18,mobile?315:385,'Monthly pass',32,c.ink,{weight:750});text(a,x+18,mobile?365:438,'NPR 299 · 30 days · One-time payment',15,c.muted,{w:w-36});text(a,x+18,mobile?415:478,'Khalti · Example order FG-2026-0142',13,c.muted,{w:w-36});
   button(a,x,mobile?599:615,mobile?w:408,'Back to my account',{to:prefix+'Customer portal'});text(a,x,mobile?677:704,'Pending wallet returns do not unlock a pass. We verify payment with the provider first.',14,c.muted,{w:mobile?w:810});
   // Wire new pages into both existing sales home layouts.
-  const old=get(home);button(old,mobile?20:920,mobile?874:935,mobile?350:432,'Browse supported games',{kind:'secondary',h:43,to:prefix+'Supported games'});
+  const old=get(home);if(mobile)button(old,20,874,350,'Browse supported games',{kind:'secondary',h:43,to:prefix+'Supported games'});
  }
  // Put the new component vocabulary on the system page for handoff.
  let a=board('Expanded product components',1360,900,'Design system');a.flow='Foundations';a.revision='product-ui-4';logo(a,48,34);text(a,48,111,'A complete play experience.',54,c.ink,{weight:800});text(a,48,186,'Discovery · Route control · Account access · Personalization · Recovery',17,c.muted);
