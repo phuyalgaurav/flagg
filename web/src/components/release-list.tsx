@@ -15,16 +15,16 @@ export function ReleaseList() {
         const release = downloadFor(id);
         const platform = platforms[id];
         return (
-          <li className="release-row" key={id}>
+          <li className="release-row" id={id} key={id}>
             <Icon size={22} aria-hidden="true" />
             <div className="release-info">
               <h3>{platform.name}</h3>
               <p>{platform.description}</p>
             </div>
             {release ? (
-              <a href={release.href} className="button button-secondary">Get {platform.name} app</a>
+              <a href={release.href} className="button button-secondary">Get Flagg for {platform.name}</a>
             ) : (
-              <span className="release-status">In development</span>
+              <span className="release-status">Download unavailable</span>
             )}
           </li>
         );

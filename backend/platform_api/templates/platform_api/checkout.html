@@ -4,13 +4,13 @@
 {% block content %}
 <header class="checkout-heading">
   <a class="checkout-back" href="/pricing">Change pass</a>
-  <h1>Checkout</h1>
+  <h1>Get your Flagg pass</h1>
 </header>
 <div class="checkout-layout">
   {% include "platform_api/checkout_summary.html" with pass_name=plan.name pass_days=plan.days currency=plan.currency total=quote.total subtotal=quote.subtotal discount=quote.discount %}
 
   <section class="checkout-stage" aria-labelledby="payment-heading">
-    <h2 id="payment-heading">Payment</h2>
+    <h2 id="payment-heading">Finish checkout</h2>
     {% if error %}<p class="checkout-notice checkout-error" role="alert">{{ error }}</p>{% endif %}
 
     {% if mode == "sandbox" %}
@@ -37,7 +37,7 @@
         <button class="checkout-submit" type="submit">Redeem {{ plan.days }} days</button>
       {% else %}
         <fieldset class="payment-options">
-          <legend>Choose a payment method</legend>
+          <legend>Choose how to pay</legend>
           {% for id, label in wallets %}
           <label class="payment-option">
             <span class="wallet-mark{% if id == 'esewa' %} wallet-esewa{% elif id == 'khalti' %} wallet-khalti{% endif %}" aria-hidden="true">
@@ -54,6 +54,7 @@
           <p id="cellpay-note" class="checkout-note">Enter 10 digits for Fonepay QR and other methods marked “via CellPay”.</p>
         {% endif %}
         <button class="checkout-submit" type="submit">Continue to payment</button>
+        <p class="checkout-note">Your pass appears in your account after payment is verified.</p>
       {% endif %}
     </form>
     {% elif quote.promo %}

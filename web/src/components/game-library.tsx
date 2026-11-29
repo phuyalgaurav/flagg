@@ -48,7 +48,7 @@ export function GameLibrary({ games }: { games: readonly Game[] }) {
         <p className="library-count" role="status">{filtered.length} {filtered.length === 1 ? "game" : "games"} found</p>
         <label className="library-status-filter">
           <input type="checkbox" checked={approvedOnly} onChange={(event) => setApprovedOnly(event.target.checked)} />
-          Approved relay profiles only
+          Flagg-supported titles only
         </label>
       </div>
       {filtered.length ? (

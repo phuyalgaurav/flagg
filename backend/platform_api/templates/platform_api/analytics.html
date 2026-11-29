@@ -21,21 +21,21 @@
 {% elif not payload.sessions %}
   <section class="activity-start" aria-labelledby="activity-start-title">
     <div class="activity-start-content">
-      <h2 id="activity-start-title">No sessions in this range</h2>
-      <p>Once a Flagg relay confirms a session, its game, region and forwarding time will appear here.</p>
-      <a class="button" href="/games">Explore supported games</a>
+      <h2 id="activity-start-title">Ready for your next match?</h2>
+      <p>Play with Flagg and come back here to see your games and time played.</p>
+      <a class="button" href="/games">Find your game</a>
     </div>
     <img src="/art/games/counter-strike-2.webp" alt="" width="600" height="338" fetchpriority="high">
   </section>
 {% else %}
   <dl class="activity-stats" aria-label="Activity totals">
-    <div><dt>Relay-confirmed time</dt><dd>{{ duration }}</dd></div>
+    <div><dt>Time with Flagg</dt><dd>{{ duration }}</dd></div>
     <div><dt>Sessions</dt><dd>{{ payload.sessions }}</dd></div>
     <div><dt>Games</dt><dd>{{ games|length }}</dd></div>
   </dl>
   <div class="activity-columns">
     <section class="activity-panel" aria-labelledby="daily-activity">
-      <header><h2 id="daily-activity">Time by day</h2><p>Relay-confirmed forwarding</p></header>
+      <header><h2 id="daily-activity">Time by day</h2><p>Confirmed sessions with Flagg</p></header>
       <div class="activity-chart" aria-hidden="true">
         {% for row in series %}
           <div class="activity-chart-column" title="{{ row.date|date:'j M' }} · {{ row.duration }}">
@@ -84,8 +84,8 @@
 {% endif %}
 {% if report_status == 200 %}
   <details class="activity-explanation">
-    <summary>How Flagg measures game activity</summary>
-    <p>Forwarding time covers periods acknowledged by a Flagg relay. It excludes setup and direct play. Ping, jitter and packet loss will appear when your device provides a comparable route check.</p>
+    <summary>What counts as time with Flagg?</summary>
+    <p>This report counts time when the Flagg network confirmed it was carrying your game traffic. Connection checks and play on your usual connection stay outside these totals.</p>
   </details>
 {% endif %}
 {% endblock %}
