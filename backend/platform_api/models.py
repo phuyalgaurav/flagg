@@ -227,3 +227,18 @@ class MatchDestinationReview(models.Model):
 
     def __str__(self):
         return f"{self.profile} · {self.revision}"
+
+
+class RouteTelemetry(models.Model):
+    device = models.ForeignKey(RoutingDevice, on_delete=models.CASCADE, related_name="route_telemetry")
+    event_id = models.UUIDField()
+    observed_at = models.DateTimeField()
+    received_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    game_id = models.CharField(max_length=48)
+    game_region = models.CharField(max_length=32)
+    kind = models.CharField(max_length=12)
+    payload = models.JSONField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["device", "event_id"], name="unique_route_telemetry_event")]
+        indexes = [models.Index(fields=["device", "-received_at"], name="route_telemetry_device_time")]
