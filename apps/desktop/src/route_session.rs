@@ -197,24 +197,29 @@ fn render_game_hero(
         if compact { 14.0 } else { 22.0 },
         if compact { 5.0 } else { 14.0 },
     ));
-    ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
-        ui.vertical(|ui| {
-            ui.spacing_mut().item_spacing.y = if compact { 1.5 } else { 5.0 };
-            theme::status_pill(ui, theme, pill_tone, pill_label);
-            ui.label(
-                RichText::new(&ctx.game_name)
-                    .size(theme.font_size(if compact { 20.0 } else { 30.0 }))
-                    .semibold()
-                    .color(theme.ink),
-            );
-            let sub = format!("Game server · {}  ·  {}", ctx.region_label, ctx.game_genre);
-            ui.label(
-                RichText::new(sub)
-                    .size(theme.font_size(12.5))
-                    .color(theme.muted),
-            );
-        });
-    });
+    let mut overlay = ui.new_child(
+        egui::UiBuilder::new()
+            .id_salt("route_game_hero")
+            .max_rect(inner)
+            .layout(Layout::top_down(Align::Min)),
+    );
+    overlay.set_clip_rect(overlay.clip_rect().intersect(hero_rect));
+    overlay.spacing_mut().item_spacing.y = if compact { 1.5 } else { 5.0 };
+    theme::status_pill(&mut overlay, theme, pill_tone, pill_label);
+    overlay.label(
+        RichText::new(&ctx.game_name)
+            .size(theme.font_size(if compact { 20.0 } else { 30.0 }))
+            .semibold()
+            .color(theme.ink),
+    );
+    overlay.label(
+        RichText::new(format!(
+            "Game server · {}  ·  {}",
+            ctx.region_label, ctx.game_genre
+        ))
+        .size(theme.font_size(12.5))
+        .color(theme.muted),
+    );
     ui.add_space(if compact { SP_XS } else { SP_SM });
 }
 
@@ -2798,6 +2803,7 @@ mod tests {
             let (out, _) = render_at(&state, size, vec![]);
             let text = all_text(&out);
             for label in [
+                "Flagg On",
                 "Connected",
                 "Current telemetry",
                 "Direct",
