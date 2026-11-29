@@ -1,0 +1,22 @@
+{% extends "platform_api/commerce_base.html" %}
+{% block title %}Connect Flagg for Windows{% endblock %}
+{% block content %}
+<div class="checkout-single">
+  <section class="checkout-stage" aria-labelledby="desktop-heading">
+    {% if expired %}
+      <h1 id="desktop-heading">Start again from Flagg</h1>
+      <p>This connection request expired or could not be verified. Return to the Windows app and open sign-in again.</p>
+    {% else %}
+      <h1 id="desktop-heading">Connect your Windows app</h1>
+      <p>Connect Flagg on this computer as <strong>{{ request.user.email|default:request.user.get_username }}</strong>. Continue if you started sign-in from the app.</p>
+      <form method="post" action="{% url 'desktop_connect' %}">
+        {% csrf_token %}
+        <input type="hidden" name="request" value="{{ ticket }}">
+        <button type="submit" name="action" value="approve" class="button">Connect Windows app</button>
+        <button type="submit" name="action" value="switch" class="button">Use a different account</button>
+      </form>
+      <p class="checkout-note">After connecting, return to the Flagg window.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
