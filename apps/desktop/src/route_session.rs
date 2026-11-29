@@ -1649,6 +1649,8 @@ fn render_connected(
         ("Forwarding check", "Confirmed".to_owned())
     };
 
+    let active_path = relay.map_or("Direct", |session| session.relay_label.as_str());
+
     two_column_responsive(
         ui,
         actions,
@@ -1661,15 +1663,12 @@ fn render_connected(
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
-                detail_rows(
-                    ui,
-                    theme,
-                    &[
-                        ("Status", "Connected"),
-                        ("Session time", &elapsed),
-                        (metric, &reading),
-                    ],
+                ui.label(
+                    RichText::new(format!("Connected · {active_path}"))
+                        .size(theme.font_size(12.5))
+                        .color(theme.muted),
                 );
+                detail_rows(ui, theme, &[("Session time", &elapsed), (metric, &reading)]);
                 ui.add_space(SP_XS);
                 ui.label(
                     RichText::new(if direct {
@@ -1718,13 +1717,11 @@ fn render_connected(
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
-                let path = relay.map_or("Direct", |session| session.relay_label.as_str());
                 let play_time = if direct { "Preserved" } else { "In use" };
                 detail_rows(
                     ui,
                     theme,
                     &[
-                        ("Active path", path),
                         ("Game server", ctx.region_label),
                         ("Flagg play time", play_time),
                     ],
