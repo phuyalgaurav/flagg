@@ -949,6 +949,7 @@ pub struct RoutingState {
     next_connection_sample: Option<Instant>,
     connection_sample_pending: bool,
     connect_requested: bool,
+    eligible_relay: Option<String>,
     after_stop: Option<AfterStop>,
     pub error_code: Option<ErrorCode>,
     pub error_detail: Option<String>,
@@ -966,6 +967,7 @@ impl RoutingState {
         self.next_connection_sample = None;
         self.connection_sample_pending = false;
         self.connect_requested = false;
+        self.eligible_relay = None;
         self.after_stop = None;
         self.error_code = None;
         self.error_detail = None;
@@ -1390,6 +1392,13 @@ pub enum Action {
         comparison: RouteComparisonSnapshot,
         phase: RoutingPhase,
     },
+    RelayAvailable {
+        attempt_id: u64,
+        relay_id: String,
+    },
+    TunnelPrepared {
+        attempt_id: u64,
+    },
     EnableFlaggRoute,
     CancelStartRoute,
     SessionConfirmed {
@@ -1501,6 +1510,7 @@ pub enum SideEffect {
         path: String,
     },
     RunRouteCheck {
+        for_connect: bool,
         attempt_id: u64,
         game_id: String,
         game_region: String,
@@ -1845,8 +1855,7 @@ impl AppState {
                     && self.account.has_usable_access()
                     && !self.selection.game_region.is_empty()
                 {
-                    effects.extend(self.start_route_check_internal());
-                    self.routing.connect_requested = true;
+                    effects.extend(self.start_route_check_internal(true));
                 } else {
                     effects.extend(self.apply(Action::PlayDirect));
                 }
@@ -2010,7 +2019,7 @@ impl AppState {
                 if !self.routing.phase.is_session_active()
                     && self.routing.phase != RoutingPhase::DirectSession
                 {
-                    effects.extend(self.start_route_check_internal());
+                    effects.extend(self.start_route_check_internal(false));
                 }
             }
             Action::CancelRouteCheck => {
@@ -2072,6 +2081,25 @@ impl AppState {
                     }
                 }
             }
+            Action::RelayAvailable {
+                attempt_id,
+                relay_id,
+            } => {
+                if attempt_id == self.routing.attempt_id
+                    && self.routing.connect_requested
+                    && self.routing.phase == RoutingPhase::Measuring
+                {
+                    self.routing.eligible_relay = Some(relay_id);
+                    effects.extend(self.apply(Action::EnableFlaggRoute));
+                }
+            }
+            Action::TunnelPrepared { attempt_id } => {
+                if attempt_id == self.routing.attempt_id
+                    && self.routing.phase == RoutingPhase::Starting
+                {
+                    self.routing.start_step = 2;
+                }
+            }
             Action::EnableFlaggRoute => {
                 if !self.service.installed || !self.service.running || !self.service.driver_healthy
                 {
@@ -2095,13 +2123,14 @@ impl AppState {
                     self.ui.games_subpage = GamesSubPage::RouteWorkflow;
                     return effects;
                 }
-                let Some(relay_id) = self.routing.comparison.as_ref().and_then(|comparison| {
+                let measured = self.routing.comparison.as_ref().and_then(|comparison| {
                     (self.selection.game_id.as_deref() == Some(comparison.game_id.as_str())
                         && self.selection.game_region == comparison.game_region
                         && !comparison.direct_won)
                         .then(|| comparison.relay_id.clone())
                         .flatten()
-                }) else {
+                });
+                let Some(relay_id) = self.routing.eligible_relay.take().or(measured) else {
                     if self.routing.connect_requested {
                         effects.extend(self.apply(Action::PlayDirect));
                     } else {
@@ -2414,6 +2443,9 @@ impl AppState {
                     return effects;
                 }
                 if self.routing.connect_requested {
+                    if self.routing.phase == RoutingPhase::Starting {
+                        self.ui.notice_banner = Some(detail.clone());
+                    }
                     return self.apply(Action::PlayDirect);
                 }
                 self.routing.phase = phase;
@@ -2717,7 +2749,7 @@ impl AppState {
         effects
     }
 
-    fn start_route_check_internal(&mut self) -> Vec<SideEffect> {
+    fn start_route_check_internal(&mut self, for_connect: bool) -> Vec<SideEffect> {
         if !self.service.installed {
             self.routing.phase = RoutingPhase::PermissionRequired;
             return Vec::new();
@@ -2728,6 +2760,7 @@ impl AppState {
             return Vec::new();
         }
         let attempt_id = self.routing.advance_attempt();
+        self.routing.connect_requested = for_connect;
         self.routing.phase = RoutingPhase::Measuring;
         self.routing.probes_total = 20;
         let game_id = self
@@ -2736,6 +2769,7 @@ impl AppState {
             .clone()
             .unwrap_or_else(|| "counter-strike-2".into());
         vec![SideEffect::RunRouteCheck {
+            for_connect,
             attempt_id,
             game_id,
             game_region: self.selection.game_region.clone(),

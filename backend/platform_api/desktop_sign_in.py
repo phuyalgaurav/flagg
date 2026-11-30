@@ -109,7 +109,10 @@ def exchange(request, *, legacy=False):
         fields = {"code", "codeVerifier", "state", "redirectUri", "platform", "peerKey"}
         if not legacy:
             fields.add("installationId")
-        if (not isinstance(body, dict) or body.keys() != fields
+        if not isinstance(body, dict):
+            return invalid_exchange()
+        replace_peer_key = body.pop("replacePeerKey", False) if not legacy else False
+        if (body.keys() != fields or not isinstance(replace_peer_key, bool)
                 or not all(isinstance(value, str) for value in body.values())):
             return invalid_exchange()
         installation = None if legacy else UUID(body["installationId"])
@@ -133,7 +136,7 @@ def exchange(request, *, legacy=False):
         try:
             device_id, token = enroll_device(
                 grant.account_id, body["peerKey"], RoutingDevice.Platform.WINDOWS,
-                rotate=True, desktop_installation=installation,
+                rotate=True, desktop_installation=installation, replace_peer_key=replace_peer_key,
             )
         except EnrollmentError as error:
             status = 409 if str(error) == "DEVICE_LIMIT" else 400

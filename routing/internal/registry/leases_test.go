@@ -207,3 +207,58 @@ func TestLeaseAuthorityPostgres(t *testing.T) {
 		t.Fatal("new session did not pick up the latest destination snapshot")
 	}
 }
+
+func TestRekeyRequiresReleaseAndRetainsHistoricalPeerOwnership(t *testing.T) {
+	dsn := os.Getenv("FLAGG_TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("requires a disposable PostgreSQL database")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	store, err := Open(ctx, dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if err := store.Migrate(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	now := time.Now()
+	request := leases.Request{Action: "start", RequestID: newSessionID(), AccountID: newSessionID(),
+		DeviceID: newSessionID(), GameID: "counter-strike-2", Platform: games.Windows, GameRegion: "in",
+		RelayID: "in-rekey-fixture", PeerKey: newSessionID()}
+	binding := leases.Binding{Node: request.RelayID, PolicyRevision: "fixture", PolicySHA256: strings.Repeat("a", 64),
+		PeerKey: request.PeerKey, Address: netip.MustParseAddr("10.232.17.2"), Profile: "steam-fixture",
+		GameID: request.GameID, Platform: request.Platform, GameRegion: request.GameRegion}
+	issue := func(req leases.Request, scope leases.Binding) (leases.Result, error) {
+		return store.IssueLease(ctx, req, scope, now.Add(-time.Minute), now.Add(time.Hour))
+	}
+	initial, err := issue(request, binding)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rekeyed, newBinding := request, binding
+	rekeyed.RequestID, rekeyed.PeerKey = newSessionID(), newSessionID()
+	newBinding.PeerKey, newBinding.Address = rekeyed.PeerKey, netip.MustParseAddr("10.232.17.3")
+	if _, err := issue(rekeyed, newBinding); !errors.Is(err, leases.ErrConflict) {
+		t.Fatalf("active lease did not fence a key replacement: %v", err)
+	}
+	stopped, err := issue(leases.Request{Action: "stop", RequestID: newSessionID(),
+		AccountID: request.AccountID, DeviceID: request.DeviceID, SessionID: initial.Command.SessionID}, leases.Binding{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.RecordLeaseReceipt(ctx, binding.Node, leases.Receipt{SessionID: stopped.Command.SessionID,
+		Sequence: stopped.Command.Sequence, PolicySHA256: binding.PolicySHA256, Action: "revoke"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := issue(rekeyed, newBinding); err != nil {
+		t.Fatalf("key replacement after release failed: %v", err)
+	}
+	intruder := request
+	intruder.RequestID, intruder.AccountID, intruder.DeviceID = newSessionID(), newSessionID(), newSessionID()
+	if _, err := issue(intruder, binding); !errors.Is(err, leases.ErrConflict) {
+		t.Fatalf("retired key was not reserved for its original device: %v", err)
+	}
+}

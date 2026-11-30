@@ -1059,6 +1059,12 @@ pub struct ServicePipeState {
     pub driver_healthy: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub device_public_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub relay_game_ids: Vec<String>,
+    #[serde(default)]
+    pub forwarded_packets: u64,
+    #[serde(default)]
+    pub received_packets: u64,
     pub phase: RoutingPhase,
     pub active_session_id: Option<String>,
     pub active_game_id: Option<String>,
@@ -1078,6 +1084,9 @@ impl Default for ServicePipeState {
             running: true,
             driver_healthy: true,
             device_public_key: None,
+            relay_game_ids: Vec::new(),
+            forwarded_packets: 0,
+            received_packets: 0,
             phase: RoutingPhase::Idle,
             active_session_id: None,
             active_game_id: None,
