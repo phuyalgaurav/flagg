@@ -26,9 +26,9 @@ SESSION_ACTION_FIELDS = {
 }
 PUBLIC_RESPONSE_FIELDS = {
     "error", "state", "sessionId", "relayId", "validUntil", "reservedUntil",
-    "forwardingUntil", "freeRemaining", "billingBasis", "tunnel",
+    "forwardingUntil", "freeRemaining", "billingBasis", "tunnel", "clientGrant",
 }
-MAX_CONTROL_RESPONSE = 16 * 1024
+MAX_CONTROL_RESPONSE = 32 * 1024
 
 
 def credential_digest(token):
@@ -82,7 +82,8 @@ class EnrollmentError(ValueError):
     pass
 
 
-def enroll_device(account_id, peer_key, platform, *, rotate=False, desktop_installation=None):
+def enroll_device(account_id, peer_key, platform, *, rotate=False, desktop_installation=None,
+                  replace_peer_key=False):
     try:
         key = base64.b64decode(peer_key, validate=True)
     except (ValueError, TypeError):
@@ -108,6 +109,8 @@ def enroll_device(account_id, peer_key, platform, *, rotate=False, desktop_insta
             token = "frt1_" + secrets.token_urlsafe(32)
             device = device or RoutingDevice(account=account, peer_key=peer_key, platform=platform,
                                              desktop_installation=desktop_installation)
+            if replace_peer_key and rotate and desktop_installation is not None:
+                device.peer_key = peer_key
             device.credential_digest = credential_digest(token)
             device.revoked_at = None
             device.save()

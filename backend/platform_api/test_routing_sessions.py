@@ -101,10 +101,10 @@ class RoutingBrokerTests(TestCase):
     @patch("platform_api.routing_sessions.http.client.HTTPConnection")
     def test_only_client_response_fields_cross_boundary(self, connection):
         reply = connection.return_value.getresponse.return_value
-        reply.read.return_value = b'{"state":"prepared","signedCommand":"protected","sequence":3,"other":"private"}'
+        reply.read.return_value = b'{"state":"prepared","clientGrant":"device-grant","signedCommand":"protected","sequence":3,"other":"private"}'
         reply.status = 200
         response = control_request("POST", "start", self.start)
-        self.assertEqual(json.loads(response.content), {"state": "prepared"})
+        self.assertEqual(json.loads(response.content), {"state": "prepared", "clientGrant": "device-grant"})
         connection.assert_called_once_with("127.0.0.1", 8082, timeout=5)
         self.assertEqual(connection.return_value.request.call_args.kwargs["headers"]["Authorization"],
                          "Bearer " + "b" * 64)
