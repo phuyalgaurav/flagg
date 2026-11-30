@@ -923,6 +923,7 @@ pub enum ConnectionSample {
     ServiceResponse { ms: u32 },
     ServiceUnreachable,
     ForwardingConfirmed,
+    RelayPackets { sent: u64, received: u64 },
     ForwardingUnconfirmed,
 }
 
@@ -2368,6 +2369,7 @@ impl AppState {
                         self.routing.connection_sample = Some(sample);
                     }
                     ConnectionSample::ForwardingConfirmed
+                    | ConnectionSample::RelayPackets { .. }
                     | ConnectionSample::ForwardingUnconfirmed
                         if self.routing.phase.is_connected_forwarding() =>
                     {
@@ -4253,6 +4255,39 @@ mod tests {
         state.apply(Action::ConnectionSampled { attempt_id, sample });
         assert_eq!(state.routing.phase, RoutingPhase::Idle);
         assert!(state.routing.connection_sample.is_none());
+    }
+
+    #[test]
+    fn connect_arms_an_approved_relay_and_waits_for_game_traffic() {
+        let mut state = AppState::sample_signed_in();
+        assert!(matches!(
+            state.apply(Action::Connect).as_slice(),
+            [SideEffect::RunRouteCheck {
+                for_connect: true,
+                ..
+            }]
+        ));
+        let attempt_id = state.routing.attempt_id;
+        assert!(
+            state
+                .apply(Action::RelayAvailable {
+                    attempt_id: attempt_id.wrapping_sub(1),
+                    relay_id: "in-blr-01".into(),
+                })
+                .is_empty()
+        );
+        let start = state.apply(Action::RelayAvailable {
+            attempt_id,
+            relay_id: "in-blr-01".into(),
+        });
+        assert!(matches!(
+            start.as_slice(),
+            [SideEffect::StartRoutingSession { relay_id, .. }] if relay_id == "in-blr-01"
+        ));
+        state.apply(Action::TunnelPrepared { attempt_id });
+        assert_eq!(state.routing.phase, RoutingPhase::Starting);
+        assert_eq!(state.routing.start_step, 2);
+        assert!(state.routing.active_session.is_none());
     }
 
     #[test]

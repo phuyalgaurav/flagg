@@ -1663,7 +1663,12 @@ fn render_connected(
         };
         ("Flagg service response", reading)
     } else {
-        ("Forwarding check", "Confirmed".to_owned())
+        match state.routing.connection_sample {
+            Some(ConnectionSample::RelayPackets { sent, received }) => {
+                ("Game packets", format!("{sent} sent · {received} received"))
+            }
+            _ => ("Forwarding check", "Confirmed".to_owned()),
+        }
     };
 
     let active_path = relay.map_or("Direct", |session| session.relay_label.as_str());
@@ -1691,7 +1696,7 @@ fn render_connected(
                     RichText::new(if direct {
                         "Measures this PC’s connection to the Flagg service."
                     } else {
-                        "Windows confirms the Flagg relay is ready to forward."
+                        "Game traffic is flowing through Flagg."
                     })
                     .size(theme.font_size(12.5))
                     .color(theme.muted),

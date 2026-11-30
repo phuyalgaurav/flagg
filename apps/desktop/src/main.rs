@@ -854,15 +854,11 @@ fn execute_side_effect(worker: Arc<WorkerContext>, effect: SideEffect, snap: Eff
             session_id,
         } => {
             let sample = if let Some(session_id) = session_id {
-                if snap
-                    .active_session
+                snap.active_session
                     .as_ref()
-                    .is_some_and(|session| maintain_relay_lease(&worker, session, &session_id))
-                {
-                    ConnectionSample::ForwardingConfirmed
-                } else {
-                    ConnectionSample::ForwardingUnconfirmed
-                }
+                    .and_then(|session| maintain_relay_lease(&worker, session, &session_id))
+                    .map(sample_forwarding)
+                    .unwrap_or(ConnectionSample::ForwardingUnconfirmed)
             } else {
                 match RoutingClient::configured()
                     .ok()
@@ -922,7 +918,7 @@ fn execute_side_effect(worker: Arc<WorkerContext>, effect: SideEffect, snap: Eff
                 Ok(state) if state.confirms_forwarding_for(&session_id) => {
                     worker.emit_action(Action::ConnectionSampled {
                         attempt_id,
-                        sample: ConnectionSample::ForwardingConfirmed,
+                        sample: sample_forwarding(state),
                     });
                 }
                 Ok(_) => {
@@ -1964,74 +1960,78 @@ fn handle_start_session(
     }
 }
 
+fn sample_forwarding(state: ServicePipeState) -> ConnectionSample {
+    if state.received_packets == 0 {
+        return ConnectionSample::ForwardingConfirmed;
+    }
+    ConnectionSample::RelayPackets {
+        sent: state.forwarded_packets,
+        received: state.received_packets,
+    }
+}
+
 fn maintain_relay_lease(
     worker: &WorkerContext,
     session: &ActiveSessionState,
     session_id: &str,
-) -> bool {
-    let Some((backend, credential)) = device_routing_client() else {
-        return false;
+) -> Option<ServicePipeState> {
+    let (backend, credential) = device_routing_client()?;
+    let pipe = worker.ipc.lock().ok()?.get_state().ok()?;
+    if !pipe.running
+        || !pipe.driver_healthy
+        || pipe.active_session_id.as_deref() != Some(session_id)
+    {
+        return None;
+    }
+    let status = backend.session_status(&credential, session_id).ok()?;
+    let forwarding_until = status
+        .forwarding_until
+        .as_deref()
+        .and_then(routing::parse_rfc3339_utc);
+    let now = SystemTime::now();
+    let ready = status.state == "ready" && forwarding_until.is_some_and(|until| until > now);
+    if !ready {
+        return None;
+    }
+    if forwarding_until.is_some_and(|until| until > now + Duration::from_secs(8)) {
+        return pipe.confirms_forwarding_for(session_id).then_some(pipe);
+    }
+    let reserved_until = status
+        .reserved_until
+        .as_deref()
+        .and_then(routing::parse_rfc3339_utc);
+    if reserved_until
+        .zip(forwarding_until)
+        .is_some_and(|(reserved, forwarding)| reserved > forwarding + Duration::from_secs(3))
+    {
+        return pipe.confirms_forwarding_for(session_id).then_some(pipe);
+    }
+    let request = SessionRenewRequest {
+        request_id: routing::generate_request_id().ok()?,
+        session_id: session_id.to_owned(),
+        game_id: session.game_id.clone(),
+        game_region: session.game_region.clone(),
+        relay_id: session.relay_id.clone(),
     };
-    let result = (|| {
-        let pipe = worker.ipc.lock().ok()?.get_state().ok()?;
-        if !pipe.running
-            || !pipe.driver_healthy
-            || pipe.active_session_id.as_deref() != Some(session_id)
+    match backend.renew_session(&credential, &request) {
+        Ok(response)
+            if response.session_id.as_deref() == Some(session_id)
+                && response.relay_id.as_deref() == Some(session.relay_id.as_str()) =>
         {
-            return Some(false);
+            let grant = response.client_grant?;
+            let pipe = worker
+                .ipc
+                .lock()
+                .ok()?
+                .renew_session(session_id, &grant)
+                .ok()?;
+            pipe.confirms_forwarding_for(session_id).then_some(pipe)
         }
-        let local_ready = pipe.confirms_forwarding_for(session_id);
-        let status = backend.session_status(&credential, session_id).ok()?;
-        let forwarding_until = status
-            .forwarding_until
-            .as_deref()
-            .and_then(routing::parse_rfc3339_utc);
-        let now = SystemTime::now();
-        let ready = status.state == "ready" && forwarding_until.is_some_and(|until| until > now);
-        if !ready {
-            return Some(false);
+        Err(error) if error.server_code.as_deref() == Some("RENEWAL_NOT_DUE") => {
+            pipe.confirms_forwarding_for(session_id).then_some(pipe)
         }
-        if forwarding_until.is_some_and(|until| until > now + Duration::from_secs(8)) {
-            return Some(local_ready);
-        }
-        let reserved_until = status
-            .reserved_until
-            .as_deref()
-            .and_then(routing::parse_rfc3339_utc);
-        if reserved_until
-            .zip(forwarding_until)
-            .is_some_and(|(reserved, forwarding)| reserved > forwarding + Duration::from_secs(3))
-        {
-            return Some(local_ready);
-        }
-        let request = SessionRenewRequest {
-            request_id: routing::generate_request_id().ok()?,
-            session_id: session_id.to_owned(),
-            game_id: session.game_id.clone(),
-            game_region: session.game_region.clone(),
-            relay_id: session.relay_id.clone(),
-        };
-        match backend.renew_session(&credential, &request) {
-            Ok(response)
-                if response.session_id.as_deref() == Some(session_id)
-                    && response.relay_id.as_deref() == Some(session.relay_id.as_str()) =>
-            {
-                let grant = response.client_grant?;
-                let pipe = worker
-                    .ipc
-                    .lock()
-                    .ok()?
-                    .renew_session(session_id, &grant)
-                    .ok()?;
-                Some(pipe.confirms_forwarding_for(session_id))
-            }
-            Err(error) if error.server_code.as_deref() == Some("RENEWAL_NOT_DUE") => {
-                Some(local_ready)
-            }
-            _ => Some(false),
-        }
-    })();
-    result.unwrap_or(false)
+        _ => None,
+    }
 }
 
 fn device_routing_client() -> Option<(BackendClient, DeviceCredential)> {

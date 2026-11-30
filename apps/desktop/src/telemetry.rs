@@ -124,7 +124,9 @@ pub fn observation(attempt: &str, state: &AppState, transition: Option<&str>) ->
     let (status, rtt) = match state.routing.connection_sample? {
         ConnectionSample::ServiceResponse { ms } => ("service_response", Some(ms)),
         ConnectionSample::ServiceUnreachable => ("service_unreachable", None),
-        ConnectionSample::ForwardingConfirmed => ("forwarding_confirmed", None),
+        ConnectionSample::ForwardingConfirmed | ConnectionSample::RelayPackets { .. } => {
+            ("forwarding_confirmed", None)
+        }
         ConnectionSample::ForwardingUnconfirmed => ("forwarding_unconfirmed", None),
     };
     Event::new(

@@ -106,12 +106,13 @@ jobs:
           path: |
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
-            apps/desktop/target/x86_64-pc-windows-msvc
-          key: desktop-windows-x64-${{ hashFiles('apps/desktop/Cargo.lock') }}
-          restore-keys: desktop-windows-x64-
+            apps/desktop/target/x86_64-pc-windows-msvc/release
+            apps/desktop/target/release
+          key: windows-preview-rust-1.95.0-msvc-static-release-v1-${{ hashFiles('apps/desktop/Cargo.lock') }}
+          restore-keys: windows-preview-rust-1.95.0-msvc-static-release-v1-
       - name: Test and build desktop client
         run: |
-          cargo +1.95.0 test --locked --target x86_64-pc-windows-msvc
+          cargo +1.95.0 test --locked --release --target x86_64-pc-windows-msvc
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cargo +1.95.0 build --locked --release --target x86_64-pc-windows-msvc
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

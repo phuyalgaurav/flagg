@@ -83,7 +83,7 @@ try {
     & $binary -check-driver
     if ($LASTEXITCODE -ne 0) { throw 'The installed signed driver did not load.' }
 
-    $null = New-Service -Name $serviceName -BinaryPathName ('"{0}"' -f $binary) -DisplayName 'Flagg Routing Service' -StartupType Manual
+    $null = New-Service -Name $serviceName -BinaryPathName ('"{0}"' -f $binary) -DisplayName 'Flagg Routing Service' -StartupType Automatic
     $created = $true
     Start-Service -Name $serviceName
     (Get-Service -Name $serviceName).WaitForStatus('Running', [TimeSpan]::FromSeconds(15))
