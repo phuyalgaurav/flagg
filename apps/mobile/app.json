@@ -1,4 +1,14 @@
 {
-  "name": "Flagg",
-  "displayName": "Flagg"
+  "expo": {
+    "name": "Flagg",
+    "slug": "flagg-mobile",
+    "scheme": "flagg-dev",
+    "version": "0.0.1",
+    "ios": {
+      "bundleIdentifier": "app.flagg.mobile"
+    },
+    "android": {
+      "package": "app.flagg.mobile"
+    }
+  }
 }

@@ -2,28 +2,31 @@
 
 One React Native 0.88 project supplies the Android and iOS apps. The native projects use the application ID `app.flagg.mobile`. TypeScript handles the shared dashboard and reads the Go relay directory. A recent heartbeat indicates that an agent is reporting.
 
-## Run locally
+## Preview on a phone
 
-Use Node 24 and follow the bare React Native toolchain setup. This Android project requests platform 37, Build Tools 37.0.0, and NDK 27.1.12297006. iOS uses Xcode and CocoaPods. [React Native environment setup](https://reactnative.dev/docs/set-up-your-environment)
+In **#flagg-dev**, use `/mobile start` to open a mobile coding thread and get an Expo Go QR code from its worktree. Use the same thread for Codex prompts and follow-ups. Run `/mobile status` to retrieve the QR again and `/mobile stop` to close the preview. The tunnel works across networks and expires after two hours. Anyone with its URL can connect while it is open.
+
+For local testing, use Node 24 and run:
 
 ```sh
 npm ci
 npm start
 ```
 
-In another terminal, run the platform command after starting an emulator or simulator.
+To preview from another network directly from your computer, install the tunnel helper with `npm install -g @expo/ngrok` and use `npm run preview`.
+
+The VPS preview uses the public Flagg relay directory. For a different development backend, set `EXPO_PUBLIC_FLAGG_ROUTING_ORIGIN` before Expo starts. With no override or configured origin, local debug uses the emulator endpoints. Treat `EXPO_PUBLIC_*` values as public. Release builds require an HTTPS relay directory.
+
+## Install a development build
+
+Use a development build when you change native code. Build with a local Android SDK or full Xcode installation using `npm run android` or `npm run ios`. For Expo Build, link the app to your Expo account with `eas init` and use the `development` profile from this directory.
 
 ```sh
-npm run android
-# Or, for iOS:
-cd ios
-bundle install
-bundle exec pod install
-cd ..
-npm run ios
+eas build --profile development --platform android
+eas build --profile development --platform ios
 ```
 
-The debug app reads the locally running Go service at `10.0.2.2:8081` on the Android emulator and `127.0.0.1:8081` on the iOS simulator. Set `src/config.json` to a reachable development origin for a physical device or to the deployed HTTPS origin for releases. Release builds require HTTPS and distribution signing.
+Physical iOS devices require signing and device registration. Once the build is installed, choose **Installed development build** in `/mobile start`. The native projects are checked in under `android/` and `ios/`.
 
 ```sh
 npm run lint
