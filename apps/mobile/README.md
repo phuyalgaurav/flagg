@@ -13,7 +13,7 @@ npm ci
 npm start
 ```
 
-To preview from another network directly from your computer, install the tunnel helper with `npm install -g @expo/ngrok` and use `npm run preview`.
+To preview from another network directly from your computer, sign in with `npx expo login` and use `npm run preview`. BZ Bot uses the Expo account connected on the VPS.
 
 The VPS preview uses the public Flagg relay directory. For a different development backend, set `EXPO_PUBLIC_FLAGG_ROUTING_ORIGIN` before Expo starts. With no override or configured origin, local debug uses the emulator endpoints. Treat `EXPO_PUBLIC_*` values as public. Release builds require an HTTPS relay directory.
 
