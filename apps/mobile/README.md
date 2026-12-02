@@ -4,7 +4,7 @@ One React Native 0.88 project supplies the Android and iOS apps. The native proj
 
 ## Preview on a phone
 
-In **#flagg-dev**, use `/mobile start` to open a mobile coding thread and get an Expo Go QR code from its worktree. Use the same thread for Codex prompts and follow-ups. Run `/mobile status` to retrieve the QR again and `/mobile stop` to close the preview. The tunnel works across networks and expires after two hours. Anyone with its URL can connect while it is open.
+In **#flagg-dev**, use `/mobile start` to open a mobile coding thread and get one Expo Go QR code for iPhone and Android. Tap **Open on phone** if you are already using Discord on your phone. Send Codex prompts in the same thread to preview changes from its worktree. Run `/mobile status` to retrieve the QR again and `/mobile stop` to close the preview. The tunnel works across networks and expires after two hours. Anyone with its URL can connect while it is open.
 
 For local testing, use Node 24 and run:
 
