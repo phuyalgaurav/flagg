@@ -36,6 +36,12 @@ async function forward(request: Request) {
       const value = request.headers.get(name);
       if (value !== null) headers.set(name, value);
     }
+    if (request.method === "GET" && incoming.pathname === "/platform/api/v1/auth/desktop/access/") {
+      const authorization = request.headers.get("authorization");
+      if (authorization && /^Bearer frt1_[A-Za-z0-9_-]{43}$/.test(authorization)) {
+        headers.set("authorization", authorization);
+      }
+    }
     const response = await fetch(destination, {
       method: request.method,
       headers,

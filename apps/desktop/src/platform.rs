@@ -4171,11 +4171,14 @@ pub fn open_external_url(url: &str) -> Result<(), String> {
     }
     #[cfg(target_os = "macos")]
     {
-        std::process::Command::new("open")
+        let status = std::process::Command::new("/usr/bin/open")
             .arg(valid)
-            .spawn()
-            .map(|_| ())
-            .map_err(|err| format!("Could not open browser: {err}"))
+            .status()
+            .map_err(|err| format!("Could not open browser: {err}"))?;
+        status
+            .success()
+            .then_some(())
+            .ok_or_else(|| "macOS could not open the default browser.".into())
     }
     #[cfg(all(not(target_os = "windows"), not(target_os = "macos")))]
     {

@@ -1163,7 +1163,10 @@ fn generate_ephemeral_peer_key() -> String {
 }
 
 fn handle_google_oauth(worker: &WorkerContext, attempt: &Arc<AtomicBool>) -> Action {
-    use SignInFailure::{Browser, DeviceLimit, LocalStorage, SiteUnavailable, TimedOut};
+    use SignInFailure::{
+        AccountVerification, Browser, Canceled, DeviceLimit, LocalStorage, SiteUnavailable,
+        TimedOut,
+    };
     use routing::OAuthError;
 
     let sign_in = || -> Result<AccountSnapshot, SignInFailure> {
@@ -1182,6 +1185,7 @@ fn handle_google_oauth(worker: &WorkerContext, attempt: &Arc<AtomicBool>) -> Act
             .wait_for_callback(Duration::from_secs(300), attempt)
             .map_err(|error| match error {
                 OAuthError::TimedOut => TimedOut,
+                OAuthError::AccessDenied | OAuthError::Cancelled => Canceled,
                 _ => SiteUnavailable,
             })?;
         if attempt.load(Ordering::Acquire) {
@@ -1211,6 +1215,11 @@ fn handle_google_oauth(worker: &WorkerContext, attempt: &Arc<AtomicBool>) -> Act
                     SiteUnavailable
                 }
             })?;
+        let token =
+            DeviceCredential::new(exchanged.credential.clone()).map_err(|_| AccountVerification)?;
+        let access = website
+            .read_desktop_access(&token, &exchanged.account_id, &exchanged.device_id)
+            .map_err(|_| AccountVerification)?;
         let credentials = StoredCredentials::new(
             exchanged.account_id.clone(),
             exchanged.device_id.clone(),
@@ -1235,25 +1244,17 @@ fn handle_google_oauth(worker: &WorkerContext, attempt: &Arc<AtomicBool>) -> Act
         } else {
             exchanged.email
         };
-        Ok(AccountSnapshot {
-            signed_in: true,
+        let fallback = AccountSnapshot {
             account_id: exchanged.account_id,
             display_name,
             free_balance_known: false,
-            access_check: AccessCheckState::Checking,
-            devices: vec![RegisteredDevice {
-                id: exchanged.device_id,
-                label: "This PC".into(),
-                platform: "windows".into(),
-                last_active: "Just connected".into(),
-                is_current_pc: true,
-                active_session: false,
-            }],
             ..AccountSnapshot::default()
-        })
+        };
+        Ok(map_access_snapshot(access, &fallback))
     };
     match sign_in() {
         Ok(account) => Action::SignInCompleted { account },
+        Err(Canceled) => Action::CancelSignIn,
         Err(issue) => Action::SignInFailed(issue),
     }
 }
@@ -1347,7 +1348,7 @@ fn refresh_account_snapshot(
     let client =
         BackendClient::website().map_err(|msg| (ErrorCode::ServiceUnavailable, msg.to_owned()))?;
     let snapshot = client
-        .read_desktop_access(&token)
+        .read_desktop_access(&token, &creds.account_id, &creds.device_id)
         .map_err(|e| (map_api_error_code(e.code), e.message.to_owned()))?;
     Ok(map_access_snapshot(snapshot, fallback))
 }

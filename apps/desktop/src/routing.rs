@@ -2287,17 +2287,26 @@ impl BackendClient {
     pub fn read_desktop_access(
         &self,
         token: &DeviceCredential,
+        account_id: &str,
+        device_id: &str,
     ) -> Result<DesktopAccessSnapshot, ApiError> {
         let url = format!("{}/platform/api/v1/auth/desktop/access/", self.origin);
         let authorization = format!("Bearer {}", token.as_str());
-        call_json_url(
+        let snapshot: DesktopAccessSnapshot = call_json_url(
             &self.agent,
             "GET",
             &url,
             None,
             &[("Authorization", &authorization)],
             MAX_SMALL_JSON_BYTES,
-        )
+        )?;
+        if snapshot.account_id != account_id || snapshot.device_id != device_id {
+            return Err(ApiError::new(
+                ApiErrorCode::UnexpectedResponse,
+                "Flagg returned access for a different account or device.",
+            ));
+        }
+        Ok(snapshot)
     }
 
     /// Reads the authenticated account snapshot (`GET /platform/api/v1/account/`).
@@ -4511,6 +4520,56 @@ mod tests {
             .unwrap_err();
         assert_eq!(err, OAuthError::TimedOut);
         assert!(TcpStream::connect(("127.0.0.1", port)).is_err());
+    }
+
+    #[test]
+    fn desktop_access_requires_the_exchanged_account_and_device() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let origin = format!("http://{}", listener.local_addr().unwrap());
+        let token = format!("frt1_{}", "a".repeat(43));
+        let authorization = format!("Authorization: Bearer {token}");
+        let server = thread::spawn(move || {
+            for (status, body) in [
+                (
+                    "200 OK",
+                    r#"{"accountId":"account","email":"","deviceId":"desktop","maxDevices":3,"checkedAt":"2026-12-06T00:00:00Z","devices":[]}"#,
+                ),
+                (
+                    "200 OK",
+                    r#"{"accountId":"account","email":"","deviceId":"other","maxDevices":3,"checkedAt":"2026-12-06T00:00:00Z","devices":[]}"#,
+                ),
+                ("401 Unauthorized", r#"{"error":"DEVICE_AUTH_REQUIRED"}"#),
+            ] {
+                let (mut stream, _) = listener.accept().unwrap();
+                let mut lines = BufReader::new(&mut stream).lines().map(Result::unwrap);
+                assert_eq!(
+                    lines.next().as_deref(),
+                    Some("GET /platform/api/v1/auth/desktop/access/ HTTP/1.1"),
+                );
+                assert!(
+                    lines
+                        .take_while(|line| !line.is_empty())
+                        .any(|line| line.eq_ignore_ascii_case(&authorization))
+                );
+                write!(
+                    stream,
+                    "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                )
+                .unwrap();
+            }
+        });
+        let client = BackendClient::new(&origin, true).unwrap();
+        let token = DeviceCredential::new(token).unwrap();
+        let verified = client
+            .read_desktop_access(&token, "account", "desktop")
+            .unwrap();
+        assert_eq!(verified.device_id, "desktop");
+        for expected in [ApiErrorCode::UnexpectedResponse, ApiErrorCode::AuthRequired] {
+            let result = client.read_desktop_access(&token, "account", "desktop");
+            assert!(matches!(result, Err(error) if error.code == expected));
+        }
+        server.join().unwrap();
     }
 
     #[test]

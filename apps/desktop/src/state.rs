@@ -90,7 +90,9 @@ pub enum AuthFlowState {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SignInFailure {
+    AccountVerification,
     Browser,
+    Canceled,
     TimedOut,
     SiteUnavailable,
     DeviceLimit,
@@ -1668,7 +1670,9 @@ impl AppState {
                 effects.push(SideEffect::RefreshHomeAnalytics {
                     days: self.analytics.days,
                 });
-                effects.push(SideEffect::RefreshAccountAccess);
+                if self.account.last_confirmed_at.is_none() {
+                    effects.push(SideEffect::RefreshAccountAccess);
+                }
                 effects.push(SideEffect::CheckServiceStatus);
             }
             Action::SignInFailed(reason) => {

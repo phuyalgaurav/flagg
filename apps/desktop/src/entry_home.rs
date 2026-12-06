@@ -93,9 +93,13 @@ fn show_auth_flow(
         ),
         AuthFlowState::AuthOffline | AuthFlowState::AuthFailure(_) => {
             let (heading, detail) = match state.auth_flow {
+                AuthFlowState::AuthFailure(SignInFailure::AccountVerification) => (
+                    "Couldn’t verify your Flagg account",
+                    "Open a new sign-in link and try again.",
+                ),
                 AuthFlowState::AuthFailure(SignInFailure::Browser) => (
                     "Couldn’t open your browser",
-                    "Check that Windows has a default web browser, then try again.",
+                    "Set a default web browser on this computer and try again.",
                 ),
                 AuthFlowState::AuthFailure(SignInFailure::TimedOut) => (
                     "Sign-in link expired",
@@ -107,7 +111,7 @@ fn show_auth_flow(
                 ),
                 AuthFlowState::AuthFailure(SignInFailure::LocalStorage) => (
                     "Couldn’t save sign-in on this PC",
-                    "Make sure Flagg can save files to your Windows profile, then try again.",
+                    "Check that Flagg can write to your user profile, then try again.",
                 ),
                 _ => (
                     "Couldn’t complete sign-in",
