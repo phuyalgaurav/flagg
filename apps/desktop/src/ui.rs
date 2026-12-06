@@ -370,7 +370,7 @@ fn nav_rail_item(
     let width = ui.available_width();
     let desired = Vec2::new(width, 38.0);
     let (rect, resp) = ui.allocate_exact_size(desired, egui::Sense::click());
-    resp.widget_info(|| WidgetInfo::labeled(Role::Tab, true, label));
+    resp.widget_info(|| WidgetInfo::selected(Role::Tab, true, selected, label));
 
     let hover = theme.animate(ui.ctx(), resp.id.with("hover"), resp.hovered());
     let selection = theme.animate(ui.ctx(), resp.id.with("selection"), selected);
