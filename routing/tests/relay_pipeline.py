@@ -369,11 +369,12 @@ def main(root, binaries, fixture, stack):
             ))
             assert evidence["round"] == round_number
             summaries.append([
-                (len(replies), statistics.median(replies) if replies else None)
+                (len(replies), statistics.median(replies) if replies else None,
+                 [i for i, sample in enumerate(path["samples"]) if sample["rttMs"] == 0])
                 for path in evidence["paths"]
                 for replies in [[sample["rttMs"] for sample in path["samples"] if sample["rttMs"] > 0]]
             ])
-            assert all(count >= 15 for count, _ in summaries[-1]), summaries
+            assert all(count >= 15 for count, _, _ in summaries[-1]), summaries
             refresh()
             forged = copy.deepcopy(evidence)
             candidate = next(sample for sample in forged["paths"][1]["samples"] if sample["rttMs"] > 0)

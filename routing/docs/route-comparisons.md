@@ -22,7 +22,7 @@ The version 2 broker asks Go to select a relay after an enrolled device measures
 
 The responder accepts one use of each ticket, verifies the expected source address for the relay leg, and returns a reply of equal size. The selector compares loss, p95, jitter, median and headroom within the existing improvement thresholds. If it has insufficient evidence, the client can use direct play. A drain between measurement and start requires a fresh decision. Retries with the same start request ID recover the accepted result within its lease window. A different request ID cannot consume the same decision.
 
-Each relay leg gets one separately signed warm-up packet before sampling. It lets WireGuard establish its peer handshake and is excluded from the latency and loss measurements.
+Each relay leg gets three separately signed warm-up packets before sampling. They give WireGuard time to establish its peer handshake and are excluded from latency and loss measurements. Keep controller, client and responder clocks synchronized. The responder accepts tickets up to 25 milliseconds before their scheduled send time.
 
 The controller can issue two parallel rounds inside one 15-second window. It refreshes eligible candidates between rounds and gives untested relays the next measurement opportunity. A manual location can use an alternate only with player permission and when it has no qualifying result or untested comparable option at the chosen location. Every candidate is compared with the direct measurements from its own round. The Windows service checks that the direct source address stays the same across rounds. If the second round has too little time, the device can submit the previously verified result and the controller marks the evidence as incomplete.
 

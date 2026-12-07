@@ -246,7 +246,7 @@ func (a *API) shortlistComparison(ctx context.Context, plan *comparison.Plan, ca
 
 func (c *comparisonAPI) ticket(plan comparison.Plan, path comparison.Path, sample int) comparison.Packet {
 	challenge := []byte(plan.AttemptID + ":" + path.ID + ":" + strconv.Itoa(sample))
-	earliest := plan.ReadyAt.Add(time.Duration(sample) * comparison.Interval)
+	earliest := plan.ReadyAt.Add(time.Duration(sample)*comparison.Interval - comparison.ClockSlack)
 	return comparison.Ticket(c.key, plan.Target, path.Egress, earliest, plan.ValidUntil, challenge)
 }
 
@@ -258,9 +258,12 @@ func (c *comparisonAPI) probe(plan comparison.Plan, path comparison.Path) compar
 	}
 	if path.Tunnel.Address.IsValid() {
 		probe.Address = netip.PrefixFrom(path.Tunnel.Address, 32)
-		warmup := comparison.Ticket(c.key, plan.Target, path.Egress, plan.ReadyAt.Add(-comparison.WarmupLead),
-			plan.ValidUntil, []byte(plan.AttemptID+":"+path.ID+":warmup"))
-		probe.Warmup = base64.RawURLEncoding.EncodeToString(warmup[:])
+		for i := range comparison.WarmupCount {
+			challenge := []byte(plan.AttemptID + ":" + path.ID + ":warmup:" + strconv.Itoa(i))
+			earliest := plan.ReadyAt.Add(comparison.WarmupOffset(i) - comparison.ClockSlack)
+			warmup := comparison.Ticket(c.key, plan.Target, path.Egress, earliest, plan.ReadyAt, challenge)
+			probe.Warmups = append(probe.Warmups, base64.RawURLEncoding.EncodeToString(warmup[:]))
+		}
 	}
 	for i := range comparison.Count {
 		ticket := c.ticket(plan, path, i)

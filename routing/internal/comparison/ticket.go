@@ -25,7 +25,9 @@ const (
 	MaxRounds     = 2
 	InitialSetup  = 2 * time.Second
 	FollowupSetup = 1750 * time.Millisecond
-	WarmupLead    = 400 * time.Millisecond
+	WarmupCount   = 3
+	WarmupSpacing = 200 * time.Millisecond
+	ClockSlack    = 25 * time.Millisecond
 	Policy        = "paired-udp-v2"
 )
 
@@ -72,9 +74,13 @@ func Ticket(key Key, target netip.AddrPort, source netip.Addr, earliest, expires
 	if source.Is4() {
 		copy(wire[24:28], source.AsSlice())
 	}
-	binary.BigEndian.PutUint32(wire[28:32], uint32(expires.Sub(earliest).Milliseconds()))
+	binary.BigEndian.PutUint32(wire[28:32], uint32(expires.UnixMilli()-earliest.UnixMilli()))
 	copy(wire[macOffset:], mac(key, target, 0, wire[:macOffset]))
 	return wire
+}
+
+func WarmupOffset(sample int) time.Duration {
+	return time.Duration(sample-WarmupCount) * WarmupSpacing
 }
 
 func Receipt(key Key, target netip.AddrPort, ticket, received Packet) bool {

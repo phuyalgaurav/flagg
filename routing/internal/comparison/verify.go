@@ -35,14 +35,18 @@ func VerifyProbe(raw string, key ed25519.PublicKey, attempt, peer string, now ti
 		!dataplane.ValidPublicIPv4(probe.Target.Addr()) || probe.Target.Port() < 1024 ||
 		len(probe.Tickets) != Count || !now.Before(probe.ValidUntil) || probe.ValidUntil.Sub(now) > AttemptTTL ||
 		probe.ReadyAt.IsZero() || !probe.ReadyAt.Add(Window).Before(probe.ValidUntil) ||
-		probe.Address.IsValid() != probe.Transport.Endpoint.IsValid() ||
-		(probe.Warmup != "") != probe.Transport.Endpoint.IsValid() {
+		probe.Address.IsValid() != probe.Transport.Endpoint.IsValid() {
 		return Probe{}, errors.New("comparison authorization scope or window is invalid")
 	}
 	if probe.Transport.Endpoint.IsValid() {
-		warmup, err := base64.RawURLEncoding.Strict().DecodeString(probe.Warmup)
-		if err != nil || len(warmup) != WireBytes {
-			return Probe{}, errors.New("invalid comparison warmup ticket")
+		if len(probe.Warmups) != WarmupCount {
+			return Probe{}, errors.New("invalid comparison warmup count")
+		}
+		for _, encoded := range probe.Warmups {
+			warmup, err := base64.RawURLEncoding.Strict().DecodeString(encoded)
+			if err != nil || len(warmup) != WireBytes {
+				return Probe{}, errors.New("invalid comparison warmup ticket")
+			}
 		}
 		if !dataplane.ValidPublicIPv4(probe.Transport.Endpoint.Addr()) || probe.Transport.Endpoint.Port() == 0 ||
 			!dataplane.ValidPeerKey(probe.Transport.RelayKey) || !probe.Address.Addr().IsPrivate() ||
@@ -50,7 +54,7 @@ func VerifyProbe(raw string, key ed25519.PublicKey, attempt, peer string, now ti
 			return Probe{}, errors.New("invalid comparison tunnel scope")
 		}
 	}
-	if !probe.Transport.Endpoint.IsValid() && probe.Transport != (leases.TunnelMaterial{}) {
+	if !probe.Transport.Endpoint.IsValid() && (len(probe.Warmups) != 0 || probe.Transport != (leases.TunnelMaterial{})) {
 		return Probe{}, errors.New("invalid direct comparison path")
 	}
 	return probe, nil

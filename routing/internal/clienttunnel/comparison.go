@@ -142,12 +142,15 @@ func measurePath(ctx context.Context, key *ecdh.PrivateKey, probe comparison.Pro
 	defer socket.Close()
 	defer context.AfterFunc(ctx, func() { _ = socket.Close() })()
 	var response [comparison.WireBytes + 1]byte
-	// Start the WireGuard handshake before counting samples. The independently
-	// authorized warmup datagram can never count as a measured reply.
-	warmAt := start.Add(-comparison.WarmupLead)
-	if probe.Warmup != "" && start.After(time.Now()) && waitForProbe(ctx, warmAt) {
-		raw, _ := base64.RawURLEncoding.Strict().DecodeString(probe.Warmup)
-		_ = socket.SetWriteDeadline(start)
+	// Give WireGuard time to establish the peer before taking measurements.
+	// Warmups use separate tickets that cannot count as measured replies.
+	for i, encoded := range probe.Warmups {
+		warmAt := probe.ReadyAt.Add(comparison.WarmupOffset(i))
+		if !waitForProbe(ctx, warmAt) || !time.Now().Before(probe.ReadyAt) {
+			break
+		}
+		raw, _ := base64.RawURLEncoding.Strict().DecodeString(encoded)
+		_ = socket.SetWriteDeadline(probe.ReadyAt)
 		_, _ = socket.Write(raw)
 	}
 	for i, encoded := range probe.Tickets {

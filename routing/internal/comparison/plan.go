@@ -53,7 +53,7 @@ type Probe struct {
 	Transport  leases.TunnelMaterial `json:"transport,omitzero"`
 	Address    netip.Prefix          `json:"address,omitzero"`
 	Tickets    []string              `json:"tickets"`
-	Warmup     string                `json:"warmup,omitempty"`
+	Warmups    []string              `json:"warmups,omitempty"`
 }
 
 type Sample struct {
