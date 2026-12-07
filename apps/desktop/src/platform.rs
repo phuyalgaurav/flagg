@@ -931,7 +931,8 @@ mod win_dpapi {
 pub enum IpcCommand {
     GetState,
     InstallSetup,
-    MeasureRoute,
+    CompareRoutes,
+    CancelComparison,
     StartSession,
     RenewSession,
     Recheck,
@@ -977,14 +978,12 @@ pub struct InstallSetupPayload {
     pub expected_service_epoch: Option<u64>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct MeasureRoutePayload {
-    pub game_id: String,
-    pub game_region: String,
-    pub catalog_revision: String,
-    pub comparable_target: String,
-    pub relay_ids: Vec<String>,
+pub struct CompareRoutesPayload {
+    pub attempt_id: String,
+    pub round: u8,
+    pub authorizations: Vec<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -1059,6 +1058,8 @@ pub struct ServicePipeState {
     pub driver_healthy: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub device_public_key: Option<String>,
+    #[serde(default)]
+    pub probe_capability: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub relay_game_ids: Vec<String>,
     #[serde(default)]
@@ -1084,6 +1085,7 @@ impl Default for ServicePipeState {
             running: true,
             driver_healthy: true,
             device_public_key: None,
+            probe_capability: None,
             relay_game_ids: Vec::new(),
             forwarded_packets: 0,
             received_packets: 0,
@@ -1136,7 +1138,7 @@ pub struct IpcResponseEnvelope {
     pub state: Option<ServicePipeState>,
     pub update_info: Option<UpdateCheckResult>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub route_measurement: Option<crate::routing::PairedMeasurement>,
+    pub comparison_measurement: Option<crate::routing::ComparisonMeasurements>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -1203,30 +1205,32 @@ impl IpcRequestEnvelope {
             IpcCommand::InstallSetup => {
                 let _: InstallSetupPayload = deserialize_typed_payload(&self.payload)?;
             }
-            IpcCommand::MeasureRoute => {
-                let p: MeasureRoutePayload = deserialize_typed_payload(&self.payload)?;
-                if p.catalog_revision.is_empty()
-                    || p.catalog_revision.len() > 128
-                    || !p.catalog_revision.bytes().all(|b| {
-                        b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'+' | b'_')
+            IpcCommand::CompareRoutes => {
+                let p: CompareRoutesPayload = deserialize_typed_payload(&self.payload)?;
+                validate_safe_identifier(&p.attempt_id, 36, "comparison attempt")?;
+                if !(1..=2).contains(&p.round)
+                    || !(2..=4).contains(&p.authorizations.len())
+                    || p.authorizations.iter().any(|authorization| {
+                        authorization.is_empty()
+                            || authorization.len() > 6000
+                            || !authorization.bytes().all(|b| {
+                                b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_')
+                            })
                     })
                 {
                     return Err(PlatformError::service_unavailable(
-                        "Invalid route catalog revision.",
+                        "Invalid comparison authorization.",
                     ));
                 }
-                for id in [&p.game_id, &p.game_region, &p.comparable_target]
-                    .into_iter()
-                    .chain(p.relay_ids.iter())
-                {
-                    validate_safe_identifier(id, 64, "route selector")?;
+            }
+            IpcCommand::CancelComparison => {
+                #[derive(Deserialize)]
+                #[serde(deny_unknown_fields)]
+                struct Cancel {
+                    attempt_id: String,
                 }
-                if p.relay_ids.is_empty() || p.relay_ids.len() > crate::routing::MAX_MEASURED_RELAYS
-                {
-                    return Err(PlatformError::service_unavailable(
-                        "Invalid relay candidate count.",
-                    ));
-                }
+                let payload: Cancel = deserialize_typed_payload(&self.payload)?;
+                validate_safe_identifier(&payload.attempt_id, 36, "comparison attempt")?;
             }
             IpcCommand::StartSession => {
                 let p: StartSessionPayload = deserialize_typed_payload(&self.payload)?;
@@ -1838,7 +1842,7 @@ impl LocalServiceBroker {
                 Some(guard.state.clone()),
                 None,
             ),
-            IpcCommand::MeasureRoute => error_resp(
+            IpcCommand::CompareRoutes | IpcCommand::CancelComparison => error_resp(
                 &req.request_id,
                 guard.service_epoch,
                 guard.sequence,
@@ -2179,7 +2183,7 @@ fn ok_resp(
         message: None,
         state,
         update_info,
-        route_measurement: None,
+        comparison_measurement: None,
     }
 }
 
@@ -2202,7 +2206,7 @@ fn error_resp(
         message: Some(message.to_owned()),
         state,
         update_info: None,
-        route_measurement: None,
+        comparison_measurement: None,
     }
 }
 
@@ -2332,32 +2336,31 @@ impl ServiceIpcClient {
             .ok_or_else(|| PlatformError::service_unavailable("StartSession returned empty state."))
     }
 
-    pub fn measure_route(
+    pub fn compare_routes(
         &mut self,
-        payload: &MeasureRoutePayload,
-    ) -> Result<crate::routing::PairedMeasurement, PlatformError> {
+        payload: &CompareRoutesPayload,
+    ) -> Result<crate::routing::ComparisonMeasurements, PlatformError> {
         let request = IpcRequestEnvelope::new(
-            self.next_request_id("measure-route"),
-            IpcCommand::MeasureRoute,
+            self.next_request_id("compare-routes"),
+            IpcCommand::CompareRoutes,
             serde_json::to_value(payload).expect("serializable payload"),
         );
-        let response = self.send_raw(&request, true)?;
-        let measurement = response.route_measurement.ok_or_else(|| {
-            PlatformError::service_unavailable(
-                "The Windows service returned no paired route samples.",
-            )
-        })?;
-        if measurement.comparable_target != payload.comparable_target
-            || measurement
-                .relays
-                .keys()
-                .any(|id| !payload.relay_ids.contains(id))
-        {
-            return Err(PlatformError::service_unavailable(
-                "The Windows service samples did not match the requested routes.",
-            ));
-        }
-        Ok(measurement)
+        self.send_raw(&request, true)?
+            .comparison_measurement
+            .ok_or_else(|| {
+                PlatformError::service_unavailable(
+                    "The Windows service returned no comparison samples.",
+                )
+            })
+    }
+
+    pub fn cancel_comparison(&mut self, attempt_id: &str) {
+        let request = IpcRequestEnvelope::new(
+            self.next_request_id("cancel-comparison"),
+            IpcCommand::CancelComparison,
+            serde_json::json!({ "attempt_id": attempt_id }),
+        );
+        let _ = self.send_raw(&request, false);
     }
 
     pub fn renew_session(

@@ -6,7 +6,7 @@ The first qualification scope is Counter-Strike 2, Dota 2, Apex Legends and Dest
 
 ## Install an operator qualification build
 
-Download the `flagg-windows-desktop-and-routing` artifact from the Windows routing qualification run, extract it and verify `SHA256SUMS.txt`. Open PowerShell as administrator in the extracted folder. Use the verified production authority key below and your own installed game path.
+Download the Windows x64 bundle from the Flagg Relay release or the `flagg-windows-desktop-and-routing` artifact from the Windows routing qualification run. Extract it and verify `SHA256SUMS.txt`. Open PowerShell as administrator in the extracted folder. Use the verified production authority key below and your own installed game path.
 
 ```powershell
 $game = 'C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\bin\win64\cs2.exe'
@@ -18,4 +18,4 @@ The installer verifies the archived driver hash and the Windows Authenticode sig
 
 Launch the game before pressing Connect and join a match while the desktop waits for game traffic. A verified relay connection requires a relay-authority acknowledgement and a UDP response reinjected into the game socket. If forwarding cannot be verified in the allowed time, Flagg keeps the session on the normal connection. Disconnect from Flagg and verify the service returns to Idle.
 
-The native CI test launches a controlled Windows UDP process and checks its reply through the pinned driver and a local WireGuard peer. The Linux pipeline separately exercises the signed client grant, platform broker, session authority, relay agent and kernel WireGuard path.
+The native CI test launches a controlled Windows UDP process and checks its reply through the pinned driver and a local WireGuard peer. It also checks that the installed service advertises route comparison and rejects unsigned probes. The Linux pipeline separately exercises the signed client grant, platform broker, session authority, relay agent and kernel WireGuard path. See `routing/docs/route-comparisons.md` in the release source for v2 controller and responder setup.

@@ -72,8 +72,13 @@ func (a *API) playerAnalytics(w http.ResponseWriter, r *http.Request) {
 		gameError(w, http.StatusServiceUnavailable, "ANALYTICS_UNAVAILABLE")
 		return
 	}
-	nodeLabels := make(map[string]string, len(a.nodes))
-	for _, node := range a.nodes {
+	nodes, err := a.relayNodes(ctx)
+	if err != nil {
+		gameError(w, http.StatusServiceUnavailable, "ANALYTICS_UNAVAILABLE")
+		return
+	}
+	nodeLabels := make(map[string]string, len(nodes))
+	for _, node := range nodes {
 		nodeLabels[node.ID] = node.Label
 	}
 	for i := range intervals {

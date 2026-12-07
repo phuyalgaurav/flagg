@@ -1137,34 +1137,57 @@ fn render_relay_picker(
             );
             ui.add_space(SP_SM);
 
-            let relay_ready = !state.service.relays_stale
-                && state.service.relays.iter().any(|relay| {
-                    relay.region == RelayPreference::India.wire_value()
-                        && relay.agent_reporting
-                        && relay.forwarding_ready
-                });
-            let options = [RelayPreference::Auto, RelayPreference::India];
-            for pref in options {
-                if pref == RelayPreference::India && !relay_ready {
-                    continue;
+            if render_picker_option(
+                ui,
+                theme,
+                IconKind::Signal,
+                "Automatic",
+                "Choose an eligible relay from the route check.",
+                state.selection.relay_preference == RelayPreference::Auto,
+            )
+            .clicked()
+            {
+                actions.push(Action::SelectRelayPreference(RelayPreference::Auto));
+            }
+            ui.add_space(SP_XS);
+
+            let mut locations = std::collections::BTreeMap::new();
+            if let Some(options) = &state.selection.relay_locations {
+                for option in options.iter().filter(|option| option.id != "auto") {
+                    locations
+                        .entry(option.id.as_str())
+                        .or_insert(option.label.as_str());
                 }
-                let (title, desc) = match pref {
-                    RelayPreference::Auto => (
-                        "Automatic",
-                        "Choose an eligible relay from the route check.",
-                    ),
-                    RelayPreference::India => ("India", "Prefer the India relay when eligible."),
-                };
-                let selected = state.selection.relay_preference == pref;
-                if render_picker_option(ui, theme, IconKind::Signal, title, desc, selected)
-                    .clicked()
+            } else if !state.service.relays_stale {
+                for relay in &state.service.relays {
+                    if relay.agent_reporting && relay.forwarding_ready && !relay.region.is_empty() {
+                        locations
+                            .entry(relay.region.as_str())
+                            .or_insert(relay.location_label.as_deref().unwrap_or(&relay.label));
+                    }
+                }
+            }
+            for (&id, &label) in &locations {
+                let selected = state.selection.relay_preference.wire_value() == id;
+                if render_picker_option(
+                    ui,
+                    theme,
+                    IconKind::Signal,
+                    label,
+                    "Use a relay in this location.",
+                    selected,
+                )
+                .clicked()
                 {
-                    actions.push(Action::SelectRelayPreference(pref));
+                    actions.push(Action::SelectRelayPreference(RelayPreference::Location {
+                        id: id.into(),
+                        label: label.into(),
+                    }));
                 }
                 ui.add_space(SP_XS);
             }
 
-            if !relay_ready {
+            if locations.is_empty() {
                 let message = if state.service.relays_loading {
                     "Checking relay availability…"
                 } else if state.service.relays_error.is_some() {
@@ -2150,7 +2173,7 @@ mod tests {
                 "relay",
                 &[
                     "Choose an eligible relay from the route check.",
-                    "Prefer the India relay when eligible.",
+                    "Use a relay in this location.",
                 ][..],
             ),
         ] {
@@ -2194,7 +2217,7 @@ mod tests {
                     if key == "region" {
                         assert_eq!(state.selection.game_region, "in");
                     } else {
-                        assert_eq!(state.selection.relay_preference, RelayPreference::India);
+                        assert_eq!(state.selection.relay_preference.wire_value(), "in");
                     }
                 }
             }
@@ -2417,6 +2440,18 @@ mod tests {
         assert_eq!(state.selection.game_region, "in");
         assert_eq!(state.selection.relay_preference, RelayPreference::Auto);
 
+        // The live directory adds a location on the same client build.
+        for id in ["jp-01", "jp-02"] {
+            state.service.relays.push(crate::state::RelayStatusItem {
+                id: id.into(),
+                region: "jp".into(),
+                label: "Japan".into(),
+                location_label: None,
+                agent_reporting: true,
+                forwarding_ready: true,
+            });
+        }
+
         // Changing relay preference leaves the game-server choice intact.
         let (detail2, _) = run_frame(&context, screen, &mut state, &catalog, &art, vec![]);
         let relay_btn = exact_text_center(&detail2, "Relay preference").expect("Relay selector");
@@ -2425,10 +2460,10 @@ mod tests {
 
         let (relay_out, _) = run_frame(&context, screen, &mut state, &catalog, &art, vec![]);
         assert!(exact_text_center(&relay_out, "Singapore").is_none());
-        let india_relay = exact_text_center(&relay_out, "India").expect("India relay option");
-        click_pos(&context, screen, &mut state, &catalog, &art, india_relay);
+        let japan = exact_text_center(&relay_out, "Japan").expect("New Japan relay location");
+        click_pos(&context, screen, &mut state, &catalog, &art, japan);
         assert_eq!(state.selection.game_region, "in");
-        assert_eq!(state.selection.relay_preference, RelayPreference::India);
+        assert_eq!(state.selection.relay_preference.wire_value(), "jp");
 
         // Preserved across Check route -> Cancel -> Play direct -> End direct.
         let (detail3, _) = run_frame(&context, screen, &mut state, &catalog, &art, vec![]);
@@ -2438,15 +2473,15 @@ mod tests {
             e,
             SideEffect::RunRouteCheck {
                 game_region,
-                relay_preference: RelayPreference::India,
+                relay_preference,
                 ..
-            } if game_region == "in"
+            } if game_region == "in" && relay_preference.wire_value() == "jp"
         )));
         state.apply(Action::CancelRouteCheck);
         state.apply(Action::PlayDirect);
         state.apply(Action::EndDirectSession);
         assert_eq!(state.selection.game_region, "in");
-        assert_eq!(state.selection.relay_preference, RelayPreference::India);
+        assert_eq!(state.selection.relay_preference.wire_value(), "jp");
 
         // Unsupported profile (no approved regions) explains direct play instead of Check route.
         let mut live_catalog = catalog.clone().with_live_metadata("Just now");

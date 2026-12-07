@@ -63,7 +63,9 @@ jobs:
 
           select_component backend backend/ deploy/gvps/ docs/product/contract.json
           select_component web web/ docs/product/contract.json
-          select_component routing routing/
+          select_component routing routing/ backend/flagg/edge.py backend/flagg/settings.py \
+            backend/flagg/urls.py backend/platform_api/routing_sessions.py \
+            backend/pyproject.toml backend/uv.lock deploy/gvps/Caddyfile
           select_component desktop apps/desktop/ routing/internal/games/catalog.json web/public/art/games/ \
             docs/artifacts/design/Flagg-Brand-Kit/icons/flagg-64.png
           select_component mobile apps/mobile/
@@ -190,6 +192,9 @@ jobs:
           go build -o "$RUNNER_TEMP/relay-dataplane" ./cmd/relay-dataplane
           go test -c -o "$RUNNER_TEMP/dataplane.test" ./internal/dataplane
           sudo tests/kernel.sh "$RUNNER_TEMP/relay-dataplane" "$RUNNER_TEMP/dataplane.test"
+      - name: Verify paired measurements, a relay change, and session admission
+        timeout-minutes: 5
+        run: bash tests/relay_pipeline.sh
 
   desktop:
     needs: scope

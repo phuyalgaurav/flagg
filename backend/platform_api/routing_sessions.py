@@ -26,7 +26,15 @@ SESSION_ACTION_FIELDS = {
 }
 PUBLIC_RESPONSE_FIELDS = {
     "error", "state", "sessionId", "relayId", "validUntil", "reservedUntil",
-    "forwardingUntil", "freeRemaining", "billingBasis", "tunnel", "clientGrant",
+    "forwardingUntil", "freeRemaining", "billingBasis", "tunnel", "clientGrant", "profileId",
+}
+ROUTING_OPTION_FIELDS = {
+    "error", "revision", "validUntil", "gameId", "gameRegion", "gameRegions", "relayLocations", "directAvailable", "reason",
+}
+ROUTING_SEGMENT = re.compile(r"[a-z][a-z0-9-]{0,47}")
+ROUTE_V2_RESPONSE_FIELDS = {
+    "error", "attemptId", "validUntil", "policyRevision", "mode", "reason", "round", "probes",
+    "decisionToken", "relayLocationId", "relayLabel", "selectedProbeId", "comparableTarget", "evidenceIncomplete",
 }
 MAX_CONTROL_RESPONSE = 32 * 1024
 
@@ -47,22 +55,47 @@ def device_for_request(request):
 
 
 def control_request(method, path, body=None):
+    return _control_request(method, "/internal/v1/leases/" + path, PUBLIC_RESPONSE_FIELDS, body)
+
+
+def _control_request(method, path, fields, body=None):
     token = settings.ROUTING_BROKER_TOKEN
     if not BROKER_TOKEN.fullmatch(token):
         return unavailable()
     connection = http.client.HTTPConnection("127.0.0.1", 8082, timeout=5)
     try:
-        connection.request(method, "/internal/v1/leases/" + path, body=None if body is None else json.dumps(body),
+        connection.request(method, path, body=None if body is None else json.dumps(body),
                            headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
         response = connection.getresponse()
         raw = response.read(MAX_CONTROL_RESPONSE + 1)
         if len(raw) > MAX_CONTROL_RESPONSE or response.status not in {200, 400, 403, 404, 409, 422, 503}:
             return unavailable()
+        if response.status == 404 and path.startswith("/internal/v2/") and raw == b"404 page not found\n":
+            return JsonResponse({"error": "ROUTING_V2_UNAVAILABLE"}, status=404)
         payload = json.loads(raw)
         if not isinstance(payload, dict):
             return unavailable()
-        return JsonResponse({key: value for key, value in payload.items() if key in PUBLIC_RESPONSE_FIELDS},
-                            status=response.status)
+        result = {key: value for key, value in payload.items() if key in fields}
+        if "relayLocations" in result:
+            locations = result["relayLocations"]
+            if not isinstance(locations, list) or any(not isinstance(location, dict) or
+                    not isinstance(location.get("id"), str) or not ROUTING_SEGMENT.fullmatch(location["id"]) or
+                    not isinstance(location.get("label"), str) or not location["label"].strip()
+                    for location in locations):
+                return unavailable()
+            result["relayLocations"] = [{"id": location["id"], "label": location["label"]} for location in locations]
+        if "probes" in result:
+            probes = result["probes"]
+            if not isinstance(probes, list) or len(probes) > 4 or any(
+                not isinstance(probe, dict) or not isinstance(probe.get("probeId"), str)
+                or not isinstance(probe.get("authorization"), str) or not isinstance(probe.get("direct"), bool)
+                for probe in probes
+            ):
+                return unavailable()
+            result["probes"] = [
+                {"probeId": probe["probeId"], "authorization": probe["authorization"], "direct": probe["direct"]} for probe in probes
+            ]
+        return JsonResponse(result, status=response.status)
     except (OSError, http.client.HTTPException, ValueError):
         return unavailable()
     finally:
@@ -177,3 +210,63 @@ def routing_session_status(request, session_id):
         return unauthorized()
     query = urlencode({"accountId": device.account_id, "deviceId": device.pk})
     return control_request("GET", f"{session_id}?{query}")
+
+
+@never_cache
+@require_GET
+def routing_options(request, game_id):
+    device = device_for_request(request)
+    if device is None:
+        return unauthorized()
+    regions = request.GET.getlist("gameRegion")
+    if not ROUTING_SEGMENT.fullmatch(game_id) or len(regions) != 1 or not ROUTING_SEGMENT.fullmatch(regions[0]):
+        return JsonResponse({"error": "INVALID_REGION"}, status=400)
+    query = urlencode({"platform": device.platform, "gameRegion": regions[0]})
+    return _control_request("GET", f"/internal/v2/games/{game_id}/routing-options?{query}", ROUTING_OPTION_FIELDS)
+
+@csrf_exempt
+@never_cache
+@require_POST
+def routing_v2_action(request, action, attempt_id=None):
+    device = device_for_request(request)
+    if device is None:
+        return unauthorized()
+    limit = 12 * 1024 if action == "measurements" else 2048
+    if request.content_type != "application/json" or len(request.body) > limit:
+        return JsonResponse({"error": "INVALID_ROUTE_REQUEST"}, status=400)
+    try:
+        body = json.loads(request.body)
+    except ValueError:
+        body = None
+    fields = {
+        "attempt": {"requestId", "gameId", "gameRegion", "relayLocationId", "capability", "allowAlternateLocation"},
+        "measurements": {"round", "paths", "usePrior"},
+        "start": {"requestId", "decisionToken"},
+        "renew": {"requestId", "sessionId"},
+        "stop": {"requestId", "sessionId"},
+    }
+    required = {
+        "attempt": {"requestId", "gameId", "gameRegion"},
+        "measurements": {"round", "paths"},
+    }.get(action, fields[action])
+    if not isinstance(body, dict) or not required <= body.keys() <= fields[action]:
+        return JsonResponse({"error": "INVALID_ROUTE_REQUEST"}, status=400)
+    body.update(accountId=str(device.account_id), deviceId=str(device.pk),
+                platform=device.platform, peerKey=device.peer_key)
+    if action == "attempt":
+        path = "/internal/v2/route-attempts"
+    elif action == "measurements":
+        path = f"/internal/v2/route-attempts/{attempt_id}/measurements"
+    else:
+        return _control_request("POST", f"/internal/v2/sessions/{action}", PUBLIC_RESPONSE_FIELDS, body)
+    return _control_request("POST", path, ROUTE_V2_RESPONSE_FIELDS, body)
+
+
+@never_cache
+@require_GET
+def routing_v2_status(request, session_id):
+    device = device_for_request(request)
+    if device is None:
+        return unauthorized()
+    query = urlencode({"accountId": device.account_id, "deviceId": device.pk})
+    return _control_request("GET", f"/internal/v2/sessions/{session_id}?{query}", PUBLIC_RESPONSE_FIELDS)

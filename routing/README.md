@@ -40,9 +40,11 @@ RELAY_NODE_ID=in-01 RELAY_TOKEN="$IN_01_TOKEN" \
 
 ## Multiple VPSs
 
-- Add a node only after deploying and qualifying its forwarding path. Each control process uses the same inventory and connects to the same private PostgreSQL database with TLS certificate validation. The control and agent units in `deploy/systemd/` bind to loopback and run as separate unprivileged services.
+Use the [live relay registry](docs/relay-registry.md) for restart-free enrollment, activation, draining, quarantine, retirement, and signed approval publication. The file inventory and existing service units remain available during cutover.
+
+- Connect all controller replicas to the same private PostgreSQL database with TLS certificate validation. Apply `route-control -migrate` before starting replicas. The control and agent units in `deploy/systemd/` bind to loopback and run as separate unprivileged services.
 - Publish the public control listener on 8081 and probe listener on 8083 through HTTPS. Keep management on 8082 local to the host or expose it only on an authenticated private HTTPS network. In production, point `ROUTING_MANAGEMENT_ORIGIN` at that private TLS endpoint. Use different tokens for each node, and store environment files with restrictive access.
-- Provision the routing database independently of Django's commerce schema. Apply `route-control -migrate` once before starting replicas. Copy `deploy/nodes.example.json` to `/etc/flagg/nodes.json` and set actual probe origins. Additional nodes use new identities, unique credentials and an inventory update deployed to each control replica.
+- Provision the routing database independently of Django's commerce schema. Use a fresh instance ID and distinct agent and probe credentials for each deployment.
 
 ## Game routing
 
@@ -98,7 +100,7 @@ sudo relay-dataplane revoke 10.22.50.2
 
 The permit envelope is unpadded base64url for the JSON payload, a period, and unpadded base64url for the Ed25519 signature over the original payload bytes. Version 1 binds the `node`, `peerKey`, `address`, `profile`, `policyRevision`, and SHA-256 of the exact policy file as `policySha256`. It also includes `version`, strictly increasing per-address `sequence`, RFC 3339 `notBefore`, and `expires`. The maximum signed interval is 60 seconds. The relay subtracts three seconds from the remaining lifetime before programming the kernel. Qualify clock synchronization and monitor uncertainty before using timed access with customers. Reserve a new sequence to retry any ambiguous installation.
 
-This first slice uses statically provisioned test peers. Production needs authenticated device and session admission, signed permit issuance, clock health gating, authorized game profiles, native clients, and qualified regional nodes.
+The isolated canary uses a provisioned test peer. Managed game relays allocate device peers from their own tunnel pools and install them through the [session authority](docs/session-authority.md).
 
 [WireGuard documentation](https://www.wireguard.com/quickstart/) · [nftables reference](https://netfilter.org/projects/nftables/manpage.html)
 

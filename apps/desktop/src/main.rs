@@ -33,7 +33,7 @@ use eframe::egui::{self, Vec2, ViewportCommand};
 use crate::{
     catalog::{ArtStore, Catalog, DecodedArt},
     platform::{
-        ApplyUpdatePayload, CredentialStore, DiagnosticsReport, MeasureRoutePayload,
+        ApplyUpdatePayload, CompareRoutesPayload, CredentialStore, DiagnosticsReport,
         NativeDiagnosticsSavePicker, OsCredentialStore, PreferencesStore, RefreshMetadata,
         ServiceIpcClient, ServicePipeState, StartSessionPayload, StoredCredentials,
         apply_startup_preference, default_credential_store, desktop_installation_id,
@@ -41,10 +41,10 @@ use crate::{
         open_external_url, verify_game_folder,
     },
     routing::{
-        AdvisoryVerdict, ApiErrorCode, BackendClient, CancellationToken, DesktopAccessSnapshot,
-        DeviceCredential, HomeAnalyticsReport, LoopbackOAuthListener, RoutePlanRequest,
-        RoutingClient, SessionRenewRequest, SessionResponse, SessionStartRequest,
-        SessionStopRequest, deterministic_request_uuid, evaluate_advisory_route, redact_secrets,
+        ApiErrorCode, BackendClient, CancellationToken, DesktopAccessSnapshot, DeviceCredential,
+        HomeAnalyticsReport, LoopbackOAuthListener, RoutingClient, SessionRenewRequest,
+        SessionResponse, SessionStartRequest, SessionStopRequest, deterministic_request_uuid,
+        redact_secrets,
     },
     state::{
         AccessCheckState, AccountSnapshot, Action, ActiveSessionState, AppState, AuthFlowState,
@@ -120,7 +120,6 @@ fn hydrate_startup_state(state: &mut AppState) {
     state.service.service_epoch = 0;
     state.service.relays.clear();
     state.selection.approved_regions.clear();
-    state.selection.eligible_relays.clear();
     state.selection.installed_games.clear();
 
     state.ui.theme_editor.preview_theme = state.preferences.theme;
@@ -160,6 +159,12 @@ enum WorkerEvent {
         pipe_sequence: Option<u64>,
         relays: Result<Vec<RelayStatusItem>, String>,
     },
+    RelayLocationsUpdated {
+        request: u64,
+        game_id: String,
+        game_region: String,
+        locations: Option<Vec<state::RelayLocation>>,
+    },
     GameRegionsUpdated {
         game_id: String,
         result: Result<Vec<String>, String>,
@@ -180,6 +185,8 @@ struct WorkerContext {
     ctx: egui::Context,
     oauth_attempt: Mutex<Option<Arc<AtomicBool>>>,
     route_cancels: Mutex<HashMap<u64, CancellationToken>>,
+    route_decision: Mutex<Option<(u64, String, String)>>,
+    comparing: Mutex<Option<(u64, String)>>,
     ipc: Mutex<ServiceIpcClient>,
 }
 
@@ -206,6 +213,21 @@ impl WorkerContext {
     }
 
     fn cancel_route(&self, attempt_id: u64) {
+        if let Ok(mut comparing) = self.comparing.lock()
+            && comparing
+                .as_ref()
+                .is_some_and(|(attempt, _)| *attempt == attempt_id)
+            && let Some((_, remote)) = comparing.take()
+        {
+            thread::spawn(move || ServiceIpcClient::windows_pipe().cancel_comparison(&remote));
+        }
+        if let Ok(mut decision) = self.route_decision.lock()
+            && decision
+                .as_ref()
+                .is_some_and(|(attempt, _, _)| *attempt == attempt_id)
+        {
+            *decision = None;
+        }
         if let Ok(mut map) = self.route_cancels.lock()
             && let Some(token) = map.remove(&attempt_id)
         {
@@ -272,7 +294,7 @@ impl EffectContext {
             preferences: state.preferences.clone(),
             service_epoch: state.service.service_epoch,
             attempt_id: state.routing.attempt_id,
-            relay_preference: state.selection.relay_preference,
+            relay_preference: state.selection.relay_preference.clone(),
             app_version: state.service.app_version.clone(),
             analytics_zone: state.analytics.zone.clone(),
             available_update_version: state.ui.update.available_version.clone(),
@@ -330,6 +352,8 @@ impl FlaggApp {
             ctx: ctx.clone(),
             oauth_attempt: Mutex::new(None),
             route_cancels: Mutex::new(HashMap::new()),
+            route_decision: Mutex::new(None),
+            comparing: Mutex::new(None),
             ipc: Mutex::new(ServiceIpcClient::windows_pipe()),
         });
 
@@ -560,6 +584,29 @@ impl FlaggApp {
                             self.state.service.relays_stale = true;
                             self.state.service.relays_error = Some(err);
                         }
+                    }
+                }
+                WorkerEvent::RelayLocationsUpdated {
+                    request,
+                    game_id,
+                    game_region,
+                    locations,
+                } => {
+                    let selection = &mut self.state.selection;
+                    if selection.relay_location_request == request
+                        && selection.game_id.as_deref() == Some(&game_id)
+                        && selection.game_region == game_region
+                    {
+                        let preference = &selection.relay_preference;
+                        selection.unavailable_selected_relay =
+                            locations.as_ref().and_then(|locations| {
+                                (preference != &RelayPreference::Auto
+                                    && !locations
+                                        .iter()
+                                        .any(|location| location.id == preference.wire_value()))
+                                .then(|| preference.label().to_owned())
+                            });
+                        selection.relay_locations = locations;
                     }
                 }
                 WorkerEvent::GameRegionsUpdated { game_id, result } => {
@@ -803,6 +850,7 @@ fn execute_side_effect(worker: Arc<WorkerContext>, effect: SideEffect, snap: Eff
                                     id: n.id,
                                     region: n.region,
                                     label: n.label,
+                                    location_label: n.location_label,
                                     agent_reporting: n.agent_reporting,
                                     forwarding_ready: n.forwarding_ready,
                                 })
@@ -815,6 +863,36 @@ fn execute_side_effect(worker: Arc<WorkerContext>, effect: SideEffect, snap: Eff
                 pipe_epoch,
                 pipe_sequence,
                 relays,
+            });
+        }
+        SideEffect::FetchRelayLocations {
+            request,
+            game_id,
+            game_region,
+        } => {
+            let locations = default_credential_store()
+                .load()
+                .ok()
+                .flatten()
+                .and_then(|creds| DeviceCredential::new(creds.device_token.clone()).ok())
+                .and_then(|credential| {
+                    BackendClient::configured().ok().and_then(|backend| {
+                        match backend.relay_locations(&credential, &game_id, &game_region) {
+                            Ok(locations) => Some(locations),
+                            Err(error)
+                                if error.status == Some(404) && error.server_code.is_none() =>
+                            {
+                                None
+                            }
+                            Err(_) => Some(Vec::new()),
+                        }
+                    })
+                });
+            worker.emit(WorkerEvent::RelayLocationsUpdated {
+                request,
+                game_id,
+                game_region,
+                locations,
             });
         }
         SideEffect::FetchGameRegions { game_id } => {
@@ -957,10 +1035,23 @@ fn execute_side_effect(worker: Arc<WorkerContext>, effect: SideEffect, snap: Eff
                         request_id: deterministic_request_uuid(&format!("{request_id}-{sid}")),
                         session_id: sid.to_owned(),
                     };
-                    let _ = client.stop_session(&credential, &req);
+                    let comparison = snap
+                        .active_session
+                        .as_ref()
+                        .is_some_and(|session| session.comparison_session);
+                    if comparison {
+                        let _ = client.comparison_session_action(
+                            &credential,
+                            "stop",
+                            &req.request_id,
+                            sid,
+                        );
+                    } else {
+                        let _ = client.stop_session(&credential, &req);
+                    }
                     let deadline = Instant::now() + Duration::from_secs(5);
                     loop {
-                        match client.session_status(&credential, sid) {
+                        match client.session_status_version(&credential, sid, comparison) {
                             Ok(response)
                                 if matches!(response.state.as_str(), "stopped" | "expired") =>
                             {
@@ -1470,6 +1561,229 @@ fn map_home_analytics(report: &HomeAnalyticsReport, days: TrendDays, zone: &str)
     }
 }
 
+fn handle_comparison_route(
+    worker: &Arc<WorkerContext>,
+    attempt_id: u64,
+    game_id: &str,
+    game_name: &str,
+    game_region: &str,
+    relay_preference: &RelayPreference,
+    cancellation: &CancellationToken,
+) -> bool {
+    let supported = worker
+        .ipc
+        .lock()
+        .expect("ipc lock")
+        .get_state()
+        .is_ok_and(|state| {
+            state.probe_capability.as_deref() == Some(routing::COMPARISON_CAPABILITY)
+        });
+    let Some((backend, credential)) = device_routing_client().filter(|_| supported) else {
+        return false;
+    };
+    let emit = |comparison, phase| {
+        worker.emit_action(Action::MeasurementFinished {
+            attempt_id,
+            comparison,
+            phase,
+        });
+    };
+    let mut view = RouteComparisonSnapshot {
+        attempt_id,
+        game_id: game_id.into(),
+        game_name: game_name.into(),
+        game_region: game_region.into(),
+        relay_id: None,
+        relay_label: None,
+        comparable_target: String::new(),
+        policy_revision: routing::COMPARISON_CAPABILITY.into(),
+        checked_at_label: "Just now".into(),
+        direct: PathMetrics::default(),
+        flagg: None,
+        paired_diff_ms: None,
+        recommendation_reason: "INSUFFICIENT_EVIDENCE".into(),
+        direct_won: true,
+        is_sample_data: false,
+    };
+    let request_id = match routing::generate_request_id() {
+        Ok(id) => id,
+        Err(_) => {
+            worker.cancel_route(attempt_id);
+            emit(view, RoutingPhase::NoEvidence);
+            return true;
+        }
+    };
+    let mut plan = match backend.comparison_attempt(
+        &credential,
+        &request_id,
+        game_id,
+        game_region,
+        relay_preference.wire_value(),
+    ) {
+        Ok(response) => response,
+        Err(error)
+            if error.status == Some(404)
+                && matches!(
+                    error.server_code.as_deref(),
+                    None | Some("ROUTING_V2_UNAVAILABLE")
+                ) =>
+        {
+            return false;
+        }
+        Err(error) => {
+            view.recommendation_reason = error
+                .server_code
+                .unwrap_or_else(|| "SERVICE_UNAVAILABLE".into());
+            worker.cancel_route(attempt_id);
+            emit(view, RoutingPhase::NoEvidence);
+            return true;
+        }
+    };
+    if cancellation.is_cancelled() {
+        return true;
+    }
+    if plan.mode != "measure" {
+        view.recommendation_reason = plan.reason;
+        worker.cancel_route(attempt_id);
+        emit(view, RoutingPhase::NoEvidence);
+        return true;
+    }
+    let Some(attempt) = plan.attempt_id.clone() else {
+        worker.cancel_route(attempt_id);
+        emit(view, RoutingPhase::NoEvidence);
+        return true;
+    };
+    if let Some(revision) = &plan.policy_revision {
+        view.policy_revision = revision.clone();
+    }
+    let comparable_target = plan.comparable_target.clone();
+    if let Some(target) = &comparable_target {
+        view.comparable_target = target.clone();
+    }
+    let mut paired = HashMap::new();
+    let mut phase = RoutingPhase::NoEvidence;
+    for round in 1..=2 {
+        if plan.attempt_id.as_deref() != Some(attempt.as_str())
+            || plan.round != Some(round)
+            || plan.comparable_target != comparable_target
+        {
+            break;
+        }
+        let direct_id = plan
+            .probes
+            .iter()
+            .find(|probe| probe.direct)
+            .map(|probe| probe.probe_id.clone());
+        let payload = CompareRoutesPayload {
+            attempt_id: attempt.clone(),
+            round,
+            authorizations: plan
+                .probes
+                .iter()
+                .map(|probe| probe.authorization.clone())
+                .collect(),
+        };
+        *worker.comparing.lock().expect("comparison lock") = Some((attempt_id, attempt.clone()));
+        if cancellation.is_cancelled() {
+            worker.cancel_route(attempt_id);
+            return true;
+        }
+        let measured = worker
+            .ipc
+            .lock()
+            .expect("ipc lock")
+            .compare_routes(&payload);
+        if let Ok(mut comparing) = worker.comparing.lock()
+            && comparing
+                .as_ref()
+                .is_some_and(|(active, _)| *active == attempt_id)
+        {
+            *comparing = None;
+        }
+        if cancellation.is_cancelled() {
+            return true;
+        }
+        let Ok(measured) = measured else {
+            break;
+        };
+        if measured.round != round {
+            break;
+        }
+        let metrics = |id: &str| {
+            let samples = measured
+                .paths
+                .iter()
+                .find(|path| path.probe_id == id)?
+                .samples
+                .iter()
+                .map(|sample| sample.rtt_ms)
+                .collect::<Vec<_>>();
+            let sample = routing::compute_path_metrics(&samples, 225).ok()?;
+            Some(PathMetrics {
+                median_ms: sample.median_ms.map(|value| value as f32),
+                p95_ms: sample.p95_ms.map(f32::from),
+                jitter_ms: sample.jitter_ms.map(|value| value as f32),
+                sent: sample.sent,
+                on_time_replies: sample.on_time_replies,
+            })
+        };
+        if let Some(direct) = direct_id.as_deref().and_then(metrics) {
+            view.direct = direct.clone();
+            for probe in plan.probes.iter().filter(|probe| !probe.direct) {
+                if let Some(relay) = metrics(&probe.probe_id) {
+                    paired.insert(probe.probe_id.clone(), (direct.clone(), relay));
+                }
+            }
+        }
+        let result = backend.comparison_measurements(&credential, &attempt, &measured);
+        if cancellation.is_cancelled() {
+            return true;
+        }
+        let Ok(reply) = result else {
+            break;
+        };
+        if reply.mode == "measure" {
+            plan = reply;
+            continue;
+        }
+        view.recommendation_reason = if reply.evidence_incomplete && reply.mode == "relay" {
+            "Measured improvement with limited comparison data".into()
+        } else {
+            reply.reason
+        };
+        worker.cancel_route(attempt_id);
+        if reply.mode == "relay"
+            && let (Some(decision), Some(probe_id), Some(label)) = (
+                reply.decision_token,
+                reply.selected_probe_id,
+                reply.relay_label,
+            )
+            && let Some((direct, flagg)) = paired.remove(&probe_id)
+        {
+            view.direct = direct;
+            view.paired_diff_ms = view
+                .direct
+                .median_ms
+                .zip(flagg.median_ms)
+                .map(|(direct, relay)| direct - relay);
+            view.flagg = Some(flagg);
+            view.relay_id = Some(probe_id);
+            view.relay_label = Some(label.clone());
+            view.direct_won = false;
+            *worker.route_decision.lock().expect("comparison lock") =
+                Some((attempt_id, decision, label));
+            phase = RoutingPhase::Ready;
+        } else if view.recommendation_reason == "NO_MEASURED_IMPROVEMENT" {
+            phase = RoutingPhase::DirectBest;
+        }
+        emit(view, phase);
+        return true;
+    }
+    worker.cancel_route(attempt_id);
+    emit(view, phase);
+    true
+}
+
 fn handle_route_check(
     worker: &Arc<WorkerContext>,
     attempt_id: u64,
@@ -1482,6 +1796,17 @@ fn handle_route_check(
     let Some(token) = worker.route_cancel_token(attempt_id) else {
         return;
     };
+    if handle_comparison_route(
+        worker,
+        attempt_id,
+        game_id,
+        game_name,
+        game_region,
+        &relay_preference,
+        &token,
+    ) {
+        return;
+    }
     let client = match RoutingClient::configured() {
         Ok(c) => c,
         Err(msg) => {
@@ -1571,122 +1896,12 @@ fn handle_route_check(
         return;
     }
 
-    let target = routes.candidates[0].comparable_target.clone();
-    let relay_ids: Vec<String> = routes
-        .candidates
-        .iter()
-        .filter(|candidate| candidate.comparable_target == target)
-        .map(|c| c.relay_id.clone())
-        .collect();
-
-    // A relay control endpoint cannot measure the same game target through two paths.
-    // Let the Windows routing service measure only the approved target and relay IDs.
-    let measurement = {
-        let mut ipc = worker.ipc.lock().expect("ipc lock");
-        ipc.measure_route(&MeasureRoutePayload {
-            game_id: game_id.to_owned(),
-            game_region: game_region.to_owned(),
-            catalog_revision: routes.revision.clone(),
-            comparable_target: target.clone(),
-            relay_ids,
-        })
-    };
-    if token.is_cancelled() {
-        return;
-    }
-    let measurement = match measurement {
-        Ok(measurement) => measurement,
-        Err(err) => {
-            worker.cancel_route(attempt_id);
-            worker.emit_action(Action::RouteFailure {
-                attempt_id,
-                phase: RoutingPhase::NoEvidence,
-                code: ErrorCode::ServiceUnavailable,
-                detail: redact_secrets(&err.message),
-            });
-            return;
-        }
-    };
-
-    let advisory = match evaluate_advisory_route(&routes.candidates, &measurement) {
-        Ok(eval) => eval,
-        Err(msg) => {
-            worker.cancel_route(attempt_id);
-            worker.emit_action(Action::RouteFailure {
-                attempt_id,
-                phase: RoutingPhase::NoEvidence,
-                code: ErrorCode::ServiceUnavailable,
-                detail: msg.to_owned(),
-            });
-            return;
-        }
-    };
-
-    let plan = client.route_plan(
-        game_id,
-        &RoutePlanRequest {
-            platform: "windows".into(),
-            game_region: game_region.to_owned(),
-            relay_preference: relay_preference.wire_value().to_owned(),
-            revision: routes.revision.clone(),
-            measurement,
-        },
-    );
-
-    if token.is_cancelled() {
-        return;
-    }
-
-    let selected_candidate = advisory.selected_candidate.as_ref().filter(|candidate| {
-        plan.as_ref()
-            .is_ok_and(|plan| plan.mode == "relay" && plan.candidate.as_ref() == Some(*candidate))
-    });
-    let phase = match advisory.verdict {
-        AdvisoryVerdict::RelayRecommended if selected_candidate.is_some() => RoutingPhase::Ready,
-        AdvisoryVerdict::DirectBest => RoutingPhase::DirectBest,
-        AdvisoryVerdict::NoComparableRelay => RoutingPhase::Unsupported,
-        _ => RoutingPhase::NoEvidence,
-    };
-    let direct_won = phase != RoutingPhase::Ready;
-
-    let best_relay = advisory.best_compared_relay.as_ref();
-    let comparison = RouteComparisonSnapshot {
-        attempt_id,
-        game_id: game_id.to_owned(),
-        game_name: game_name.to_owned(),
-        game_region: game_region.to_owned(),
-        relay_id: selected_candidate
-            .map(|candidate| candidate.relay_id.clone())
-            .or_else(|| best_relay.map(|relay| relay.relay_id.clone())),
-        relay_label: selected_candidate.map(|c| routing::region_label(&c.relay_region).to_owned()),
-        comparable_target: target,
-        policy_revision: routes.revision,
-        checked_at_label: "Checked just now".into(),
-        direct: PathMetrics {
-            median_ms: advisory.direct.median_ms.map(|v| v as f32),
-            p95_ms: advisory.direct.p95_ms.map(f32::from),
-            jitter_ms: advisory.direct.jitter_ms.map(|v| v as f32),
-            sent: advisory.direct.sent,
-            on_time_replies: advisory.direct.on_time_replies,
-        },
-        flagg: best_relay.map(|r| PathMetrics {
-            median_ms: r.metrics.median_ms.map(|v| v as f32),
-            p95_ms: r.metrics.p95_ms.map(f32::from),
-            jitter_ms: r.metrics.jitter_ms.map(|v| v as f32),
-            sent: r.metrics.sent,
-            on_time_replies: r.metrics.on_time_replies,
-        }),
-        paired_diff_ms: advisory.paired_median_diff_ms.map(|v| v as f32),
-        recommendation_reason: advisory.reason,
-        direct_won,
-        is_sample_data: false,
-    };
-
     worker.cancel_route(attempt_id);
-    worker.emit_action(Action::MeasurementFinished {
+    worker.emit_action(Action::RouteFailure {
         attempt_id,
-        comparison,
-        phase,
+        phase: RoutingPhase::NoEvidence,
+        code: ErrorCode::ServiceUnavailable,
+        detail: "This routing service has no authorized comparison for the selected path.".into(),
     });
 }
 
@@ -1714,6 +1929,19 @@ fn handle_start_session(
         })
     };
 
+    let decision = {
+        let mut saved = worker.route_decision.lock().expect("comparison lock");
+        if saved
+            .as_ref()
+            .is_some_and(|(attempt, _, _)| *attempt == attempt_id)
+        {
+            saved.take()
+        } else {
+            None
+        }
+    };
+    let comparison_session = decision.is_some();
+    let mut should_replan = false;
     let result = (|| {
         let creds = default_credential_store().load().ok().flatten().ok_or((
             ErrorCode::AuthRequired,
@@ -1742,19 +1970,6 @@ fn handle_start_session(
             .map_err(|message| (ErrorCode::AuthRequired, message.to_owned()))?;
         let backend = BackendClient::configured()
             .map_err(|message| (ErrorCode::ServiceUnavailable, message.to_owned()))?;
-        let routing = RoutingClient::configured()
-            .map_err(|message| (ErrorCode::ServiceUnavailable, message.to_owned()))?;
-        let routes = routing
-            .routes_detailed(game_id, game_region, relay_preference.wire_value())
-            .map_err(|error| (map_api_error_code(error.code), error.message.to_owned()))?;
-        let candidate = routes
-            .candidates
-            .into_iter()
-            .find(|candidate| candidate.relay_id == relay_id)
-            .ok_or((
-                ErrorCode::RegionUnavailable,
-                "The selected relay is no longer available.".to_owned(),
-            ))?;
         let request_uuid = routing::generate_request_id()
             .map_err(|message| (ErrorCode::ServiceUnavailable, message.to_owned()))?;
         if token.is_cancelled() {
@@ -1763,18 +1978,62 @@ fn handle_start_session(
                 "The connection attempt was canceled.".into(),
             ));
         }
-
-        let response: SessionResponse = backend
-            .start_session(
-                &credential,
-                &SessionStartRequest {
-                    request_id: request_uuid,
-                    game_id: game_id.to_owned(),
-                    game_region: game_region.to_owned(),
-                    relay_id: relay_id.to_owned(),
-                },
-            )
-            .map_err(|error| (map_api_error_code(error.code), error.message.to_owned()))?;
+        let (response, node_id, profile_id, relay_label): (
+            SessionResponse,
+            String,
+            String,
+            String,
+        ) = if let Some((_, decision, label)) = decision {
+            let response = backend
+                .start_comparison_session(&credential, &request_uuid, &decision)
+                .map_err(|error| {
+                    should_replan = error.server_code.as_deref() == Some("REPLAN_REQUIRED");
+                    (map_api_error_code(error.code), error.message.to_owned())
+                })?;
+            let node = response.relay_id.clone().ok_or((
+                ErrorCode::ServiceUnavailable,
+                "The relay assignment is missing.".into(),
+            ))?;
+            let profile = response.profile_id.clone().ok_or((
+                ErrorCode::ServiceUnavailable,
+                "The relay profile is missing.".into(),
+            ))?;
+            (response, node, profile, label)
+        } else {
+            if relay_id.len() == 36 {
+                return Err((
+                    ErrorCode::RegionUnavailable,
+                    "The route check expired. Check the route again.".into(),
+                ));
+            }
+            let routing = RoutingClient::configured()
+                .map_err(|message| (ErrorCode::ServiceUnavailable, message.to_owned()))?;
+            let routes = routing
+                .routes_detailed(game_id, game_region, relay_preference.wire_value())
+                .map_err(|error| (map_api_error_code(error.code), error.message.to_owned()))?;
+            let candidate = routes
+                .candidates
+                .into_iter()
+                .find(|candidate| candidate.relay_id == relay_id)
+                .ok_or((
+                    ErrorCode::RegionUnavailable,
+                    "The selected relay is no longer available.".into(),
+                ))?;
+            let response = backend
+                .start_session(
+                    &credential,
+                    &SessionStartRequest {
+                        request_id: request_uuid,
+                        game_id: game_id.into(),
+                        game_region: game_region.into(),
+                        relay_id: relay_id.into(),
+                    },
+                )
+                .map_err(|error| (map_api_error_code(error.code), error.message.to_owned()))?;
+            let label = candidate.display_relay().to_owned();
+            (response, candidate.relay_id, candidate.profile_id, label)
+        };
+        let relay_id = node_id.as_str();
         let session_id = response.session_id.ok_or((
             ErrorCode::ServiceUnavailable,
             "The relay returned no session ID.".to_owned(),
@@ -1799,7 +2058,7 @@ fn handle_start_session(
                     game_id: game_id.to_owned(),
                     game_region: game_region.to_owned(),
                     relay_id: relay_id.to_owned(),
-                    profile_id: candidate.profile_id,
+                    profile_id,
                     game_profile_revision: 1,
                     expected_service_epoch: current_epoch,
                     lease,
@@ -1815,7 +2074,9 @@ fn handle_start_session(
                 .as_deref()
                 .and_then(routing::parse_rfc3339_utc);
             while !token.is_cancelled() && Instant::now() < deadline {
-                if let Ok(remote) = backend.session_status(&credential, &session_id) {
+                if let Ok(remote) =
+                    backend.session_status_version(&credential, &session_id, comparison_session)
+                {
                     if remote.state == "ready" && pipe.confirms_forwarding_for(&session_id) {
                         return Ok(());
                     }
@@ -1844,7 +2105,17 @@ fn handle_start_session(
                             game_region: game_region.to_owned(),
                             relay_id: relay_id.to_owned(),
                         };
-                        if let Ok(response) = backend.renew_session(&credential, &renewal)
+                        let renewal_result = if comparison_session {
+                            backend.comparison_session_action(
+                                &credential,
+                                "renew",
+                                &renewal.request_id,
+                                &session_id,
+                            )
+                        } else {
+                            backend.renew_session(&credential, &renewal)
+                        };
+                        if let Ok(response) = renewal_result
                             && response.session_id.as_deref() == Some(session_id.as_str())
                             && response.relay_id.as_deref() == Some(relay_id)
                             && let Some(grant) = response.client_grant
@@ -1885,25 +2156,36 @@ fn handle_start_session(
                 .lock()
                 .expect("ipc lock")
                 .stop_session(&session_id);
-            let _ = backend.stop_session(
-                &credential,
-                &SessionStopRequest {
-                    request_id: deterministic_request_uuid(&format!("abort-{session_id}")),
-                    session_id: session_id.clone(),
-                },
-            );
+            let request_id = deterministic_request_uuid(&format!("abort-{session_id}"));
+            if comparison_session {
+                let _ = backend.comparison_session_action(
+                    &credential,
+                    "stop",
+                    &request_id,
+                    &session_id,
+                );
+            } else {
+                let _ = backend.stop_session(
+                    &credential,
+                    &SessionStopRequest {
+                        request_id,
+                        session_id: session_id.clone(),
+                    },
+                );
+            }
             confirm.map_err(|detail| (ErrorCode::ServiceUnavailable, detail))?;
         }
 
         let now = Instant::now();
         Ok(ActiveSessionState {
+            comparison_session,
             session_id: Some(session_id),
             request_id: request_id.to_owned(),
             game_id: game_id.to_owned(),
             game_name: game_name.to_owned(),
             game_region: game_region.to_owned(),
             relay_id: relay_id.to_owned(),
-            relay_label: routing::region_label(&candidate.relay_region).to_owned(),
+            relay_label,
             forwarding_confirmed: true,
             elapsed_seconds: 0,
             started_at: Some(now),
@@ -1928,6 +2210,7 @@ fn handle_start_session(
                 attempt_id,
                 session,
             }),
+            Err(_) if should_replan => worker.emit_action(Action::RoutePlanStale { attempt_id }),
             Err((code, detail)) => fail(code, detail),
         }
     }
@@ -1956,7 +2239,9 @@ fn maintain_relay_lease(
     {
         return None;
     }
-    let status = backend.session_status(&credential, session_id).ok()?;
+    let status = backend
+        .session_status_version(&credential, session_id, session.comparison_session)
+        .ok()?;
     let forwarding_until = status
         .forwarding_until
         .as_deref()
@@ -1986,7 +2271,12 @@ fn maintain_relay_lease(
         game_region: session.game_region.clone(),
         relay_id: session.relay_id.clone(),
     };
-    match backend.renew_session(&credential, &request) {
+    let renewal = if session.comparison_session {
+        backend.comparison_session_action(&credential, "renew", &request.request_id, session_id)
+    } else {
+        backend.renew_session(&credential, &request)
+    };
+    match renewal {
         Ok(response)
             if response.session_id.as_deref() == Some(session_id)
                 && response.relay_id.as_deref() == Some(session.relay_id.as_str()) =>

@@ -50,7 +50,9 @@ class VercelOIDCMiddleware:
 
     def __call__(self, request):
         admin_path = request.path_info == "/quadmin" or request.path_info.startswith("/quadmin/")
-        routing_path = request.path_info.startswith(("/routing/v1/sessions/", "/routing/v1/destinations/", "/routing/v1/analytics/"))
+        routing_path = request.path_info.startswith((
+            "/routing/v1/sessions/", "/routing/v1/destinations/", "/routing/v1/analytics/", "/routing/v2/",
+        ))
         if admin_path or routing_path or (request.method, request.path_info) in DESKTOP_PREVIEW_ROUTES:
             return (
                 self.get_response(request)

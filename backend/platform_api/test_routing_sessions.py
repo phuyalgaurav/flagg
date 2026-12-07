@@ -110,3 +110,49 @@ class RoutingBrokerTests(TestCase):
                          "Bearer " + "b" * 64)
         reply.status = 302
         self.assertEqual(control_request("GET", "status").status_code, 503)
+
+    @patch("platform_api.routing_sessions.http.client.HTTPConnection")
+    def test_routing_options_forward_only_device_platform_and_location_metadata(self, connection):
+        url = "/routing/v2/games/counter-strike-2/routing-options?gameRegion=sg"
+        self.assertEqual(self.client.get(url, headers={"Host": HOST}).status_code, 401)
+        headers = {"Host": HOST, "Authorization": "Bearer " + self.token}
+        self.assertEqual(self.client.get(url + "&gameRegion=in", headers=headers).status_code, 400)
+        self.assertEqual(self.client.get(url, headers={**headers, "Host": "testserver"}).status_code, 404)
+        connection.assert_not_called()
+        reply = connection.return_value.getresponse.return_value
+        reply.status = 200
+        reply.read.return_value = json.dumps({
+            "gameId": "counter-strike-2", "gameRegions": ["sg"],
+            "relayLocations": [{"id": "auto", "label": "Automatic"}, {"id": "in", "label": "India", "relayEndpoint": "11.28.1.1:51820"}],
+            "directAvailable": True, "nodes": [{"tunnelEndpoint": "11.28.1.1:51820"}],
+        }).encode()
+        result = self.client.get(url + "&platform=ios", headers=headers)
+        self.assertEqual(result.status_code, 200)
+        connection.return_value.request.assert_called_once()
+        self.assertEqual(connection.return_value.request.call_args.args,
+                         ("GET", "/internal/v2/games/counter-strike-2/routing-options?platform=windows&gameRegion=sg"))
+        self.assertEqual(result.json()["relayLocations"][1], {"id": "in", "label": "India"})
+        self.assertNotIn("nodes", result.json())
+        self.assertIn("no-store", result.headers["Cache-Control"])
+
+    @patch("platform_api.routing_sessions.http.client.HTTPConnection")
+    def test_v2_sessions_cannot_take_client_relay_or_identity(self, connection):
+        url = "/routing/v2/sessions/start"
+        headers = {"Host": HOST, "Authorization": "Bearer " + self.token}
+        body = {"requestId": str(uuid.uuid4()), "decisionToken": "d" * 43}
+        for field in ("relayId", "accountId", "deviceId", "peerKey", "platform"):
+            response = self.client.post(url, {**body, field: "override"},
+                                        content_type="application/json", headers=headers)
+            self.assertEqual(response.status_code, 400)
+        connection.assert_not_called()
+        reply = connection.return_value.getresponse.return_value
+        reply.status = 200
+        reply.read.return_value = b'{"state":"prepared","profileId":"approved","signedCommand":"private"}'
+        response = self.client.post(url, body, content_type="application/json", headers=headers)
+        self.assertEqual(response.json(), {"state": "prepared", "profileId": "approved"})
+        submitted = connection.return_value.request.call_args
+        self.assertEqual(submitted.args, ("POST", "/internal/v2/sessions/start"))
+        self.assertEqual(json.loads(submitted.kwargs["body"]), {
+            **body, "accountId": str(self.account.pk), "deviceId": self.device_id,
+            "peerKey": self.peer_key, "platform": "windows",
+        })

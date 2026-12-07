@@ -67,11 +67,22 @@ func TestDestinationFeedPublishesOnlyBoundedSignedSnapshots(t *testing.T) {
 	send([]byte("unsigned"), http.StatusForbidden)
 	send(sign(), http.StatusNoContent)
 	binding := leases.Binding{Node: config.Node, Profile: "game-in"}
-	if err := api.feed.pin(t.Context(), &binding, now); err != nil || binding.PinnedDestinations == "" {
+	if err := api.feed.pin(t.Context(), &binding, false, now); err != nil || binding.PinnedDestinations == "" {
 		t.Fatalf("fresh pin: %v %v", binding, err)
 	}
-	if err := api.feed.pin(t.Context(), &binding, now.Add(2*time.Hour)); !errors.Is(err, leases.ErrDestinationFeed) {
+	if err := api.feed.pin(t.Context(), &binding, false, now.Add(2*time.Hour)); !errors.Is(err, leases.ErrDestinationFeed) {
 		t.Fatalf("expired feed admitted a new session: %v", err)
+	}
+	other := leases.Binding{Node: "in-replacement", Profile: "game-in"}
+	if err := api.feed.pin(t.Context(), &other, false, now); err != nil || other.PinnedDestinations != "" {
+		t.Fatalf("relay received shared destinations without a signed opt-in: %v", err)
+	}
+	if err := api.feed.pin(t.Context(), &other, true, now); err != nil || other.PinnedDestinations != binding.PinnedDestinations {
+		t.Fatalf("replacement did not get the same authorized snapshot: %v", err)
+	}
+	other.Profile = "unknown"
+	if err := api.feed.pin(t.Context(), &other, true, now); !errors.Is(err, leases.ErrDestinationFeed) {
+		t.Fatalf("an unconfigured shared profile was admitted: %v", err)
 	}
 	snapshot.Profiles["game-in"].Targets[0].Address = netip.MustParseAddr("1.1.1.1")
 	send(sign(), http.StatusForbidden)

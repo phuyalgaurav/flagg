@@ -29,14 +29,21 @@ pub const LOCAL_ORIGIN: &str = "http://127.0.0.1:8081";
 pub const PRODUCTION_BACKEND_ORIGIN: &str = "https://backend.flagg.dankey.tech";
 pub const LOCAL_BACKEND_ORIGIN: &str = "http://127.0.0.1:8000";
 
-pub const MIN_PROBES: usize = 20;
-pub const MAX_PROBES: usize = 160;
-pub const MIN_REPLIES: usize = 15;
-pub const MAX_MEASURED_RELAYS: usize = 16;
-pub const MIN_WINDOW_MS: u32 = 5000;
-pub const MAX_WINDOW_MS: u32 = 30_000;
+#[cfg(test)]
+const MIN_PROBES: usize = 20;
+#[cfg(test)]
+const MAX_PROBES: usize = 160;
+#[cfg(test)]
+const MIN_REPLIES: usize = 15;
+#[cfg(test)]
+const MAX_MEASURED_RELAYS: usize = 16;
+#[cfg(test)]
+const MIN_WINDOW_MS: u32 = 5000;
+#[cfg(test)]
+const MAX_WINDOW_MS: u32 = 30_000;
 pub const MAX_DEADLINE_MS: u16 = 2000;
-pub const MAX_PAYLOAD_BYTES: u16 = 1400;
+#[cfg(test)]
+const MAX_PAYLOAD_BYTES: u16 = 1400;
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(4);
 const MAX_CATALOG_BYTES: u64 = 64 * 1024;
@@ -243,18 +250,11 @@ pub struct Relay {
     pub region: String,
     pub label: String,
     #[serde(default)]
+    pub location_label: Option<String>,
+    #[serde(default)]
     pub probe_url: Option<String>,
     pub agent_reporting: bool,
     pub forwarding_ready: bool,
-}
-
-/// Result of an HTTPS reachability probe against a relay's `/v1/probe` endpoint.
-#[allow(dead_code)]
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct RelayReachability {
-    pub relay_id: String,
-    pub rtt_ms: u32,
-    pub source: &'static str,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
@@ -307,6 +307,8 @@ pub struct AvailableRoutes {
 pub struct Candidate {
     pub relay_id: String,
     pub relay_region: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub relay_label: String,
     #[serde(default)]
     pub profile_id: String,
     #[serde(default)]
@@ -317,6 +319,17 @@ pub struct Candidate {
     pub traffic_scope: String,
 }
 
+impl Candidate {
+    pub fn display_relay(&self) -> &str {
+        if self.relay_label.is_empty() {
+            region_label(&self.relay_region)
+        } else {
+            &self.relay_label
+        }
+    }
+}
+
+#[cfg(test)]
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct RoutePlanRequest {
@@ -327,6 +340,7 @@ pub struct RoutePlanRequest {
     pub measurement: PairedMeasurement,
 }
 
+#[cfg(test)]
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct RoutePlanDecision {
@@ -374,12 +388,6 @@ impl RoutingClient {
         })
     }
 
-    /// Fetches and validates the live Windows game catalog.
-    #[allow(dead_code)]
-    pub fn catalog(&self) -> Result<Catalog, &'static str> {
-        self.catalog_detailed().map_err(|error| error.message)
-    }
-
     /// Fetches the live Windows game catalog with structured error detail.
     pub fn catalog_detailed(&self) -> Result<Catalog, ApiError> {
         let catalog: Catalog = self.get_json("/v1/games?platform=windows", MAX_CATALOG_BYTES)?;
@@ -387,12 +395,6 @@ impl RoutingClient {
             .validate()
             .map(|valid| valid.with_live_metadata("Just now"))
             .map_err(|message| ApiError::new(ApiErrorCode::UnexpectedResponse, message))
-    }
-
-    /// Fetches the public regional relay directory including `probe_url`.
-    #[allow(dead_code)]
-    pub fn relays(&self) -> Result<RelayDirectory, &'static str> {
-        self.relays_detailed().map_err(|error| error.message)
     }
 
     /// Fetches the public regional relay directory with structured error detail.
@@ -439,50 +441,6 @@ impl RoutingClient {
             ));
         }
         Ok(started.elapsed().as_millis().clamp(1, u128::from(u32::MAX)) as u32)
-    }
-
-    /// Measures relay HTTPS reachability only (`GET /v1/probe`), never game-server ping.
-    #[allow(dead_code)]
-    pub fn probe_relay_reachability(&self, relay: &Relay) -> Result<RelayReachability, ApiError> {
-        let _ = checked_segment(&relay.id)
-            .map_err(|msg| ApiError::new(ApiErrorCode::InvalidRequest, msg))?;
-        let probe_url = relay
-            .probe_url
-            .as_deref()
-            .filter(|url| !url.is_empty())
-            .ok_or_else(|| {
-                ApiError::new(
-                    ApiErrorCode::ServiceUnavailable,
-                    "This relay does not expose a reachability probe URL.",
-                )
-            })?;
-        let safe_url = validate_origin(probe_url, self.allow_http).map_err(|_| {
-            ApiError::new(
-                ApiErrorCode::InvalidRequest,
-                "The relay reachability URL is invalid.",
-            )
-        })?;
-        let started = Instant::now();
-        let body: ProbeNodeReply = call_json_url(
-            &self.agent,
-            "GET",
-            &safe_url,
-            None,
-            &[],
-            MAX_SMALL_JSON_BYTES,
-        )?;
-        let elapsed_ms = started.elapsed().as_millis().clamp(1, u32::MAX as u128) as u32;
-        if body.node_id != relay.id {
-            return Err(ApiError::new(
-                ApiErrorCode::UnexpectedResponse,
-                "The relay probe responded with a different relay identity.",
-            ));
-        }
-        Ok(RelayReachability {
-            relay_id: relay.id.clone(),
-            rtt_ms: elapsed_ms,
-            source: "relay_reachability",
-        })
     }
 
     /// Fetches approved Windows regions, scopes, and catalog revision for a game.
@@ -560,6 +518,7 @@ impl RoutingClient {
     }
 
     /// Submits paired target measurements to `POST /v1/games/{id}/route-plan`.
+    #[cfg(test)]
     pub fn route_plan(
         &self,
         game: &str,
@@ -611,14 +570,8 @@ impl RoutingClient {
     }
 }
 
-#[allow(dead_code)]
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct ProbeNodeReply {
-    node_id: String,
-}
-
 /// Paired probe RTT vector (`0` means missed deadline / timeout).
+#[cfg(test)]
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct PathSamples {
@@ -626,6 +579,7 @@ pub struct PathSamples {
 }
 
 /// Complete paired measurement matching `routing/internal/games/choice.go`.
+#[cfg(test)]
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct PairedMeasurement {
@@ -651,6 +605,7 @@ pub struct PathMetrics {
 }
 
 /// Comparison between direct path and one relay candidate for the same attempt.
+#[cfg(test)]
 #[derive(Clone, Debug, PartialEq)]
 pub struct PairedPathComparison {
     pub relay_id: String,
@@ -662,6 +617,7 @@ pub struct PairedPathComparison {
     pub p95_regressed: bool,
 }
 
+#[cfg(test)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AdvisoryVerdict {
     RelayRecommended,
@@ -671,6 +627,7 @@ pub enum AdvisoryVerdict {
 }
 
 /// Local deterministic advisory evaluation matching `routing/internal/games/choice.go`.
+#[cfg(test)]
 #[derive(Clone, Debug, PartialEq)]
 pub struct LocalAdvisoryEvaluation {
     pub verdict: AdvisoryVerdict,
@@ -753,6 +710,7 @@ pub fn compute_path_metrics(
     })
 }
 
+#[cfg(test)]
 fn validate_measurement_shape(measurement: &PairedMeasurement) -> Result<(), &'static str> {
     if checked_segment(&measurement.comparable_target).is_err() {
         return Err("Provide a valid comparable target identifier.");
@@ -786,15 +744,8 @@ fn validate_measurement_shape(measurement: &PairedMeasurement) -> Result<(), &'s
     Ok(())
 }
 
-/// Evaluates paired route measurements locally using the current wall clock.
-pub fn evaluate_advisory_route(
-    candidates: &[Candidate],
-    measurement: &PairedMeasurement,
-) -> Result<LocalAdvisoryEvaluation, &'static str> {
-    evaluate_advisory_route_at(SystemTime::now(), candidates, measurement)
-}
-
 /// Evaluates paired route measurements locally against `now` (`choice.go` parity).
+#[cfg(test)]
 pub fn evaluate_advisory_route_at(
     now: SystemTime,
     candidates: &[Candidate],
@@ -950,6 +901,7 @@ pub fn evaluate_advisory_route_at(
     })
 }
 
+#[cfg(test)]
 fn is_better_comparison(left: &PairedPathComparison, right: &PairedPathComparison) -> bool {
     if left.metrics.lost != right.metrics.lost {
         return left.metrics.lost < right.metrics.lost;
@@ -958,6 +910,11 @@ fn is_better_comparison(left: &PairedPathComparison, right: &PairedPathCompariso
     let right_p95 = right.metrics.p95_ms.unwrap_or(u16::MAX);
     if left_p95 != right_p95 {
         return left_p95 < right_p95;
+    }
+    let left_jitter = left.metrics.jitter_ms.unwrap_or(f64::INFINITY);
+    let right_jitter = right.metrics.jitter_ms.unwrap_or(f64::INFINITY);
+    if left_jitter != right_jitter {
+        return left_jitter < right_jitter;
     }
     let left_med = left.metrics.median_ms.unwrap_or(f64::INFINITY);
     let right_med = right.metrics.median_ms.unwrap_or(f64::INFINITY);
@@ -1077,7 +1034,6 @@ pub struct UdpProbeTransport {
 
 #[cfg(test)]
 impl UdpProbeTransport {
-    #[allow(dead_code)]
     pub fn new(direct_addr: SocketAddr, relay_addrs: HashMap<String, SocketAddr>) -> Self {
         Self {
             direct_addr,
@@ -1997,6 +1953,8 @@ pub struct SessionResponse {
     pub billing_basis: Option<String>,
     #[serde(default)]
     pub client_grant: Option<String>,
+    #[serde(default)]
+    pub profile_id: Option<String>,
 }
 
 impl fmt::Debug for SessionResponse {
@@ -2192,6 +2150,59 @@ pub struct BackendClient {
     agent: ureq::Agent,
 }
 
+pub const COMPARISON_CAPABILITY: &str = "paired-udp-v2";
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RemoteComparison {
+    pub mode: String,
+    #[serde(default)]
+    pub reason: String,
+    pub attempt_id: Option<String>,
+    pub policy_revision: Option<String>,
+    pub round: Option<u8>,
+    pub comparable_target: Option<String>,
+    #[serde(default)]
+    pub evidence_incomplete: bool,
+    #[serde(default)]
+    pub probes: Vec<RemoteProbe>,
+    pub decision_token: Option<String>,
+    pub selected_probe_id: Option<String>,
+    pub relay_label: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RemoteProbe {
+    pub probe_id: String,
+    pub authorization: String,
+    pub direct: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ComparisonMeasurements {
+    pub round: u8,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub use_prior: bool,
+    pub paths: Vec<ComparisonPath>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ComparisonPath {
+    pub probe_id: String,
+    pub samples: Vec<ComparisonSample>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ComparisonSample {
+    pub rtt_ms: u16,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub receipt: Option<String>,
+}
+
 impl BackendClient {
     pub fn website() -> Result<Self, &'static str> {
         let debug = cfg!(debug_assertions);
@@ -2202,6 +2213,138 @@ impl BackendClient {
             origin.as_deref().unwrap_or("https://flagg.dankey.tech"),
             debug,
         )
+    }
+
+    pub fn comparison_attempt(
+        &self,
+        token: &DeviceCredential,
+        request_id: &str,
+        game_id: &str,
+        game_region: &str,
+        location: &str,
+    ) -> Result<RemoteComparison, ApiError> {
+        self.post_v2_json(
+            "/routing/v2/route-attempts",
+            token,
+            &serde_json::json!({
+                "requestId": request_id, "gameId": game_id, "gameRegion": game_region,
+                "relayLocationId": location, "capability": COMPARISON_CAPABILITY,
+            }),
+        )
+    }
+
+    pub fn comparison_measurements(
+        &self,
+        token: &DeviceCredential,
+        attempt: &str,
+        measurements: &ComparisonMeasurements,
+    ) -> Result<RemoteComparison, ApiError> {
+        let attempt = checked_uuid(attempt)
+            .map_err(|message| ApiError::new(ApiErrorCode::InvalidRequest, message))?;
+        self.post_v2_json(
+            &format!("/routing/v2/route-attempts/{attempt}/measurements"),
+            token,
+            measurements,
+        )
+    }
+
+    pub fn start_comparison_session(
+        &self,
+        credential: &DeviceCredential,
+        request_id: &str,
+        decision: &str,
+    ) -> Result<SessionResponse, ApiError> {
+        self.post_v2_json(
+            "/routing/v2/sessions/start",
+            credential,
+            &serde_json::json!({
+                "requestId": request_id, "decisionToken": decision,
+            }),
+        )
+    }
+
+    pub fn comparison_session_action(
+        &self,
+        credential: &DeviceCredential,
+        action: &str,
+        request_id: &str,
+        session_id: &str,
+    ) -> Result<SessionResponse, ApiError> {
+        if !matches!(action, "renew" | "stop") {
+            return Err(ApiError::new(
+                ApiErrorCode::InvalidRequest,
+                "Invalid session action.",
+            ));
+        }
+        self.post_v2_json(
+            &format!("/routing/v2/sessions/{action}"),
+            credential,
+            &serde_json::json!({
+                "requestId": request_id, "sessionId": session_id,
+            }),
+        )
+    }
+
+    fn post_v2_json<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        credential: &DeviceCredential,
+        body: &impl Serialize,
+    ) -> Result<T, ApiError> {
+        let encoded = serde_json::to_vec(body).map_err(|_| {
+            ApiError::new(
+                ApiErrorCode::InvalidRequest,
+                "Could not encode routing request.",
+            )
+        })?;
+        self.post_device_json(path, credential, &encoded)
+    }
+
+    pub fn relay_locations(
+        &self,
+        token: &DeviceCredential,
+        game_id: &str,
+        game_region: &str,
+    ) -> Result<Vec<crate::state::RelayLocation>, ApiError> {
+        let game_id = checked_segment(game_id)
+            .map_err(|message| ApiError::new(ApiErrorCode::InvalidRequest, message))?;
+        let game_region = checked_segment(game_region)
+            .map_err(|message| ApiError::new(ApiErrorCode::InvalidRequest, message))?;
+        #[derive(Deserialize)]
+        #[serde(rename_all = "camelCase")]
+        struct Options {
+            game_id: String,
+            game_region: String,
+            relay_locations: Vec<crate::state::RelayLocation>,
+        }
+        let url = format!(
+            "{}/routing/v2/games/{game_id}/routing-options?gameRegion={game_region}",
+            self.origin
+        );
+        let authorization = format!("Bearer {}", token.as_str());
+        let options: Options = call_json_url(
+            &self.agent,
+            "GET",
+            &url,
+            None,
+            &[("Authorization", &authorization)],
+            MAX_SMALL_JSON_BYTES,
+        )?;
+        if options.game_id != game_id
+            || options.game_region != game_region
+            || options.relay_locations.iter().any(|location| {
+                checked_segment(&location.id).is_err()
+                    || location.label.trim().is_empty()
+                    || location.label.len() > 96
+                    || location.label.chars().any(char::is_control)
+            })
+        {
+            return Err(ApiError::new(
+                ApiErrorCode::UnexpectedResponse,
+                "Flagg returned invalid relay location options.",
+            ));
+        }
+        Ok(options.relay_locations)
     }
 
     pub fn desktop_sign_in_url(
@@ -2511,10 +2654,20 @@ impl BackendClient {
         credential: &DeviceCredential,
         session_id: &str,
     ) -> Result<SessionResponse, ApiError> {
+        self.session_status_version(credential, session_id, false)
+    }
+
+    pub fn session_status_version(
+        &self,
+        credential: &DeviceCredential,
+        session_id: &str,
+        comparison: bool,
+    ) -> Result<SessionResponse, ApiError> {
         let session_id = checked_uuid(session_id)
             .map_err(|msg| ApiError::new(ApiErrorCode::InvalidRequest, msg))?;
+        let version = if comparison { "v2" } else { "v1" };
         let auth_header = format!("Bearer {}", credential.as_str());
-        let url = format!("{}/routing/v1/sessions/{session_id}", self.origin);
+        let url = format!("{}/routing/{version}/sessions/{session_id}", self.origin);
         call_json_url(
             &self.agent,
             "GET",
@@ -2804,6 +2957,10 @@ fn map_http_error(status: u16, envelope: Option<ServerErrorEnvelope>) -> ApiErro
         Some("DEVICE_ALREADY_REGISTERED") => (
             ApiErrorCode::DeviceAlreadyRegistered,
             "This device is already registered on your account.",
+        ),
+        Some("REPLAN_REQUIRED") => (
+            ApiErrorCode::RegionUnavailable,
+            "The relay changed after the route check.",
         ),
         Some("SESSION_CONFLICT" | "SESSION_EXPIRED" | "RENEWAL_NOT_DUE") => (
             ApiErrorCode::SessionConflict,
@@ -3704,32 +3861,9 @@ mod tests {
             ["in", "sg"]
         );
 
-        let probe_socket = TcpListener::bind("127.0.0.1:0").unwrap();
-        let probe_url = format!("http://{}/v1/probe", probe_socket.local_addr().unwrap());
-        thread::spawn(move || {
-            let (mut stream, _) = probe_socket.accept().unwrap();
-            let mut reader = BufReader::new(&mut stream);
-            let mut line = String::new();
-            reader.read_line(&mut line).unwrap();
-            assert_eq!(line.trim_end(), "GET /v1/probe HTTP/1.1");
-            while line != "\r\n" {
-                line.clear();
-                if reader.read_line(&mut line).unwrap() == 0 {
-                    return;
-                }
-            }
-            let body = r#"{"nodeId":"in-blr-01"}"#;
-            write!(
-                stream,
-                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
-                body.len()
-            )
-            .unwrap();
-        });
-
+        let probe_url = "https://relay.example.test/v1/probe";
         let relay_socket = TcpListener::bind("127.0.0.1:0").unwrap();
         let relay_origin = format!("http://{}/routing", relay_socket.local_addr().unwrap());
-        let probe_url_json = probe_url.clone();
         thread::spawn(move || {
             let (mut stream, _) = relay_socket.accept().unwrap();
             let mut reader = BufReader::new(&mut stream);
@@ -3743,7 +3877,7 @@ mod tests {
                 }
             }
             let body = format!(
-                r#"{{"nodes":[{{"id":"in-blr-01","region":"in","label":"India · Bengaluru","probeUrl":"{probe_url_json}","agentReporting":true,"forwardingReady":true}}]}}"#
+                r#"{{"nodes":[{{"id":"in-blr-01","region":"in","label":"India · Bengaluru","probeUrl":"{probe_url}","agentReporting":true,"forwardingReady":true}}]}}"#
             );
             write!(
                 stream,
@@ -3753,13 +3887,8 @@ mod tests {
             .unwrap();
         });
         let relay_client = RoutingClient::new(&relay_origin, true).unwrap();
-        let dir = relay_client.relays().unwrap();
-        assert_eq!(dir.nodes[0].probe_url.as_deref(), Some(probe_url.as_str()));
-        let reachability = relay_client
-            .probe_relay_reachability(&dir.nodes[0])
-            .unwrap();
-        assert_eq!(reachability.source, "relay_reachability");
-        assert_eq!(reachability.relay_id, "in-blr-01");
+        let dir = relay_client.relays_detailed().unwrap();
+        assert_eq!(dir.nodes[0].probe_url.as_deref(), Some(probe_url));
     }
 
     #[test]
@@ -4000,6 +4129,7 @@ mod tests {
             Candidate {
                 relay_id: "in-01".into(),
                 relay_region: "in".into(),
+                relay_label: String::new(),
                 profile_id: "p1".into(),
                 policy_sha256: "a".repeat(64),
                 comparable_target: "test-match".into(),
@@ -4008,6 +4138,7 @@ mod tests {
             Candidate {
                 relay_id: "sg-01".into(),
                 relay_region: "sg".into(),
+                relay_label: String::new(),
                 profile_id: "p2".into(),
                 policy_sha256: "b".repeat(64),
                 comparable_target: "test-match".into(),
@@ -4341,6 +4472,7 @@ mod tests {
             Candidate {
                 relay_id: "in-01".into(),
                 relay_region: "in".into(),
+                relay_label: String::new(),
                 profile_id: "p1".into(),
                 policy_sha256: "a".repeat(64),
                 comparable_target: "test-match".into(),
@@ -4349,6 +4481,7 @@ mod tests {
             Candidate {
                 relay_id: "sg-01".into(),
                 relay_region: "sg".into(),
+                relay_label: String::new(),
                 profile_id: "p2".into(),
                 policy_sha256: "b".repeat(64),
                 comparable_target: "test-match".into(),

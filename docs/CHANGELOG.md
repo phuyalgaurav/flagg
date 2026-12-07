@@ -2,6 +2,14 @@
 
 ## 7 December 2026
 
+### Dynamic relay implementation
+
+- Add an opt-in PostgreSQL registry for restart-free relay registration, activation, draining, quarantine, retirement and signed game approval publication. Fence admission and renewals against the current relay state.
+- Serve device-authenticated game-specific relay location options. Windows can render new locations using the same client build.
+- Add device-bound paired UDP comparison and decision-token admission through Go, Django, and the Windows service. The isolated fixture measures actual direct and WireGuard packets and checks replanning after a drain.
+- Add a bounded second comparison round that refreshes eligibility and keeps each relay paired with the direct baseline from its round. The two-relay fixture verifies different winners under different access delays.
+- Document operator migration and the isolated relay fixture in the [relay registry runbook](../routing/docs/relay-registry.md).
+
 ### Technical specifications v4.3
 
 - Define the private Go relay registry, versioned enrollment and readiness, and independent relay deployments with graceful drain and emergency quarantine.

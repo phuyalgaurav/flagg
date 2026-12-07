@@ -89,3 +89,89 @@ CREATE TABLE IF NOT EXISTS lease_attempts (
 );
 
 CREATE INDEX IF NOT EXISTS lease_attempts_by_session ON lease_attempts (session_id, command_sequence DESC);
+
+CREATE TABLE IF NOT EXISTS relay_inventory (
+    node_id text PRIMARY KEY CHECK (node_id ~ '^[a-z][a-z0-9-]{0,31}$'),
+    metadata jsonb NOT NULL,
+    state text NOT NULL DEFAULT 'registered' CHECK (state IN ('registered','serving','draining','quarantined','retired')),
+    revision bigint NOT NULL DEFAULT 1 CHECK (revision > 0),
+    drain_until timestamptz,
+    CHECK ((state = 'draining') = (drain_until IS NOT NULL))
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS relay_inventory_logical_generation
+    ON relay_inventory ((COALESCE(NULLIF(metadata->>'stableId',''),node_id)),
+        ((COALESCE(NULLIF(metadata->>'generation',''),'1'))::bigint));
+
+CREATE TABLE IF NOT EXISTS relay_credentials (
+    digest bytea PRIMARY KEY CHECK (octet_length(digest) = 32),
+    node_id text NOT NULL REFERENCES relay_inventory(node_id),
+    role text NOT NULL CHECK (role IN ('agent','probe')),
+    UNIQUE (node_id, role)
+);
+
+CREATE TABLE IF NOT EXISTS relay_enrollment (
+    node_id text PRIMARY KEY REFERENCES relay_inventory(node_id),
+    digest bytea NOT NULL UNIQUE CHECK (octet_length(digest) = 32),
+    expires_at timestamptz NOT NULL,
+    consumed_at timestamptz
+);
+
+CREATE TABLE IF NOT EXISTS relay_lifecycle_events (
+    node_id text NOT NULL REFERENCES relay_inventory(node_id),
+    revision bigint NOT NULL,
+    state text NOT NULL,
+    drain_until timestamptz,
+    actor text NOT NULL,
+    changed_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    PRIMARY KEY (node_id, revision)
+);
+
+CREATE TABLE IF NOT EXISTS relay_approval_release (
+    singleton boolean PRIMARY KEY CHECK (singleton),
+    edition bigint NOT NULL CHECK (edition > 0),
+    envelope bytea NOT NULL CHECK (octet_length(envelope) BETWEEN 1 AND 1048576),
+    actor text NOT NULL,
+    published_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+
+CREATE TABLE IF NOT EXISTS route_attempt_plans (
+    attempt_id uuid PRIMARY KEY,
+    account_id uuid NOT NULL,
+    device_id uuid NOT NULL,
+    request_id uuid NOT NULL,
+    request_hash bytea NOT NULL,
+    plan jsonb NOT NULL,
+    resolved jsonb,
+    valid_until timestamptz NOT NULL,
+    UNIQUE (account_id, device_id, request_id)
+);
+
+ALTER TABLE route_attempt_plans ADD COLUMN IF NOT EXISTS resolved jsonb;
+ALTER TABLE route_attempt_plans ADD COLUMN IF NOT EXISTS followup jsonb;
+CREATE INDEX IF NOT EXISTS route_attempt_plans_account ON route_attempt_plans(account_id, valid_until);
+CREATE INDEX IF NOT EXISTS route_attempt_plans_expiry ON route_attempt_plans(valid_until);
+
+CREATE TABLE IF NOT EXISTS route_decisions (
+    token_digest bytea PRIMARY KEY CHECK (octet_length(token_digest)=32),
+    attempt_id uuid NOT NULL UNIQUE REFERENCES route_attempt_plans(attempt_id) ON DELETE CASCADE,
+    decision jsonb NOT NULL,
+    valid_until timestamptz NOT NULL,
+    consumed_by uuid
+);
+
+CREATE TABLE IF NOT EXISTS relay_comparison_commands (
+    probe_id uuid PRIMARY KEY,
+    attempt_id uuid NOT NULL REFERENCES route_attempt_plans(attempt_id) ON DELETE CASCADE,
+    relay_id text NOT NULL REFERENCES relay_inventory(node_id),
+    binding jsonb NOT NULL,
+    permit jsonb NOT NULL,
+    command_sequence bigint UNIQUE NOT NULL,
+    expires_at timestamptz NOT NULL,
+    applied_at timestamptz
+);
+
+ALTER TABLE relay_comparison_commands ADD COLUMN IF NOT EXISTS round smallint NOT NULL DEFAULT 1 CHECK (round IN (1, 2));
+
+CREATE INDEX IF NOT EXISTS relay_comparison_commands_pending
+    ON relay_comparison_commands(relay_id, expires_at) WHERE applied_at IS NULL;

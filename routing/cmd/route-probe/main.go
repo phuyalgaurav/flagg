@@ -19,6 +19,7 @@ import (
 	"syscall"
 	"time"
 
+	"flagg.app/routing/internal/comparison"
 	"flagg.app/routing/internal/control"
 	"flagg.app/routing/internal/pathprobe"
 )
@@ -191,6 +192,22 @@ func run() error {
 	flag.Parse()
 	if flag.NArg() != 1 || *count < 0 || *count > 10000 || (*includeSamples && *count == 0) {
 		return errors.New("expected serve or check with valid options")
+	}
+	if flag.Arg(0) == "serve-comparison" {
+		key, err := comparison.ParseKey(os.Getenv("FLAGG_COMPARISON_PROBE_KEY"))
+		if err != nil {
+			return err
+		}
+		target, err := endpoint(*listen)
+		if err != nil || target.Addr().IsUnspecified() {
+			return errors.New("bind the exact authorized comparison address")
+		}
+		socket, err := net.ListenUDP("udp4", net.UDPAddrFromAddrPort(target))
+		if err != nil {
+			return err
+		}
+		defer socket.Close()
+		return comparison.Serve(socket, target, key)
 	}
 	key, err := pathprobe.ParseKey(os.Getenv("FLAGG_PATH_PROBE_KEY"))
 	if err != nil {
