@@ -560,6 +560,53 @@ pub fn page_heading(ui: &mut egui::Ui, theme: &ThemeTokens, title: &str, subtitl
     ui.add_space(SP_SM);
 }
 
+// Reserve both column bounds before laying out content so a wider card can’t
+// push the neighboring panel past the edge of the window.
+pub fn panel_columns<T>(
+    ui: &mut egui::Ui,
+    state: &mut T,
+    min_width: f32,
+    left_fraction: f32,
+    left: impl FnOnce(&mut egui::Ui, &mut T),
+    right: impl FnOnce(&mut egui::Ui, &mut T),
+) {
+    let available = ui.available_rect_before_wrap();
+    if available.width() < min_width {
+        left(ui, state);
+        ui.add_space(SP_SM);
+        right(ui, state);
+        return;
+    }
+
+    let split = available.left() + ((available.width() - SP_MD) * left_fraction).floor();
+    let mut left_column = ui.new_child(
+        egui::UiBuilder::new()
+            .max_rect(Rect::from_min_max(
+                available.min,
+                Pos2::new(split, available.bottom()),
+            ))
+            .layout(egui::Layout::top_down(egui::Align::Min)),
+    );
+    let mut right_column = ui.new_child(
+        egui::UiBuilder::new()
+            .max_rect(Rect::from_min_max(
+                Pos2::new(split + SP_MD, available.top()),
+                available.max,
+            ))
+            .layout(egui::Layout::top_down(egui::Align::Min)),
+    );
+    left(&mut left_column, state);
+    right(&mut right_column, state);
+    let bottom = left_column
+        .min_rect()
+        .bottom()
+        .max(right_column.min_rect().bottom());
+    ui.advance_cursor_after_rect(Rect::from_min_max(
+        available.min,
+        Pos2::new(available.right(), bottom),
+    ));
+}
+
 pub fn section_card(ui: &mut egui::Ui, theme: &ThemeTokens, contents: impl FnOnce(&mut egui::Ui)) {
     let width = ui.available_width();
     let border_w = if theme.high_contrast { 1.5 } else { 1.0 };

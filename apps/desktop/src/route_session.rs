@@ -229,40 +229,11 @@ fn two_column_responsive(
     left: impl FnOnce(&mut egui::Ui, &mut Vec<Action>),
     right: impl FnOnce(&mut egui::Ui, &mut Vec<Action>),
 ) {
-    let avail_w = ui.available_width();
-    if avail_w >= 720.0 {
-        let left_w = ((avail_w - SP_MD) * 0.62).min(760.0);
-        let right_w = avail_w - left_w - SP_MD;
-        ui.horizontal_top(|ui| {
-            ui.spacing_mut().item_spacing.x = SP_MD;
-            ui.allocate_ui_with_layout(
-                Vec2::new(left_w, 0.0),
-                Layout::top_down(Align::Min),
-                |ui| {
-                    ui.set_min_width(left_w);
-                    ui.set_max_width(left_w);
-                    left(ui, actions);
-                },
-            );
-            ui.allocate_ui_with_layout(
-                Vec2::new(right_w, 0.0),
-                Layout::top_down(Align::Min),
-                |ui| {
-                    ui.set_min_width(right_w);
-                    ui.set_max_width(right_w);
-                    right(ui, actions);
-                },
-            );
-        });
-    } else {
-        left(ui, actions);
-        ui.add_space(SP_SM);
-        right(ui, actions);
-    }
+    theme::panel_columns(ui, actions, 720.0, 0.62, left, right);
 }
 
 fn detail_rows(ui: &mut egui::Ui, theme: &ThemeTokens, rows: &[(&str, &str)]) {
-    let narrow = ui.available_width() < 270.0;
+    let narrow = ui.available_width() < 270.0 * theme.text_scale;
     for (idx, (label, value)) in rows.iter().enumerate() {
         if idx > 0 {
             ui.add_space(4.0);

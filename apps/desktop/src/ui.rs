@@ -610,23 +610,61 @@ mod tests {
     }
 
     #[test]
-    fn renders_all_146_figma_frames_cleanly_at_desktop_and_compact_sizes() {
+    fn renders_all_146_figma_frames_without_horizontal_text_clipping() {
+        fn clipped_text(shape: &Shape, clip: Rect) -> Option<&str> {
+            match shape {
+                Shape::Text(text) => {
+                    let bounds = text.galley.rect.translate(text.pos.to_vec2());
+                    // Allow minor pixel overhang from font rounding. The window
+                    // scrolls vertically, so only check the horizontal edges.
+                    (bounds.intersects(clip)
+                        && (bounds.left() < clip.left() - 2.0
+                            || bounds.right() > clip.right() + 2.0))
+                        .then(|| text.galley.text())
+                }
+                Shape::Vec(shapes) => shapes.iter().find_map(|shape| clipped_text(shape, clip)),
+                _ => None,
+            }
+        }
+
         let catalog = Catalog::bundled();
         let art = ArtStore::default();
-        let mut rendered = 0usize;
-        for frame_key in AppState::all_figma_frame_keys() {
-            let state = AppState::from_frame_key(frame_key)
+        let frames = AppState::all_figma_frame_keys();
+        assert_eq!(frames.len(), 146);
+        let mut failures = Vec::new();
+        for frame_key in frames {
+            let mut state = AppState::from_frame_key(frame_key)
                 .unwrap_or_else(|| panic!("missing frame state for {frame_key}"));
-            for size in [Vec2::new(1200.0, 800.0), Vec2::new(960.0, 680.0)] {
-                let (out, _actions) = render_headless(&state, &catalog, &art, size, vec![]);
-                assert!(
-                    !out.shapes.is_empty(),
-                    "frame {frame_key} at {size:?} produced no shapes"
-                );
+            for size in [
+                Vec2::new(960.0, 680.0),
+                Vec2::new(1040.0, 800.0),
+                Vec2::new(1200.0, 800.0),
+            ] {
+                state.preferences.window_size = [size.x, size.y];
+                for larger_text in [false, true] {
+                    state.preferences.larger_text = larger_text;
+                    let (output, _) = render_headless(&state, &catalog, &art, size, vec![]);
+                    assert!(
+                        !output.shapes.is_empty(),
+                        "{frame_key} at {size:?} produced no shapes"
+                    );
+                    if let Some(text) = output
+                        .shapes
+                        .iter()
+                        .find_map(|clipped| clipped_text(&clipped.shape, clipped.clip_rect))
+                    {
+                        failures.push(format!(
+                            "{frame_key} at {size:?} (larger text: {larger_text}): {text:?}"
+                        ));
+                    }
+                }
             }
-            rendered += 1;
         }
-        assert_eq!(rendered, 146);
+        assert!(
+            failures.is_empty(),
+            "Clipped text:\n{}",
+            failures.join("\n")
+        );
     }
 
     #[test]

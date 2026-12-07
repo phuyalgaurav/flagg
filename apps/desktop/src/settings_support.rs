@@ -2033,35 +2033,7 @@ fn two_column_layout(
     left: impl FnOnce(&mut Ui, &mut Vec<Action>),
     right: impl FnOnce(&mut Ui, &mut Vec<Action>),
 ) {
-    let avail = ui.available_width();
-    if avail >= 840.0 {
-        let gap = SP_MD;
-        let left_w = ((avail - gap) * 0.64).floor();
-        let right_w = (avail - gap - left_w).max(220.0);
-        ui.horizontal_top(|ui| {
-            ui.allocate_ui_with_layout(
-                Vec2::new(left_w, 0.0),
-                Layout::top_down(Align::Min),
-                |ui| {
-                    ui.set_width(left_w);
-                    left(ui, actions);
-                },
-            );
-            ui.add_space(gap);
-            ui.allocate_ui_with_layout(
-                Vec2::new(right_w, 0.0),
-                Layout::top_down(Align::Min),
-                |ui| {
-                    ui.set_width(right_w);
-                    right(ui, actions);
-                },
-            );
-        });
-    } else {
-        left(ui, actions);
-        ui.add_space(SP_SM);
-        right(ui, actions);
-    }
+    theme::panel_columns(ui, actions, 840.0, 0.64, left, right);
 }
 
 fn section_title(ui: &mut Ui, theme: &ThemeTokens, text: &str) {

@@ -1,6 +1,6 @@
 use eframe::egui::{
-    self, Align, Align2, Color32, CornerRadius, Id, Layout, Pos2, Rect, RichText, Role, Sense,
-    Stroke, StrokeKind, UiBuilder, Vec2, WidgetInfo,
+    self, Align, Align2, Color32, Id, Layout, Pos2, Rect, RichText, Role, Sense, Stroke,
+    StrokeKind, UiBuilder, Vec2, WidgetInfo,
 };
 
 use crate::{
@@ -12,8 +12,8 @@ use crate::{
     theme::{
         IconKind, NoticeTone, SP_MD, SP_SM, SP_XS, TextWeight, ThemeTokens, empty_state_card,
         game_cover, ghost_link, inner_card, notice_banner, page_heading, paint_focus_ring,
-        paint_hero_scrim, paint_icon, primary_button, primary_button_enabled, recovery_panel,
-        secondary_button, section_card, status_pill,
+        paint_hero_scrim, paint_icon, panel_columns, primary_button, primary_button_enabled,
+        recovery_panel, secondary_button, section_card, status_pill,
     },
 };
 
@@ -834,7 +834,6 @@ fn render_route_setup_card(
                 if render_selector_tile(
                     ui,
                     theme,
-                    "region_selector",
                     IconKind::Globe,
                     "Game-server region",
                     region_value,
@@ -847,7 +846,6 @@ fn render_route_setup_card(
                 if render_selector_tile(
                     ui,
                     theme,
-                    "relay_selector",
                     IconKind::Signal,
                     "Relay preference",
                     relay_value,
@@ -862,7 +860,6 @@ fn render_route_setup_card(
             if render_selector_tile(
                 ui,
                 theme,
-                "region_selector",
                 IconKind::Globe,
                 "Game-server region",
                 region_value,
@@ -876,7 +873,6 @@ fn render_route_setup_card(
             if render_selector_tile(
                 ui,
                 theme,
-                "relay_selector",
                 IconKind::Signal,
                 "Relay preference",
                 relay_value,
@@ -1063,16 +1059,7 @@ fn render_region_picker(
     actions: &mut Vec<Action>,
 ) {
     let game = resolve_selected_game(state, catalog);
-    ui.horizontal_wrapped(|ui| {
-        ui.vertical(|ui| {
-            page_heading(ui, theme, "Game-server region", &game.name);
-        });
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            if ghost_link(ui, theme, "Back to game").clicked() {
-                actions.push(Action::BackToGameDetail);
-            }
-        });
-    });
+    page_heading(ui, theme, "Game-server region", &game.name);
 
     let mut options: Vec<(String, String, String)> = vec![(
         "auto".into(),
@@ -1100,23 +1087,8 @@ fn render_region_picker(
         options.push((code.clone(), title, desc));
     }
 
-    let avail_w = ui.available_width();
-    let side_by_side = avail_w >= 720.0;
-    let main_w = if side_by_side {
-        (avail_w * 0.64).floor()
-    } else {
-        avail_w
-    };
-    let info_w = (avail_w - main_w - SP_MD).max(210.0);
-
     let render_list = |ui: &mut egui::Ui, actions: &mut Vec<Action>| {
         section_card(ui, theme, |ui| {
-            ui.label(
-                RichText::new("Game-server region")
-                    .size(theme.font_size(18.0))
-                    .semibold()
-                    .color(theme.ink),
-            );
             ui.label(
                 RichText::new("Choose the region you will join in the game.")
                     .size(theme.font_size(12.5))
@@ -1126,16 +1098,7 @@ fn render_region_picker(
 
             for (code, title, desc) in &options {
                 let selected = state.selection.game_region == *code;
-                if render_picker_option(
-                    ui,
-                    theme,
-                    ("region_opt", code),
-                    IconKind::Globe,
-                    title,
-                    desc,
-                    selected,
-                )
-                .clicked()
+                if render_picker_option(ui, theme, IconKind::Globe, title, desc, selected).clicked()
                 {
                     actions.push(Action::SelectGameRegion(code.clone()));
                 }
@@ -1150,23 +1113,9 @@ fn render_region_picker(
         });
     };
 
-    if side_by_side {
-        ui.horizontal_top(|ui| {
-            ui.spacing_mut().item_spacing.x = SP_MD;
-            ui.vertical(|ui| {
-                ui.set_width(main_w);
-                render_list(ui, actions);
-            });
-            ui.vertical(|ui| {
-                ui.set_width(info_w);
-                render_region_and_relay_info_card(ui, theme);
-            });
-        });
-    } else {
-        render_list(ui, actions);
-        ui.add_space(SP_SM);
+    panel_columns(ui, actions, 720.0, 0.62, render_list, |ui, _| {
         render_region_and_relay_info_card(ui, theme);
-    }
+    });
 }
 
 fn render_relay_picker(
@@ -1177,34 +1126,10 @@ fn render_relay_picker(
     actions: &mut Vec<Action>,
 ) {
     let game = resolve_selected_game(state, catalog);
-    ui.horizontal_wrapped(|ui| {
-        ui.vertical(|ui| {
-            page_heading(ui, theme, "Relay preference", &game.name);
-        });
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            if ghost_link(ui, theme, "Back to game").clicked() {
-                actions.push(Action::BackToGameDetail);
-            }
-        });
-    });
-
-    let avail_w = ui.available_width();
-    let side_by_side = avail_w >= 720.0;
-    let main_w = if side_by_side {
-        (avail_w * 0.64).floor()
-    } else {
-        avail_w
-    };
-    let info_w = (avail_w - main_w - SP_MD).max(210.0);
+    page_heading(ui, theme, "Relay preference", &game.name);
 
     let render_list = |ui: &mut egui::Ui, actions: &mut Vec<Action>| {
         section_card(ui, theme, |ui| {
-            ui.label(
-                RichText::new("Relay preference")
-                    .size(theme.font_size(18.0))
-                    .semibold()
-                    .color(theme.ink),
-            );
             ui.label(
                 RichText::new("Choose where Flagg should look for an eligible relay.")
                     .size(theme.font_size(12.5))
@@ -1228,16 +1153,8 @@ fn render_relay_picker(
                     ),
                 };
                 let selected = state.selection.relay_preference == pref;
-                if render_picker_option(
-                    ui,
-                    theme,
-                    ("relay_opt", pref.wire_value()),
-                    IconKind::Signal,
-                    title,
-                    desc,
-                    selected,
-                )
-                .clicked()
+                if render_picker_option(ui, theme, IconKind::Signal, title, desc, selected)
+                    .clicked()
                 {
                     actions.push(Action::SelectRelayPreference(pref));
                 }
@@ -1252,23 +1169,9 @@ fn render_relay_picker(
         });
     };
 
-    if side_by_side {
-        ui.horizontal_top(|ui| {
-            ui.spacing_mut().item_spacing.x = SP_MD;
-            ui.vertical(|ui| {
-                ui.set_width(main_w);
-                render_list(ui, actions);
-            });
-            ui.vertical(|ui| {
-                ui.set_width(info_w);
-                render_region_and_relay_info_card(ui, theme);
-            });
-        });
-    } else {
-        render_list(ui, actions);
-        ui.add_space(SP_SM);
+    panel_columns(ui, actions, 720.0, 0.62, render_list, |ui, _| {
         render_region_and_relay_info_card(ui, theme);
-    }
+    });
 }
 
 fn render_region_and_relay_info_card(ui: &mut egui::Ui, theme: &ThemeTokens) {
@@ -1768,153 +1671,157 @@ fn interact_game_art(
 fn render_selector_tile(
     ui: &mut egui::Ui,
     theme: &ThemeTokens,
-    id_salt: &str,
     icon: IconKind,
     caption: &str,
     value: &str,
     width: f32,
 ) -> egui::Response {
-    let height = 64.0 * theme.text_scale;
-    let (rect, resp) = ui.allocate_exact_size(Vec2::new(width.max(170.0), height), Sense::click());
-    resp.widget_info(|| WidgetInfo::labeled(Role::ComboBox, true, format!("{caption}: {value}")));
-
-    let border_color = if resp.hovered() || resp.has_focus() {
-        theme.accent
-    } else {
-        theme.control_border
-    };
-    let border_w = if theme.high_contrast { 1.6 } else { 1.0 };
-    ui.painter().rect(
-        rect,
-        CornerRadius::same(8),
-        theme.inner_surface,
-        Stroke::new(border_w, border_color),
-        StrokeKind::Inside,
-    );
-    paint_focus_ring(ui, theme, &resp, 8.0);
-
-    let icon_rect = Rect::from_min_size(rect.min + Vec2::new(12.0, 14.0), Vec2::splat(18.0));
-    paint_icon(ui.painter(), icon_rect, icon, theme.blue, 1.7);
-
-    let down_rect = Rect::from_min_size(
-        Pos2::new(rect.right() - 28.0, rect.center().y - 8.0),
-        Vec2::splat(16.0),
-    );
-    paint_icon(ui.painter(), down_rect, IconKind::Down, theme.muted, 1.7);
-
-    let text_rect = Rect::from_min_max(
-        rect.min + Vec2::new(40.0, 9.0),
-        Pos2::new(rect.right() - 32.0, rect.bottom() - 8.0),
-    );
-    let mut text_ui = ui.new_child(
-        UiBuilder::new()
-            .id_salt(id_salt)
-            .max_rect(text_rect)
-            .layout(Layout::top_down(Align::Min)),
-    );
-    text_ui.style_mut().interaction.selectable_labels = false;
-    text_ui.label(
-        RichText::new(caption)
-            .size(theme.font_size(11.5))
-            .color(theme.muted),
-    );
-    text_ui.label(
-        RichText::new(value)
-            .size(theme.font_size(14.0))
-            .semibold()
-            .color(theme.ink),
-    );
-    resp
+    render_choice_row(
+        ui,
+        theme,
+        width,
+        (icon, IconKind::Down),
+        || WidgetInfo::labeled(Role::ComboBox, true, format!("{caption}: {value}")),
+        false,
+        |ui| {
+            ui.add(
+                egui::Label::new(
+                    RichText::new(caption)
+                        .size(theme.font_size(11.5))
+                        .color(theme.muted),
+                )
+                .wrap(),
+            );
+            ui.add(
+                egui::Label::new(
+                    RichText::new(value)
+                        .size(theme.font_size(14.0))
+                        .semibold()
+                        .color(theme.ink),
+                )
+                .wrap(),
+            );
+        },
+    )
 }
 
 fn render_picker_option(
     ui: &mut egui::Ui,
     theme: &ThemeTokens,
-    id_salt: (&str, &str),
     icon: IconKind,
     title: &str,
     description: &str,
     selected: bool,
 ) -> egui::Response {
-    let width = ui.available_width().max(200.0);
-    let height = 66.0 * theme.text_scale;
-    let (rect, resp) = ui.allocate_exact_size(Vec2::new(width, height), Sense::click());
-    resp.widget_info(|| WidgetInfo::selected(Role::RadioButton, true, selected, title));
+    let trailing = if selected {
+        IconKind::Check
+    } else {
+        IconKind::Chevron
+    };
+    let title_color = if selected { theme.accent } else { theme.ink };
+    render_choice_row(
+        ui,
+        theme,
+        ui.available_width(),
+        (icon, trailing),
+        || {
+            WidgetInfo::selected(
+                Role::RadioButton,
+                true,
+                selected,
+                format!("{title}. {description}"),
+            )
+        },
+        selected,
+        |ui| {
+            ui.add(
+                egui::Label::new(
+                    RichText::new(title)
+                        .size(theme.font_size(14.5))
+                        .semibold()
+                        .color(title_color),
+                )
+                .wrap(),
+            );
+            ui.add(
+                egui::Label::new(
+                    RichText::new(description)
+                        .size(theme.font_size(12.5))
+                        .color(theme.muted),
+                )
+                .wrap(),
+            );
+        },
+    )
+}
 
-    let fill = if selected {
-        theme.soft_accent_bg
-    } else if resp.hovered() {
-        theme.raised
-    } else {
-        theme.inner_surface
-    };
-    let border_color = if selected {
-        theme.soft_accent_border
-    } else if resp.hovered() || resp.has_focus() {
-        theme.accent
-    } else {
-        theme.border
-    };
-    let border_w = if theme.high_contrast || selected {
+fn render_choice_row(
+    ui: &mut egui::Ui,
+    theme: &ThemeTokens,
+    width: f32,
+    (leading, trailing): (IconKind, IconKind),
+    info: impl Fn() -> WidgetInfo,
+    selected: bool,
+    content: impl FnOnce(&mut egui::Ui),
+) -> egui::Response {
+    let border_width = if theme.high_contrast || selected {
         1.5
     } else {
         1.0
     };
-    ui.painter().rect(
-        rect,
-        CornerRadius::same(8),
-        fill,
-        Stroke::new(border_w, border_color),
-        StrokeKind::Inside,
-    );
-    paint_focus_ring(ui, theme, &resp, 8.0);
+    let mut row = egui::Frame::new()
+        .corner_radius(8)
+        .stroke(Stroke::new(border_width, theme.border))
+        .inner_margin(egui::Margin {
+            left: 44,
+            right: 36,
+            top: 12,
+            bottom: 12,
+        })
+        .begin(ui);
+    row.content_ui
+        .set_width((width - 80.0 - 2.0 * border_width).max(0.0));
+    row.content_ui.spacing_mut().item_spacing.y = 4.0;
+    row.content_ui.style_mut().interaction.selectable_labels = false;
+    content(&mut row.content_ui);
 
-    let icon_rect = Rect::from_min_size(rect.min + Vec2::new(14.0, 18.0), Vec2::splat(19.0));
+    let response = row.allocate_space(ui).interact(Sense::click());
+    response.widget_info(info);
+    row.frame.fill = if selected {
+        theme.soft_accent_bg
+    } else if response.hovered() {
+        theme.raised
+    } else {
+        theme.inner_surface
+    };
+    row.frame.stroke.color = if selected {
+        theme.soft_accent_border
+    } else if response.hovered() || response.has_focus() {
+        theme.accent
+    } else {
+        theme.border
+    };
+    row.paint(ui);
+    paint_focus_ring(ui, theme, &response, 8.0);
+
+    let rect = response.rect;
+    let icon_color = if selected { theme.accent } else { theme.blue };
+    let center = |x| Pos2::new(x, rect.center().y);
     paint_icon(
         ui.painter(),
-        icon_rect,
-        icon,
-        if selected { theme.accent } else { theme.blue },
+        Rect::from_center_size(center(rect.left() + 23.0), Vec2::splat(19.0)),
+        leading,
+        icon_color,
         1.7,
     );
-
-    let chev_rect = Rect::from_min_size(
-        Pos2::new(rect.right() - 28.0, rect.center().y - 8.0),
-        Vec2::splat(16.0),
+    paint_icon(
+        ui.painter(),
+        Rect::from_center_size(center(rect.right() - 20.0), Vec2::splat(16.0)),
+        trailing,
+        if selected { theme.accent } else { theme.muted },
+        1.7,
     );
-    paint_icon(ui.painter(), chev_rect, IconKind::Chevron, theme.muted, 1.7);
-
-    let inner = Rect::from_min_max(
-        rect.min + Vec2::new(44.0, 10.0),
-        Pos2::new(rect.right() - 34.0, rect.bottom() - 8.0),
-    );
-    let mut row_ui = ui.new_child(
-        UiBuilder::new()
-            .id_salt(id_salt)
-            .max_rect(inner)
-            .layout(Layout::top_down(Align::Min)),
-    );
-    row_ui.style_mut().interaction.selectable_labels = false;
-    row_ui.horizontal(|ui| {
-        ui.label(
-            RichText::new(title)
-                .size(theme.font_size(14.5))
-                .semibold()
-                .color(if selected { theme.accent } else { theme.ink }),
-        );
-        if selected {
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                status_pill(ui, theme, NoticeTone::Success, "Selected");
-            });
-        }
-    });
-    row_ui.label(
-        RichText::new(description)
-            .size(theme.font_size(12.5))
-            .color(theme.muted),
-    );
-
-    resp
+    response
 }
 
 fn filter_tab_button(
@@ -2185,6 +2092,75 @@ mod tests {
         let (_, e2) = run_frame(context, screen, state, catalog, art, vec![press(false)]);
         e1.extend(e2);
         e1
+    }
+
+    #[test]
+    fn picker_descriptions_fit_inside_clickable_rows_at_supported_sizes() {
+        let catalog = Catalog::bundled();
+        let art = ArtStore::default();
+        for (key, descriptions) in [
+            (
+                "region",
+                [
+                    "Use the game’s region when Flagg can detect it.",
+                    "Use when the match server is in India.",
+                    "Use when the match server is in Singapore.",
+                ],
+            ),
+            (
+                "relay",
+                [
+                    "Choose an eligible relay from the route check.",
+                    "Prefer the Bengaluru relay when eligible.",
+                    "Available when the Singapore relay is eligible.",
+                ],
+            ),
+        ] {
+            for width in [960.0, 1040.0, 1200.0] {
+                for larger_text in [false, true] {
+                    let mut state = AppState::from_frame_key(key).unwrap();
+                    state.preferences.window_size = [width, 680.0];
+                    state.preferences.larger_text = larger_text;
+                    let context = egui::Context::default();
+                    let screen = Rect::from_min_size(Pos2::ZERO, Vec2::new(width, 680.0));
+                    let (output, _) =
+                        run_frame(&context, screen, &mut state, &catalog, &art, vec![]);
+                    let theme = ThemeTokens::from_preferences(&state.preferences, false);
+                    let rows: Vec<_> = output
+                        .shapes
+                        .iter()
+                        .filter_map(|painted| {
+                            let Shape::Rect(rect) = &painted.shape else {
+                                return None;
+                            };
+                            (rect.stroke.width > 0.0
+                                && (rect.fill == theme.inner_surface
+                                    || rect.fill == theme.soft_accent_bg))
+                                .then_some(rect.rect)
+                        })
+                        .collect();
+                    let texts = collect_texts(&output);
+                    for description in descriptions {
+                        let (_, bounds) = texts
+                            .iter()
+                            .find(|(text, _)| text == description)
+                            .unwrap_or_else(|| panic!("{key} ({width}px): missing {description}"));
+                        assert!(
+                            rows.iter()
+                                .any(|row| row.shrink(2.0).contains_rect(*bounds)),
+                            "{key} ({width}px, larger text {larger_text}): description spills outside its row: {description}",
+                        );
+                    }
+                    let choice = exact_text_center(&output, descriptions[1]).unwrap();
+                    click_pos(&context, screen, &mut state, &catalog, &art, choice);
+                    if key == "region" {
+                        assert_eq!(state.selection.game_region, "in");
+                    } else {
+                        assert_eq!(state.selection.relay_preference, RelayPreference::India);
+                    }
+                }
+            }
+        }
     }
 
     #[test]
