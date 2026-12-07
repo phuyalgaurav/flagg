@@ -1,5 +1,5 @@
 [Unit]
-Description=Flagg independent Bengaluru tunnel forwarding check
+Description=Flagg WireGuard forwarding check
 Wants=network-online.target
 Requires=flagg-routing-probe.socket
 After=network-online.target flagg-routing-probe.socket flagg-route-control.service

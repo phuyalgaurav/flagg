@@ -383,7 +383,7 @@
       {"type": "text", "name": "Singapore game server  ·  Comparable-target probes  ·  Checked just now", "x": 20, "y": 45, "text": "Singapore game server  ·  Comparable-target probes  ·  Checked just now", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Metric", "x": 20, "y": 75, "text": "Metric", "size": 12, "fill": "#A9B0BC", "weight": 650},
       {"type": "text", "name": "Direct path", "x": 342, "y": 75, "text": "Direct path", "size": 12, "fill": "#A9B0BC", "weight": 650},
-      {"type": "text", "name": "Flagg via Bengaluru", "x": 532, "y": 75, "text": "Flagg via Bengaluru", "size": 12, "fill": "#A9B0BC", "weight": 650},
+      {"type": "text", "name": "Flagg via India", "x": 532, "y": 75, "text": "Flagg via India", "size": 12, "fill": "#A9B0BC", "weight": 650},
       {"type": "rect", "name": "Divider", "x": 20, "y": 97, "w": 728, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "text", "name": "Median RTT", "x": 20, "y": 105, "text": "Median RTT", "size": 14, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
       {"type": "text", "name": "81 ms", "x": 342, "y": 105, "text": "81 ms", "size": 15, "fill": "#F3F5F7", "weight": 650},
@@ -421,7 +421,7 @@
     {"type": "group", "name": "Route details", "x": 1024, "y": 347, "w": 384, "h": 222, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 384, "h": 222, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
       {"type": "text", "name": "Route details", "x": 20, "y": 17, "text": "Route details", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
-      {"type": "text", "name": "Recommended relay · Bengaluru", "x": 20, "y": 60, "text": "Recommended relay · Bengaluru", "size": 13, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "Recommended relay · India", "x": 20, "y": 60, "text": "Recommended relay · India", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Game-server region · Singapore", "x": 20, "y": 84, "text": "Game-server region · Singapore", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Source · Paired route checks", "x": 20, "y": 108, "text": "Source · Paired route checks", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "group", "name": "See previous checks", "x": 20, "y": 163, "w": 210, "h": 28, "to": "checks", "nodes": [
@@ -811,7 +811,7 @@
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 384, "h": 184, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
       {"type": "text", "name": "Selected route", "x": 20, "y": 17, "text": "Selected route", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Game server · Singapore", "x": 20, "y": 60, "text": "Game server · Singapore", "size": 13, "fill": "#A9B0BC", "weight": 450},
-      {"type": "text", "name": "Relay · Bengaluru", "x": 20, "y": 84, "text": "Relay · Bengaluru", "size": 13, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "Relay · India", "x": 20, "y": 84, "text": "Relay · India", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Game · Counter-Strike 2", "x": 20, "y": 108, "text": "Game · Counter-Strike 2", "size": 13, "fill": "#A9B0BC", "weight": 450}
     ]}
   ]},
@@ -895,7 +895,7 @@
       {"type": "group", "name": "Relay", "x": 266, "y": 170, "w": 233, "h": 108, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 233, "h": 108, "fill": "#14171B", "r": 12, "stroke": "#30353D"},
         {"type": "text", "name": "Relay", "x": 14, "y": 15, "text": "Relay", "size": 12, "fill": "#A9B0BC", "weight": 500},
-        {"type": "text", "name": "Bengaluru", "x": 14, "y": 39, "text": "Bengaluru", "size": 28, "fill": "#F3F5F7", "weight": 700, "tracking": -0.65}
+        {"type": "text", "name": "India", "x": 14, "y": 39, "text": "India", "size": 28, "fill": "#F3F5F7", "weight": 700, "tracking": -0.65}
       ]},
       {"type": "group", "name": "Free time left", "x": 512, "y": 170, "w": 233, "h": 108, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 233, "h": 108, "fill": "#14171B", "r": 12, "stroke": "#30353D"},
@@ -933,7 +933,7 @@
       {"type": "text", "name": "Singapore", "x": 195, "y": 72, "text": "Singapore", "size": 12, "fill": "#F3F5F7", "weight": 600},
       {"type": "rect", "name": "Divider", "x": 18, "y": 105, "w": 348, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "text", "name": "Selected relay", "x": 18, "y": 121, "text": "Selected relay", "size": 12, "fill": "#A9B0BC", "weight": 500},
-      {"type": "text", "name": "Bengaluru", "x": 195, "y": 121, "text": "Bengaluru", "size": 12, "fill": "#F3F5F7", "weight": 600},
+      {"type": "text", "name": "India", "x": 195, "y": 121, "text": "India", "size": 12, "fill": "#F3F5F7", "weight": 600},
       {"type": "rect", "name": "Divider", "x": 18, "y": 154, "w": 348, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "text", "name": "Connection", "x": 18, "y": 170, "text": "Connection", "size": 12, "fill": "#A9B0BC", "weight": 500},
       {"type": "text", "name": "Flagg forwarding", "x": 195, "y": 170, "text": "Flagg forwarding", "size": 12, "fill": "#F3F5F7", "weight": 600}
@@ -1236,7 +1236,7 @@
     {"type": "group", "name": "Session health", "x": 1024, "y": 347, "w": 384, "h": 222, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 384, "h": 222, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
       {"type": "text", "name": "Session health", "x": 20, "y": 17, "text": "Session health", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
-      {"type": "text", "name": "Current relay · Bengaluru", "x": 20, "y": 60, "text": "Current relay · Bengaluru", "size": 13, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "Current relay · India", "x": 20, "y": 60, "text": "Current relay · India", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Game server · Singapore", "x": 20, "y": 84, "text": "Game server · Singapore", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Status · Intermittent replies", "x": 20, "y": 108, "text": "Status · Intermittent replies", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "group", "name": "View route report", "x": 20, "y": 163, "w": 210, "h": 28, "to": "routeReport", "nodes": [
@@ -1405,7 +1405,7 @@
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 384, "h": 184, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
       {"type": "text", "name": "Session", "x": 20, "y": 17, "text": "Session", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Game · Counter-Strike 2", "x": 20, "y": 60, "text": "Game · Counter-Strike 2", "size": 13, "fill": "#A9B0BC", "weight": 450},
-      {"type": "text", "name": "Relay · Bengaluru", "x": 20, "y": 84, "text": "Relay · Bengaluru", "size": 13, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "Relay · India", "x": 20, "y": 84, "text": "Relay · India", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Status · Stop requested", "x": 20, "y": 108, "text": "Status · Stop requested", "size": 13, "fill": "#A9B0BC", "weight": 450}
     ]}
   ]},
@@ -1837,7 +1837,7 @@
       {"type": "text", "name": "Mumbai game server  ·  Comparable-target probes  ·  Checked just now", "x": 20, "y": 45, "text": "Mumbai game server  ·  Comparable-target probes  ·  Checked just now", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Metric", "x": 20, "y": 75, "text": "Metric", "size": 12, "fill": "#A9B0BC", "weight": 650},
       {"type": "text", "name": "Direct path", "x": 342, "y": 75, "text": "Direct path", "size": 12, "fill": "#A9B0BC", "weight": 650},
-      {"type": "text", "name": "Flagg via Bengaluru", "x": 532, "y": 75, "text": "Flagg via Bengaluru", "size": 12, "fill": "#A9B0BC", "weight": 650},
+      {"type": "text", "name": "Flagg via India", "x": 532, "y": 75, "text": "Flagg via India", "size": 12, "fill": "#A9B0BC", "weight": 650},
       {"type": "rect", "name": "Divider", "x": 20, "y": 97, "w": 728, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "text", "name": "Median RTT", "x": 20, "y": 105, "text": "Median RTT", "size": 14, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
       {"type": "text", "name": "67 ms", "x": 342, "y": 105, "text": "67 ms", "size": 15, "fill": "#F3F5F7", "weight": 650},
@@ -1875,7 +1875,7 @@
     {"type": "group", "name": "Route details", "x": 1024, "y": 347, "w": 384, "h": 222, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 384, "h": 222, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
       {"type": "text", "name": "Route details", "x": 20, "y": 17, "text": "Route details", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
-      {"type": "text", "name": "Recommended relay · Bengaluru", "x": 20, "y": 60, "text": "Recommended relay · Bengaluru", "size": 13, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "Recommended relay · India", "x": 20, "y": 60, "text": "Recommended relay · India", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Game-server region · Mumbai", "x": 20, "y": 84, "text": "Game-server region · Mumbai", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Source · Paired route checks", "x": 20, "y": 108, "text": "Source · Paired route checks", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "group", "name": "See previous checks", "x": 20, "y": 163, "w": 210, "h": 28, "to": "checks", "nodes": [
@@ -1976,7 +1976,7 @@
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 384, "h": 184, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
       {"type": "text", "name": "Selected route", "x": 20, "y": 17, "text": "Selected route", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Game server · Mumbai", "x": 20, "y": 60, "text": "Game server · Mumbai", "size": 13, "fill": "#A9B0BC", "weight": 450},
-      {"type": "text", "name": "Relay · Bengaluru", "x": 20, "y": 84, "text": "Relay · Bengaluru", "size": 13, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "Relay · India", "x": 20, "y": 84, "text": "Relay · India", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Game · Counter-Strike 2", "x": 20, "y": 108, "text": "Game · Counter-Strike 2", "size": 13, "fill": "#A9B0BC", "weight": 450}
     ]}
   ]},
@@ -2060,7 +2060,7 @@
       {"type": "group", "name": "Relay", "x": 266, "y": 170, "w": 233, "h": 108, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 233, "h": 108, "fill": "#14171B", "r": 12, "stroke": "#30353D"},
         {"type": "text", "name": "Relay", "x": 14, "y": 15, "text": "Relay", "size": 12, "fill": "#A9B0BC", "weight": 500},
-        {"type": "text", "name": "Bengaluru", "x": 14, "y": 39, "text": "Bengaluru", "size": 28, "fill": "#F3F5F7", "weight": 700, "tracking": -0.65}
+        {"type": "text", "name": "India", "x": 14, "y": 39, "text": "India", "size": 28, "fill": "#F3F5F7", "weight": 700, "tracking": -0.65}
       ]},
       {"type": "group", "name": "Free time left", "x": 512, "y": 170, "w": 233, "h": 108, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 233, "h": 108, "fill": "#14171B", "r": 12, "stroke": "#30353D"},
@@ -2098,7 +2098,7 @@
       {"type": "text", "name": "Mumbai", "x": 195, "y": 72, "text": "Mumbai", "size": 12, "fill": "#F3F5F7", "weight": 600},
       {"type": "rect", "name": "Divider", "x": 18, "y": 105, "w": 348, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "text", "name": "Selected relay", "x": 18, "y": 121, "text": "Selected relay", "size": 12, "fill": "#A9B0BC", "weight": 500},
-      {"type": "text", "name": "Bengaluru", "x": 195, "y": 121, "text": "Bengaluru", "size": 12, "fill": "#F3F5F7", "weight": 600},
+      {"type": "text", "name": "India", "x": 195, "y": 121, "text": "India", "size": 12, "fill": "#F3F5F7", "weight": 600},
       {"type": "rect", "name": "Divider", "x": 18, "y": 154, "w": 348, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "text", "name": "Connection", "x": 18, "y": 170, "text": "Connection", "size": 12, "fill": "#A9B0BC", "weight": 500},
       {"type": "text", "name": "Flagg forwarding", "x": 195, "y": 170, "text": "Flagg forwarding", "size": 12, "fill": "#F3F5F7", "weight": 600}
@@ -2241,7 +2241,7 @@
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 384, "h": 184, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
       {"type": "text", "name": "Session", "x": 20, "y": 17, "text": "Session", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Game · Counter-Strike 2", "x": 20, "y": 60, "text": "Game · Counter-Strike 2", "size": 13, "fill": "#A9B0BC", "weight": 450},
-      {"type": "text", "name": "Relay · Bengaluru", "x": 20, "y": 84, "text": "Relay · Bengaluru", "size": 13, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "Relay · India", "x": 20, "y": 84, "text": "Relay · India", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Status · Stop requested", "x": 20, "y": 108, "text": "Status · Stop requested", "size": 13, "fill": "#A9B0BC", "weight": 450}
     ]}
   ]},
@@ -2313,7 +2313,7 @@
       {"type": "group", "name": "Relay", "x": 508, "y": 87, "w": 229, "h": 104, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 229, "h": 104, "fill": "#14171B", "r": 12, "stroke": "#30353D"},
         {"type": "text", "name": "Relay", "x": 12, "y": 14, "text": "Relay", "size": 12, "fill": "#A9B0BC", "weight": 500},
-        {"type": "text", "name": "Bengaluru", "x": 12, "y": 38, "text": "Bengaluru", "size": 28, "fill": "#F3F5F7", "weight": 700, "tracking": -0.65}
+        {"type": "text", "name": "India", "x": 12, "y": 38, "text": "India", "size": 28, "fill": "#F3F5F7", "weight": 700, "tracking": -0.65}
       ]},
       {"type": "rect", "name": "Divider", "x": 18, "y": 223, "w": 732, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "text", "name": "Forwarding was confirmed from 19:18 to 19:45.", "x": 18, "y": 247, "text": "Forwarding was confirmed from 19:18 to 19:45.", "size": 14, "fill": "#F3F5F7", "weight": 650},
@@ -2396,7 +2396,7 @@
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 356, "h": 69, "fill": "#14171B", "r": 12, "stroke": "#30353D"},
         {"type": "icon", "name": "signal", "x": 12, "y": 13, "size": 18, "d": "M4 20v-3m5 3v-6m5 6v-10m5 10V5", "stroke": "#89939F"},
         {"type": "text", "name": "Relay preference", "x": 42, "y": 10, "text": "Relay preference", "size": 12, "fill": "#A9B0BC", "weight": 500},
-        {"type": "text", "name": "Bengaluru", "x": 42, "y": 35, "text": "Bengaluru", "size": 15, "fill": "#F3F5F7", "weight": 650}
+        {"type": "text", "name": "India", "x": 42, "y": 35, "text": "India", "size": 15, "fill": "#F3F5F7", "weight": 650}
       ]},
       {"type": "rect", "name": "Surface", "x": 20, "y": 176, "w": 728, "h": 95, "fill": "#14171B", "r": 9, "stroke": "#30353D"},
       {"type": "text", "name": "Measuring both paths", "x": 35, "y": 192, "text": "Measuring both paths", "size": 15, "fill": "#F3F5F7", "weight": 650},
@@ -2490,7 +2490,7 @@
       {"type": "text", "name": "Singapore game server  ·  Comparable-target probes  ·  Checked just now", "x": 20, "y": 45, "text": "Singapore game server  ·  Comparable-target probes  ·  Checked just now", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Metric", "x": 20, "y": 75, "text": "Metric", "size": 12, "fill": "#A9B0BC", "weight": 650},
       {"type": "text", "name": "Direct path", "x": 342, "y": 75, "text": "Direct path", "size": 12, "fill": "#A9B0BC", "weight": 650},
-      {"type": "text", "name": "Flagg via Bengaluru", "x": 532, "y": 75, "text": "Flagg via Bengaluru", "size": 12, "fill": "#A9B0BC", "weight": 650},
+      {"type": "text", "name": "Flagg via India", "x": 532, "y": 75, "text": "Flagg via India", "size": 12, "fill": "#A9B0BC", "weight": 650},
       {"type": "rect", "name": "Divider", "x": 20, "y": 97, "w": 728, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "text", "name": "Median RTT", "x": 20, "y": 105, "text": "Median RTT", "size": 14, "fill": "#F3F5F7", "weight": 680, "tracking": -0.25},
       {"type": "text", "name": "81 ms", "x": 342, "y": 105, "text": "81 ms", "size": 15, "fill": "#F3F5F7", "weight": 650},
@@ -2528,7 +2528,7 @@
     {"type": "group", "name": "Route details", "x": 1024, "y": 347, "w": 384, "h": 222, "nodes": [
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 384, "h": 222, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
       {"type": "text", "name": "Route details", "x": 20, "y": 17, "text": "Route details", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
-      {"type": "text", "name": "Recommended relay · Bengaluru", "x": 20, "y": 60, "text": "Recommended relay · Bengaluru", "size": 13, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "Recommended relay · India", "x": 20, "y": 60, "text": "Recommended relay · India", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Game-server region · Singapore", "x": 20, "y": 84, "text": "Game-server region · Singapore", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Source · Paired route checks", "x": 20, "y": 108, "text": "Source · Paired route checks", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "group", "name": "See previous checks", "x": 20, "y": 163, "w": 210, "h": 28, "to": "checks", "nodes": [
@@ -2629,7 +2629,7 @@
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 384, "h": 184, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
       {"type": "text", "name": "Selected route", "x": 20, "y": 17, "text": "Selected route", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Game server · Singapore", "x": 20, "y": 60, "text": "Game server · Singapore", "size": 13, "fill": "#A9B0BC", "weight": 450},
-      {"type": "text", "name": "Relay · Bengaluru", "x": 20, "y": 84, "text": "Relay · Bengaluru", "size": 13, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "Relay · India", "x": 20, "y": 84, "text": "Relay · India", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Game · Counter-Strike 2", "x": 20, "y": 108, "text": "Game · Counter-Strike 2", "size": 13, "fill": "#A9B0BC", "weight": 450}
     ]}
   ]},
@@ -2703,7 +2703,7 @@
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 356, "h": 69, "fill": "#14171B", "r": 12, "stroke": "#30353D"},
         {"type": "icon", "name": "signal", "x": 12, "y": 13, "size": 18, "d": "M4 20v-3m5 3v-6m5 6v-10m5 10V5", "stroke": "#89939F"},
         {"type": "text", "name": "Relay preference", "x": 42, "y": 10, "text": "Relay preference", "size": 12, "fill": "#A9B0BC", "weight": 500},
-        {"type": "text", "name": "Bengaluru", "x": 42, "y": 35, "text": "Bengaluru", "size": 15, "fill": "#F3F5F7", "weight": 650}
+        {"type": "text", "name": "India", "x": 42, "y": 35, "text": "India", "size": 15, "fill": "#F3F5F7", "weight": 650}
       ]},
       {"type": "group", "name": "Forwarded", "x": 20, "y": 170, "w": 233, "h": 108, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 233, "h": 108, "fill": "#14171B", "r": 12, "stroke": "#30353D"},
@@ -2713,7 +2713,7 @@
       {"type": "group", "name": "Relay", "x": 266, "y": 170, "w": 233, "h": 108, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 233, "h": 108, "fill": "#14171B", "r": 12, "stroke": "#30353D"},
         {"type": "text", "name": "Relay", "x": 14, "y": 15, "text": "Relay", "size": 12, "fill": "#A9B0BC", "weight": 500},
-        {"type": "text", "name": "Bengaluru", "x": 14, "y": 39, "text": "Bengaluru", "size": 28, "fill": "#F3F5F7", "weight": 700, "tracking": -0.65}
+        {"type": "text", "name": "India", "x": 14, "y": 39, "text": "India", "size": 28, "fill": "#F3F5F7", "weight": 700, "tracking": -0.65}
       ]},
       {"type": "group", "name": "Free time left", "x": 512, "y": 170, "w": 233, "h": 108, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 233, "h": 108, "fill": "#14171B", "r": 12, "stroke": "#30353D"},
@@ -2751,7 +2751,7 @@
       {"type": "text", "name": "Singapore", "x": 195, "y": 72, "text": "Singapore", "size": 12, "fill": "#F3F5F7", "weight": 600},
       {"type": "rect", "name": "Divider", "x": 18, "y": 105, "w": 348, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "text", "name": "Selected relay", "x": 18, "y": 121, "text": "Selected relay", "size": 12, "fill": "#A9B0BC", "weight": 500},
-      {"type": "text", "name": "Bengaluru", "x": 195, "y": 121, "text": "Bengaluru", "size": 12, "fill": "#F3F5F7", "weight": 600},
+      {"type": "text", "name": "India", "x": 195, "y": 121, "text": "India", "size": 12, "fill": "#F3F5F7", "weight": 600},
       {"type": "rect", "name": "Divider", "x": 18, "y": 154, "w": 348, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "text", "name": "Connection", "x": 18, "y": 170, "text": "Connection", "size": 12, "fill": "#A9B0BC", "weight": 500},
       {"type": "text", "name": "Flagg forwarding", "x": 195, "y": 170, "text": "Flagg forwarding", "size": 12, "fill": "#F3F5F7", "weight": 600}
@@ -2894,7 +2894,7 @@
       {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 384, "h": 184, "fill": "#1A1D22", "r": 12, "stroke": "#30353D"},
       {"type": "text", "name": "Session", "x": 20, "y": 17, "text": "Session", "size": 18, "fill": "#F3F5F7", "weight": 650, "tracking": -0.35},
       {"type": "text", "name": "Game · Counter-Strike 2", "x": 20, "y": 60, "text": "Game · Counter-Strike 2", "size": 13, "fill": "#A9B0BC", "weight": 450},
-      {"type": "text", "name": "Relay · Bengaluru", "x": 20, "y": 84, "text": "Relay · Bengaluru", "size": 13, "fill": "#A9B0BC", "weight": 450},
+      {"type": "text", "name": "Relay · India", "x": 20, "y": 84, "text": "Relay · India", "size": 13, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Status · Stop requested", "x": 20, "y": 108, "text": "Status · Stop requested", "size": 13, "fill": "#A9B0BC", "weight": 450}
     ]}
   ]},
@@ -2966,7 +2966,7 @@
       {"type": "group", "name": "Relay", "x": 508, "y": 87, "w": 229, "h": 104, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 229, "h": 104, "fill": "#14171B", "r": 12, "stroke": "#30353D"},
         {"type": "text", "name": "Relay", "x": 12, "y": 14, "text": "Relay", "size": 12, "fill": "#A9B0BC", "weight": 500},
-        {"type": "text", "name": "Bengaluru", "x": 12, "y": 38, "text": "Bengaluru", "size": 28, "fill": "#F3F5F7", "weight": 700, "tracking": -0.65}
+        {"type": "text", "name": "India", "x": 12, "y": 38, "text": "India", "size": 28, "fill": "#F3F5F7", "weight": 700, "tracking": -0.65}
       ]},
       {"type": "rect", "name": "Divider", "x": 18, "y": 223, "w": 732, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "text", "name": "Forwarding was confirmed from 19:18 to 19:45.", "x": 18, "y": 247, "text": "Forwarding was confirmed from 19:18 to 19:45.", "size": 14, "fill": "#F3F5F7", "weight": 650},

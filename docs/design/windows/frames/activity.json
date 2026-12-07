@@ -498,7 +498,7 @@
       {"type": "group", "name": "Relay", "x": 508, "y": 87, "w": 229, "h": 104, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 229, "h": 104, "fill": "#14171B", "r": 12, "stroke": "#30353D"},
         {"type": "text", "name": "Relay", "x": 12, "y": 14, "text": "Relay", "size": 12, "fill": "#A9B0BC", "weight": 500},
-        {"type": "text", "name": "Bengaluru", "x": 12, "y": 38, "text": "Bengaluru", "size": 28, "fill": "#F3F5F7", "weight": 700, "tracking": -0.65}
+        {"type": "text", "name": "India", "x": 12, "y": 38, "text": "India", "size": 28, "fill": "#F3F5F7", "weight": 700, "tracking": -0.65}
       ]},
       {"type": "rect", "name": "Divider", "x": 18, "y": 223, "w": 732, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "text", "name": "Forwarding was confirmed from 19:18 to 19:45.", "x": 18, "y": 247, "text": "Forwarding was confirmed from 19:18 to 19:45.", "size": 14, "fill": "#F3F5F7", "weight": 650},

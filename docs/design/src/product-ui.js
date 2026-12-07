@@ -90,29 +90,29 @@ function drawProductUI(d) {
   button(a,desktop?x:24,desktop?top+440:733,desktop?590:w,'Optimize & play',{h:52,to:name(permission)});
   button(a,desktop?850:24,desktop?top+440:796,desktop?394:w,'How routing works',{kind:'secondary',h:42,to:name('Routing scope')});
   a=screen('Choose region','Let the route decide.','Automatic compares eligible paths before you play.');
-  [['Automatic','Recommended · Compare eligible regions'],['Singapore','SG relay · Availability checked before connecting'],['India','India relay · May change your game connection']].forEach(([h,b],i)=>{
-   const yy=top+i*105;box(a,x,yy,w,90,i?c.panel:c.soft,{stroke:i?c.line:c.accent});text(a,x+17,yy+15,h,20,c.ink,{weight:700});text(a,x+17,yy+49,b,12,c.muted,{w:w-35});hot(a,x,yy,w,90,h,name(i===2?'India unavailable':'Game detail'));
-  });text(a,x,top+346,'Region preference does not move the game server.',13,c.muted,{w:w});
+  [['Automatic','Recommended · Compare eligible regions'],['India','India relay · Shown when available']].forEach(([h,b],i)=>{
+   const yy=top+i*105;box(a,x,yy,w,90,i?c.panel:c.soft,{stroke:i?c.line:c.accent});text(a,x+17,yy+15,h,20,c.ink,{weight:700});text(a,x+17,yy+49,b,12,c.muted,{w:w-35});hot(a,x,yy,w,90,h,name(i===1?'India unavailable':'Game detail'));
+  });text(a,x,top+241,'Relay preference does not move the game server.',13,c.muted,{w:w});
   a=screen('India unavailable','India is unavailable.','Choose another eligible region or play directly.','Support and recovery','Network');
   pill(a,x,top,'No route enabled',{color:c.amber,w:194});text(a,x,top+73,'No optimized connection was started. Your normal connection stays available.',16,c.muted,{w:w});button(a,x,top+187,desktop?400:w,'Choose another region',{to:name('Choose region')});button(a,x,top+246,desktop?400:w,'Back to games',{kind:'secondary',to:name('Play hub')});
   a=screen('Routing scope','Know what connects.','A game picker should never hide the network scope.');
-  const scope=[['What Flagg can do','Compare supported routes and keep the best verified option.'],['What changes','Selected traffic leaves through Singapore or India while connected.'],['What stays honest',prefix.startsWith('iOS')?'iOS uses approved destination routes, not arbitrary per-app filtering.':'Game and network compatibility are checked before routing.'],['When direct wins','Use your normal connection. No free time is consumed.']];
+  const scope=[['What Flagg can do','Compare supported routes and keep the best verified option.'],['What changes','Eligible game traffic can use the India relay.'],['What stays honest',prefix.startsWith('iOS')?'iOS uses approved destination routes, not arbitrary per-app filtering.':'Game and network compatibility are checked before routing.'],['When direct wins','Use your normal connection. No free time is consumed.']];
   scope.forEach(([h,b],i)=>{const yy=top+i*(desktop?110:133);eyebrow(a,x,yy,'0'+(i+1));text(a,x+35,yy,h,18,c.ink,{weight:700});text(a,x+35,yy+33,b,13,c.muted,{w:w-40});line(a,x,yy+(desktop?88:110),x+w,yy+(desktop?88:110));});
   a=screen('Live session','You’re connected.','Example session · '+game,'Session control','Sessions');
   const mw=desktop?Math.floor((w-32)/3):106;
   [['VIA FLAGG','58 ms','Measured RTT',c.accent],['JITTER','3 ms','Successive RTT',c.ink],['PACKET LOSS','0.0%','Latest test',c.ink]].forEach(([h,v,f,color],i)=>metric(a,x+i*(mw+(desktop?16:12)),top,mw,h,v,f,color));
   chart(a,x,top+124,w,desktop?206:157);
   const yy=top+(desktop?357:305);
-  box(a,x,yy,w,desktop?91:131,c.panel,{stroke:c.line});eyebrow(a,x+15,yy+15,'ACTIVE ROUTE');text(a,x+15,yy+40,'Singapore relay',21,c.ink,{weight:700});text(a,x+15,yy+75,'12:48 connected · Last checked just now',11,c.muted,{w:w-30});
+  box(a,x,yy,w,desktop?91:131,c.panel,{stroke:c.line});eyebrow(a,x+15,yy+15,'ACTIVE ROUTE');text(a,x+15,yy+40,'India relay',21,c.ink,{weight:700});text(a,x+15,yy+75,'12:48 connected · Last checked just now',11,c.muted,{w:w-30});
   button(a,x,desktop?top+482:733,desktop?310:165,'Disconnect',{kind:'secondary',h:49,to:name('Session report')});button(a,desktop?x+326:x+177,desktop?top+482:733,desktop?310:165,'Route details',{h:49,to:name('Route details')});
   if(desktop)button(a,x+652,top+482,364,'Compact view',{kind:'ghost',h:49,to:name('Compact session')});
   a=screen('Route details','The path you’re using.','Example route · No hidden performance claims.','Session control','Network');
   const rowH=desktop?104:124;
-  [['YOUR DEVICE','Normal internet access'],['SINGAPORE RELAY','Encrypted device-to-relay transport'],['GAME DESTINATION',game+' · Approved profile']].forEach(([h,b],i)=>{
+  [['YOUR DEVICE','Normal internet access'],['INDIA RELAY','Encrypted device-to-relay transport'],['GAME DESTINATION',game+' · Approved profile']].forEach(([h,b],i)=>{
    const yy=top+i*rowH;box(a,x+3,yy+4,20,20,i===1?c.accent:c.raised,{r:10,stroke:c.line});if(i<2)line(a,x+13,yy+26,x+13,yy+rowH,c.line,2);eyebrow(a,x+48,yy+1,h,c.muted);text(a,x+48,yy+30,b,desktop?19:15,c.ink,{w:w-55,weight:600});
   });text(a,x,top+3*rowH+17,'Changing relay can interrupt the match. Recheck between games.',13,c.muted,{w:w});button(a,x,desktop?top+460:779,desktop?400:w,'Back to session',{to:name('Live session')});
   a=screen('Network check','A clearer connection.','Check the path before changing your setup.','Network diagnostics','Network');
-  [['Internet access','Available',c.green],['Connection permission','Allowed',c.green],['Singapore relay','Reachable · 58 ms sample',c.accent],['India relay','Reachable · 72 ms sample',c.muted],['Game profile','Current',c.green]].forEach(([h,b,color],i)=>{
+  [['Internet access','Available',c.green],['Connection permission','Allowed',c.green],['India relay','Reachable · 58 ms sample',c.accent],['Game profile','Current',c.green]].forEach(([h,b,color],i)=>{
    const yy=top+i*83;line(a,x,yy+70,x+w,yy+70);text(a,x,yy+10,h,17,c.ink,{weight:600,w:desktop?500:w});text(a,desktop?x+560:x,desktop?yy+10:yy+40,b,12,color,{w:desktop?450:w,align:desktop?'right':'left'});
   });button(a,x,desktop?top+467:779,desktop?400:w,'Troubleshoot a connection',{to:name('Connection help')});
   a=screen('Connection help','Let’s find the cause.','Your game can keep using its normal connection.','Support and recovery','Network');

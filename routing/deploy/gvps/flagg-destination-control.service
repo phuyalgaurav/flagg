@@ -1,0 +1,15 @@
+[Unit]
+Description=Bridge the Flagg publisher socket to the local control API
+Requires=flagg-destination-control.socket
+After=flagg-destination-control.socket
+
+[Service]
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd --connections-max=4 127.0.0.1:8082
+DynamicUser=yes
+MemoryMax=16M
+TasksMax=8
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET

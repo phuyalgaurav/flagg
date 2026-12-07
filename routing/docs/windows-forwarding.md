@@ -6,15 +6,16 @@ The first qualification scope is Counter-Strike 2, Dota 2, Apex Legends and Dest
 
 ## Install an operator qualification build
 
-Download the service package from the Windows routing qualification run and verify `SHA256SUMS.txt`. Place the two binaries and installer together. In an elevated PowerShell, pass the public Ed25519 key from the verified relay policy, the installed game executable and the Windows account that will play.
+Download the `flagg-windows-desktop-and-routing` artifact from the Windows routing qualification run, extract it and verify `SHA256SUMS.txt`. Open PowerShell as administrator in the extracted folder. Use the verified production authority key below and your own installed game path.
 
 ```powershell
-.\Install-FlaggRouting.ps1 -AuthorityPublicKey $verifiedRelayAuthorityKey `
-    -Game counter-strike-2 -GameExecutable $installedCs2Path -PlayerAccount $playerAccount
+$game = 'C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\bin\win64\cs2.exe'
+.\Install-FlaggRouting.ps1 -AuthorityPublicKey '6GEqA8wXTPY4HDdC1EfsjHqkuRxNpYeyDw2OV9Wch+s=' `
+    -Game counter-strike-2 -GameExecutable $game
 ```
 
-The installer verifies the archived driver hash and the Windows Authenticode signature before registering the service. It configures one game for this qualification run. The bundled desktop build must use a control plane and backend that issue signed client grants and accept device-key updates. Sign in again after installation to register the service's protected key.
+The installer verifies the archived driver hash and the Windows Authenticode signature before registering the service. It configures one game for this qualification run and uses the current Windows account. If you elevated using a different account, pass `-PlayerAccount` with the account that runs Flagg Desktop and the game. Open `flagg-desktop.exe` as that player. If you previously signed in, sign out and sign back in so Flagg enrolls the service's protected key.
 
-Press Connect, then open the game and join a match. While waiting, the desktop shows that the tunnel is ready for game traffic. A verified relay connection requires a relay-authority acknowledgement and a UDP response reinjected into the game socket. If forwarding cannot be verified, Flagg keeps the session on the normal connection. Disconnect from Flagg and verify the service returns to Idle.
+Launch the game before pressing Connect and join a match while the desktop waits for game traffic. A verified relay connection requires a relay-authority acknowledgement and a UDP response reinjected into the game socket. If forwarding cannot be verified in the allowed time, Flagg keeps the session on the normal connection. Disconnect from Flagg and verify the service returns to Idle.
 
 The native CI test launches a controlled Windows UDP process and checks its reply through the pinned driver and a local WireGuard peer. The Linux pipeline separately exercises the signed client grant, platform broker, session authority, relay agent and kernel WireGuard path.

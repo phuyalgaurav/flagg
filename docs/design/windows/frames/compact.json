@@ -705,7 +705,7 @@
       {"type": "text", "name": "Singapore", "x": 15, "y": 69, "text": "Singapore", "size": 13, "fill": "#F3F5F7", "weight": 650},
       {"type": "rect", "name": "Divider", "x": 15, "y": 94, "w": 221, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "text", "name": "Recommended relay", "x": 15, "y": 102, "text": "Recommended relay", "size": 12, "fill": "#A9B0BC", "weight": 450},
-      {"type": "text", "name": "Bengaluru", "x": 15, "y": 122, "text": "Bengaluru", "size": 13, "fill": "#F3F5F7", "weight": 650},
+      {"type": "text", "name": "India", "x": 15, "y": 122, "text": "India", "size": 13, "fill": "#F3F5F7", "weight": 650},
       {"type": "rect", "name": "Divider", "x": 15, "y": 147, "w": 221, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "text", "name": "Measurement source", "x": 15, "y": 155, "text": "Measurement source", "size": 12, "fill": "#A9B0BC", "weight": 450},
       {"type": "text", "name": "Paired route probes", "x": 15, "y": 175, "text": "Paired route probes", "size": 13, "fill": "#F3F5F7", "weight": 650},
