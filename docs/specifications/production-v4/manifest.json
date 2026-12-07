@@ -1,6 +1,6 @@
 {
-  "version": "4.2",
-  "date": "2026-11-29",
+  "version": "4.3",
+  "date": "2026-12-07",
   "productContractVersion": "4.1",
   "documents": [
     "01-Windows-Frontend",
@@ -12,6 +12,6 @@
     "07-Player-Analytics"
   ],
   "masterPdf": "docs/artifacts/pdf/Flagg-Full-Product-Specification.pdf",
-  "combinedPdf": "docs/artifacts/pdf/Flagg-Production-Technical-Specifications-v4.2.pdf",
-  "status": "production specification with dated implementation evidence"
+  "combinedPdf": "docs/artifacts/pdf/Flagg-Production-Technical-Specifications-v4.3.pdf",
+  "status": "target dynamic relay architecture with dated implementation evidence"
 }

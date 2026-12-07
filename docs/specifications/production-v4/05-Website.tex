@@ -14,7 +14,7 @@
 \urlstyle{same}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\textcolor{muted}{FLAGG / PRODUCTION ENGINEERING}}
-\fancyhead[R]{\small\textcolor{muted}{v4.2 / 29 NOV 2026}}
+\fancyhead[R]{\small\textcolor{muted}{v4.3 / 07 DEC 2026}}
 \fancyfoot[L]{\small\textcolor{muted}{Specification / implementation and acceptance required}}
 \fancyfoot[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
@@ -31,7 +31,7 @@
 \begin{titlepage}
 \vspace*{10mm}
 {\Huge\bfseries\color{ink} FLAGG\par}
-\vspace{7mm}{\Large\color{brand} Production specification / v4.2\par}
+\vspace{7mm}{\Large\color{brand} Production specification / v4.3\par}
 \vspace{17mm}{\huge\bfseries Website Engineering\par}
 \vspace{5mm}{\large Vercel, Next.js, Django-backed checkout, accounts and the public game library\par}
 \vspace{12mm}\begin{center}\begin{tikzpicture}[node distance=5mm,box/.style={draw=brand,fill=pale,rounded corners=2pt,align=center,text width=42mm,minimum height=14mm,font=\small},arr/.style={-{Latex},thick,brand}]
@@ -43,9 +43,9 @@
 \vspace{8mm}
 \begin{tabularx}{\textwidth}{@{}lX@{}}\toprule
 Scope & Production requirements and implementation status\\
-Document date & 29 November 2026 / Asia-Kathmandu\\
+Document date & 7 December 2026 / Asia-Kathmandu\\
 Status & Dated deployment evidence and release requirements\\
-Topology & Django and Go on gvps, with regional WireGuard relays and PostgreSQL\\
+Topology & Django account broker, Go route control, private registry and independent WireGuard relays\\
 Access model & Google identity; one lifetime free hour per account; prepaid passes\\
 Website passes & NPR 149 / 7 days, NPR 299 / 30 days, NPR 999 / 180 days\\
 Review owners & Client engineering, backend engineering, networking, security and release operations\\\bottomrule
@@ -56,11 +56,11 @@ Review owners & Client engineering, backend engineering, networking, security an
 \hypersetup{pageanchor=true}\pagenumbering{roman}
 \tableofcontents\clearpage\pagenumbering{arabic}
 \section*{Reading contract}
-The words must and required identify release obligations. The deployment snapshot is dated 20 November 2026. Product requirements, current service behavior, design previews and successful live qualification describe distinct kinds of evidence.
+The words must and required identify release obligations. The dynamic relay architecture is a target for implementation. Earlier deployment evidence keeps its original date. Product requirements, current service behavior, design previews and successful live qualification describe distinct kinds of evidence.
 
 The release uses the product values in docs/product/contract.json (v4.1). Website passes are prepaid for exact durations of 7, 30 and 180 days. Native store terms follow the approved storefront. The lifetime allowance belongs to the account. Relay preference and game-server region are independent.
 
-The engineering specifications share one source build. Django owns identity, commerce and reviewed match observations. Go owns session admission and relay policy distribution. The routing and client specifications govern data-plane enforcement. The UI/UX specification governs design handoff and real game imagery. The Player Analytics specification defines Home reporting and its evidence requirements.
+The engineering specifications share one source build. Django owns identity, commerce and reviewed match observations. Go owns the runtime relay registry, route selection, session admission and relay policy distribution. The routing and client specifications govern data-plane enforcement. The UI/UX specification governs design handoff and real game imagery. The Player Analytics specification defines Home reporting and its evidence requirements.
 \Needspace{7\baselineskip}\section{Player outcome / Prove it in your first hour}
 Lead with Stay in the fight and the first free hour of optimized play. Help players find their game and see which apps they can install. The 29 November 2026 production revision, 5fd6aab, shipped this homepage order and the pricing, checkout and account copy described below.
 
@@ -72,7 +72,7 @@ Design the homepage, game library, pricing and help for anonymous visitors. Sign
 \Needspace{7\baselineskip}\section{V02 / Homepage, library and truthful capability}
 The homepage opens with the game benefit and free hour. Use Get Flagg free when a release link exists and See app availability otherwise. Follow the hero with the game library, then explain what the connection check does and what activity records. End with a link to prepaid passes. The homepage reads the game catalog. Pricing reads the checkout catalog independently. Keep invented performance examples off the public homepage. The hero composition uses real character art from the named games in the UI/UX spec. Keep the headline and control real text, and keep the relationship between the art and selected game clear.
 
-Cards use a stable game's own authentic key art and title. Use catalog IDs to map art, platform support and known game-server regions. Distinguish titles with active routing from listed titles under qualification. A franchise or character appearing in hero art does not imply routing availability. Avoid invented ping results, packet-loss guarantees, decorative counters and empty badges.
+Cards use a stable game's own authentic key art and title. Use catalog IDs to map art, platform support and known game-server regions. Read routing availability through the backend. Public pages may display available locations or game support from its aggregate response. Keep relay identities, endpoints and operator status out of the site and its bundles. The authenticated client routing flow requests decisions from Go through the broker. Distinguish titles with active routing from listed titles under qualification. A franchise or character appearing in hero art does not imply routing availability. Avoid invented ping results, packet-loss guarantees, decorative counters and empty badges.
 
 Support direct navigation to pricing and game information, clear fallbacks when game data is unavailable, and origin-safe app-download links when native builds qualify. Use preview environments with isolated provider and service configuration.
 
@@ -98,8 +98,8 @@ CI builds and type-checks the website. Django migrations and tests run against P
 \Needspace{7\baselineskip}\section{References}
 The project references describe the implementation and operating procedures consulted for this revision. Platform references describe the relevant technical constraints.
 \begin{itemize}
-\item [PlatformRepo] Flagg platform architecture and operator documentation. \url{https://github.com/phuyalgaurav/flagg}
-\item [WebArt] Flagg website asset provenance. \url{https://github.com/phuyalgaurav/flagg/blob/main/web/README.md#artwork}
-\item [Design] Flagg Product Design in Figma. \url{https://www.figma.com/design/uqmZd5X10EMsQRLyTsuTFC/Flagg-Product-Design}
+\item \textbf{[PlatformRepo]} Flagg platform architecture and operator documentation. \url{https://github.com/phuyalgaurav/flagg}
+\item \textbf{[WebArt]} Flagg website asset provenance. \url{https://github.com/phuyalgaurav/flagg/blob/main/web/README.md#artwork}
+\item \textbf{[Design]} Flagg Product Design in Figma. \url{https://www.figma.com/design/uqmZd5X10EMsQRLyTsuTFC/Flagg-Product-Design}
 \end{itemize}
 \end{document}

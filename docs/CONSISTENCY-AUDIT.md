@@ -2,6 +2,10 @@
 
 This dated audit records the earlier product baseline. The [positioning guide](product/POSITIONING.md) describes the current offer and the evidence required for public performance claims.
 
+## Engineering revision v4.3 / 7 December 2026
+
+The [current engineering specifications](CURRENT.md) define the dynamic relay target. The private Go registry owns relay inventory and lifecycle. Go selects a path from current client measurements and the evidence available for every eligible relay. Desktop, mobile and web consume backend options and assigned session details. The prior audit below is historical.
+
 ## Engineering revision v4.2 / 20 November 2026
 
 | Area | Reconciled specification | Evidence |

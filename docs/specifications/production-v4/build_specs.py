@@ -6,8 +6,8 @@ from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parent
 WORKSPACE = ROOT.parents[2]
-SPEC_VERSION = '4.2'
-SPEC_DATE = '2026-11-29'
+SPEC_VERSION = '4.3'
+SPEC_DATE = '2026-12-07'
 SOURCES={
 'WFP':('Windows Filtering Platform','https://learn.microsoft.com/en-us/windows/win32/fwp/about-windows-filtering-platform'),
 'Driver':('Callout driver signing','https://learn.microsoft.com/en-us/windows-hardware/drivers/network/digital-signatures-for-callout-drivers'),
@@ -40,11 +40,11 @@ DOCS['01-Windows-Frontend']=('Windows Frontend','A fast path from game selection
 Show the player that Flagg is checking the connection, what it found, and how to play. The first hour with Flagg is free. Offer the qualified gain as the headline of a ready result, with the full measurement and source underneath. When no route qualifies, show Connection checked and explain that free time was saved. Put the technical route choice in details. Show Playing with Flagg only after the service and local validation confirm forwarding.
 
 ## W01 / Scope and architectural decisions
-The current Rust foundation shows the relay directory. The production design adds game discovery, Google authentication, account access, one lifetime free hour, purchasing handoff, measured routing, live sessions, recovery, history, support, appearance, installation and updates. macOS and Linux are outside this Windows acceptance matrix.
+The Rust client uses a stable routing API for service options and signed session grants. The target spec covers game discovery, Google authentication, account access, one lifetime free hour, purchasing handoff, measured routing, live sessions, recovery, history, support, appearance, installation and updates. macOS and Linux are outside this Windows acceptance matrix.
 
 The application is Rust-native. Select egui/eframe for rendering, Tokio for asynchronous orchestration, serde for typed messages, tracing for redacted structured events, and a maintained Windows API binding for OS integration. Pin the complete toolchain and dependency graph in the release lockfile; validate the chosen egui release against accessibility and GPU compatibility before production sign-off. Do not interpret an upstream latest version as a validated dependency baseline. [Egui]
 
-Use four trust boundaries: unprivileged UI; per-user session broker; privileged Rust Windows service; narrowly scoped signed WFP callout driver. The UI never changes routes, installs drivers or receives administrative tokens directly. A small WDK-native driver is permitted beneath the Rust application when necessary; a requirement for Rust UI does not make unsigned kernel packet interception deployable. [WFP] [Driver]
+Use four trust boundaries: unprivileged UI; per-user session broker; privileged Windows routing service; signed packet interception driver. The existing Windows qualification build uses a Go service with signed WinDivert. The UI never changes routes, installs drivers or receives administrative tokens directly. A small WDK-native driver is permitted beneath the Rust application when necessary; a requirement for Rust UI does not make unsigned kernel packet interception deployable. [WFP] [Driver]
 
 Target Windows 11 x64 on supported Microsoft servicing releases. Qualify ARM64 independently before listing it as supported. Run ordinary interaction without elevation; request elevation only for signed installation, repair or service/driver changes. The release must work with Secure Boot and Memory Integrity enabled.
 
@@ -67,9 +67,9 @@ Required complete surfaces:
 ## W03 / State ownership and navigation
 Keep server snapshots, service state and transient UI state separate. A reducer consumes typed events; rendering is a pure read of the resulting view model. Persist selected game, appearance and window geometry locally. Do not persist authorization decisions as trusted state. On launch, show cached catalog immediately with its age, then reconcile identity, access and local service status.
 
-The routing state machine is Idle -> Preparing -> Measuring -> Ready -> Starting -> Connected -> Stopping -> Idle. Explicit side states are DirectBest, NoEvidence, PermissionRequired, ServiceUnavailable, Reconnecting and AccessDenied. Only the service can report Connected. A successful HTTP admission or WireGuard handshake alone is insufficient: the agent must acknowledge the permitted peer and a validated data-plane probe must succeed.
+The routing state machine is Idle -> Preparing -> Measuring -> Ready -> Starting -> Connected -> Stopping -> Idle. Explicit side states are DirectBest, NoEvidence, PermissionRequired, ServiceUnavailable, Reconnecting and AccessDenied. The native service reports the actual path. Show Connected for a confirmed direct session or a confirmed relay session. Playing with Flagg requires a relay acknowledgement and native data-path validation. HTTP admission or a WireGuard handshake alone is insufficient.
 
-Each start attempt owns an attempt_id and cancellation token. Selecting another game cancels outstanding measurement and invalidates its result. Late responses with another attempt_id are ignored. One start request maps to one idempotency key. On a timeout, query attempt status before retrying; never admit a second session because the first response was lost.
+Each start attempt owns an attempt_id and cancellation token. Selecting another game cancels outstanding measurement and invalidates its result. Late responses with another attempt_id are ignored. One start request maps to one idempotency key. On a start timeout, retry the identical request ID and decision token or reconcile the authorized session. Never submit a second start because an earlier response was lost.
 
 Closing the window preserves a paid active route only when the user has explicitly enabled tray operation. The default onboarding explains this behavior. Exit and disconnect waits for service confirmation or shows that disconnect is pending. A UI crash cannot extend a lease. After relaunch, query the service and backend before showing the active session.
 
@@ -91,20 +91,20 @@ Events carry service_epoch and monotonic sequence. A gap triggers a full GetStat
 ## W05 / Game discovery and traffic boundary
 Use signed catalog profiles containing stable game IDs, supported regions, process ancestry rules, publisher identity, executable discovery hints and destination policy revisions. Discover only documented installation paths, user-selected directories and supported launcher manifests. Do not scan entire disks or infer authorization from executable names alone. PID reuse is handled using process creation time plus executable identity.
 
-Search and filters cover the complete Windows catalog. All routing-approved games use the same route setup and recovery model. Preserve the game, game-server region and relay preference independently through comparison, manual selection, direct play, back and cancellation. An explicitly selected unavailable relay asks the user to choose a different relay or play direct. Catalog eligibility to measure is distinct from the qualified result of a comparison.
+Search and filters cover the complete Windows catalog. Preserve game, game-server region and relay location preference independently. Load location IDs and labels from the backend for the selected game and server region. Default to Automatic. Treat a removed or stale location as requiring a refresh or explicit preference change. Windows uses the same shipped build when relays or locations change. Store an opaque location preference in local settings and keep relay inventory, fixed location enums and endpoint defaults out of the client.
 
-The service owns flow classification. Associate approved game processes with flow contexts, then apply the selected profile at the WFP layers verified by the networking implementation. Define interception, injection, checksum handling, loop prevention, fragmentation and teardown behavior in a driver interface review before release. Generic destination-only system routes do not satisfy a promise of Windows per-process routing.
+The service owns flow classification. Associate approved game processes with flow contexts, then apply the backend-bound profile at the packet interception layer verified by the networking implementation. Define interception, injection, checksum handling, loop prevention, fragmentation and teardown behavior in a driver interface review before release. Generic destination-only system routes do not satisfy a promise of Windows per-process routing.
 
 Route only supported game traffic. Keep launcher downloads, browser traffic, the auth callback and Flagg's own control channel outside the tunnel unless the approved profile explicitly requires an endpoint. Shared CDN addresses are not proof that unrelated traffic belongs to a game. Never inject into the game process, modify memory, bypass anti-cheat, or claim compatibility without testing that title and anti-cheat version.
 
 For unsupported protocol, unknown process tree or stale destination policy, refuse optimization and offer direct play. IPv6 must have an explicit supported path or be excluded from the profile with a visible unsupported result. Silent IPv6 bypass cannot coexist with a claim that the entire selected game's traffic was optimized.
 
-For QA, use Windows connection auditing to attribute destination IP, protocol and port to the game during active matches. Import analyzed metadata into the shared Django review log. An endpoint reviewed from one player's captures can serve every eligible new session for the same routing profile. A future opt-in client contribution should read remote tuples from the scoped WFP flow lifecycle, associate them with a designated match window and keep payload and local addresses out of the uploaded report. [MatchFlow]
+For QA, use Windows connection auditing to attribute destination IP, protocol and port to the game during active matches. Import analyzed metadata into the shared Django review log. An endpoint reviewed from one player's captures can serve every eligible new session for the same routing profile. A future opt-in client contribution should read remote tuples from the scoped native flow lifecycle, associate them with a designated match window and keep payload and local addresses out of the uploaded report. [MatchFlow]
 
 ## W06 / Route measurement and live controls
-Before enabling a relay, compare direct and candidate routes to a verified comparable target. An echo server on the relay establishes relay reachability only. Use 20 samples per candidate over at least five seconds as an initial configurable policy; mark fewer than 15 valid responses as insufficient evidence. Limit probe size and frequency to approved targets. These are design defaults, not measured performance claims.
+Request an authenticated route attempt with the selected game, game-server region, relay location preference and service capabilities. Run only the short-lived, authorized probes described by the backend. Send bounded observations keyed by attempt and probe IDs and ignore late responses from canceled attempts or a changed network. Go returns the route decision. The UI and native service do not rank relays or reuse cached endpoints. Start with the decision token and pass the chosen signed grant to the privileged service.
 
-Compute median RTT, p95 RTT, loss ratio and jitter. The reporting contract defines jitter as the median absolute RTT difference for adjacent probes with two valid replies. The current Go route evaluator requires at least 8 ms and 10 percent median improvement with no p95 or loss regression. Record the policy revision and evidence for reproducible evaluation. Never make ICMP availability a prerequisite for a game that blocks ICMP.
+Measure authorized samples with a monotonic clock. Use source-labeled backend results for median, p95, loss and jitter. A relay echo establishes reachability only. Sections B04 and R06 define sample validation, comparable targets, decision thresholds and stale evidence handling. When the backend returns REPLAN_REQUIRED, obtain a fresh backend decision without changing the requested location. If the API or relay path fails, restore direct play and keep the failed attempt visible in details.
 
 Live controls are Disconnect, View route, Recheck and Open game. Do not switch egress IP during an active match without explicit reconnect consent. Wi-Fi changes, resume from sleep or relay loss enter Reconnecting and describe that the game may need to reconnect. Direct fallback restores normal networking but does not preserve a remote NAT binding or guarantee an uninterrupted match.
 
@@ -124,7 +124,7 @@ Release targets: first usable cached library within two seconds on the reference
 
 Virtualize large game collections, decode image thumbnails off the render thread, bound graph buffers and stop animation when minimized. Honor reduced motion, text scaling, keyboard navigation, visible focus, high contrast and screen reader names. egui selection is conditional on passing Windows accessibility acceptance; otherwise replace the rendering layer with a validated Rust-compatible accessible UI integration without changing the service contracts.
 
-Map errors into actionable codes: AUTH_REQUIRED, ACCESS_EXHAUSTED, DEVICE_LIMIT, SESSION_CONFLICT, SERVICE_UNAVAILABLE, PROFILE_UNSUPPORTED and REGION_UNAVAILABLE. Distinguish an unavailable relay, unsupported profile, and missing approved destinations in recovery copy. Expose a correlation ID for support. Diagnostics are opt-in and previewed; default exports exclude tokens, destination payloads, full executable paths and account email. Cover Windows Save As, cancellation, write failure and success. Keep installation, repair and update outcomes distinct.
+Map typed errors to recovery. AUTH_REQUIRED and ACCESS_EXHAUSTED open the appropriate account flow. GAME_REGION_UNAVAILABLE and RELAY_LOCATION_UNAVAILABLE preserve the other choice. REPLAN_REQUIRED makes a fresh backend attempt and SERVICE_UNAVAILABLE allows direct play. Distinguish an unavailable relay, unsupported profile, and missing approved destinations in recovery copy. Expose a correlation ID for support. Diagnostics are opt-in and previewed; default exports exclude tokens, destination payloads, full executable paths and account email. Cover Windows Save As, cancellation, write failure and success. Keep installation, repair and update outcomes distinct.
 
 ## W09 / Installation, update and production acceptance
 Ship a signed installer with verified publisher identity, a service and signed driver package. Apply an update only after verifying signed metadata, artifact hash, compatibility and monotonic release sequence. Never replace the kernel driver mid-session. Keep the previous compatible signed build and restore it if health checks fail; security rollback floors prevent downgrade to a revoked build.
@@ -138,11 +138,11 @@ DOCS['02-React-Native-Mobile']=('Mobile Frontend','Find your game, try your free
 Players should find their game, see where they can play, and use the free hour before deciding whether to buy more time. Use plain labels for checking, ready, active play, saved minutes and a required reconnect. Present system permissions at the moment the player needs them. The current foundation shows Flagg network availability while native game optimization is in development.
 
 ## M01 / Shared application and native boundaries
-The current mobile foundation displays the relay directory and the native routing adapters are release targets. Maintain one React Native TypeScript repository and one shared product state machine for Android and iOS. Share navigation, game catalog, identity orchestration, access presentation, comparison logic, telemetry models, account screens, themes, localization and API clients. Use the supported React Native architecture and typed native module interfaces. Pin dependencies and native build tools after qualification rather than freezing this document to an untested latest release. [RN]
+Native game routing is a release target. Fetch routing options and location preferences from the backend. Maintain one React Native TypeScript repository and one shared product state machine for Android and iOS. Share navigation, game catalog, identity orchestration, access presentation, decision display, telemetry models, account screens, themes, localization and API clients. Use the supported React Native architecture and typed native module interfaces. Pin dependencies and native build tools after qualification rather than freezing this document to an untested latest release. [RN]
 
 Native differences are adapters within this product, not independently developed mobile applications. Android supplies Kotlin VpnService integration and package selection. iOS supplies Swift NetworkExtension integration and a Packet Tunnel Provider extension. A common audited Rust transport core can be linked into both native implementations using a stable bounded FFI; JavaScript never processes tunnel packets.
 
-Separate app, extension/service and backend lifecycles. A suspended JavaScript runtime cannot own lease renewal or routing authority. The native tunnel adapter and relay enforce lease expiration. React Native subscribes to snapshots and sequenced events and can be killed without corrupting the routing state.
+Separate app, extension/service and backend lifecycles. A suspended JavaScript runtime cannot own lease renewal or routing authority. The native tunnel adapter and relay enforce lease expiration. React Native subscribes to snapshots and sequenced events and can be killed without corrupting the routing state. Native renewal sends the bound session ID, and the server keeps its assigned relay generation through renewal.
 
 Reference layouts are 390 logical points wide, with adaptive constraints for small phones, tablets, safe areas and enlarged text. Both platforms use the same information architecture with native permission, authentication, billing and system-settings surfaces where required. Every platform-specific capability is explicitly declared by the adapter.
 
@@ -160,14 +160,14 @@ These restrictions are product requirements, not an MVP exception. If a title ca
 ## M03 / Navigation, screens and game experience
 Use four primary destinations: Home, Games, Activity and Account. Show network controls and status in route and session details. A returning user lands on Home with their verified remaining free balance or paid access. Restore saved game and region preferences. Restore Connected only after revalidating the current route.
 
-Games contains a cover-art game grid, search, supported-platform filters, favorites and one main action. A game detail screen contains supported regions, routing scope, last comparable test and connection requirements. Region selection defaults to automatic; selecting a region chooses eligible candidates and does not assert a faster path. Unavailable regions show the reason before starting a permission prompt.
+Games contains a cover-art game grid, search, supported-platform filters, favorites and one main action. A game detail screen contains supported regions, routing scope, last comparable test and connection requirements. Use separate game-server region and relay location controls. Automatic lets the backend choose across eligible locations. Manual location applies only to relay assignment. Fetch eligible locations and their availability on demand. Keep cached display data read-only until refreshed. Neither JavaScript nor the native adapters carry a relay inventory, fixed relay regions, or a ranking policy.
 
 Required states include first launch; signed-out and returning account; sign-in cancel/offline; VPN consent explanation; consent denied/revoked; access check; free start; insufficient evidence; direct best; optimized ready; connected; permission changed; network changed; disconnected; exhausted free time; purchase pending; access expired; wrong-account restore; and other active device. Each state has a primary action and a safe back destination.
 
 Session details show source-labelled RTT, jitter, loss, region, connection age, balance and last refresh. The user can disconnect, recheck, view a report or open the selected game. The app never overlays game controls, captures the game screen or manipulates the game process. Themes include Night Shift, Midnight, Ember, Arcade and custom colors with contrast validation, reduced motion and a preview before applying.
 
 ## M04 / State model and native interface
-Keep identity, entitlement, routing, permission and network reachability as independent state domains. The composed view model derives which actions are enabled. A successful auth callback cannot automatically imply available access, and active paid access cannot imply VPN permission. API responses carry server revision; obsolete revisions and earlier attempts cannot overwrite current state.
+Keep identity, entitlement, routing, permission and network reachability as independent state domains. The composed view model derives which actions are enabled. A successful auth callback cannot automatically imply available access, and active paid access cannot imply VPN permission. API responses carry server revision. Obsolete revisions and earlier attempts cannot overwrite current state. The app obtains the backend decision token, then forwards the selected signed grant to the native adapter. The adapter verifies that grant and enforces its scope and expiry. Network changes invalidate unsubmitted measurements. Resume resolves the bound backend session before reopening a tunnel. A new egress during a match requires an explicit reconnect.
 
 ```typescript
 type TunnelState = {
@@ -181,7 +181,7 @@ type TunnelState = {
 interface NativeRouting {
   capabilities(): Promise<Capabilities>;
   prepare(profileRevision: number): Promise<PermissionResult>;
-  start(sessionId: string, signedLease: string): Promise<void>;
+  start(sessionId: string, signedClientGrant: string): Promise<void>;
   stop(sessionId: string): Promise<void>;
   snapshot(): Promise<TunnelState>;
 }
@@ -238,10 +238,10 @@ Required acceptance includes eight-hour gameplay sessions, backgrounding and app
 ''')
 for key, title, subtitle, refs, source in [
     ('03-Backend-Control-Plane', 'Backend and Control Plane',
-     'Django identity, commerce and shared destinations with Go session authority',
+     'Identity, private relay registry, route decisions and signed admission',
      ['OAuth', 'eSewa', 'Khalti', 'CellPay', 'PlatformRepo', 'Authority', 'MatchFlow', 'Feed'], 'backend.md'),
     ('04-Routing-VPS-Operations', 'Routing and VPS Operations',
-     'Regional WireGuard paths, shared endpoint refresh, route quality and incident response',
+     'Independent WireGuard relay lifecycle, measured selection and failure recovery',
      ['WG', 'NFT', 'Routes', 'Authority', 'Feed', 'MatchFlow', 'Quality', 'AppleTrace'], 'routing.md'),
     ('05-Website', 'Website Engineering',
      'Vercel, Next.js, Django-backed checkout, accounts and the public game library',
@@ -271,7 +271,7 @@ COMMON=r'''
 \urlstyle{same}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\textcolor{muted}{FLAGG / PRODUCTION ENGINEERING}}
-\fancyhead[R]{\small\textcolor{muted}{v4.2 / 29 NOV 2026}}
+\fancyhead[R]{\small\textcolor{muted}{v4.3 / 07 DEC 2026}}
 \fancyfoot[L]{\small\textcolor{muted}{Specification / implementation and acceptance required}}
 \fancyfoot[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
@@ -369,7 +369,7 @@ def diagram(key):
       '05':('Next.js on Vercel','Django account and checkout','Google and payment providers'),
       '06':('Figma design source','Approved publisher artwork','Website and native UI'),
       '07':('Approved route checks and session evidence','Go analytics and PostgreSQL','Device broker and player reports'),
-      '04':('Player and direct baseline','Qualified regional relay','Approved game endpoint'),
+      '04':('Client observations and preferences','Go registry and route decision','Independent relay instances'),
     }[key[:2]]
     return r'''\begin{center}\begin{tikzpicture}[node distance=5mm,box/.style={draw=brand,fill=pale,rounded corners=2pt,align=center,text width=42mm,minimum height=14mm,font=\small},arr/.style={-{Latex},thick,brand}]
 \node[box](a){'''+esc(labels[0])+r'''};
@@ -384,16 +384,16 @@ def document(key,title,subtitle,refs,content):
 \begin{titlepage}
 \vspace*{10mm}
 {\Huge\bfseries\color{ink} FLAGG\par}
-\vspace{7mm}{\Large\color{brand} Production specification / v4.2\par}
+\vspace{7mm}{\Large\color{brand} Production specification / v4.3\par}
 \vspace{17mm}{\huge\bfseries '''+esc(title)+r'''\par}
 \vspace{5mm}{\large '''+esc(subtitle)+r'''\par}
 \vspace{12mm}'''+diagram(key)+r'''
 \vspace{8mm}
 \begin{tabularx}{\textwidth}{@{}lX@{}}\toprule
 Scope & Production requirements and implementation status\\
-Document date & 29 November 2026 / Asia-Kathmandu\\
+Document date & 7 December 2026 / Asia-Kathmandu\\
 Status & Dated deployment evidence and release requirements\\
-Topology & Django and Go on gvps, with regional WireGuard relays and PostgreSQL\\
+Topology & Django account broker, Go route control, private registry and independent WireGuard relays\\
 Access model & Google identity; one lifetime free hour per account; prepaid passes\\
 Website passes & NPR 149 / 7 days, NPR 299 / 30 days, NPR 999 / 180 days\\
 Review owners & Client engineering, backend engineering, networking, security and release operations\\\bottomrule
@@ -404,11 +404,11 @@ Review owners & Client engineering, backend engineering, networking, security an
 \hypersetup{pageanchor=true}\pagenumbering{roman}
 \tableofcontents\clearpage\pagenumbering{arabic}
 \section*{Reading contract}
-The words must and required identify release obligations. The deployment snapshot is dated 20 November 2026. Product requirements, current service behavior, design previews and successful live qualification describe distinct kinds of evidence.
+The words must and required identify release obligations. The dynamic relay architecture is a target for implementation. Earlier deployment evidence keeps its original date. Product requirements, current service behavior, design previews and successful live qualification describe distinct kinds of evidence.
 
 The release uses the product values in docs/product/contract.json (v4.1). Website passes are prepaid for exact durations of 7, 30 and 180 days. Native store terms follow the approved storefront. The lifetime allowance belongs to the account. Relay preference and game-server region are independent.
 
-The engineering specifications share one source build. Django owns identity, commerce and reviewed match observations. Go owns session admission and relay policy distribution. The routing and client specifications govern data-plane enforcement. The UI/UX specification governs design handoff and real game imagery. The Player Analytics specification defines Home reporting and its evidence requirements.
+The engineering specifications share one source build. Django owns identity, commerce and reviewed match observations. Go owns the runtime relay registry, route selection, session admission and relay policy distribution. The routing and client specifications govern data-plane enforcement. The UI/UX specification governs design handoff and real game imagery. The Player Analytics specification defines Home reporting and its evidence requirements.
 '''
     if analytics:
         cover = cover.split(r'\section*{Reading contract}', 1)[0]
@@ -426,7 +426,7 @@ Requirements for native Home, Activity and session reports. Measurements in the 
     references_break = r'\clearpage' if key.startswith('02-') else r'\Needspace{7\baselineskip}'
     references=f'\n{references_break}\\section{{References}}\nThe project references describe the implementation and operating procedures consulted for this revision. Platform references describe the relevant technical constraints.\n\\begin{{itemize}}\n'
     for ref in refs:
-        label,url=SOURCES[ref];references+=r'\item ['+esc(ref)+'] '+esc(label)+r'. \url{'+url+'}\n'
+        label,url=SOURCES[ref];references+=r'\item \textbf{['+esc(ref)+']} '+esc(label)+r'. \url{'+url+'}\n'
     references+='\\end{itemize}\n\\end{document}\n'
     return COMMON+cover+body(content, section_pages=analytics)+references
 
@@ -484,7 +484,7 @@ def main():
         'documents': list(DOCS),
         'masterPdf': str(master_pdf.relative_to(WORKSPACE)),
         'combinedPdf': str(combined.relative_to(WORKSPACE)),
-        'status': 'production specification with dated implementation evidence',
+        'status': 'target dynamic relay architecture with dated implementation evidence',
     }, indent=2) + '\n')
 
     archive = WORKSPACE / 'docs/artifacts' / f'Flagg-Technical-Specifications-v{SPEC_VERSION}-TeX-and-PDF.zip'

@@ -1,15 +1,15 @@
-# Flagg technical specifications v4.2
+# Flagg technical specifications v4.3
 
 The seven specifications define how to deliver the player experience behind **Stay in the fight**. Each starts with the player outcome and retains the engineering and release criteria needed to support it.
 
-Rebuilt on 29 November 2026 for the live free-hour website release and the existing Windows design handoff. See the [changelog](../../CHANGELOG.md) for the production commit and verification. The shared product values remain in the v4.1 product contract. The [current index](../../CURRENT.md) links the source, compiled PDFs and bundle. The [Windows Figma package](../../design/windows/README.md) provides the screen and interaction references.
+Rebuilt on 7 December 2026 for the dynamic relay architecture. The backend owns relay discovery and selection. Each relay can be enrolled, updated, drained or retired independently. This revision specifies the target implementation. See the [changelog](../../CHANGELOG.md) for the change summary and earlier production evidence. The shared product values remain in the v4.1 product contract. The [current index](../../CURRENT.md) links the source, compiled PDFs and bundle. The [Windows Figma package](../../design/windows/README.md) provides the screen and interaction references.
 
 | Document | Coverage |
 | --- | --- |
 | [Windows Frontend](01-Windows-Frontend.tex) | Rust foundation, native service and driver target, identity, game scope, measurement, and release acceptance |
 | [React Native Mobile](02-React-Native-Mobile.tex) | Shared app, Android package scope, iOS destination scope, permissions, purchasing, and device acceptance |
-| [Backend and Control Plane](03-Backend-Control-Plane.tex) | Django and Go ownership, PostgreSQL, wallet verification, device credentials, admission, free time, and shared match endpoint API |
-| [Routing and VPS Operations](04-Routing-VPS-Operations.tex) | Current relay inventory, signed profiles, destination refresh, WireGuard, nftables, route selection, monitoring, and recovery |
+| [Backend and Control Plane](03-Backend-Control-Plane.tex) | Django and Go ownership, PostgreSQL, wallet verification, device credentials, private relay registry, authenticated route decisions, admission and shared game destination policy |
+| [Routing and VPS Operations](04-Routing-VPS-Operations.tex) | Independent relay deployments, readiness, measured backend selection, leases, drain, failover and migration |
 | [Website Engineering](05-Website.tex) | Vercel and Next.js, Google login, authoritative checkout and account status, design integration and verification |
 | [UI and UX](06-UI-UX.tex) | Figma handoff, mandatory real game images, named character hero composition, asset provenance, accessibility, and state design |
 | [Player Analytics](07-Player-Analytics.tex) | Signed-in Home, session reports, paired probe metrics, aggregation, APIs, privacy and release acceptance |

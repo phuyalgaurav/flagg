@@ -1,5 +1,14 @@
 # Flagg changelog
 
+## 7 December 2026
+
+### Technical specifications v4.3
+
+- Define the private Go relay registry, versioned enrollment and readiness, and independent relay deployments with graceful drain and emergency quarantine.
+- Move route selection to Go. Native clients request current location options, provide authorized probe evidence, and use the backend's decision token and signed tunnel grant. A selected relay location constrains assignment separately from the game-server region.
+- Define race handling, lease fencing, direct fallback, migration from the existing client and control API, and operational qualification with multiple relay instances.
+- Rebuild all seven chapters, the full product specification, and the source bundle. Dynamic fleet behavior is a target for implementation and qualification.
+
 ## 29 November 2026
 
 ### Live website

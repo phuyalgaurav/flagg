@@ -14,7 +14,7 @@
 \urlstyle{same}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\textcolor{muted}{FLAGG / PRODUCTION ENGINEERING}}
-\fancyhead[R]{\small\textcolor{muted}{v4.2 / 29 NOV 2026}}
+\fancyhead[R]{\small\textcolor{muted}{v4.3 / 07 DEC 2026}}
 \fancyfoot[L]{\small\textcolor{muted}{Specification / implementation and acceptance required}}
 \fancyfoot[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
@@ -31,7 +31,7 @@
 \begin{titlepage}
 \vspace*{10mm}
 {\Huge\bfseries\color{ink} FLAGG\par}
-\vspace{7mm}{\Large\color{brand} Production specification / v4.2\par}
+\vspace{7mm}{\Large\color{brand} Production specification / v4.3\par}
 \vspace{17mm}{\huge\bfseries Mobile Frontend\par}
 \vspace{5mm}{\large Find your game, try your free hour and see your play history\par}
 \vspace{12mm}\begin{center}\begin{tikzpicture}[node distance=5mm,box/.style={draw=brand,fill=pale,rounded corners=2pt,align=center,text width=42mm,minimum height=14mm,font=\small},arr/.style={-{Latex},thick,brand}]
@@ -43,9 +43,9 @@
 \vspace{8mm}
 \begin{tabularx}{\textwidth}{@{}lX@{}}\toprule
 Scope & Production requirements and implementation status\\
-Document date & 29 November 2026 / Asia-Kathmandu\\
+Document date & 7 December 2026 / Asia-Kathmandu\\
 Status & Dated deployment evidence and release requirements\\
-Topology & Django and Go on gvps, with regional WireGuard relays and PostgreSQL\\
+Topology & Django account broker, Go route control, private registry and independent WireGuard relays\\
 Access model & Google identity; one lifetime free hour per account; prepaid passes\\
 Website passes & NPR 149 / 7 days, NPR 299 / 30 days, NPR 999 / 180 days\\
 Review owners & Client engineering, backend engineering, networking, security and release operations\\\bottomrule
@@ -56,20 +56,20 @@ Review owners & Client engineering, backend engineering, networking, security an
 \hypersetup{pageanchor=true}\pagenumbering{roman}
 \tableofcontents\clearpage\pagenumbering{arabic}
 \section*{Reading contract}
-The words must and required identify release obligations. The deployment snapshot is dated 20 November 2026. Product requirements, current service behavior, design previews and successful live qualification describe distinct kinds of evidence.
+The words must and required identify release obligations. The dynamic relay architecture is a target for implementation. Earlier deployment evidence keeps its original date. Product requirements, current service behavior, design previews and successful live qualification describe distinct kinds of evidence.
 
 The release uses the product values in docs/product/contract.json (v4.1). Website passes are prepaid for exact durations of 7, 30 and 180 days. Native store terms follow the approved storefront. The lifetime allowance belongs to the account. Relay preference and game-server region are independent.
 
-The engineering specifications share one source build. Django owns identity, commerce and reviewed match observations. Go owns session admission and relay policy distribution. The routing and client specifications govern data-plane enforcement. The UI/UX specification governs design handoff and real game imagery. The Player Analytics specification defines Home reporting and its evidence requirements.
+The engineering specifications share one source build. Django owns identity, commerce and reviewed match observations. Go owns the runtime relay registry, route selection, session admission and relay policy distribution. The routing and client specifications govern data-plane enforcement. The UI/UX specification governs design handoff and real game imagery. The Player Analytics specification defines Home reporting and its evidence requirements.
 \Needspace{7\baselineskip}\section{Player outcome / Try Flagg from your phone}
 Players should find their game, see where they can play, and use the free hour before deciding whether to buy more time. Use plain labels for checking, ready, active play, saved minutes and a required reconnect. Present system permissions at the moment the player needs them. The current foundation shows Flagg network availability while native game optimization is in development.
 
 \Needspace{7\baselineskip}\section{M01 / Shared application and native boundaries}
-The current mobile foundation displays the relay directory and the native routing adapters are release targets. Maintain one React Native TypeScript repository and one shared product state machine for Android and iOS. Share navigation, game catalog, identity orchestration, access presentation, comparison logic, telemetry models, account screens, themes, localization and API clients. Use the supported React Native architecture and typed native module interfaces. Pin dependencies and native build tools after qualification rather than freezing this document to an untested latest release. [RN]
+Native game routing is a release target. Fetch routing options and location preferences from the backend. Maintain one React Native TypeScript repository and one shared product state machine for Android and iOS. Share navigation, game catalog, identity orchestration, access presentation, decision display, telemetry models, account screens, themes, localization and API clients. Use the supported React Native architecture and typed native module interfaces. Pin dependencies and native build tools after qualification rather than freezing this document to an untested latest release. [RN]
 
 Native differences are adapters within this product, not independently developed mobile applications. Android supplies Kotlin VpnService integration and package selection. iOS supplies Swift NetworkExtension integration and a Packet Tunnel Provider extension. A common audited Rust transport core can be linked into both native implementations using a stable bounded FFI; JavaScript never processes tunnel packets.
 
-Separate app, extension/service and backend lifecycles. A suspended JavaScript runtime cannot own lease renewal or routing authority. The native tunnel adapter and relay enforce lease expiration. React Native subscribes to snapshots and sequenced events and can be killed without corrupting the routing state.
+Separate app, extension/service and backend lifecycles. A suspended JavaScript runtime cannot own lease renewal or routing authority. The native tunnel adapter and relay enforce lease expiration. React Native subscribes to snapshots and sequenced events and can be killed without corrupting the routing state. Native renewal sends the bound session ID, and the server keeps its assigned relay generation through renewal.
 
 Reference layouts are 390 logical points wide, with adaptive constraints for small phones, tablets, safe areas and enlarged text. Both platforms use the same information architecture with native permission, authentication, billing and system-settings surfaces where required. Every platform-specific capability is explicitly declared by the adapter.
 
@@ -87,14 +87,14 @@ These restrictions are product requirements, not an MVP exception. If a title ca
 \Needspace{7\baselineskip}\section{M03 / Navigation, screens and game experience}
 Use four primary destinations: Home, Games, Activity and Account. Show network controls and status in route and session details. A returning user lands on Home with their verified remaining free balance or paid access. Restore saved game and region preferences. Restore Connected only after revalidating the current route.
 
-Games contains a cover-art game grid, search, supported-platform filters, favorites and one main action. A game detail screen contains supported regions, routing scope, last comparable test and connection requirements. Region selection defaults to automatic; selecting a region chooses eligible candidates and does not assert a faster path. Unavailable regions show the reason before starting a permission prompt.
+Games contains a cover-art game grid, search, supported-platform filters, favorites and one main action. A game detail screen contains supported regions, routing scope, last comparable test and connection requirements. Use separate game-server region and relay location controls. Automatic lets the backend choose across eligible locations. Manual location applies only to relay assignment. Fetch eligible locations and their availability on demand. Keep cached display data read-only until refreshed. Neither JavaScript nor the native adapters carry a relay inventory, fixed relay regions, or a ranking policy.
 
 Required states include first launch; signed-out and returning account; sign-in cancel/offline; VPN consent explanation; consent denied/revoked; access check; free start; insufficient evidence; direct best; optimized ready; connected; permission changed; network changed; disconnected; exhausted free time; purchase pending; access expired; wrong-account restore; and other active device. Each state has a primary action and a safe back destination.
 
 Session details show source-labelled RTT, jitter, loss, region, connection age, balance and last refresh. The user can disconnect, recheck, view a report or open the selected game. The app never overlays game controls, captures the game screen or manipulates the game process. Themes include Night Shift, Midnight, Ember, Arcade and custom colors with contrast validation, reduced motion and a preview before applying.
 
 \Needspace{7\baselineskip}\section{M04 / State model and native interface}
-Keep identity, entitlement, routing, permission and network reachability as independent state domains. The composed view model derives which actions are enabled. A successful auth callback cannot automatically imply available access, and active paid access cannot imply VPN permission. API responses carry server revision; obsolete revisions and earlier attempts cannot overwrite current state.
+Keep identity, entitlement, routing, permission and network reachability as independent state domains. The composed view model derives which actions are enabled. A successful auth callback cannot automatically imply available access, and active paid access cannot imply VPN permission. API responses carry server revision. Obsolete revisions and earlier attempts cannot overwrite current state. The app obtains the backend decision token, then forwards the selected signed grant to the native adapter. The adapter verifies that grant and enforces its scope and expiry. Network changes invalidate unsubmitted measurements. Resume resolves the bound backend session before reopening a tunnel. A new egress during a match requires an explicit reconnect.
 
 \Needspace{17\baselineskip}
 \begin{lstlisting}
@@ -109,7 +109,7 @@ type TunnelState = {
 interface NativeRouting {
   capabilities(): Promise<Capabilities>;
   prepare(profileRevision: number): Promise<PermissionResult>;
-  start(sessionId: string, signedLease: string): Promise<void>;
+  start(sessionId: string, signedClientGrant: string): Promise<void>;
   stop(sessionId: string): Promise<void>;
   snapshot(): Promise<TunnelState>;
 }
@@ -166,12 +166,12 @@ Required acceptance includes eight-hour gameplay sessions, backgrounding and app
 \clearpage\section{References}
 The project references describe the implementation and operating procedures consulted for this revision. Platform references describe the relevant technical constraints.
 \begin{itemize}
-\item [RN] React Native architecture. \url{https://reactnative.dev/architecture/landing-page}
-\item [Android] Android VPN developer guide. \url{https://developer.android.com/develop/connectivity/vpn}
-\item [AppleVPN] Apple NETunnelProviderManager and per-app VPN restrictions. \url{https://developer.apple.com/documentation/networkextension/netunnelprovidermanager}
-\item [AppleReview] Apple App Review Guidelines. \url{https://developer.apple.com/app-store/review/guidelines/}
-\item [PlayVPN] Google Play sensitive APIs and VpnService policy. \url{https://support.google.com/googleplay/android-developer/answer/16558241}
-\item [OAuth] RFC 8252: OAuth for native apps. \url{https://www.rfc-editor.org/rfc/rfc8252}
-\item [MatchFlow] Flagg match capture and review workflow. \url{https://github.com/phuyalgaurav/flagg/blob/main/routing/docs/match-destinations.md}
+\item \textbf{[RN]} React Native architecture. \url{https://reactnative.dev/architecture/landing-page}
+\item \textbf{[Android]} Android VPN developer guide. \url{https://developer.android.com/develop/connectivity/vpn}
+\item \textbf{[AppleVPN]} Apple NETunnelProviderManager and per-app VPN restrictions. \url{https://developer.apple.com/documentation/networkextension/netunnelprovidermanager}
+\item \textbf{[AppleReview]} Apple App Review Guidelines. \url{https://developer.apple.com/app-store/review/guidelines/}
+\item \textbf{[PlayVPN]} Google Play sensitive APIs and VpnService policy. \url{https://support.google.com/googleplay/android-developer/answer/16558241}
+\item \textbf{[OAuth]} RFC 8252: OAuth for native apps. \url{https://www.rfc-editor.org/rfc/rfc8252}
+\item \textbf{[MatchFlow]} Flagg match capture and review workflow. \url{https://github.com/phuyalgaurav/flagg/blob/main/routing/docs/match-destinations.md}
 \end{itemize}
 \end{document}

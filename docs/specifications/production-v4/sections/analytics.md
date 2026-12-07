@@ -13,7 +13,7 @@ Home opens after sign-in on Windows, Android and iOS. Use a game artwork header 
 
 ## A02 / Source and metric definitions
 ### Paired target checks
-Use the same approved target, transport, payload, deadline, probe method and bounded measurement window for direct and Flagg. Each admitted comparison uses 20 to 160 transmitted probes per path over at least five seconds and at least 15 valid replies on both paths. Read limits from the current routing policy and record its revision. Keep cancelled, stale or incomparable checks out of the comparison series. Graph both measured paths in the evidence views when the pair is valid, including when the usual connection stays in place. The reporting pipeline never changes route decisions.
+Use the same approved target, transport, payload, deadline, probe method and bounded measurement window for direct and Flagg. Each admitted comparison uses 20 to 160 transmitted probes per path over at least five seconds and at least 15 valid replies on both paths. Read limits from the current routing policy and record its revision. Keep cancelled, stale or incomparable checks out of the comparison series. Graph both measured paths in the evidence views when the pair is valid, including when the usual connection stays in place. The reporting pipeline never changes route decisions. Go uses the current attempt and live relay observations for selection. Keep that short-lived operational data separate from optional saved history.
 
 - Median RTT is the median of valid round-trip durations measured with a monotonic clock. Compute p95 as nearest rank at index ceil(0.95 times n), using sorted samples and one-based indexes. Show milliseconds and the valid reply count.
 - Jitter is the median absolute RTT difference between adjacent probe attempts with two on-time valid replies. A gap resets adjacency. Report unavailable when no adjacent valid pair exists.
@@ -29,7 +29,7 @@ Display optimized session duration from reconciled forwarding evidence when avai
 ### Date range and grouping
 Support 7 and 30 local calendar dates including today. The response includes the IANA time zone, inclusive start date, exclusive end date, generated timestamp and source revision. Store evidence timestamps in UTC and convert using the chosen zone before bucketing. Respect DST and account time zone changes. Use the latest eligible comparison cohort in the selected interval by default. Show its game and game-server region and expose its device and route in the details.
 
-A cohort fixes the device, platform, catalog game, game-server region, relay, coarse access type, comparable target group and measurement revision. Normalize target identifiers internally without exposing raw destinations. A material target or measurement-policy change creates a new cohort. Compare like cohorts and identify the selected cohort on both ranges. Reset the series explicitly if the last selected cohort falls outside the time range.
+A cohort fixes the device, platform, catalog game, game-server region, assigned relay generation, coarse access type, comparable target group and measurement revision. Store the location label at session time for readable history after a relay is removed. Normalize target identifiers internally without exposing raw destinations. A material target or measurement-policy change creates a new cohort. Compare like cohorts and identify the selected cohort on both ranges. Reset the series explicitly if the last selected cohort falls outside the time range.
 
 Each day shows the median of its eligible per-check medians for each path over the same paired check IDs. Show the pair count on inspection. Do not derive aggregate p95 by averaging per-check p95 values. The metric strip uses the complete latest eligible check for the displayed cohort and includes its timestamp. Apply rounding at presentation. Use common axes and units for both series, mark individual points, and leave a gap on days with no valid measurements.
 
@@ -43,7 +43,7 @@ Each day shows the median of its eligible per-check medians for each path over t
 ### Ownership and integrity
 The native adapter measures approved probes. Go owns session identity, route check validation, aggregation and reconciled session evidence. Django owns account identity and commerce, and exposes the authenticated native broker. Use the Go PostgreSQL database for route checks and session history. Maintain Django and Go database boundaries. The analytics read path uses a dedicated authenticated service operation and can fail independently of routing or account access.
 
-Accept an allowlisted typed check record through the existing device broker. Derive account and device from verified credentials. Resolve the attempt, session binding, profile, verified target group and relay against server data. Validate source, clock skew, payload and deadline bounds, finite numeric values, counts and array limits. Keep no probe payloads in persisted analytics. Treat client metrics as diagnostic input, not verification of throughput, access or optimization.
+Accept an allowlisted typed check record through the existing device broker. Derive account and device from verified credentials. Resolve the attempt, server decision, session binding, profile, verified target group and relay generation against server data. Keep client-to-relay RTT, relay-to-target observations and actual paired path samples in separate source classes. Report an improvement only for a qualified comparable pair. Validate source, clock skew, payload and deadline bounds, finite numeric values, counts and array limits. Keep no probe payloads in persisted analytics. Treat client metrics as diagnostic input, not verification of throughput, access or optimization.
 
 Write a unique check ID scoped to the enrolled account and device. Retry identical writes idempotently. Reject a reused ID with changed contents. Keep eligible per-check summaries for date queries, with UTC timestamp, cohort, source, counts, p50, p95, jitter and check state. Enforce session and owner integrity for associations. Index owner plus check time and owner plus session end time, and bound all reads by ownership, retention and range. Count exact paired checks over the window. Keep any derived cache rebuildable and invalidate on late evidence or deletion.
 
@@ -59,7 +59,7 @@ GET /routing/v1/analytics/home?days=7 accepts the existing device bearer credent
   "trend": {
     "source": "paired_target_probe",
     "cohort": {"gameId": "valorant", "gameRegion": "mumbai",
-               "relayRegion": "bengaluru", "deviceLabel": "My PC"},
+               "relayLocationLabel": "India", "deviceLabel": "My PC"},
     "points": [{"date": "2026-11-20", "pairs": 1,
                 "directMedianMs": 76, "flaggMedianMs": 54}]
   },
