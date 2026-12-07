@@ -45,10 +45,11 @@ For a new version, update that manifest and its matching `Cargo.lock` entry,
 then land the change on the default branch first.
 
 The [release workflow](../../.github/workflows/desktop-release.yml) builds and tests
-Windows x64 when desktop changes land on `main`. Wait for that run to pass before
-tagging: a tag for the same commit can reuse its unexpired artifact and skip the
-Windows rebuild. If no tested artifact is available, the tag triggers a Windows
-build with the Rust cache. The workflow creates a draft for the tagged version.
+Windows x64 when desktop changes land on `main`. A release tag reuses the
+unexpired artifact for the same commit after the main build passes. If that build
+is already queued or running, the tag waits up to about three and a half minutes
+for it. If no tested artifact is available, the tag starts a Windows build with
+the Rust cache. The workflow creates a draft for the tagged version.
 It attaches `flagg-desktop-windows-x64.zip` and
 `SHA256SUMS.txt`. Use `Get-FileHash .\flagg-desktop-windows-x64.zip -Algorithm SHA256`
 to verify the download against the checksum file. The executable is unsigned.

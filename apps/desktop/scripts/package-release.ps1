@@ -55,8 +55,9 @@ Select Sign in on Flagg website. In your browser, sign in with Google and
 choose Connect Windows app. Return to Flagg when the browser confirms.
 Pass purchases and receipts are managed on the website.
 
-This is an internal UI and account preview. The Windows routing service,
-driver integration and traffic-forwarding qualification are still pending.
+This is an internal Windows desktop preview. Relay forwarding requires a
+separately installed Windows routing service and signed driver. This ZIP
+contains the desktop app, which can use your direct connection on its own.
 
 Use the default Flagg service endpoints unless your operator provides trusted
 HTTPS overrides. Remove FLAGG_FRAME for normal use: a frame selected through
