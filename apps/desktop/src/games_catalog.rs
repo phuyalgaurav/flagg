@@ -2114,6 +2114,26 @@ mod tests {
     }
 
     #[test]
+    fn relay_picker_hides_offline_manual_relays_and_keeps_automatic() {
+        let catalog = Catalog::bundled();
+        let art = ArtStore::default();
+        let context = egui::Context::default();
+        let screen = Rect::from_min_size(Pos2::ZERO, Vec2::new(960.0, 680.0));
+        let mut state = AppState::from_frame_key("relay").unwrap();
+        state.service.relays[0].forwarding_ready = false;
+
+        let (output, _) = run_frame(&context, screen, &mut state, &catalog, &art, vec![]);
+        assert!(exact_text_center(&output, "Automatic").is_some());
+        assert!(exact_text_center(&output, "India").is_none());
+        assert!(exact_text_center(&output, "Singapore").is_none());
+        assert!(
+            collect_texts(&output)
+                .iter()
+                .any(|(text, _)| text.contains("still connect directly"))
+        );
+    }
+
+    #[test]
     fn picker_descriptions_fit_inside_clickable_rows_at_supported_sizes() {
         let catalog = Catalog::bundled();
         let art = ArtStore::default();

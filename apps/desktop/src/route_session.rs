@@ -2933,7 +2933,7 @@ mod tests {
             );
             assert!(
                 txt.contains("India"),
-                "{key} must preserve Bengaluru manual relay"
+                "{key} must preserve India manual relay"
             );
         }
     }

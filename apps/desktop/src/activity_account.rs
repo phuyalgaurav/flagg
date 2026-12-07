@@ -3541,7 +3541,7 @@ mod tests {
         assert!(text.contains("Flagg sessions"));
         assert!(text.contains("Counter-Strike 2"));
         assert!(text.contains("Singapore"));
-        assert!(text.contains("Bengaluru"));
+        assert!(text.contains("India"));
 
         // Switch to Route checks tab
         let checks_tab = text_center(&out, "Route checks").expect("Route checks tab");
@@ -3611,7 +3611,7 @@ mod tests {
         assert!(text.contains("Pre-session route check"));
         assert!(text.contains("27 min"));
         assert!(text.contains("Singapore"));
-        assert!(text.contains("Bengaluru"));
+        assert!(text.contains("India"));
         assert!(text.contains("81 ms − 49 ms = +32 ms"));
 
         let mut apex = AppState::from_frame_key("apexReport").unwrap();

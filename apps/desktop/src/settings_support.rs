@@ -2726,7 +2726,7 @@ mod tests {
         // Connection status shows relays and dispatches Refresh status
         let status_state = AppState::from_frame_key("serviceStatus").unwrap();
         let (status_out, _) = render_screen(&status_state, &ctx, [1200.0, 800.0], vec![]);
-        assert!(text_center(&status_out, "India · Bengaluru").is_some());
+        assert!(text_center(&status_out, "India").is_some());
         let refresh_actions =
             click_text_collect(&status_state, &ctx, [1200.0, 800.0], "Refresh status");
         assert!(refresh_actions.contains(&Action::RefreshServiceStatus));
