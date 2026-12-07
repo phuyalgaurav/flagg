@@ -275,35 +275,30 @@ pub fn normalize_hex_string(rgb: [u8; 3]) -> String {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RelayPreference {
     #[default]
+    #[serde(alias = "Singapore")]
     Auto,
     India,
-    Singapore,
 }
 
 impl RelayPreference {
-    pub const ALL: [Self; 3] = [Self::Auto, Self::India, Self::Singapore];
-
     pub fn wire_value(self) -> &'static str {
         match self {
             Self::Auto => "auto",
             Self::India => "in",
-            Self::Singapore => "sg",
         }
     }
 
     pub fn label(self) -> &'static str {
         match self {
             Self::Auto => "Automatic",
-            Self::India => "India · Bengaluru",
-            Self::Singapore => "Singapore",
+            Self::India => "India",
         }
     }
 
     pub fn short_label(self) -> &'static str {
         match self {
             Self::Auto => "Automatic",
-            Self::India => "Bengaluru",
-            Self::Singapore => "Singapore",
+            Self::India => "India",
         }
     }
 }
@@ -784,20 +779,12 @@ impl Default for GameSelection {
             approved_regions: vec!["sg".into(), "in".into()],
             regions_loading: false,
             regions_error: None,
-            eligible_relays: vec![
-                EligibleRelay {
-                    relay_id: "in-blr-01".into(),
-                    relay_region: "in".into(),
-                    label: "India · Bengaluru".into(),
-                    forwarding_ready: true,
-                },
-                EligibleRelay {
-                    relay_id: "sg-sin-01".into(),
-                    relay_region: "sg".into(),
-                    label: "Singapore".into(),
-                    forwarding_ready: true,
-                },
-            ],
+            eligible_relays: vec![EligibleRelay {
+                relay_id: "in-blr-01".into(),
+                relay_region: "in".into(),
+                label: "India".into(),
+                forwarding_ready: true,
+            }],
             unavailable_selected_relay: None,
             installed_games,
         }
@@ -925,6 +912,7 @@ pub enum ConnectionSample {
     ServiceResponse { ms: u32 },
     ServiceUnreachable,
     ForwardingConfirmed,
+    RelayPackets { sent: u64, received: u64 },
     ForwardingUnconfirmed,
 }
 
@@ -951,6 +939,7 @@ pub struct RoutingState {
     next_connection_sample: Option<Instant>,
     connection_sample_pending: bool,
     connect_requested: bool,
+    eligible_relay: Option<String>,
     after_stop: Option<AfterStop>,
     pub error_code: Option<ErrorCode>,
     pub error_detail: Option<String>,
@@ -968,6 +957,7 @@ impl RoutingState {
         self.next_connection_sample = None;
         self.connection_sample_pending = false;
         self.connect_requested = false;
+        self.eligible_relay = None;
         self.after_stop = None;
         self.error_code = None;
         self.error_detail = None;
@@ -1168,6 +1158,7 @@ pub enum RepairPhase {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RelayStatusItem {
     pub id: String,
+    pub region: String,
     pub label: String,
     pub agent_reporting: bool,
     pub forwarding_ready: bool,
@@ -1201,20 +1192,13 @@ impl Default for ServiceSnapshot {
             last_sequence: 0,
             app_version: "Flagg 0.1.0".into(),
             os_label: "Windows 11".into(),
-            relays: vec![
-                RelayStatusItem {
-                    id: "in-blr-01".into(),
-                    label: "India · Bengaluru".into(),
-                    agent_reporting: true,
-                    forwarding_ready: true,
-                },
-                RelayStatusItem {
-                    id: "sg-sin-01".into(),
-                    label: "Singapore".into(),
-                    agent_reporting: true,
-                    forwarding_ready: true,
-                },
-            ],
+            relays: vec![RelayStatusItem {
+                id: "in-blr-01".into(),
+                region: "in".into(),
+                label: "India".into(),
+                agent_reporting: true,
+                forwarding_ready: true,
+            }],
             relays_loading: false,
             relays_stale: false,
             relays_error: None,
@@ -1392,6 +1376,13 @@ pub enum Action {
         comparison: RouteComparisonSnapshot,
         phase: RoutingPhase,
     },
+    RelayAvailable {
+        attempt_id: u64,
+        relay_id: String,
+    },
+    TunnelPrepared {
+        attempt_id: u64,
+    },
     EnableFlaggRoute,
     CancelStartRoute,
     SessionConfirmed {
@@ -1503,6 +1494,7 @@ pub enum SideEffect {
         path: String,
     },
     RunRouteCheck {
+        for_connect: bool,
         attempt_id: u64,
         game_id: String,
         game_region: String,
@@ -1849,8 +1841,7 @@ impl AppState {
                     && self.account.has_usable_access()
                     && !self.selection.game_region.is_empty()
                 {
-                    effects.extend(self.start_route_check_internal());
-                    self.routing.connect_requested = true;
+                    effects.extend(self.start_route_check_internal(true));
                 } else {
                     effects.extend(self.apply(Action::PlayDirect));
                 }
@@ -1922,6 +1913,7 @@ impl AppState {
                 {
                     self.ui.page = Page::Games;
                     self.ui.games_subpage = GamesSubPage::RelayPicker;
+                    effects.extend(self.apply(Action::RefreshServiceStatus));
                 }
             }
             Action::SelectGameRegion(region) => {
@@ -2014,7 +2006,7 @@ impl AppState {
                 if !self.routing.phase.is_session_active()
                     && self.routing.phase != RoutingPhase::DirectSession
                 {
-                    effects.extend(self.start_route_check_internal());
+                    effects.extend(self.start_route_check_internal(false));
                 }
             }
             Action::CancelRouteCheck => {
@@ -2076,6 +2068,25 @@ impl AppState {
                     }
                 }
             }
+            Action::RelayAvailable {
+                attempt_id,
+                relay_id,
+            } => {
+                if attempt_id == self.routing.attempt_id
+                    && self.routing.connect_requested
+                    && self.routing.phase == RoutingPhase::Measuring
+                {
+                    self.routing.eligible_relay = Some(relay_id);
+                    effects.extend(self.apply(Action::EnableFlaggRoute));
+                }
+            }
+            Action::TunnelPrepared { attempt_id } => {
+                if attempt_id == self.routing.attempt_id
+                    && self.routing.phase == RoutingPhase::Starting
+                {
+                    self.routing.start_step = 2;
+                }
+            }
             Action::EnableFlaggRoute => {
                 if !self.service.installed || !self.service.running || !self.service.driver_healthy
                 {
@@ -2099,13 +2110,14 @@ impl AppState {
                     self.ui.games_subpage = GamesSubPage::RouteWorkflow;
                     return effects;
                 }
-                let Some(relay_id) = self.routing.comparison.as_ref().and_then(|comparison| {
+                let measured = self.routing.comparison.as_ref().and_then(|comparison| {
                     (self.selection.game_id.as_deref() == Some(comparison.game_id.as_str())
                         && self.selection.game_region == comparison.game_region
                         && !comparison.direct_won)
                         .then(|| comparison.relay_id.clone())
                         .flatten()
-                }) else {
+                });
+                let Some(relay_id) = self.routing.eligible_relay.take().or(measured) else {
                     if self.routing.connect_requested {
                         effects.extend(self.apply(Action::PlayDirect));
                     } else {
@@ -2343,6 +2355,7 @@ impl AppState {
                         self.routing.connection_sample = Some(sample);
                     }
                     ConnectionSample::ForwardingConfirmed
+                    | ConnectionSample::RelayPackets { .. }
                     | ConnectionSample::ForwardingUnconfirmed
                         if self.routing.phase.is_connected_forwarding() =>
                     {
@@ -2418,6 +2431,9 @@ impl AppState {
                     return effects;
                 }
                 if self.routing.connect_requested {
+                    if self.routing.phase == RoutingPhase::Starting {
+                        self.ui.notice_banner = Some(detail.clone());
+                    }
                     return self.apply(Action::PlayDirect);
                 }
                 self.routing.phase = phase;
@@ -2721,7 +2737,7 @@ impl AppState {
         effects
     }
 
-    fn start_route_check_internal(&mut self) -> Vec<SideEffect> {
+    fn start_route_check_internal(&mut self, for_connect: bool) -> Vec<SideEffect> {
         if !self.service.installed {
             self.routing.phase = RoutingPhase::PermissionRequired;
             return Vec::new();
@@ -2732,6 +2748,7 @@ impl AppState {
             return Vec::new();
         }
         let attempt_id = self.routing.advance_attempt();
+        self.routing.connect_requested = for_connect;
         self.routing.phase = RoutingPhase::Measuring;
         self.routing.probes_total = 20;
         let game_id = self
@@ -2740,6 +2757,7 @@ impl AppState {
             .clone()
             .unwrap_or_else(|| "counter-strike-2".into());
         vec![SideEffect::RunRouteCheck {
+            for_connect,
             attempt_id,
             game_id,
             game_region: self.selection.game_region.clone(),
@@ -2979,8 +2997,7 @@ impl AppState {
             }
             "ready" => {
                 s.set_route_frame("sg", RelayPreference::Auto, RoutingPhase::Ready);
-                s.routing.comparison =
-                    Some(sample_flagg_ready_comparison("sg", "India · Bengaluru"));
+                s.routing.comparison = Some(sample_flagg_ready_comparison("sg", "India"));
             }
             "directResult" => {
                 s.set_route_frame("sg", RelayPreference::Auto, RoutingPhase::DirectBest);
@@ -3007,41 +3024,40 @@ impl AppState {
             "startingRoute" => {
                 s.set_route_frame("sg", RelayPreference::Auto, RoutingPhase::Starting);
                 s.routing.start_step = 2;
-                s.routing.comparison =
-                    Some(sample_flagg_ready_comparison("sg", "India · Bengaluru"));
+                s.routing.comparison = Some(sample_flagg_ready_comparison("sg", "India"));
             }
             "live" => {
                 s.set_route_frame("sg", RelayPreference::Auto, RoutingPhase::Connected);
-                s.routing.active_session = Some(sample_active_session("sg", "India · Bengaluru"));
+                s.routing.active_session = Some(sample_active_session("sg", "India"));
             }
             "duringRecheck" => {
                 s.set_route_frame("sg", RelayPreference::Auto, RoutingPhase::DuringRecheck);
-                s.routing.active_session = Some(sample_active_session("sg", "India · Bengaluru"));
+                s.routing.active_session = Some(sample_active_session("sg", "India"));
             }
             "directSession" => {
                 s.set_route_frame("sg", RelayPreference::Auto, RoutingPhase::DirectSession);
             }
             "gameOpened" => {
                 s.set_route_frame("sg", RelayPreference::Auto, RoutingPhase::GameOpened);
-                s.routing.active_session = Some(sample_active_session("sg", "India · Bengaluru"));
+                s.routing.active_session = Some(sample_active_session("sg", "India"));
             }
             "degraded" => {
                 s.set_route_frame("sg", RelayPreference::Auto, RoutingPhase::Degraded);
-                let mut sess = sample_active_session("sg", "India · Bengaluru");
+                let mut sess = sample_active_session("sg", "India");
                 sess.degraded_reason =
                     Some("Current route checks show delayed or missing replies.".into());
                 s.routing.active_session = Some(sess);
             }
             "reconnect" => {
                 s.set_route_frame("sg", RelayPreference::Auto, RoutingPhase::Reconnecting);
-                let mut sess = sample_active_session("sg", "India · Bengaluru");
+                let mut sess = sample_active_session("sg", "India");
                 sess.reconnecting_reason =
                     Some("Your connection changed while routing was active.".into());
                 s.routing.active_session = Some(sess);
             }
             "stopping" => {
                 s.set_route_frame("sg", RelayPreference::Auto, RoutingPhase::Stopping);
-                s.routing.active_session = Some(sample_active_session("sg", "India · Bengaluru"));
+                s.routing.active_session = Some(sample_active_session("sg", "India"));
             }
             "serviceError" => {
                 s.set_route_frame(
@@ -3059,7 +3075,7 @@ impl AppState {
                     remaining_seconds: 300,
                     total_seconds: FREE_ALLOWANCE_SECONDS,
                 };
-                let mut sess = sample_active_session("sg", "India · Bengaluru");
+                let mut sess = sample_active_session("sg", "India");
                 sess.five_min_warning_shown = true;
                 s.routing.active_session = Some(sess);
             }
@@ -3080,26 +3096,24 @@ impl AppState {
             }
             "gameMumbaiCheckResult" => {
                 s.set_route_frame("in", RelayPreference::Auto, RoutingPhase::Ready);
-                s.routing.comparison =
-                    Some(sample_flagg_ready_comparison("in", "India · Bengaluru"));
+                s.routing.comparison = Some(sample_flagg_ready_comparison("in", "India"));
             }
             "gameMumbaiCheckStart" => {
                 s.set_route_frame("in", RelayPreference::Auto, RoutingPhase::Starting);
                 s.routing.start_step = 2;
-                s.routing.comparison =
-                    Some(sample_flagg_ready_comparison("in", "India · Bengaluru"));
+                s.routing.comparison = Some(sample_flagg_ready_comparison("in", "India"));
             }
             "gameMumbaiCheckLive" => {
                 s.set_route_frame("in", RelayPreference::Auto, RoutingPhase::Connected);
-                s.routing.active_session = Some(sample_active_session("in", "India · Bengaluru"));
+                s.routing.active_session = Some(sample_active_session("in", "India"));
             }
             "gameMumbaiCheckRecheck" => {
                 s.set_route_frame("in", RelayPreference::Auto, RoutingPhase::DuringRecheck);
-                s.routing.active_session = Some(sample_active_session("in", "India · Bengaluru"));
+                s.routing.active_session = Some(sample_active_session("in", "India"));
             }
             "gameMumbaiCheckStop" => {
                 s.set_route_frame("in", RelayPreference::Auto, RoutingPhase::Stopping);
-                s.routing.active_session = Some(sample_active_session("in", "India · Bengaluru"));
+                s.routing.active_session = Some(sample_active_session("in", "India"));
             }
             "gameMumbaiCheckReport" => {
                 s.selection.game_region = "in".into();
@@ -3116,26 +3130,24 @@ impl AppState {
             }
             "gameManualCheckResult" => {
                 s.set_route_frame("sg", RelayPreference::India, RoutingPhase::Ready);
-                s.routing.comparison =
-                    Some(sample_flagg_ready_comparison("sg", "India · Bengaluru"));
+                s.routing.comparison = Some(sample_flagg_ready_comparison("sg", "India"));
             }
             "gameManualCheckStart" => {
                 s.set_route_frame("sg", RelayPreference::India, RoutingPhase::Starting);
                 s.routing.start_step = 2;
-                s.routing.comparison =
-                    Some(sample_flagg_ready_comparison("sg", "India · Bengaluru"));
+                s.routing.comparison = Some(sample_flagg_ready_comparison("sg", "India"));
             }
             "gameManualCheckLive" => {
                 s.set_route_frame("sg", RelayPreference::India, RoutingPhase::Connected);
-                s.routing.active_session = Some(sample_active_session("sg", "India · Bengaluru"));
+                s.routing.active_session = Some(sample_active_session("sg", "India"));
             }
             "gameManualCheckRecheck" => {
                 s.set_route_frame("sg", RelayPreference::India, RoutingPhase::DuringRecheck);
-                s.routing.active_session = Some(sample_active_session("sg", "India · Bengaluru"));
+                s.routing.active_session = Some(sample_active_session("sg", "India"));
             }
             "gameManualCheckStop" => {
                 s.set_route_frame("sg", RelayPreference::India, RoutingPhase::Stopping);
-                s.routing.active_session = Some(sample_active_session("sg", "India · Bengaluru"));
+                s.routing.active_session = Some(sample_active_session("sg", "India"));
             }
             "gameManualCheckReport" => {
                 s.selection.relay_preference = RelayPreference::India;
@@ -3233,7 +3245,7 @@ impl AppState {
                     total_seconds: FREE_ALLOWANCE_SECONDS,
                 };
                 s.routing.phase = RoutingPhase::LowBalance;
-                s.routing.active_session = Some(sample_active_session("sg", "India · Bengaluru"));
+                s.routing.active_session = Some(sample_active_session("sg", "India"));
             }
             "passesUsed" => {
                 s.ui.page = Page::Account;
@@ -3544,8 +3556,7 @@ impl AppState {
             "compactReady" => {
                 s.set_compact_window();
                 s.set_route_frame("sg", RelayPreference::Auto, RoutingPhase::Ready);
-                s.routing.comparison =
-                    Some(sample_flagg_ready_comparison("sg", "India · Bengaluru"));
+                s.routing.comparison = Some(sample_flagg_ready_comparison("sg", "India"));
             }
             "compactAccount" => {
                 s.set_compact_window();
@@ -3688,7 +3699,7 @@ fn sample_direct_best_comparison() -> RouteComparisonSnapshot {
         game_name: "VALORANT".into(),
         game_region: "in".into(),
         relay_id: Some("in-blr-01".into()),
-        relay_label: Some("India · Bengaluru".into()),
+        relay_label: Some("India".into()),
         comparable_target: "val-mumbai-target".into(),
         policy_revision: "v4.1".into(),
         checked_at_label: "Checked just now".into(),
@@ -3720,7 +3731,7 @@ fn sample_insufficient_comparison() -> RouteComparisonSnapshot {
         game_name: "Apex Legends".into(),
         game_region: "sg".into(),
         relay_id: Some("in-blr-01".into()),
-        relay_label: Some("India · Bengaluru".into()),
+        relay_label: Some("India".into()),
         comparable_target: "apex-sg-target".into(),
         policy_revision: "v4.1".into(),
         checked_at_label: "20 Nov, 20:05".into(),
@@ -3848,20 +3859,20 @@ fn sample_home_analytics() -> HomeAnalytics {
             game_id: "counter-strike-2".into(),
             game_name: "Counter-Strike 2".into(),
             game_region: "Singapore".into(),
-            relay_label: "India · Bengaluru".into(),
+            relay_label: "India".into(),
             device_label: "This PC".into(),
             policy_revision: "v4.1".into(),
         }),
         points_7d,
         points_30d,
-        latest_check: Some(sample_flagg_ready_comparison("sg", "India · Bengaluru")),
+        latest_check: Some(sample_flagg_ready_comparison("sg", "India")),
         recent_session_ids: vec!["sess-cs2-sg".into(), "sess-val-in".into()],
     }
 }
 
 fn sample_activity_state() -> ActivityState {
-    let cs2_comp = sample_flagg_ready_comparison("sg", "India · Bengaluru");
-    let cs2_mumbai_comp = sample_flagg_ready_comparison("in", "India · Bengaluru");
+    let cs2_comp = sample_flagg_ready_comparison("sg", "India");
+    let cs2_mumbai_comp = sample_flagg_ready_comparison("in", "India");
     let val_comp = sample_direct_best_comparison();
     let apex_comp = sample_insufficient_comparison();
 
@@ -3872,7 +3883,7 @@ fn sample_activity_state() -> ActivityState {
             game_name: "Counter-Strike 2".into(),
             platform: "Windows".into(),
             game_region: "Singapore".into(),
-            relay_label: "Bengaluru".into(),
+            relay_label: "India".into(),
             outcome: SessionOutcome::Confirmed,
             forwarded_seconds: Some(27 * 60),
             started_label: "Today, 19:18".into(),
@@ -3887,7 +3898,7 @@ fn sample_activity_state() -> ActivityState {
             game_name: "Counter-Strike 2".into(),
             platform: "Windows".into(),
             game_region: "Mumbai".into(),
-            relay_label: "Bengaluru".into(),
+            relay_label: "India".into(),
             outcome: SessionOutcome::Confirmed,
             forwarded_seconds: Some(27 * 60),
             started_label: "Today, 18:10".into(),
@@ -3902,7 +3913,7 @@ fn sample_activity_state() -> ActivityState {
             game_name: "VALORANT".into(),
             platform: "Windows".into(),
             game_region: "Mumbai".into(),
-            relay_label: "Bengaluru".into(),
+            relay_label: "India".into(),
             outcome: SessionOutcome::Confirmed,
             forwarded_seconds: Some(18 * 60),
             started_label: "Yesterday, 21:42".into(),
@@ -3917,7 +3928,7 @@ fn sample_activity_state() -> ActivityState {
             game_name: "Apex Legends".into(),
             platform: "Windows".into(),
             game_region: "Singapore".into(),
-            relay_label: "Bengaluru".into(),
+            relay_label: "India".into(),
             outcome: SessionOutcome::Confirmed,
             forwarded_seconds: Some(34 * 60),
             started_label: "20 Nov, 20:05".into(),
@@ -3935,7 +3946,7 @@ fn sample_activity_state() -> ActivityState {
             game_name: "Counter-Strike 2".into(),
             platform: "Windows".into(),
             game_region: "Singapore".into(),
-            relay_label: "Bengaluru".into(),
+            relay_label: "India".into(),
             outcome: CheckOutcome::FlaggReady,
             measured_label: "Today, 19:18".into(),
             comparison: cs2_comp,
@@ -3947,7 +3958,7 @@ fn sample_activity_state() -> ActivityState {
             game_name: "Counter-Strike 2".into(),
             platform: "Windows".into(),
             game_region: "Mumbai".into(),
-            relay_label: "Bengaluru".into(),
+            relay_label: "India".into(),
             outcome: CheckOutcome::FlaggReady,
             measured_label: "Today, 18:05".into(),
             comparison: cs2_mumbai_comp,
@@ -3971,7 +3982,7 @@ fn sample_activity_state() -> ActivityState {
             game_name: "Apex Legends".into(),
             platform: "Windows".into(),
             game_region: "Singapore".into(),
-            relay_label: "Bengaluru".into(),
+            relay_label: "India".into(),
             outcome: CheckOutcome::InsufficientEvidence,
             measured_label: "20 Nov, 20:05".into(),
             comparison: apex_comp,
@@ -4167,23 +4178,23 @@ mod tests {
     fn preserves_independent_selections_across_navigation_cancel_and_chart_range() {
         let mut state = AppState::sample_signed_in();
         state.apply(Action::SelectGame("dota-2".into()));
-        state.apply(Action::SelectGameRegion("in".into()));
-        state.apply(Action::SelectRelayPreference(RelayPreference::Singapore));
+        state.apply(Action::SelectGameRegion("sg".into()));
+        state.apply(Action::SelectRelayPreference(RelayPreference::India));
         state.apply(Action::CheckRoute);
         let first_attempt = state.routing.attempt_id;
 
         state.apply(Action::CancelRouteCheck);
         assert_eq!(state.selection.game_id.as_deref(), Some("dota-2"));
-        assert_eq!(state.selection.game_region, "in");
-        assert_eq!(state.selection.relay_preference, RelayPreference::Singapore);
+        assert_eq!(state.selection.game_region, "sg");
+        assert_eq!(state.selection.relay_preference, RelayPreference::India);
         assert_ne!(state.routing.attempt_id, first_attempt);
 
         state.apply(Action::Navigate(Page::Home));
         state.apply(Action::SetTrendDays(TrendDays::Days30));
         assert!(state.account.signed_in);
         assert_eq!(state.selection.game_id.as_deref(), Some("dota-2"));
-        assert_eq!(state.selection.game_region, "in");
-        assert_eq!(state.selection.relay_preference, RelayPreference::Singapore);
+        assert_eq!(state.selection.game_region, "sg");
+        assert_eq!(state.selection.relay_preference, RelayPreference::India);
     }
 
     #[test]
@@ -4226,6 +4237,39 @@ mod tests {
     }
 
     #[test]
+    fn connect_arms_an_approved_relay_and_waits_for_game_traffic() {
+        let mut state = AppState::sample_signed_in();
+        assert!(matches!(
+            state.apply(Action::Connect).as_slice(),
+            [SideEffect::RunRouteCheck {
+                for_connect: true,
+                ..
+            }]
+        ));
+        let attempt_id = state.routing.attempt_id;
+        assert!(
+            state
+                .apply(Action::RelayAvailable {
+                    attempt_id: attempt_id.wrapping_sub(1),
+                    relay_id: "in-blr-01".into(),
+                })
+                .is_empty()
+        );
+        let start = state.apply(Action::RelayAvailable {
+            attempt_id,
+            relay_id: "in-blr-01".into(),
+        });
+        assert!(matches!(
+            start.as_slice(),
+            [SideEffect::StartRoutingSession { relay_id, .. }] if relay_id == "in-blr-01"
+        ));
+        state.apply(Action::TunnelPrepared { attempt_id });
+        assert_eq!(state.routing.phase, RoutingPhase::Starting);
+        assert_eq!(state.routing.start_step, 2);
+        assert!(state.routing.active_session.is_none());
+    }
+
+    #[test]
     fn connect_starts_only_the_measured_relay_and_falls_back_on_failure() {
         let mut state = AppState::sample_signed_in();
         let effects = state.apply(Action::Connect);
@@ -4236,7 +4280,7 @@ mod tests {
         let attempt_id = state.routing.attempt_id;
         let effects = state.apply(Action::MeasurementFinished {
             attempt_id,
-            comparison: sample_flagg_ready_comparison("sg", "Bengaluru"),
+            comparison: sample_flagg_ready_comparison("sg", "India"),
             phase: RoutingPhase::Ready,
         });
         assert!(matches!(
@@ -4266,7 +4310,7 @@ mod tests {
 
         state.apply(Action::MeasurementFinished {
             attempt_id: stale_attempt,
-            comparison: sample_flagg_ready_comparison("sg", "India · Bengaluru"),
+            comparison: sample_flagg_ready_comparison("sg", "India"),
             phase: RoutingPhase::Ready,
         });
         assert!(state.routing.comparison.is_none());
@@ -4303,7 +4347,7 @@ mod tests {
         let mut paid = AppState::from_frame_key("paid").unwrap();
         paid.account.free_remaining_seconds = 1234;
         paid.routing.phase = RoutingPhase::Connected;
-        let mut sess = sample_active_session("sg", "India · Bengaluru");
+        let mut sess = sample_active_session("sg", "India");
         sess.billing_basis = BillingBasis::PaidPass;
         sess.last_tick_at = Some(t0);
         paid.routing.active_session = Some(sess);

@@ -35,6 +35,17 @@ CREATE TABLE IF NOT EXISTS lease_devices (
     PRIMARY KEY (account_id, device_id)
 );
 
+CREATE TABLE IF NOT EXISTS lease_device_keys (
+    peer_key text PRIMARY KEY,
+    account_id uuid NOT NULL,
+    device_id uuid NOT NULL,
+    FOREIGN KEY (account_id, device_id) REFERENCES lease_devices(account_id, device_id)
+);
+
+INSERT INTO lease_device_keys (peer_key, account_id, device_id)
+SELECT peer_key, account_id, device_id FROM lease_devices
+ON CONFLICT (peer_key) DO NOTHING;
+
 CREATE TABLE IF NOT EXISTS lease_peer_locks (
     relay_id text NOT NULL,
     peer_address inet NOT NULL,

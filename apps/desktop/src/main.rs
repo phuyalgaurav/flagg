@@ -801,6 +801,7 @@ fn execute_side_effect(worker: Arc<WorkerContext>, effect: SideEffect, snap: Eff
                                 .into_iter()
                                 .map(|n| RelayStatusItem {
                                     id: n.id,
+                                    region: n.region,
                                     label: n.label,
                                     agent_reporting: n.agent_reporting,
                                     forwarding_ready: n.forwarding_ready,
@@ -854,15 +855,11 @@ fn execute_side_effect(worker: Arc<WorkerContext>, effect: SideEffect, snap: Eff
             session_id,
         } => {
             let sample = if let Some(session_id) = session_id {
-                if snap
-                    .active_session
+                snap.active_session
                     .as_ref()
-                    .is_some_and(|session| maintain_relay_lease(&worker, session, &session_id))
-                {
-                    ConnectionSample::ForwardingConfirmed
-                } else {
-                    ConnectionSample::ForwardingUnconfirmed
-                }
+                    .and_then(|session| maintain_relay_lease(&worker, session, &session_id))
+                    .map(sample_forwarding)
+                    .unwrap_or(ConnectionSample::ForwardingUnconfirmed)
             } else {
                 match RoutingClient::configured()
                     .ok()
@@ -875,6 +872,7 @@ fn execute_side_effect(worker: Arc<WorkerContext>, effect: SideEffect, snap: Eff
             worker.emit_action(Action::ConnectionSampled { attempt_id, sample });
         }
         SideEffect::RunRouteCheck {
+            for_connect,
             attempt_id,
             game_id,
             game_region,
@@ -887,6 +885,7 @@ fn execute_side_effect(worker: Arc<WorkerContext>, effect: SideEffect, snap: Eff
                 &snap.selected_game_name,
                 &game_region,
                 relay_preference,
+                for_connect,
             );
         }
         SideEffect::StartRoutingSession {
@@ -920,7 +919,7 @@ fn execute_side_effect(worker: Arc<WorkerContext>, effect: SideEffect, snap: Eff
                 Ok(state) if state.confirms_forwarding_for(&session_id) => {
                     worker.emit_action(Action::ConnectionSampled {
                         attempt_id,
-                        sample: ConnectionSample::ForwardingConfirmed,
+                        sample: sample_forwarding(state),
                     });
                 }
                 Ok(_) => {
@@ -1507,6 +1506,7 @@ fn handle_route_check(
     game_name: &str,
     game_region: &str,
     relay_preference: RelayPreference,
+    for_connect: bool,
 ) {
     let Some(token) = worker.route_cancel_token(attempt_id) else {
         return;
@@ -1574,6 +1574,29 @@ fn handle_route_check(
             comparison,
             phase: RoutingPhase::Unsupported,
         });
+        return;
+    }
+
+    // This adapter relies on an approved destination profile. The first
+    // authenticated in-game reply confirms forwarding. It cannot claim a
+    // pre-match direct-versus-relay improvement.
+    if for_connect
+        && let Ok(state) = worker.ipc.lock().expect("ipc lock").get_state()
+        && state.running
+        && state.driver_healthy
+        && state.relay_game_ids.iter().any(|id| id == game_id)
+        && let Some(candidate) = routes
+            .candidates
+            .iter()
+            .find(|candidate| candidate.traffic_scope == "steam-sdr")
+    {
+        if !token.is_cancelled() {
+            worker.cancel_route(attempt_id);
+            worker.emit_action(Action::RelayAvailable {
+                attempt_id,
+                relay_id: candidate.relay_id.clone(),
+            });
+        }
         return;
     }
 
@@ -1725,13 +1748,17 @@ fn handle_start_session(
             ErrorCode::AuthRequired,
             "Sign in to use Flagg forwarding.".to_owned(),
         ))?;
-        let service_key = worker
-            .ipc
-            .lock()
-            .expect("ipc lock")
-            .get_state()
-            .ok()
-            .and_then(|state| state.device_public_key);
+        let (service_key, current_epoch) = {
+            let mut service = worker.ipc.lock().expect("ipc lock");
+            let key = service
+                .get_state()
+                .ok()
+                .and_then(|state| state.device_public_key);
+            (
+                key,
+                service.service_epoch().unwrap_or(expected_epoch.max(1)),
+            )
+        };
         if service_key.as_deref() != Some(creds.refresh_metadata.wireguard_public_key.as_str())
             || !routing::is_valid_peer_key(&creds.refresh_metadata.wireguard_public_key)
         {
@@ -1755,7 +1782,7 @@ fn handle_start_session(
             .find(|candidate| candidate.relay_id == relay_id)
             .ok_or((
                 ErrorCode::RegionUnavailable,
-                "The measured relay is no longer available.".to_owned(),
+                "The selected relay is no longer available.".to_owned(),
             ))?;
         let request_uuid = routing::generate_request_id()
             .map_err(|message| (ErrorCode::ServiceUnavailable, message.to_owned()))?;
@@ -1803,14 +1830,19 @@ fn handle_start_session(
                     relay_id: relay_id.to_owned(),
                     profile_id: candidate.profile_id,
                     game_profile_revision: 1,
-                    expected_service_epoch: expected_epoch.max(1),
+                    expected_service_epoch: current_epoch,
                     lease,
                     relay_forwarding_acked: false,
                     data_plane_probe_ok: false,
                 })
                 .map_err(|error| redact_secrets(&error.message))?;
 
-            let deadline = Instant::now() + Duration::from_secs(12);
+            worker.emit_action(Action::TunnelPrepared { attempt_id });
+            let deadline = Instant::now() + Duration::from_secs(45);
+            let mut lease_until = response
+                .valid_until
+                .as_deref()
+                .and_then(routing::parse_rfc3339_utc);
             while !token.is_cancelled() && Instant::now() < deadline {
                 if let Ok(remote) = backend.session_status(&credential, &session_id) {
                     if remote.state == "ready" && pipe.confirms_forwarding_for(&session_id) {
@@ -1818,15 +1850,52 @@ fn handle_start_session(
                     }
                     if matches!(
                         remote.state.as_str(),
-                        "stopping" | "stopped" | "expired" | "failed" | "rejected"
+                        "stop_prepared"
+                            | "stopping"
+                            | "stopped"
+                            | "expired"
+                            | "failed"
+                            | "rejected"
                     ) {
                         return Err(
                             "The relay session ended before forwarding was confirmed.".into()
                         );
                     }
+                    if remote.state == "ready"
+                        && lease_until.is_some_and(|until| {
+                            until <= SystemTime::now() + Duration::from_secs(10)
+                        })
+                    {
+                        let renewal = SessionRenewRequest {
+                            request_id: routing::generate_request_id().map_err(str::to_owned)?,
+                            session_id: session_id.clone(),
+                            game_id: game_id.to_owned(),
+                            game_region: game_region.to_owned(),
+                            relay_id: relay_id.to_owned(),
+                        };
+                        if let Ok(response) = backend.renew_session(&credential, &renewal)
+                            && response.session_id.as_deref() == Some(session_id.as_str())
+                            && response.relay_id.as_deref() == Some(relay_id)
+                            && let Some(grant) = response.client_grant
+                        {
+                            worker
+                                .ipc
+                                .lock()
+                                .expect("ipc lock")
+                                .renew_session(&session_id, &grant)
+                                .map_err(|error| redact_secrets(&error.message))?;
+                            lease_until = response
+                                .valid_until
+                                .as_deref()
+                                .and_then(routing::parse_rfc3339_utc);
+                        }
+                    }
                 }
-                if !pipe.running || !pipe.driver_healthy {
-                    return Err("The Windows routing service stopped during startup.".into());
+                if !pipe.running
+                    || !pipe.driver_healthy
+                    || pipe.active_session_id.as_deref() != Some(session_id.as_str())
+                {
+                    return Err("The Windows tunnel closed during startup.".into());
                 }
                 thread::sleep(Duration::from_millis(500));
                 pipe = worker
@@ -1836,7 +1905,7 @@ fn handle_start_session(
                     .recheck(&session_id)
                     .map_err(|error| redact_secrets(&error.message))?;
             }
-            Err("Relay forwarding could not be confirmed.".into())
+            Err("Flagg did not receive a game packet through the relay. Your session switched to direct.".into())
         })();
 
         if confirm.is_err() || token.is_cancelled() {
@@ -1872,7 +1941,7 @@ fn handle_start_session(
                 Some("paid_pass" | "paid") => BillingBasis::PaidPass,
                 _ => BillingBasis::Free,
             },
-            process_verified: false,
+            process_verified: true,
             degraded_reason: None,
             reconnecting_reason: None,
             five_min_warning_shown: false,
@@ -1893,71 +1962,78 @@ fn handle_start_session(
     }
 }
 
+fn sample_forwarding(state: ServicePipeState) -> ConnectionSample {
+    if state.received_packets == 0 {
+        return ConnectionSample::ForwardingConfirmed;
+    }
+    ConnectionSample::RelayPackets {
+        sent: state.forwarded_packets,
+        received: state.received_packets,
+    }
+}
+
 fn maintain_relay_lease(
     worker: &WorkerContext,
     session: &ActiveSessionState,
     session_id: &str,
-) -> bool {
-    let Some((backend, credential)) = device_routing_client() else {
-        return false;
+) -> Option<ServicePipeState> {
+    let (backend, credential) = device_routing_client()?;
+    let pipe = worker.ipc.lock().ok()?.get_state().ok()?;
+    if !pipe.running
+        || !pipe.driver_healthy
+        || pipe.active_session_id.as_deref() != Some(session_id)
+    {
+        return None;
+    }
+    let status = backend.session_status(&credential, session_id).ok()?;
+    let forwarding_until = status
+        .forwarding_until
+        .as_deref()
+        .and_then(routing::parse_rfc3339_utc);
+    let now = SystemTime::now();
+    let ready = status.state == "ready" && forwarding_until.is_some_and(|until| until > now);
+    if !ready {
+        return None;
+    }
+    if forwarding_until.is_some_and(|until| until > now + Duration::from_secs(8)) {
+        return pipe.confirms_forwarding_for(session_id).then_some(pipe);
+    }
+    let reserved_until = status
+        .reserved_until
+        .as_deref()
+        .and_then(routing::parse_rfc3339_utc);
+    if reserved_until
+        .zip(forwarding_until)
+        .is_some_and(|(reserved, forwarding)| reserved > forwarding + Duration::from_secs(3))
+    {
+        return pipe.confirms_forwarding_for(session_id).then_some(pipe);
+    }
+    let request = SessionRenewRequest {
+        request_id: routing::generate_request_id().ok()?,
+        session_id: session_id.to_owned(),
+        game_id: session.game_id.clone(),
+        game_region: session.game_region.clone(),
+        relay_id: session.relay_id.clone(),
     };
-    let result = (|| {
-        let local_ready = worker
-            .ipc
-            .lock()
-            .ok()?
-            .get_state()
-            .ok()?
-            .confirms_forwarding_for(session_id);
-        let status = backend.session_status(&credential, session_id).ok()?;
-        let forwarding_until = status
-            .forwarding_until
-            .as_deref()
-            .and_then(routing::parse_rfc3339_utc);
-        let now = SystemTime::now();
-        let ready = status.state == "ready" && forwarding_until.is_some_and(|until| until > now);
-        if !local_ready || !ready {
-            return Some(false);
-        }
-        if forwarding_until.is_some_and(|until| until > now + Duration::from_secs(8)) {
-            return Some(true);
-        }
-        let reserved_until = status
-            .reserved_until
-            .as_deref()
-            .and_then(routing::parse_rfc3339_utc);
-        if reserved_until
-            .zip(forwarding_until)
-            .is_some_and(|(reserved, forwarding)| reserved > forwarding + Duration::from_secs(3))
+    match backend.renew_session(&credential, &request) {
+        Ok(response)
+            if response.session_id.as_deref() == Some(session_id)
+                && response.relay_id.as_deref() == Some(session.relay_id.as_str()) =>
         {
-            return Some(true);
+            let grant = response.client_grant?;
+            let pipe = worker
+                .ipc
+                .lock()
+                .ok()?
+                .renew_session(session_id, &grant)
+                .ok()?;
+            pipe.confirms_forwarding_for(session_id).then_some(pipe)
         }
-        let request = SessionRenewRequest {
-            request_id: routing::generate_request_id().ok()?,
-            session_id: session_id.to_owned(),
-            game_id: session.game_id.clone(),
-            game_region: session.game_region.clone(),
-            relay_id: session.relay_id.clone(),
-        };
-        match backend.renew_session(&credential, &request) {
-            Ok(response)
-                if response.session_id.as_deref() == Some(session_id)
-                    && response.relay_id.as_deref() == Some(session.relay_id.as_str()) =>
-            {
-                let grant = response.client_grant?;
-                let pipe = worker
-                    .ipc
-                    .lock()
-                    .ok()?
-                    .renew_session(session_id, &grant)
-                    .ok()?;
-                Some(pipe.confirms_forwarding_for(session_id))
-            }
-            Err(error) if error.server_code.as_deref() == Some("RENEWAL_NOT_DUE") => Some(true),
-            _ => Some(false),
+        Err(error) if error.server_code.as_deref() == Some("RENEWAL_NOT_DUE") => {
+            pipe.confirms_forwarding_for(session_id).then_some(pipe)
         }
-    })();
-    result.unwrap_or(false)
+        _ => None,
+    }
 }
 
 fn device_routing_client() -> Option<(BackendClient, DeviceCredential)> {

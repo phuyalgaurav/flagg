@@ -1137,20 +1137,23 @@ fn render_relay_picker(
             );
             ui.add_space(SP_SM);
 
-            for pref in RelayPreference::ALL {
+            let relay_ready = !state.service.relays_stale
+                && state.service.relays.iter().any(|relay| {
+                    relay.region == RelayPreference::India.wire_value()
+                        && relay.agent_reporting
+                        && relay.forwarding_ready
+                });
+            let options = [RelayPreference::Auto, RelayPreference::India];
+            for pref in options {
+                if pref == RelayPreference::India && !relay_ready {
+                    continue;
+                }
                 let (title, desc) = match pref {
                     RelayPreference::Auto => (
                         "Automatic",
                         "Choose an eligible relay from the route check.",
                     ),
-                    RelayPreference::India => (
-                        "India · Bengaluru",
-                        "Prefer the Bengaluru relay when eligible.",
-                    ),
-                    RelayPreference::Singapore => (
-                        "Singapore",
-                        "Available when the Singapore relay is eligible.",
-                    ),
+                    RelayPreference::India => ("India", "Prefer the India relay when eligible."),
                 };
                 let selected = state.selection.relay_preference == pref;
                 if render_picker_option(ui, theme, IconKind::Signal, title, desc, selected)
@@ -1158,6 +1161,22 @@ fn render_relay_picker(
                 {
                     actions.push(Action::SelectRelayPreference(pref));
                 }
+                ui.add_space(SP_XS);
+            }
+
+            if !relay_ready {
+                let message = if state.service.relays_loading {
+                    "Checking relay availability…"
+                } else if state.service.relays_error.is_some() {
+                    "Relay status unavailable. Connect can still use your normal connection."
+                } else {
+                    "No relay is available right now. You can still connect directly."
+                };
+                ui.label(
+                    RichText::new(message)
+                        .size(theme.font_size(12.5))
+                        .color(theme.muted),
+                );
                 ui.add_space(SP_XS);
             }
 
@@ -2101,19 +2120,18 @@ mod tests {
         for (key, descriptions) in [
             (
                 "region",
-                [
+                &[
                     "Use the game’s region when Flagg can detect it.",
                     "Use when the match server is in India.",
                     "Use when the match server is in Singapore.",
-                ],
+                ][..],
             ),
             (
                 "relay",
-                [
+                &[
                     "Choose an eligible relay from the route check.",
-                    "Prefer the Bengaluru relay when eligible.",
-                    "Available when the Singapore relay is eligible.",
-                ],
+                    "Prefer the India relay when eligible.",
+                ][..],
             ),
         ] {
             for width in [960.0, 1040.0, 1200.0] {
@@ -2143,7 +2161,7 @@ mod tests {
                     for description in descriptions {
                         let (_, bounds) = texts
                             .iter()
-                            .find(|(text, _)| text == description)
+                            .find(|(text, _)| text == *description)
                             .unwrap_or_else(|| panic!("{key} ({width}px): missing {description}"));
                         assert!(
                             rows.iter()
@@ -2379,17 +2397,18 @@ mod tests {
         assert_eq!(state.selection.game_region, "in");
         assert_eq!(state.selection.relay_preference, RelayPreference::Auto);
 
-        // Choose Singapore relay while preserving Mumbai game server.
+        // Changing relay preference leaves the game-server choice intact.
         let (detail2, _) = run_frame(&context, screen, &mut state, &catalog, &art, vec![]);
         let relay_btn = exact_text_center(&detail2, "Relay preference").expect("Relay selector");
         click_pos(&context, screen, &mut state, &catalog, &art, relay_btn);
         assert_eq!(state.ui.games_subpage, GamesSubPage::RelayPicker);
 
         let (relay_out, _) = run_frame(&context, screen, &mut state, &catalog, &art, vec![]);
-        let sg_relay = exact_text_center(&relay_out, "Singapore").expect("Singapore relay option");
-        click_pos(&context, screen, &mut state, &catalog, &art, sg_relay);
+        assert!(exact_text_center(&relay_out, "Singapore").is_none());
+        let india_relay = exact_text_center(&relay_out, "India").expect("India relay option");
+        click_pos(&context, screen, &mut state, &catalog, &art, india_relay);
         assert_eq!(state.selection.game_region, "in");
-        assert_eq!(state.selection.relay_preference, RelayPreference::Singapore);
+        assert_eq!(state.selection.relay_preference, RelayPreference::India);
 
         // Preserved across Check route -> Cancel -> Play direct -> End direct.
         let (detail3, _) = run_frame(&context, screen, &mut state, &catalog, &art, vec![]);
@@ -2399,7 +2418,7 @@ mod tests {
             e,
             SideEffect::RunRouteCheck {
                 game_region,
-                relay_preference: RelayPreference::Singapore,
+                relay_preference: RelayPreference::India,
                 ..
             } if game_region == "in"
         )));
@@ -2407,7 +2426,7 @@ mod tests {
         state.apply(Action::PlayDirect);
         state.apply(Action::EndDirectSession);
         assert_eq!(state.selection.game_region, "in");
-        assert_eq!(state.selection.relay_preference, RelayPreference::Singapore);
+        assert_eq!(state.selection.relay_preference, RelayPreference::India);
 
         // Unsupported profile (no approved regions) explains direct play instead of Check route.
         let mut live_catalog = catalog.clone().with_live_metadata("Just now");

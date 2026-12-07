@@ -86,6 +86,20 @@ class DesktopSignInTests(TestCase):
         self.assertEqual(RoutingDevice.objects.count(), 1)
         self.assertEqual(self.client.get(access_url, secure=True, HTTP_AUTHORIZATION="Bearer " + device["credential"]).status_code, 401)
 
+    def test_signed_in_installation_can_explicitly_replace_its_peer(self):
+        self.browser.force_login(self.account)
+        original = self.exchange(self.approve(self.connect_url())).json()
+        new_peer = base64.b64encode(b"n" * 32).decode()
+        payload = {**self.approve(self.connect_url()), "peerKey": new_peer, "replacePeerKey": True}
+        changed = self.exchange(payload)
+        self.assertEqual(changed.status_code, 200)
+        self.assertEqual(changed.json()["deviceId"], original["deviceId"])
+        self.assertEqual(changed.json()["peerKey"], new_peer)
+        self.assertEqual(RoutingDevice.objects.get().peer_key, new_peer)
+        self.assertEqual(self.client.get(
+            reverse("desktop_access"), secure=True, HTTP_AUTHORIZATION="Bearer " + original["credential"],
+        ).status_code, 401)
+
     def test_rejects_invalid_redirect_and_expired_code(self):
         for uri in ("https://example.test/oauth/callback", "http://localhost:49152/oauth/callback",
                     "http://127.0.0.1:49152@outside.test/oauth/callback", self.uri + "?extra=1"):

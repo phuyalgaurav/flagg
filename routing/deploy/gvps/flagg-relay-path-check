@@ -25,7 +25,7 @@ rm "$runtime/interface"
 ip -n "$namespace" link set lo up
 ip -n "$namespace" addr add 10.77.31.2/32 dev "$interface"
 ip netns exec "$namespace" /usr/local/libexec/flagg-wg set "$interface" private-key "$config/gvps.key" \
-    peer "$(cat "$config/peer.pub")" endpoint 139.59.88.130:51820 allowed-ips 11.28.0.10/32
+    peer "$(cat "$config/peer.pub")" endpoint "${FLAGG_CANARY_ENDPOINT:?Set the canary WireGuard endpoint}" allowed-ips 11.28.0.10/32
 ip -n "$namespace" link set "$interface" mtu 1420 up
 ip -n "$namespace" route add 11.28.0.10/32 dev "$interface"
 exec ip netns exec "$namespace" setpriv --reuid=65534 --regid=flagg_routing --clear-groups \

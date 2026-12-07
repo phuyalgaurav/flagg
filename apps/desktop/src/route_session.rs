@@ -1517,17 +1517,34 @@ fn render_starting(
                     ui,
                     theme,
                     NoticeTone::Info,
-                    "Still on the direct path",
-                    "The connection changes only after service and relay forwarding are confirmed.",
+                    if s >= 2 {
+                        "Ready for game traffic"
+                    } else {
+                        "Preparing the relay"
+                    },
+                    if s >= 2 {
+                        "Open the game and connect to a server. Flagg will confirm when the first reply arrives through the relay."
+                    } else {
+                        "Flagg is securing this game’s relay session."
+                    },
                 );
                 ui.add_space(SP_SM);
                 ui.separator();
                 ui.add_space(SP_XS);
-                if theme::secondary_button(ui, theme, "Cancel start", Some(IconKind::Close))
-                    .clicked()
-                {
-                    actions.push(Action::CancelStartRoute);
-                }
+                ui.horizontal_wrapped(|ui| {
+                    if s >= 2
+                        && state.selection.installed_games.contains_key(ctx.game_id)
+                        && theme::primary_button(ui, theme, "Open game", Some(IconKind::Arrow))
+                            .clicked()
+                    {
+                        actions.push(Action::OpenGameWindow);
+                    }
+                    if theme::secondary_button(ui, theme, "Cancel start", Some(IconKind::Close))
+                        .clicked()
+                    {
+                        actions.push(Action::CancelStartRoute);
+                    }
+                });
             });
         },
         |ui, _actions| {
@@ -1547,7 +1564,7 @@ fn render_starting(
                         ("Relay", ctx.resolved_relay_label.as_str()),
                         ("Relay preference", ctx.relay_preference.short_label()),
                         ("Game", ctx.game_name.as_str()),
-                        ("State", "Direct until forwarding confirmed"),
+                        ("State", "Waiting for game traffic"),
                     ],
                 );
             });
@@ -1617,7 +1634,12 @@ fn render_connected(
         };
         ("Flagg service response", reading)
     } else {
-        ("Forwarding check", "Confirmed".to_owned())
+        match state.routing.connection_sample {
+            Some(ConnectionSample::RelayPackets { sent, received }) => {
+                ("Game packets", format!("{sent} sent · {received} received"))
+            }
+            _ => ("Forwarding check", "Confirmed".to_owned()),
+        }
     };
 
     let active_path = relay.map_or("Direct", |session| session.relay_label.as_str());
@@ -1645,7 +1667,7 @@ fn render_connected(
                     RichText::new(if direct {
                         "Measures this PC’s connection to the Flagg service."
                     } else {
-                        "Windows confirms the Flagg relay is ready to forward."
+                        "Game traffic is flowing through Flagg."
                     })
                     .size(theme.font_size(12.5))
                     .color(theme.muted),
@@ -2714,8 +2736,8 @@ mod tests {
             ("gameMumbaiCheckLive", "Connected"),
             ("gameMumbaiCheckRecheck", "Rechecking active route"),
             ("gameMumbaiCheckStop", "Disconnecting"),
-            ("gameManualCheck", "Bengaluru"),
-            ("gameManualCheckResult", "Bengaluru"),
+            ("gameManualCheck", "India"),
+            ("gameManualCheckResult", "India"),
             ("gameManualCheckStart", "Starting Flagg route"),
             ("gameManualCheckLive", "Connected"),
             ("gameManualCheckRecheck", "Rechecking active route"),
@@ -2814,7 +2836,7 @@ mod tests {
         let (start_out, _) = render_at(&state, Vec2::new(1000.0, 756.0), vec![]);
         let start_txt = all_text(&start_out);
         assert!(start_txt.contains("Starting Flagg route"));
-        assert!(start_txt.contains("Still on the direct path"));
+        assert!(start_txt.contains("Preparing the relay"));
         assert!(!start_txt.contains("Connected"));
 
         // Unconfirmed forwarding cannot transition to Connected.
@@ -2828,7 +2850,7 @@ mod tests {
                 game_name: "Counter-Strike 2".into(),
                 game_region: "sg".into(),
                 relay_id: "in-blr-01".into(),
-                relay_label: "Bengaluru".into(),
+                relay_label: "India".into(),
                 forwarding_confirmed: false,
                 elapsed_seconds: 0,
                 started_at: None,
@@ -2853,7 +2875,7 @@ mod tests {
                 game_name: "Counter-Strike 2".into(),
                 game_region: "sg".into(),
                 relay_id: "in-blr-01".into(),
-                relay_label: "Bengaluru".into(),
+                relay_label: "India".into(),
                 forwarding_confirmed: true,
                 elapsed_seconds: 120,
                 started_at: None,
@@ -2889,7 +2911,7 @@ mod tests {
             let txt = all_text(&out);
             assert!(txt.contains("Mumbai"), "{key} must display Mumbai region");
             assert!(
-                txt.contains("Automatic") || txt.contains("Bengaluru"),
+                txt.contains("Automatic") || txt.contains("India"),
                 "{key} must display relay context"
             );
         }
@@ -2910,7 +2932,7 @@ mod tests {
                 "{key} must preserve Singapore region"
             );
             assert!(
-                txt.contains("Bengaluru"),
+                txt.contains("India"),
                 "{key} must preserve Bengaluru manual relay"
             );
         }
@@ -2919,8 +2941,8 @@ mod tests {
     #[test]
     fn unsupported_distinguishes_explicit_relay_vs_missing_destinations_vs_profile() {
         let mut relay_unavail = AppState::from_frame_key("unsupported").unwrap();
-        relay_unavail.selection.relay_preference = RelayPreference::Singapore;
-        relay_unavail.selection.unavailable_selected_relay = Some("Singapore".into());
+        relay_unavail.selection.relay_preference = RelayPreference::India;
+        relay_unavail.selection.unavailable_selected_relay = Some("India".into());
         relay_unavail.routing.error_code = Some(ErrorCode::RegionUnavailable);
         let (out_r, _) = render_at(&relay_unavail, Vec2::new(1000.0, 756.0), vec![]);
         assert!(all_text(&out_r).contains("Selected relay unavailable"));

@@ -41,12 +41,10 @@ const productContract = {
   "regions": [
     {
       "id": "sg",
-      "node": "sg-01",
       "label": "Singapore"
     },
     {
       "id": "in",
-      "node": "in-01",
       "label": "India"
     }
   ],

@@ -245,10 +245,17 @@ func prepareSession(ctx context.Context, tx pgx.Tx, request leases.Request, bind
 	err := tx.QueryRow(ctx, `SELECT peer_key FROM lease_devices WHERE account_id=$1 AND device_id=$2`,
 		request.AccountID, request.DeviceID).Scan(&peerKey)
 	if err == nil {
-		if peerKey != request.PeerKey {
-			return leases.ErrConflict
+		if peerKey == request.PeerKey {
+			return nil
 		}
-		return nil
+		// Django may replace a desktop installation's key after a fresh sign-in.
+		// The account lock and reservation check above fence still-active leases.
+		_, err = tx.Exec(ctx, `UPDATE lease_devices SET peer_key=$3 WHERE account_id=$1 AND device_id=$2`,
+			request.AccountID, request.DeviceID, request.PeerKey)
+		if err != nil {
+			return deviceKeyError(err)
+		}
+		return retainDeviceKey(ctx, tx, request)
 	}
 	if !errors.Is(err, pgx.ErrNoRows) {
 		return err
@@ -263,6 +270,26 @@ func prepareSession(ctx context.Context, tx pgx.Tx, request leases.Request, bind
 	}
 	_, err = tx.Exec(ctx, `INSERT INTO lease_devices (account_id, device_id, peer_key) VALUES ($1, $2, $3)`,
 		request.AccountID, request.DeviceID, request.PeerKey)
+	if err != nil {
+		return deviceKeyError(err)
+	}
+	return retainDeviceKey(ctx, tx, request)
+}
+
+// A retired key remains owned by its original account and device.
+func retainDeviceKey(ctx context.Context, tx pgx.Tx, request leases.Request) error {
+	result, err := tx.Exec(ctx, `
+		INSERT INTO lease_device_keys (peer_key, account_id, device_id) VALUES ($1,$2,$3)
+		ON CONFLICT (peer_key) DO UPDATE SET peer_key=excluded.peer_key
+		WHERE lease_device_keys.account_id=excluded.account_id AND lease_device_keys.device_id=excluded.device_id
+	`, request.PeerKey, request.AccountID, request.DeviceID)
+	if err == nil && result.RowsAffected() != 1 {
+		return leases.ErrConflict
+	}
+	return err
+}
+
+func deviceKeyError(err error) error {
 	var duplicate *pgconn.PgError
 	if errors.As(err, &duplicate) && duplicate.Code == "23505" {
 		return leases.ErrConflict

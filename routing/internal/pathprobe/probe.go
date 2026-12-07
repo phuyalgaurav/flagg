@@ -87,7 +87,7 @@ func Serve(socket *net.UDPConn, key Key) error {
 	}
 }
 
-func RoundTrip(socket *net.UDPConn, key Key) (time.Duration, error) {
+func RoundTrip(socket net.Conn, key Key) (time.Duration, error) {
 	var packet [WireBytes + 1]byte
 	nonce := make([]byte, nonceSize)
 	rand.Read(nonce)

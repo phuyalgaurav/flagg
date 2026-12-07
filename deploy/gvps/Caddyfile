@@ -80,25 +80,6 @@ backend.flagg.dankey.tech {
         }
     }
 
-    @bengaluruHeartbeat {
-        method POST
-        path /routing-node/internal/v1/nodes/in-blr-01/heartbeat
-        remote_ip 139.59.88.130
-    }
-    handle @bengaluruHeartbeat {
-        uri strip_prefix /routing-node
-        reverse_proxy 127.0.0.1:8082
-    }
-
-    @bengaluruLeases {
-        path /routing-node/internal/v1/nodes/in-blr-01/lease-commands /routing-node/internal/v1/nodes/in-blr-01/lease-receipts
-        remote_ip 139.59.88.130
-    }
-    handle @bengaluruLeases {
-        uri strip_prefix /routing-node
-        reverse_proxy 127.0.0.1:8082
-    }
-
     handle /quadmin/* {
         reverse_proxy 127.0.0.1:8000 {
             header_up X-Forwarded-Host backend.flagg.dankey.tech

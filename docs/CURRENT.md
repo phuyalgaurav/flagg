@@ -14,7 +14,7 @@ Player positioning and copy revised 29 November 2026. The Windows Figma handoff 
 
 ## Product and deployment
 
-Windows uses Rust. Android and iOS share React Native with platform-specific native routing planned. Next.js is deployed on Vercel. Django on gvps owns Google sign-in, account and commerce, and match observation and review. Go owns route discovery, session admission, usage and relay leases. Each service uses its own PostgreSQL database. Bengaluru is a live relay and Singapore is a separate planned egress location. The game-server region is independent of the relay location.
+Windows uses Rust. Android and iOS share React Native with platform-specific native routing planned. Next.js is deployed on Vercel. Django on gvps owns Google sign-in, account and commerce, and match observation and review. Go owns route discovery, session admission, usage and relay leases. Each service uses its own PostgreSQL database. India is the configured relay region. Singapore remains an available game-server region for approved profiles. The relay directory reports current forwarding availability.
 
 A reviewed endpoint from one player's captures is shared with all eligible new sessions for the same routing profile. Relay queries Django for current reviewed endpoints, checks the approved network and port scope, and publishes bounded snapshots. Active sessions keep their admitted target set. The production observation log was empty when reviewed on 20 November. Native match collection and live match-derived routing remain release gates.
 
