@@ -2426,7 +2426,7 @@ fn render_exhausted(
                 ui.add_space(SP_SM);
                 ui.separator();
                 ui.add_space(SP_XS);
-                ui.horizontal_wrapped(|ui| {
+                let recovery_actions = |ui: &mut egui::Ui| {
                     if theme::primary_button(
                         ui,
                         theme,
@@ -2458,7 +2458,12 @@ fn render_exhausted(
                         Some(IconKind::Bolt),
                         false,
                     );
-                });
+                };
+                if ui.available_width() < 460.0 * theme.text_scale {
+                    ui.vertical(recovery_actions);
+                } else {
+                    ui.horizontal_wrapped(recovery_actions);
+                }
             });
         },
         |ui, _actions| {

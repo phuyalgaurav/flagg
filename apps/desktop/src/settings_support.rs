@@ -283,33 +283,50 @@ fn appearance(ui: &mut Ui, state: &AppState, theme: &ThemeTokens, actions: &mut 
                     ThemeId::Ember,
                     ThemeId::Arcade,
                 ];
-                let card_w =
-                    ((ui.available_width() - SP_SM * 3.0 - 12.0) / 4.0).clamp(110.0, 166.0);
-                ui.horizontal_wrapped(|ui| {
-                    for preset in presets {
-                        let preset_tokens = ThemeTokens::for_theme(
-                            preset,
-                            &editor.custom_hex_input,
-                            state.preferences.larger_text,
-                            state.preferences.high_contrast,
-                            state.preferences.reduced_motion,
-                            state.ui.minimized,
-                        );
-                        let selected = editor.preview_theme == preset;
-                        if theme_preset_card(
-                            ui,
-                            theme,
-                            &preset_tokens,
-                            preset.label(),
-                            selected,
-                            card_w,
-                        )
-                        .clicked()
-                        {
-                            actions.push(Action::PreviewTheme(preset));
+                let available = ui.available_width();
+                let min_card_width = 120.0 * theme.text_scale;
+                let columns = if available >= 4.0 * min_card_width + 3.0 * SP_SM {
+                    4
+                } else if available >= 2.0 * min_card_width + SP_SM {
+                    2
+                } else {
+                    1
+                };
+                let card_width = ((available - (columns - 1) as f32 * SP_SM) / columns as f32)
+                    .min(166.0 * theme.text_scale);
+                for row in presets.chunks(columns) {
+                    ui.horizontal_top(|ui| {
+                        ui.spacing_mut().item_spacing.x = SP_SM;
+                        for preset in row {
+                            let preset_tokens = ThemeTokens::for_theme(
+                                *preset,
+                                &editor.custom_hex_input,
+                                state.preferences.larger_text,
+                                state.preferences.high_contrast,
+                                state.preferences.reduced_motion,
+                                state.ui.minimized,
+                            );
+                            let selected = editor.preview_theme == *preset;
+                            let response = ui.allocate_ui_with_layout(
+                                Vec2::new(card_width, 0.0),
+                                Layout::top_down(Align::Min),
+                                |ui| {
+                                    theme_preset_card(
+                                        ui,
+                                        theme,
+                                        &preset_tokens,
+                                        preset.label(),
+                                        selected,
+                                        card_width,
+                                    )
+                                },
+                            );
+                            if response.inner.clicked() {
+                                actions.push(Action::PreviewTheme(*preset));
+                            }
                         }
-                    }
-                });
+                    });
+                }
 
                 ui.add_space(SP_SM);
                 ui.separator();
@@ -575,7 +592,7 @@ fn theme_preset_card(
         .corner_radius(8)
         .inner_margin(9)
         .show(ui, |ui| {
-            ui.set_width((width - 20.0).max(96.0));
+            ui.set_width((width - 18.0 - 2.0 * border.width).max(0.0));
             let preview_w = ui.available_width();
             let (preview_rect, _) =
                 ui.allocate_exact_size(Vec2::new(preview_w, 60.0), Sense::hover());

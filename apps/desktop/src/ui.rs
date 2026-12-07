@@ -668,6 +668,52 @@ mod tests {
     }
 
     #[test]
+    fn settings_and_route_panels_do_not_overlap_at_larger_text_sizes() {
+        let catalog = Catalog::bundled();
+        let art = ArtStore::default();
+        for frame in ["appearance", "customTheme", "compactReady", "exhausted"] {
+            for width in [960.0, 1040.0, 1200.0] {
+                let mut state = AppState::from_frame_key(frame).unwrap();
+                state.preferences.window_size = [width, 800.0];
+                state.preferences.larger_text = true;
+                let theme = ThemeTokens::from_preferences(&state.preferences, false);
+                let (output, _) =
+                    render_headless(&state, &catalog, &art, Vec2::new(width, 800.0), vec![]);
+                let panels: Vec<_> = output
+                    .shapes
+                    .iter()
+                    .filter_map(|painted| {
+                        let Shape::Rect(rect) = &painted.shape else {
+                            return None;
+                        };
+                        (rect.stroke.width > 0.0
+                            && rect.rect.width() > 200.0
+                            && rect.rect.height() > 40.0
+                            && (rect.fill == theme.surface || rect.fill == theme.inner_surface))
+                            .then_some(rect.rect)
+                    })
+                    .collect();
+                assert!(
+                    panels.len() >= 2,
+                    "{frame} at {width}px should render both panels"
+                );
+                for (index, first) in panels.iter().enumerate() {
+                    for second in &panels[index + 1..] {
+                        if first.contains_rect(*second) || second.contains_rect(*first) {
+                            continue;
+                        }
+                        let overlap = first.intersect(*second);
+                        assert!(
+                            overlap.width() <= 1.5 || overlap.height() <= 1.5,
+                            "{frame} at {width}px: {first:?} and {second:?} overlap by {overlap:?}",
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
     fn home_cards_fit_at_the_layout_breakpoint_and_with_larger_text() {
         let catalog = Catalog::bundled();
         let art = ArtStore::default();

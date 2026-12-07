@@ -947,10 +947,13 @@ pub fn route_comparison_card(
             .map(|r| format!("Flagg via {r}"))
             .unwrap_or_else(|| "Flagg route".into());
 
+        let column_gap = 12.0;
+        let column_width = ((ui.available_width() - 2.0 * column_gap) / 3.0).floor();
         egui::Grid::new(("route_cmp_grid", cmp.attempt_id))
             .num_columns(3)
-            .spacing([20.0, 8.0])
-            .min_col_width(110.0)
+            .spacing([column_gap, 8.0])
+            .min_col_width(column_width)
+            .max_col_width(column_width)
             .show(ui, |ui| {
                 ui.label(RichText::new("Metric").semibold().color(theme.muted));
                 ui.label(RichText::new("Direct path").semibold().color(theme.muted));
