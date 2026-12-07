@@ -8,6 +8,7 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -27,6 +28,7 @@ func run() error {
 	state := flag.String("state", "/var/lib/flagg-destinations", "private persistent snapshot directory")
 	seed := flag.String("seed", "", "private Ed25519 key for destination updates")
 	control := flag.String("controller", "", "HTTPS management origin")
+	controlSocket := flag.String("controller-socket", "", "local controller Unix socket")
 	reviewOrigin := flag.String("review-origin", os.Getenv("FLAGG_DESTINATION_REVIEW_ORIGIN"), "Django review HTTPS origin")
 	reviewToken := flag.String("review-token-file", "", "private Django review reader credential")
 	once := flag.Bool("once", false, "refresh once and exit")
@@ -46,14 +48,9 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	var endpoint *url.URL
-	if *control != "" {
-		origin, err := url.Parse(*control)
-		if err != nil || origin.Scheme != "https" || origin.Hostname() == "" || origin.User != nil ||
-			origin.RawQuery != "" || origin.Fragment != "" {
-			return errors.New("expected a trusted HTTPS controller origin")
-		}
-		endpoint = origin.JoinPath("internal", "v1", "nodes", config.Node, "lease-commands")
+	endpoint, uploader, err := controllerTransport(*control, *controlSocket, config.Node)
+	if err != nil {
+		return err
 	}
 	path := filepath.Join(*state, "snapshot.token")
 	last := destinationfeed.Snapshot{Node: config.Node, Profiles: make(map[string]destinationfeed.Entry)}
@@ -84,7 +81,7 @@ func run() error {
 		last = next
 		delay := nextDelay(config, last, time.Now(), failures)
 		if endpoint != nil {
-			if err := upload(ctx, client, endpoint, signed); err != nil {
+			if err := upload(ctx, uploader, endpoint, signed); err != nil {
 				log.Printf("destination update unavailable: %v", err)
 				if *once {
 					return err
@@ -107,6 +104,37 @@ func run() error {
 			force = false
 		}
 	}
+}
+
+func controllerTransport(origin, socket, node string) (*url.URL, *http.Client, error) {
+	client := &http.Client{
+		Timeout:       10 * time.Second,
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}
+	var endpoint *url.URL
+	switch {
+	case socket != "":
+		if origin != "" || !filepath.IsAbs(socket) {
+			return nil, nil, errors.New("configure either HTTPS or an absolute controller socket path")
+		}
+		dialer := net.Dialer{Timeout: 2 * time.Second}
+		client.Transport = &http.Transport{
+			DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+				return dialer.DialContext(ctx, "unix", socket)
+			},
+		}
+		endpoint = &url.URL{Scheme: "http", Host: "localhost"}
+	case origin != "":
+		var err error
+		endpoint, err = url.Parse(origin)
+		if err != nil || endpoint.Scheme != "https" || endpoint.Hostname() == "" ||
+			endpoint.User != nil || endpoint.RawQuery != "" || endpoint.Fragment != "" {
+			return nil, nil, errors.New("expected a trusted HTTPS controller origin")
+		}
+	default:
+		return nil, client, nil
+	}
+	return endpoint.JoinPath("internal", "v1", "nodes", node, "lease-commands"), client, nil
 }
 
 func due(rule destinationfeed.Rule, entry destinationfeed.Entry) time.Time {

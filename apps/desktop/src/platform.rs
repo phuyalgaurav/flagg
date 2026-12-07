@@ -2314,18 +2314,6 @@ impl ServiceIpcClient {
         self.get_state()
     }
 
-    pub fn install_setup(&mut self) -> Result<ServicePipeState, PlatformError> {
-        let req_id = self.next_request_id("install-setup");
-        let payload = serde_json::to_value(InstallSetupPayload {
-            expected_service_epoch: self.last_service_epoch,
-        })
-        .expect("serializable payload");
-        let env = IpcRequestEnvelope::new(req_id, IpcCommand::InstallSetup, payload);
-        let resp = self.send_raw(&env, true)?;
-        resp.state
-            .ok_or_else(|| PlatformError::service_unavailable("InstallSetup returned empty state."))
-    }
-
     pub fn start_session(
         &mut self,
         payload: StartSessionPayload,

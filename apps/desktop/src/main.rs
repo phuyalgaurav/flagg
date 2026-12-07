@@ -1015,35 +1015,6 @@ fn execute_side_effect(worker: Arc<WorkerContext>, effect: SideEffect, snap: Eff
                 confirmed,
             });
         }
-        SideEffect::InstallWindowsService => {
-            let res = {
-                let mut ipc = worker.ipc.lock().expect("ipc lock");
-                ipc.install_setup()
-            };
-            match res {
-                Ok(state) if state.installed && state.running => {
-                    worker.emit_action(Action::SetupCompleted {
-                        success: true,
-                        error: None,
-                    });
-                }
-                Ok(_) => {
-                    worker.emit_action(Action::SetupCompleted {
-                        success: false,
-                        error: Some(
-                            "Windows routing setup completed without an active service state."
-                                .into(),
-                        ),
-                    });
-                }
-                Err(err) => {
-                    worker.emit_action(Action::SetupCompleted {
-                        success: false,
-                        error: Some(redact_secrets(&err.message)),
-                    });
-                }
-            }
-        }
         SideEffect::RepairWindowsService => {
             let res = {
                 let mut ipc = worker.ipc.lock().expect("ipc lock");

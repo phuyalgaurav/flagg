@@ -471,7 +471,7 @@ fn render_setup(
                 );
                 ui.add_space(SP_XS);
                 ui.label(
-                    RichText::new("Install the signed Flagg routing service on this PC.")
+                    RichText::new("Set up the Flagg routing service on this PC.")
                         .size(theme.font_size(14.5))
                         .semibold()
                         .color(theme.ink),
@@ -485,7 +485,7 @@ fn render_setup(
                 );
                 ui.label(
                     RichText::new(
-                        "Windows may ask for administrator permission to register the signed service and WFP driver. Verify the publisher before approving.",
+                        "The Windows routing package includes an installer that verifies the signed WinDivert driver.",
                     )
                     .size(theme.font_size(13.5))
                     .color(theme.muted),
@@ -496,7 +496,7 @@ fn render_setup(
                     theme,
                     NoticeTone::Warning,
                     "Approval required",
-                    "Flagg remains disconnected until setup and paired route checks finish.",
+                    "Use an administrator account to run the installer. Direct play is available during setup.",
                 );
                 ui.add_space(SP_SM);
                 ui.separator();
@@ -505,7 +505,7 @@ fn render_setup(
                     if theme::primary_button(
                         ui,
                         theme,
-                        "Install routing service",
+                        "View setup instructions",
                         Some(IconKind::Shield),
                     )
                     .clicked()
@@ -609,63 +609,46 @@ fn render_installing(
     theme: &ThemeTokens,
     actions: &mut Vec<Action>,
 ) {
-    ui.horizontal_wrapped(|ui| {
-        ui.vertical(|ui| {
-            theme::page_heading(ui, theme, "Installing routing components", "Flagg");
-        });
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            if theme::ghost_link(ui, theme, "Back to account").clicked() {
-                actions.push(Action::OpenAccountSubPage(AccountSubPage::Overview));
+    theme::page_heading(ui, theme, "Set up Windows routing", "Flagg");
+    theme::section_card(ui, theme, |ui| {
+        let ready =
+            state.service.installed && state.service.running && state.service.driver_healthy;
+        theme::notice_banner(
+            ui,
+            theme,
+            if ready {
+                NoticeTone::Success
+            } else {
+                NoticeTone::Info
+            },
+            if ready {
+                "Service and driver ready"
+            } else {
+                "Installer required"
+            },
+            if ready {
+                "If you signed in before installing, sign out and sign in again to enroll this PC."
+            } else {
+                "Open windows-forwarding.md in the Windows routing bundle. Follow the PowerShell instructions for your game, then check the service here."
+            },
+        );
+        ui.add_space(SP_MD);
+        ui.horizontal_wrapped(|ui| {
+            if theme::primary_button_enabled(
+                ui,
+                theme,
+                "Check service",
+                Some(IconKind::Refresh),
+                !state.service.relays_loading,
+            )
+            .clicked()
+            {
+                actions.push(Action::RefreshServiceStatus);
+            }
+            if theme::secondary_button(ui, theme, "Back to game", Some(IconKind::Back)).clicked() {
+                actions.push(Action::BackToGameDetail);
             }
         });
-    });
-
-    theme::section_card(ui, theme, |ui| {
-        ui.label(
-            RichText::new("Windows is applying the signed setup package.")
-                .size(theme.font_size(17.5))
-                .semibold()
-                .color(theme.ink),
-        );
-        ui.add_space(SP_SM);
-        let step = state.routing.setup_step;
-        let steps = [
-            (
-                "Verify signed publisher & package hash",
-                if step >= 1 {
-                    StepState::Done
-                } else {
-                    StepState::Active
-                },
-            ),
-            (
-                "Register privileged Windows routing service",
-                if step > 2 {
-                    StepState::Done
-                } else if step >= 1 {
-                    StepState::Active
-                } else {
-                    StepState::Pending
-                },
-            ),
-            (
-                "Validate WFP per-game process driver",
-                if step > 3 {
-                    StepState::Done
-                } else if step >= 3 {
-                    StepState::Active
-                } else {
-                    StepState::Pending
-                },
-            ),
-        ];
-        theme::progress_steps(ui, theme, &steps);
-        ui.add_space(SP_MD);
-        ui.separator();
-        ui.add_space(SP_XS);
-        if theme::secondary_button(ui, theme, "Cancel setup", Some(IconKind::Close)).clicked() {
-            actions.push(Action::DeclineWindowsSetup);
-        }
     });
 }
 
@@ -2713,7 +2696,7 @@ mod tests {
         let keys = [
             ("setup", "Windows routing setup"),
             ("setupDeclined", "Windows setup was canceled"),
-            ("installing", "Installing routing components"),
+            ("installing", "Set up Windows routing"),
             ("checking", "Checking connection"),
             ("ready", "Paired route comparison"),
             ("directResult", "Connection checked"),

@@ -927,7 +927,6 @@ pub struct RoutingState {
     pub phase: RoutingPhase,
     pub attempt_id: u64,
     pub active_request_id: Option<String>,
-    pub setup_step: u8,
     pub start_step: u8,
     pub probe_progress: f32,
     pub probes_completed: u32,
@@ -1414,10 +1413,6 @@ pub enum Action {
     DismissLowBalanceWarning,
     StartWindowsSetup,
     DeclineWindowsSetup,
-    SetupCompleted {
-        success: bool,
-        error: Option<String>,
-    },
     RouteFailure {
         attempt_id: u64,
         phase: RoutingPhase,
@@ -1522,7 +1517,6 @@ pub enum SideEffect {
         request_id: String,
         session_id: Option<String>,
     },
-    InstallWindowsService,
     RepairWindowsService,
     CheckServiceStatus,
     OpenExternalBrowser {
@@ -2398,28 +2392,20 @@ impl AppState {
                 }
             }
             Action::StartWindowsSetup => {
+                if self.routing.phase.is_session_active()
+                    || self.routing.phase == RoutingPhase::DirectSession
+                    || self.routing.connect_requested
+                {
+                    return effects;
+                }
                 self.routing.phase = RoutingPhase::InstallingService;
-                self.routing.setup_step = 1;
+                self.ui.page = Page::Games;
                 self.ui.games_subpage = GamesSubPage::RouteWorkflow;
-                effects.push(SideEffect::InstallWindowsService);
+                effects.extend(self.apply(Action::RefreshServiceStatus));
             }
             Action::DeclineWindowsSetup => {
                 self.routing.phase = RoutingPhase::SetupDeclined;
                 self.ui.games_subpage = GamesSubPage::RouteWorkflow;
-            }
-            Action::SetupCompleted { success, error } => {
-                if success {
-                    self.service.installed = true;
-                    self.service.running = true;
-                    self.service.driver_healthy = true;
-                    self.routing.phase = RoutingPhase::Idle;
-                    self.ui.page = Page::Account;
-                    self.ui.account_subpage = AccountSubPage::UpdateAndRepair;
-                    self.ui.update.repair_phase = RepairPhase::Ready;
-                } else {
-                    self.routing.phase = RoutingPhase::SetupDeclined;
-                    self.routing.error_detail = error;
-                }
             }
             Action::RouteFailure {
                 attempt_id,
@@ -2987,7 +2973,6 @@ impl AppState {
             }
             "installing" => {
                 s.set_route_frame("sg", RelayPreference::Auto, RoutingPhase::InstallingService);
-                s.routing.setup_step = 2;
             }
             "checking" => {
                 s.set_route_frame("sg", RelayPreference::Auto, RoutingPhase::Measuring);
