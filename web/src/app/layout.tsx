@@ -9,8 +9,8 @@ const socialImage = { url: "/brand/flagg-social.png", width: 1200, height: 630, 
 
 export const metadata: Metadata = {
   metadataBase: new URL(publicOrigin),
-  title: { default: "Flagg · Game Routing for Nepal", template: "%s · Flagg" },
-  description: "Explore Flagg’s game routing preview, planned Windows and mobile releases, and prepaid passes for players in Nepal.",
+  title: { default: "Flagg · Game Connection Optimizer", template: "%s · Flagg" },
+  description: "Give your next match a better connection. Flagg finds faster paths to supported games and gives you one free hour of optimized play.",
   openGraph: {
     type: "website",
     siteName: "Flagg",

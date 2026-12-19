@@ -1,3 +1,7 @@
+## Player outcome / Buy more time with confidence
+
+A player gets a single account for free time, confirmed sessions and prepaid passes. Show the pass duration, exact price and manual renewal up front. Preserve the chosen pass across sign-in and return, grant it after provider verification, and make any pending order easy to find again. Report confirmed game activity independently of access reservations.
+
 ## B01 / Ownership and deployment
 
 Django owns Google identity, browser sessions, account UUIDs, device enrollment, the website plan catalog, payment and promo state, pass expiry, and match destination review. Go owns the game and relay directory, path recommendations, device-bound admission, free-time reservation, forwarding leases, agent commands and receipts, and accepted destination snapshots. PostgreSQL is durable authority for both services. The production application database and routing database are distinct, with separate roles on gvps. Data flows through authenticated service interfaces.

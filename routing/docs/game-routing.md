@@ -1,5 +1,7 @@
 # Game catalog and route planning
 
+Help players find their game and understand where Flagg can improve the connection. Catalog visibility, qualified routes and installable apps each answer a different question in that journey.
+
 The [embedded catalog](../internal/games/catalog.json) lists 26 titles across Windows, Android and iOS. A listed title is tracked for qualification. PUBG: BATTLEGROUNDS, PUBG MOBILE and BATTLEGROUNDS MOBILE INDIA have separate identities, as do Free Fire and Free Fire MAX and League of Legends and Wild Rift.
 
 Windows uses verified game processes. Android uses the selected game package. iOS uses approved destinations. The native adapter owns those boundaries and the operating system's permissions. The API returns the routing scope so each client can describe it correctly.
@@ -22,6 +24,8 @@ The evaluator requires at least 15 replies on each compared path. It selects the
 Only the separately authenticated session authority can issue a forwarding permit. A route plan is a pre-match recommendation. Clients must honor the relay's authorization and expiry checks even when a plan looks favorable.
 
 ## Qualifying a game profile
+
+Use the [game onboarding workflow](game-relay-onboarding.md) to queue captures, import reviewed endpoints, and generate a canary policy draft.
 
 1. Identify the exact title, platform, game-server region and matchmaking mode. Record the applicable publisher terms or the server owner's authorization. Obtain additional publisher permission when the documented rules require it. Keep account, purchase, region entitlement and anti-cheat flows on their normal paths.
 2. Review the gameplay destination addresses, protocol and ports. Configure the narrow policy on the intended relay. Document an authorized comparable probe target and test direct versus relay with real sessions, including busy periods. Record the qualification evidence.

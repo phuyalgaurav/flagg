@@ -1,11 +1,14 @@
 # Flagg desktop
 
-A Windows-first Rust app built with `egui`, `eframe`, `wgpu`, and `AccessKit`. It runs unprivileged with a 44px Flagg header bar, adaptive left navigation rail (`Home`, `Games`, `Activity`, `Account`), 1200×800 reference / 960×680 compact responsive layouts, and full offline/design frame support (`W01`–`W09`). Preview the full Figma flow inventory in [`SCREENS.md`](../../docs/design/windows/SCREENS.md) and release checks in [`WINDOWS-RELEASE.md`](../../docs/WINDOWS-RELEASE.md).
+Get ready for your next match. The Windows app checks the game connection, presents a qualified improvement when available, and gives players a history of confirmed sessions. Display the measured gain first and keep the technical evidence in details.
+
+A Windows-first Rust app built with `egui`, `eframe`, `wgpu`, and `AccessKit`. It runs unprivileged with a 54px Flagg header bar, adaptive left navigation rail (`Home`, `Games`, `Activity`, `Account`), 1200×800 reference / 960×680 compact responsive layouts, and full offline/design frame support (`W01`–`W09`). Preview the full Figma flow inventory in [`SCREENS.md`](../../docs/design/windows/SCREENS.md) and release checks in [`WINDOWS-RELEASE.md`](../../docs/WINDOWS-RELEASE.md).
 
 ## Environment Variables
 
 - `FLAGG_ROUTING_ORIGIN`: Overrides the Go routing service base URL (debug defaults to `http://127.0.0.1:8081`; release defaults to `https://backend.flagg.dankey.tech/routing` and requires HTTPS).
 - `FLAGG_BACKEND_ORIGIN`: Overrides the Django platform/auth/account/analytics API base URL (debug defaults to `http://127.0.0.1:8000`; release defaults to `https://backend.flagg.dankey.tech` and requires HTTPS).
+- `FLAGG_WEBSITE_ORIGIN`: Debug-only override for the Flagg website and desktop sign-in broker. Release builds open `https://flagg.dankey.tech` in the system browser.
 - `FLAGG_FRAME`: Optional Figma frame key from `docs/design/windows/SCREENS.md` (all 146 frames, e.g., `FLAGG_FRAME=welcome`, `FLAGG_FRAME=ready`, `FLAGG_FRAME=compactHome`) to launch the desktop shell directly into that state for UI inspection or verification.
 
 ## Verification
@@ -45,11 +48,46 @@ The [release workflow](../../.github/workflows/desktop-release.yml) builds and t
 Windows x64 when desktop changes land on `main`. Wait for that run to pass before
 tagging: a tag for the same commit can reuse its unexpired artifact and skip the
 Windows rebuild. If no tested artifact is available, the tag triggers a Windows
-build with the Rust cache. The workflow creates a draft named **Flagg Desktop v0.1.0-preview.2 (Windows x64)** for
-`desktop-v0.1.0-preview.2`. It attaches `flagg-desktop-windows-x64.zip` and
+build with the Rust cache. The workflow creates a draft for the tagged version.
+It attaches `flagg-desktop-windows-x64.zip` and
 `SHA256SUMS.txt`. Use `Get-FileHash .\flagg-desktop-windows-x64.zip -Algorithm SHA256`
 to verify the download against the checksum file. The executable is unsigned.
 
 Keep the preview internal. Review artwork rights and complete the Windows smoke
 checks in the [release handoff](../../docs/WINDOWS-RELEASE.md) before publishing.
 This build is not a production routing client.
+
+## Connect and current telemetry
+
+**Connect** opens the session view. It uses the normal game connection when
+relay access, the local Windows routing component, or a qualified route is
+unavailable. Direct sessions use no Flagg play time. **Direct connection** explains why a relay was skipped. **Retry relay** rechecks
+the Windows service and the original game selection. **Reconnect this PC**
+opens sign-in when the installed routing key needs enrollment.
+**Flagg On** requires forwarding confirmation. Direct telemetry
+includes elapsed time and the current Flagg HTTPS service response time. The active path is visible in session details.
+Relay telemetry includes elapsed time and forwarding confirmation.
+
+A relay connection needs a signed Windows routing service and driver. The
+desktop preview zip contains the UI executable. The UI requests paired game
+route samples through the service's `measure_route` IPC command and submits
+them to the route planner. Activation uses the signed lease and authorized
+tunnel configuration. Both the Windows service and the relay authority must
+confirm forwarding before the UI shows the relay as connected.
+
+
+### Reliability telemetry
+
+Signed-in desktop clients send connection outcomes, sampled service response
+times, and paired direct and relay probe summaries when available. The outbox
+queues observations during temporary upload failures and deduplicates them by
+event ID. Players can turn off sharing under **Account → Support →
+Diagnostics**. The client sends timing and connection metadata and leaves
+game packets and destination IP addresses on the device.
+
+Use `python3 backend/manage.py route_telemetry --game counter-strike-2` for a
+game summary or `--account <account-uuid>` for a player. Probe improvements
+use the difference between measured medians on comparable paths. The service
+response timing is a separate measurement. The report reads the most recent
+30 days. Device uploads remove their older records, and running
+`route_telemetry --prune` also removes expired records for inactive devices.

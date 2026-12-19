@@ -1,5 +1,7 @@
 # Flagg application backend
 
+Players can try Flagg first, buy a pass when they want more time, and see their verified purchases and sessions in one account. Sign-in, checkout and recovery carry the player back to that account.
+
 Django 5.2 LTS owns Flagg accounts, browser sessions, the web pass catalog, wallet orders, payment verification, and access expiry. PostgreSQL is the shared database. A SQLite database is available for single-process development.
 
 ## Run locally

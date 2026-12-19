@@ -101,6 +101,43 @@ class MatchDestinationTests(TestCase):
         self.assertEqual(json.loads(output.getvalue())["targets"],
                          [{"address": "11.28.0.10", "protocol": "udp", "port": 7400}])
 
+    def test_draft_links_current_review_to_exact_policy_feed_and_canary_approval(self):
+        capture, _ = import_report(json.dumps(report()))
+        profile = "valorant-windows-in"
+        approved = capture.destinations.get(port=7400)
+        review = approve_capture(capture.pk, profile, [approved.pk], "qa-match-proof", 24)
+        baseline = {
+            "node": "in-blr-01", "wireGuardInterface": "wgflag0", "egressInterface": "egress0",
+            "pool": "10.78.0.0/24", "authorityKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE=",
+            "policyRevision": "existing", "profiles": {
+                "existing-route": [{"address": "11.28.0.12", "protocol": "udp", "port": 7500}],
+            }, "peers": [], "managedPeers": True,
+        }
+        with TemporaryDirectory() as directory:
+            base = Path(directory) / "baseline.json"
+            base.write_text(json.dumps(baseline))
+            draft = Path(directory) / "new-profile"
+            args = ["draft", profile, "--policy", str(base), "--output", str(draft),
+                    "--policy-revision", "new-profile-1", "--comparable-target", "owned-probe",
+                    "--authorization", "authorized-qa-fixture"]
+            with self.assertRaisesRegex(CommandError, "containing reviewed destinations"):
+                call_command("match_destinations", *args, "--network", "11.28.0.11/32", stdout=StringIO())
+            self.assertFalse(draft.exists())
+            call_command("match_destinations", *args, stdout=StringIO())
+            policy = (draft / "policy.json").read_bytes()
+            self.assertEqual(json.loads(policy)["profiles"][profile], review.targets)
+            self.assertEqual(json.loads(base.read_text()), baseline)
+            approval = json.loads((draft / "approval.json").read_text())
+            self.assertEqual(approval["policySha256"], sha256(policy).hexdigest())
+            self.assertEqual(approval["visibility"], "canary")
+            self.assertEqual(approval["gameId"], capture.game_id)
+            self.assertEqual(approval["expiresAt"], review.valid_until.isoformat())
+            feed = json.loads((draft / "feed.json").read_text())
+            self.assertEqual(feed["profiles"][profile], {
+                "reviewedCapture": profile, "prefixes": ["11.28.0.10/32"], "protocol": "udp",
+                "minPort": 7400, "maxPort": 7400,
+            })
+
     def test_relay_query_returns_only_approved_current_endpoints(self):
         token = "test-destination-reader-abcd123456"
         with self.settings(

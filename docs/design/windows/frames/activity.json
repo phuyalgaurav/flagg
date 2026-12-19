@@ -37,7 +37,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -144,7 +144,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -200,7 +200,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -254,7 +254,7 @@
         {"type": "image", "name": "valorant", "x": 18, "y": 8, "w": 38, "h": 29, "key": "valorant", "r": 5},
         {"type": "text", "name": "VALORANT", "x": 67, "y": 13, "text": "VALORANT", "size": 12, "fill": "#F3F5F7", "weight": 650},
         {"type": "text", "name": "Mumbai", "x": 506, "y": 13, "text": "Mumbai", "size": 12, "fill": "#A9B0BC", "weight": 500},
-        {"type": "text", "name": "Direct best", "x": 717, "y": 13, "text": "Direct best", "size": 12, "fill": "#F3F5F7", "weight": 550},
+        {"type": "text", "name": "Direct best", "x": 717, "y": 13, "text": "Connection checked", "size": 12, "fill": "#F3F5F7", "weight": 550},
         {"type": "text", "name": "Yesterday, 21:42", "x": 894, "y": 13, "text": "Yesterday, 21:42", "size": 12, "fill": "#A9B0BC", "weight": 500},
         {"type": "icon", "name": "chevron", "x": 1142, "y": 16, "size": 14, "d": "m9 5 7 7-7 7", "stroke": "#89939F"}
       ]},
@@ -306,11 +306,11 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
-    {"type": "text", "name": "Route comparison", "x": 232, "y": 67, "text": "Route comparison", "size": 34, "fill": "#F3F5F7", "weight": 700, "tracking": -0.9},
+    {"type": "text", "name": "Route comparison", "x": 232, "y": 67, "text": "Connection results", "size": 34, "fill": "#F3F5F7", "weight": 700, "tracking": -0.9},
     {"type": "text", "name": "Counter-Strike 2  ·  Singapore game server", "x": 233, "y": 111, "text": "Counter-Strike 2  ·  Singapore game server", "size": 13, "fill": "#A9B0BC", "weight": 450},
     {"type": "group", "name": "Back to activity", "x": 1255, "y": 80, "w": 153, "h": 28, "to": "checks", "nodes": [
       {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 153, "h": 28, "fill": "#FFFFFF01", "r": 0},
@@ -387,11 +387,11 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
-    {"type": "text", "name": "Route comparison", "x": 232, "y": 67, "text": "Route comparison", "size": 34, "fill": "#F3F5F7", "weight": 700, "tracking": -0.9},
+    {"type": "text", "name": "Route comparison", "x": 232, "y": 67, "text": "Connection results", "size": 34, "fill": "#F3F5F7", "weight": 700, "tracking": -0.9},
     {"type": "text", "name": "VALORANT  ·  Mumbai game server", "x": 233, "y": 111, "text": "VALORANT  ·  Mumbai game server", "size": 13, "fill": "#A9B0BC", "weight": 450},
     {"type": "group", "name": "Back to activity", "x": 1255, "y": 80, "w": 153, "h": 28, "to": "checks", "nodes": [
       {"type": "rect", "name": "Hit area", "x": 0, "y": 0, "w": 153, "h": 28, "fill": "#FFFFFF01", "r": 0},
@@ -468,7 +468,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -498,7 +498,7 @@
       {"type": "group", "name": "Relay", "x": 508, "y": 87, "w": 229, "h": 104, "nodes": [
         {"type": "rect", "name": "Surface", "x": 0, "y": 0, "w": 229, "h": 104, "fill": "#14171B", "r": 12, "stroke": "#30353D"},
         {"type": "text", "name": "Relay", "x": 12, "y": 14, "text": "Relay", "size": 12, "fill": "#A9B0BC", "weight": 500},
-        {"type": "text", "name": "Bengaluru", "x": 12, "y": 38, "text": "Bengaluru", "size": 28, "fill": "#F3F5F7", "weight": 700, "tracking": -0.65}
+        {"type": "text", "name": "India", "x": 12, "y": 38, "text": "India", "size": 28, "fill": "#F3F5F7", "weight": 700, "tracking": -0.65}
       ]},
       {"type": "rect", "name": "Divider", "x": 18, "y": 223, "w": 732, "h": 1, "fill": "#30353D", "r": 0},
       {"type": "text", "name": "Forwarding was confirmed from 19:18 to 19:45.", "x": 18, "y": 247, "text": "Forwarding was confirmed from 19:18 to 19:45.", "size": 14, "fill": "#F3F5F7", "weight": 650},
@@ -549,7 +549,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},
@@ -630,7 +630,7 @@
         {"type": "icon", "name": "monitor", "x": 12, "y": 13, "size": 16, "d": "M3 4h18v12H3z M8 21h8m-4-5v5", "stroke": "#A9B0BC"},
         {"type": "text", "name": "This PC", "x": 36, "y": 12, "text": "This PC", "size": 13, "fill": "#F3F5F7", "weight": 650},
         {"type": "rect", "name": "Status dot", "x": 13, "y": 42, "w": 7, "h": 7, "fill": "#89939F", "r": 3.5},
-        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "Direct connection", "size": 11, "fill": "#A9B0BC", "weight": 550},
+        {"type": "text", "name": "Direct connection", "x": 27, "y": 37, "text": "No active session", "size": 11, "fill": "#A9B0BC", "weight": 550},
         {"type": "text", "name": "Windows", "x": 13, "y": 64, "text": "Windows", "size": 11, "fill": "#89939F", "weight": 400}
       ]}
     ]},

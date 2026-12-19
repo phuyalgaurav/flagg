@@ -5,6 +5,7 @@ from pathlib import Path
 from django.core.management.base import BaseCommand, CommandError
 
 from ...match_destinations import MAX_REPORT_BYTES, approve_capture, collector_document, import_report
+from ...relay_drafts import write_draft
 
 
 class Command(BaseCommand):
@@ -22,6 +23,15 @@ class Command(BaseCommand):
         approve.add_argument("--valid-hours", type=int, default=24)
         export = commands.add_parser("export", help="Write the current reviewed destinations as collector JSON.")
         export.add_argument("profile")
+        draft = commands.add_parser("draft", help="Prepare an unsigned relay policy and canary approval.")
+        draft.add_argument("profile")
+        draft.add_argument("--policy", type=Path, required=True)
+        draft.add_argument("--feed-config", type=Path, help="Current collector configuration to preserve.")
+        draft.add_argument("--output", type=Path, required=True)
+        draft.add_argument("--policy-revision", required=True)
+        draft.add_argument("--comparable-target", required=True)
+        draft.add_argument("--authorization", required=True)
+        draft.add_argument("--network", action="append", default=[], help="Independently verified public IPv4 CIDR.")
 
     def handle(self, *args, **options):
         try:
@@ -43,6 +53,11 @@ class Command(BaseCommand):
                 review = approve_capture(options["capture"], options["profile"], options["endpoint"],
                                          options["evidence"], options["valid_hours"])
                 output = {"revision": review.revision, "validUntil": review.valid_until.isoformat()}
+            elif operation == "draft":
+                output = write_draft(
+                    options["profile"], options["policy"], options["output"], options["comparable_target"],
+                    options["authorization"], options["policy_revision"], options["network"], options["feed_config"],
+                )
             else:
                 output = collector_document(options["profile"])
         except (OSError, ValueError) as error:

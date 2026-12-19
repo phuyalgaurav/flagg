@@ -1,5 +1,7 @@
 # Flagg routing
 
+Flagg earns its place in the match by checking for a better connection and carrying eligible game traffic when it finds a qualified improvement. A check can save the player’s free minutes or give them a faster path to turn on.
+
 Go services for a regional game routing network. The control binary serves the relay directory and records authenticated heartbeats in shared PostgreSQL. The relay binary reports its node identity to its regional control process and serves a fixed HTTPS reachability probe through the host proxy.
 
 ## Run locally
@@ -15,7 +17,7 @@ docker run --rm --name flagg-routing-postgres \
 cp .env.example .env
 ```
 
-Set both tokens in `.env` to independently generated values from `openssl rand -hex 32`. Build and migrate once, then start the API.
+Set `IN_01_TOKEN` in `.env` to a value generated with `openssl rand -hex 32`. Build and migrate once, then start the API.
 
 ```sh
 . ./.env
@@ -26,13 +28,7 @@ bin/route-control -migrate
 bin/route-control -inventory deploy/nodes.dev.json
 ```
 
-Start the agents in two other terminals, sourcing `.env` in each.
-
-```sh
-. ./.env
-RELAY_NODE_ID=sg-01 RELAY_TOKEN="$SG_01_TOKEN" \
-  ROUTING_MANAGEMENT_ORIGIN=http://127.0.0.1:8082 bin/relay-agent
-```
+Start the relay agent in another terminal.
 
 ```sh
 . ./.env
@@ -40,11 +36,11 @@ RELAY_NODE_ID=in-01 RELAY_TOKEN="$IN_01_TOKEN" \
   ROUTING_MANAGEMENT_ORIGIN=http://127.0.0.1:8082 bin/relay-agent -listen 127.0.0.1:8084
 ```
 
-`curl http://127.0.0.1:8081/v1/regions` returns both nodes. Agents report every five seconds. An agent becomes stale after 15 seconds based on the database clock. The directory marks a relay `forwardingReady` only when both its heartbeat and an independent forwarding report are fresh. `/healthz` checks the process and `/readyz` checks the database connection. `/v1/probe` checks HTTPS reachability. Game-server latency requires separate measurements.
+`curl http://127.0.0.1:8081/v1/regions` returns the configured relay. Agents report every five seconds. An agent becomes stale after 15 seconds based on the database clock. The directory marks a relay `forwardingReady` only when both its heartbeat and a forwarding report are fresh. `/healthz` checks the process and `/readyz` checks the database connection. `/v1/probe` checks HTTPS reachability. Game-server latency requires separate measurements.
 
 ## Multiple VPSs
 
-- Start with `sg-01` in Singapore and `in-01` in India. Run one control process and one relay agent on each host. Each control uses the same inventory and connects to the same private PostgreSQL database with TLS certificate validation. The units in `deploy/systemd/` bind to loopback and run as separate unprivileged services.
+- Add a node only after deploying and qualifying its forwarding path. Each control process uses the same inventory and connects to the same private PostgreSQL database with TLS certificate validation. The control and agent units in `deploy/systemd/` bind to loopback and run as separate unprivileged services.
 - Publish the public control listener on 8081 and probe listener on 8083 through HTTPS. Keep management on 8082 local to the host or expose it only on an authenticated private HTTPS network. In production, point `ROUTING_MANAGEMENT_ORIGIN` at that private TLS endpoint. Use different tokens for each node, and store environment files with restrictive access.
 - Provision the routing database independently of Django's commerce schema. Apply `route-control -migrate` once before starting replicas. Copy `deploy/nodes.example.json` to `/etc/flagg/nodes.json` and set actual probe origins. Additional nodes use new identities, unique credentials and an inventory update deployed to each control replica.
 

@@ -73,3 +73,26 @@ class GoogleSignInTests(TestCase):
         exchange.assert_not_called()
         self.assertEqual(Account.objects.count(), 0)
         self.assertEqual(self.browser.get(reverse("account_json"), secure=True).status_code, 401)
+
+    def test_google_returns_to_the_windows_confirmation_page(self):
+        desktop = self.browser.get(reverse("desktop_connect"), {
+            "platform": "windows", "response_type": "code", "code_challenge_method": "S256",
+            "redirect_uri": "http://127.0.0.1:49152/oauth/callback", "state": "s" * 43,
+            "code_challenge": "c" * 43,
+        }, secure=True)
+        destination = desktop.url
+        sign_in = self.browser.get(destination, secure=True)
+        self.assertEqual(parse_qs(urlsplit(sign_in.url).query)["next"], [destination])
+        google = urlsplit(self.begin(destination).url)
+        self.assertEqual(google.hostname, "accounts.google.com")
+        with patch("allauth.socialaccount.providers.oauth2.client.OAuth2Client.get_access_token",
+                   return_value={"access_token": "test-access-token", "id_token": "test-id-token"}):
+            with patch("allauth.socialaccount.providers.google.views.GoogleOAuth2Adapter._decode_id_token",
+                       return_value={"sub": "desktop-google-id", "email": "desktop@example.com", "email_verified": True}):
+                callback = self.browser.get(reverse("google_callback"), {
+                    "code": "google-code", "state": parse_qs(google.query)["state"][0],
+                }, secure=True)
+        self.assertEqual(callback.url, destination)
+        page = self.browser.get(callback.url, secure=True)
+        self.assertContains(page, "Connect Windows app")
+        self.assertContains(page, "desktop@example.com")

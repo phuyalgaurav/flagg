@@ -4,7 +4,7 @@
 {% if plan %}
 <header class="checkout-heading">
   <a class="checkout-back" href="/pricing">Change pass</a>
-  <h1>Checkout</h1>
+  <h1>Get your Flagg pass</h1>
 </header>
 <div class="checkout-layout">
   {% include "platform_api/checkout_summary.html" with pass_name=plan.name pass_days=plan.days currency=plan.currency total=quote.total %}
@@ -12,10 +12,12 @@
 <div class="checkout-single">
 {% endif %}
   <section class="checkout-stage" aria-labelledby="auth-heading">
-    {% if plan %}<h2 id="auth-heading">Sign in to continue</h2>
+    {% if plan %}<h2 id="auth-heading">Sign in to keep your pass</h2>
+    {% elif desktop_next %}<h1 id="auth-heading">Sign in to connect Flagg for Windows</h1>
     {% else %}<h1 id="auth-heading">Sign in to Flagg</h1>{% endif %}
-    {% if checkout_next %}<p>We’ll save the pass and receipt to your Flagg account.</p>
-    {% else %}<p>Manage passes, devices, and receipts in your account.</p>{% endif %}
+    {% if checkout_next %}<p>Use the Google account you’ll play with. We’ll keep your selected pass ready for checkout.</p>
+    {% elif desktop_next %}<p>Use the Google account you want to connect to Flagg on this PC.</p>
+    {% else %}<p>See your time with Flagg, manage your pass, and find your receipts.</p>{% endif %}
     {% if google_enabled %}
     <form method="post" action="{% url 'google_login' %}" class="checkout-google">
       {% csrf_token %}

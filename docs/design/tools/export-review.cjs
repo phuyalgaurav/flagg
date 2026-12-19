@@ -2,6 +2,7 @@ const fs=require('fs'),path=require('path');const {Resvg}=require('@resvg/resvg-
 const root=path.resolve(__dirname, '../../..');const meta=JSON.parse(fs.readFileSync(path.join(root,'docs/design/preview/design.json')));const dest=path.join(root,'.cache/design-review');
 fs.mkdirSync(dest, { recursive: true });
 const pages=[
+ ['Website / Start free',['01-website-desktop-home']],['Phone website / Start free',['07-website-phone-home']],
  ['Windows / Game library',['desktop-play-hub']],['Windows / Active session',['desktop-live-session']],['Windows / Theme studio',['desktop-theme-studio-midnight']],['Windows / Network diagnostics',['desktop-network-check']],['Windows / Account and devices',['desktop-pass-hub']],
  ['Shared mobile / Discover and prepare',['ios-play-hub','ios-browse-games','ios-game-detail']],
  ['Shared mobile / Session and evidence',['ios-live-session','ios-route-details','ios-session-report']],

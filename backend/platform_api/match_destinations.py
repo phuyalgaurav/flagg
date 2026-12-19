@@ -153,13 +153,18 @@ def approve_capture(capture_id, profile, endpoint_ids, evidence, valid_hours):
     )
 
 
-def collector_document(profile):
+def current_review(profile):
     if not PROFILE.fullmatch(profile):
         raise ValueError("Invalid relay profile.")
     review = (MatchDestinationReview.objects.filter(profile=profile).select_related("capture")
               .order_by("-verified_at", "-id").first())
     if review is None or review.valid_until <= timezone.now():
         raise ValueError("No current reviewed destinations for this profile.")
+    return review
+
+
+def collector_document(profile):
+    review = current_review(profile)
     return {
         "profile": review.profile, "revision": review.revision, "capturedAt": review.capture.captured_at.isoformat(),
         "verifiedAt": review.verified_at.isoformat(), "validUntil": review.valid_until.isoformat(),

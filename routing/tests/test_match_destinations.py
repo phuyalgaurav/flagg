@@ -2,6 +2,7 @@ import importlib.util
 import json
 import pathlib
 import sys
+import subprocess
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -72,6 +73,38 @@ class MatchCaptureTest(unittest.TestCase):
             self.assertEqual(set(by_address), {GAME, OTHER})
             self.assertEqual(len(by_address[GAME]["matches"]), 2)
             self.assertTrue(by_address[OTHER]["sharedServicePort"])
+
+    def test_onboarding_queues_catalog_and_exports_two_reviewable_matches(self):
+        cli = tool.with_name("game-relay-onboarding.py")
+
+        def invoke(*arguments, check=True):
+            return subprocess.run([sys.executable, str(cli), *map(str, arguments)],
+                                  text=True, capture_output=True, check=check)
+
+        queued = json.loads(invoke("queue", "--region", "sg").stdout)
+        titles = json.loads(module.CATALOG.read_text())
+        self.assertEqual(len(queued), sum(len(title["platforms"]) for title in titles))
+        self.assertEqual(len({row["profile"] for row in queued}), len(queued))
+        wild_rift = [row for row in queued if row["gameId"] == "wild-rift"]
+        self.assertEqual({row["platform"] for row in wild_rift}, {"ios", "android"})
+        self.assertEqual({row["source"] for row in wild_rift}, {"match-capture"})
+
+        invoke("init", self.path, "--game", "valorant", "--platform", "windows",
+               "--region", "in", "--process", "game.exe")
+        for index, address in enumerate((GAME, ROTATED)):
+            record = self.fixture(f"qa-{index}", address, index)
+            args = ["add-match", self.path, self.path.parent / record["capture"], "--id", record["id"],
+                    "--audit", self.path.parent / record["windowsEvents"], "--device-ip", DEVICE,
+                    "--captured-at", record["capturedAt"], "--lobby", *record["lobby"],
+                    "--gameplay", *record["gameplay"]]
+            invoke(*args)
+            again = invoke(*args, check=False)
+            self.assertNotEqual(again.returncode, 0)
+
+        candidate_report = json.loads(invoke("report", self.path).stdout)
+        self.assertEqual([row["address"] for row in candidate_report["candidates"]], [GAME, ROTATED])
+        self.assertEqual(len(json.loads(self.path.read_text())["matches"]), 2)
+        self.assertNotIn(DEVICE, json.dumps(candidate_report))
 
     def test_duplicate_capture_cannot_count_twice(self):
         first = self.fixture("one", GAME, 0)

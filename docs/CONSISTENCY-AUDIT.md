@@ -1,5 +1,7 @@
 # Specification consistency audit
 
+This dated audit records the earlier product baseline. The [positioning guide](product/POSITIONING.md) describes the current offer and the evidence required for public performance claims.
+
 ## Engineering revision v4.2 / 20 November 2026
 
 | Area | Reconciled specification | Evidence |

@@ -13,5 +13,5 @@ for n,(title,ids) in enumerate(data['pages'],1):
  availableW=W-64;availableH=H-110;gap=24;cell=(availableW-gap*(len(ids)-1))/len(ids)
  for i,id in enumerate(ids):
   item=data['entries'][id];scale=min(cell/item['w'],availableH/item['h']);iw=item['w']*scale;ih=item['h']*scale;x=32+i*(cell+gap)+(cell-iw)/2;y=36+(availableH-ih)/2;c.drawImage(item['image'],x,y,width=iw,height=ih)
- c.setFillColor(HexColor('#ADB0B5'));c.setFont('Helvetica',9);c.drawString(32,17,'Current product contract: Windows, shared Android/iOS application, two regional relays, prepaid website passes.');c.drawRightString(W-32,17,str(n));c.showPage()
+ c.setFillColor(HexColor('#ADB0B5'));c.setFont('Helvetica',9);c.drawString(32,17,'Stay in the fight. Your first hour is free. Pick a prepaid pass when you want more time.');c.drawRightString(W-32,17,str(n));c.showPage()
 c.save();print(out)

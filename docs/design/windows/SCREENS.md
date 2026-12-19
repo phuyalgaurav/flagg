@@ -1,5 +1,7 @@
 # Windows Figma screen index
 
+The linked frames show the Windows journey from first free connection check to confirmed play and pass purchase. Figma carries the latest player-facing copy.
+
 Select a PNG for offline visual reference or open the editable frame in Figma.
 The [implementation guide](README.md) explains layout values, state and artwork.
 

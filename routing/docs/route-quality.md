@@ -1,6 +1,8 @@
 # Flagg route quality and game compatibility
 
-Research and release criteria reviewed 20 November 2026. The initial topology is one candidate relay in India, one in Singapore, and a direct baseline. Measure routes to the same destination and preserve the player's selected game region.
+The commercial proof is a smoother match on the player’s own internet provider and game server. Use these tests to establish which cohorts see a real improvement and what metric the public claim can name.
+
+Research and release criteria reviewed 20 November 2026. Test the configured relay candidates against a direct baseline. Measure routes to the same destination and preserve the player's selected game region.
 
 ## Research and implications
 

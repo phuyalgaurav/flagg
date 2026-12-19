@@ -1,10 +1,12 @@
 # Flagg UI
 
+Lead screens with the value of the next action. Show what Flagg found, whether it is carrying traffic, and the player’s remaining time. The [positioning guide](../product/POSITIONING.md) defines the public offer and state copy.
+
 The [UI/UX engineering specification](../artifacts/pdf/production-v4/06-UI-UX.pdf) requires publisher artwork or permitted real gameplay captures for all game depictions. The current product decisions and release status are in [../CURRENT.md](../CURRENT.md) and [../product/contract.json](../product/contract.json). Run `node ../../scripts/sync-contract.mjs` from this directory after changing shared product values.
 
 For current Windows implementation, use the [Figma handoff](windows/README.md) and [146-screen index](windows/SCREENS.md).
 
-`preview/Flagg-Design-Preview.html` and the generated artboards are reference layouts from an earlier design revision. They use sample data for sign-in, payments, and route measurements.
+`preview/Flagg-Design-Preview.html` and the generated artboards are editable reference layouts with the 29 November player-facing copy. The [website release changelog](../CHANGELOG.md) records the production behavior. They use sample data for sign-in, payments, and route measurements.
 
 ## Brand assets
 
@@ -28,4 +30,4 @@ The states illustrate specific moments and approved/unavailable channel branches
 
 ## Rebuild and verification
 
-Run `pnpm install --frozen-lockfile`, `pnpm build`, and `pnpm check` from this directory. `build.mjs` emits SVGs, preview metadata, offline HTML and the native importer and removes unreferenced generated SVGs. `check-polish.mjs` verifies price/checkout and free-balance contracts. `check-expanded.mjs` verifies recovery and selected-game details. `../../scripts/check-consistency.mjs` also detects stale product copy, competing action areas, ready/connected confusion, low-balance and theme regressions, and native organizer omissions. PNG previews and the 14-page UI review are regenerated from these same boards.
+Run `pnpm install --frozen-lockfile`, `pnpm build`, and `pnpm check` from this directory. `build.mjs` emits SVGs, preview metadata, offline HTML and the native importer and removes unreferenced generated SVGs. `check-polish.mjs` verifies price/checkout and free-balance contracts. `check-expanded.mjs` verifies recovery and selected-game details. `../../scripts/check-consistency.mjs` also detects stale product copy, competing action areas, ready/connected confusion, low-balance and theme regressions, and native organizer omissions. PNG previews and the UI review are regenerated from these same boards.

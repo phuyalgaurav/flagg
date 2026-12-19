@@ -1,5 +1,7 @@
 # Game destination register
 
+A player looking up their game needs an accurate answer about where Flagg can help. The register records the evidence behind each game and region claim.
+
 The register tracks evidence for the 26 game entries. An exact address, protocol and port can move into a public policy after a real game session verifies that it carries gameplay and keeps the player's selected region intact.
 
 | Game | Destination evidence and coverage |

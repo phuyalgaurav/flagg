@@ -26,6 +26,21 @@ class RoutingDevice(models.Model):
     peer_key = models.CharField(max_length=44, unique=True)
     credential_digest = models.CharField(max_length=64, unique=True, editable=False)
     revoked_at = models.DateTimeField(null=True, blank=True)
+    desktop_installation = models.UUIDField(null=True, blank=True, editable=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["account", "desktop_installation"], name="unique_desktop_installation"),
+        ]
+
+
+class DesktopSignInGrant(models.Model):
+    digest = models.CharField(primary_key=True, max_length=64, editable=False)
+    account = models.ForeignKey(Account, on_delete=models.CASCADE)
+    state = models.CharField(max_length=43)
+    challenge = models.CharField(max_length=43)
+    redirect_uri = models.CharField(max_length=80)
+    expires_at = models.DateTimeField(db_index=True)
 
 
 class PromoCode(models.Model):
@@ -212,3 +227,18 @@ class MatchDestinationReview(models.Model):
 
     def __str__(self):
         return f"{self.profile} · {self.revision}"
+
+
+class RouteTelemetry(models.Model):
+    device = models.ForeignKey(RoutingDevice, on_delete=models.CASCADE, related_name="route_telemetry")
+    event_id = models.UUIDField()
+    observed_at = models.DateTimeField()
+    received_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    game_id = models.CharField(max_length=48)
+    game_region = models.CharField(max_length=32)
+    kind = models.CharField(max_length=12)
+    payload = models.JSONField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["device", "event_id"], name="unique_route_telemetry_event")]
+        indexes = [models.Index(fields=["device", "-received_at"], name="route_telemetry_device_time")]

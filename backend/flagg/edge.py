@@ -4,6 +4,13 @@ from django.core.exceptions import ImproperlyConfigured
 from django.http import HttpResponseNotFound
 
 
+DESKTOP_PREVIEW_ROUTES = {
+    ("POST", "/platform/desktop/legacy/exchange/"),
+    ("GET", "/platform/desktop/legacy/account/"),
+    ("GET", "/platform/desktop/legacy/devices/"),
+}
+
+
 class VercelOIDCMiddleware:
     """Authenticate the website deployment independently of the visitor's session."""
 
@@ -44,7 +51,7 @@ class VercelOIDCMiddleware:
     def __call__(self, request):
         admin_path = request.path_info == "/quadmin" or request.path_info.startswith("/quadmin/")
         routing_path = request.path_info.startswith(("/routing/v1/sessions/", "/routing/v1/destinations/", "/routing/v1/analytics/"))
-        if admin_path or routing_path:
+        if admin_path or routing_path or (request.method, request.path_info) in DESKTOP_PREVIEW_ROUTES:
             return (
                 self.get_response(request)
                 if settings.ADMIN_HOST and request.get_host().split(":", 1)[0].lower() == settings.ADMIN_HOST
@@ -52,7 +59,9 @@ class VercelOIDCMiddleware:
             )
         if request.path_info.startswith("/internal/routing/v1/access/"):
             return self.get_response(request)
-        public_health = request.path_info in ("/platform/healthz", "/platform/readyz")
-        if self.jwks and not public_health and not self.accepts(request.headers.get("X-Flagg-Vercel-Token")):
+        public_entry = request.path_info in ("/platform/healthz", "/platform/readyz") or (
+            request.method == "GET" and request.path_info == "/platform/oauth/google/desktop/"
+        )
+        if self.jwks and not public_entry and not self.accepts(request.headers.get("X-Flagg-Vercel-Token")):
             return HttpResponseNotFound()
         return self.get_response(request)

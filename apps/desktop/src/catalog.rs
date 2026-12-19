@@ -381,6 +381,7 @@ pub enum ArtVariant {
 }
 
 /// Decoded RGBA image buffers ready for upload to `egui` textures on the UI thread.
+#[derive(Default)]
 pub struct DecodedArt {
     pub covers: HashMap<&'static str, ColorImage>,
     pub heroes: HashMap<&'static str, ColorImage>,
@@ -389,17 +390,25 @@ pub struct DecodedArt {
 }
 
 impl DecodedArt {
-    /// Decodes all bundled game covers, hero banners, and the brand mark off the render thread.
-    pub fn decode_all() -> Self {
-        let covers: HashMap<&'static str, ColorImage> = artwork().collect();
-        let heroes: HashMap<&'static str, ColorImage> = hero_artwork().collect();
-        let welcome_hero = decode_image(WELCOME_HERO_BYTES, image::ImageFormat::Jpeg, 1176, 608);
-        let flagg_mark = decode_image(FLAGG_MARK_PNG, image::ImageFormat::Png, 64, 64);
+    pub fn decode_hero_art() -> Self {
         Self {
-            covers,
-            heroes,
-            welcome_hero,
-            flagg_mark,
+            welcome_hero: decode_image(WELCOME_HERO_BYTES, image::ImageFormat::Jpeg, 1176, 608),
+            flagg_mark: decode_image(FLAGG_MARK_PNG, image::ImageFormat::Png, 64, 64),
+            ..Self::default()
+        }
+    }
+
+    pub fn decode_banners() -> Self {
+        Self {
+            heroes: hero_artwork().collect(),
+            ..Self::default()
+        }
+    }
+
+    pub fn decode_game_covers() -> Self {
+        Self {
+            covers: artwork().collect(),
+            ..Self::default()
         }
     }
 }
@@ -473,7 +482,12 @@ fn decode_image(
     max_h: u32,
 ) -> Option<ColorImage> {
     let decoded = image::load_from_memory_with_format(bytes, format).ok()?;
-    let image = decoded.thumbnail(max_w, max_h).into_rgba8();
+    let image = if decoded.width() > max_w || decoded.height() > max_h {
+        decoded.thumbnail(max_w, max_h)
+    } else {
+        decoded
+    }
+    .into_rgba8();
     let size = [image.width() as usize, image.height() as usize];
     Some(ColorImage::from_rgba_unmultiplied(size, image.as_raw()))
 }

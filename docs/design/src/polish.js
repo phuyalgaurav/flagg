@@ -115,50 +115,55 @@ function polishProduct(d) {
   if(home){
     const old=home.items.filter(i=>i.role==='Button');
     const plans=old.find(i=>i.name==='See plans & downloads');
-    const sign=old.find(i=>i.name==='Sign in with Google');
     home.items=home.items.filter(i=>i.y<76||(i.type==='poly'&&Math.max(...i.points.map(p=>p[1]))<76));home.h=1080;
     for(const i of home.items.filter(i=>i.role==='Button'))i.items[0].stroke=null;
-    text(home,88,150,'BUILT FOR YOUR NEXT MATCH',11,c.accent,{mono:true,weight:600});
-    text(home,84,193,'LESS WAITING.',82,c.ink,{weight:800,w:610});
-    text(home,84,291,'MORE PLAY.',82,c.accent,{weight:800,w:610});
-    text(home,88,414,'Pick your game. Flagg checks the available routes and connects you to the best measured path.',20,c.muted,{w:535});
-    button(home,88,531,240,'Find your route',{h:52,to:plans.to});
-    button(home,344,531,202,'Sign in with Google',{kind:'secondary',h:52,to:sign.to});
-    text(home,88,605,'1 hour free · No card required',13,c.muted,{w:530});
+    text(home,88,150,'YOUR FIRST HOUR IS FREE',11,c.accent,{mono:true,weight:600});
+    text(home,84,193,'STAY IN',82,c.ink,{weight:800,w:610});
+    text(home,84,291,'THE FIGHT.',82,c.accent,{weight:800,w:610});
+    text(home,88,414,'Flagg looks for a faster way to your game server, so you can spend more time in the match.',20,c.muted,{w:535});
+    button(home,88,531,240,'See app availability',{h:52,to:plans.to});
+    button(home,344,531,202,'Find your game',{kind:'secondary',h:52,to:'Website · Desktop · Supported games'});
+    text(home,88,605,'Setup and connection checks are free.',13,c.muted,{w:530});
     box(home,734,139,618,517,c.dark,{stroke:c.line,r:10});
-    text(home,756,159,'FLAGG / WINDOWS',11,c.muted,{mono:true,weight:600});
-    pill(home,1178,151,'Route ready',{w:150,color:c.green});
+    text(home,756,159,'HOW FLAGG HELPS',11,c.muted,{mono:true,weight:600});
+    pill(home,1178,151,'First session',{w:150,color:c.green});
     gameArt(home,754,198,578,194,'VALORANT');
     box(home,754,338,578,54,'#0B0C0DEB',{r:0});
     text(home,774,350,'VALORANT',28,c.ink,{weight:750});
     text(home,1162,357,'Singapore',12,c.muted,{w:148,align:'right'});
-    text(home,774,417,'DIRECT',10,c.muted,{mono:true});
-    text(home,774,440,'84 ms',35,c.muted,{weight:700});
-    text(home,1021,417,'VIA FLAGG',10,c.accent,{mono:true});
-    text(home,1021,440,'58 ms',35,c.accent,{weight:750});
-    line(home,990,416,990,488);
-    text(home,774,500,'Sample route measurement · Results vary by network.',11,c.muted,{w:530});
-    box(home,774,543,538,48,c.accent,{r:6});
-    text(home,774,558,'READY TO PLAY',13,c.dark,{weight:700,w:538,align:'center'});
-    text(home,774,614,'Supported games only. Direct stays available.',11,c.muted,{w:530});
+    text(home,774,420,'Your first hour',15,c.muted,{weight:650});
+    text(home,774,456,'Play free',46,c.accent,{weight:750});
+    text(home,774,531,'One hour of optimized play per account.',16,c.ink,{w:530});
+    text(home,774,575,'Prepaid passes when you want more time.',14,c.muted,{w:530});
+    text(home,774,614,'No automatic renewal.',12,c.muted,{w:530});
     line(home,88,712,1352,712);
-    text(home,88,748,'YOUR GAME. ONE CLICK CLOSER.',33,c.ink,{weight:750,w:1000});
-    [['01','Pick your game','Your library, on PC or phone.'],['02','Check the route','Compare latency, jitter and loss.'],['03','Queue up','Use the best measured connection.']].forEach(([n,h,b],k)=>{
-      const x=88+k*428;text(home,x,824,n,12,c.accent,{mono:true,weight:600});
-      text(home,x,856,h,23,c.ink,{weight:700});text(home,x,897,b,15,c.muted,{w:390});
+    text(home,88,748,'SAVE YOUR FREE HOUR FOR PLAY.',33,c.ink,{weight:750,w:1000});
+    [
+      ['Pick your game','Start with a supported title and the region you play in.'],
+      ['Let Flagg handle the connection','Flagg checks for a faster path before you queue.'],
+      ['See your time with Flagg','See which games you used Flagg with and for how long.'],
+    ].forEach(([title, detail], index) => {
+      const x = 88 + index * 428;
+      text(home,x,842,title,23,c.ink,{weight:700});
+      text(home,x,885,detail,15,c.muted,{w:390});
     });
     line(home,88,990,1352,990);logo(home,88,1020);
     text(home,1000,1028,'Windows  /  Android  /  iOS',13,c.muted,{w:352,align:'right'});
   }
+  const monthlyPass=productContract.plans.find(plan=>plan.id==='monthly');
+  const longPass=productContract.plans.find(plan=>plan.id==='half-year');
+  const monthlyTotal=monthlyPass.amountMinor*(longPass.days/monthlyPass.days);
+  const passSaving=Math.floor(100*(monthlyTotal-longPass.amountMinor)/monthlyTotal);
+  const savingCopy='Save '+passSaving+'% vs. monthly';
   const pricing=d.boards.find(a=>a.name==='02 Website · Desktop · Pricing & downloads');
   if(pricing){
     const destinations=pricing.items.filter(i=>i.role==='Button');
     const buy=destinations.find(i=>i.name==='Continue to checkout');
     pricing.items=pricing.items.filter(i=>i.y<100||(i.type==='poly'&&Math.max(...i.points.map(p=>p[1]))<100));pricing.h=1120;
-    text(pricing,88,130,'A pass for every kind of player.',57,c.ink,{weight:800,w:1264});
+    text(pricing,88,130,'Flagg passes.',57,c.ink,{weight:800,w:1264});
     text(pricing,90,213,'Start with one free hour. Pick a prepaid pass when you’re ready.',18,c.muted,{w:1200});
-    pill(pricing,90,260,'ONE ACCOUNT · PC + PHONE',{w:254});
-    const plans=productContract.plans.map((p,i)=>[p.name.toUpperCase(),String(p.amountMinor/100),p.days+' days',['For the weekend grind.','Your everyday queue.','For the long game.'][i]]);
+    pill(pricing,90,260,'ONE HOUR FREE',{w:254});
+    const plans=productContract.plans.map((p,i)=>[p.name.toUpperCase(),String(p.amountMinor/100),p.days+' days',['For the weekend grind.','Your everyday queue.',savingCopy][i]]);
     plans.forEach(([name,price,duration,desc],k)=>{
       const x=88+k*428;
       box(pricing,x,328,408,390,k===1?'#20251A':c.panel,{stroke:k===1?c.accent:c.line,r:9});
@@ -173,7 +178,7 @@ function polishProduct(d) {
     text(pricing,88,761,'Get your setup ready.',32,c.ink,{weight:750});
     text(pricing,88,812,'Windows  ·  Android  ·  iOS',17,c.muted);
     text(pricing,88,848,'Installers and store releases are pending. Your pass stays with your account.',14,c.muted,{w:850});
-    text(pricing,88,921,'eSewa + Khalti',19,c.ink,{weight:650});
+    text(pricing,88,921,'Payment options depend on availability',19,c.ink,{weight:650});
     text(pricing,88,955,'Prepaid access. Manual renewal. No automatic charges.',14,c.muted);
     line(pricing,88,1030,1352,1030);logo(pricing,88,1057);
   }
@@ -199,18 +204,19 @@ function polishProduct(d) {
   const phonePlans=d.boards.find(a=>a.name==='08 Website · Phone · Pricing');
   if(phonePlans){
     phonePlans.h=1080;phonePlans.items=phonePlans.items.filter(i=>i.y<70||(i.type==='poly'&&Math.max(...i.points.map(p=>p[1]))<70));
-    text(phonePlans,24,106,'Your game. Your pass.',37,c.ink,{weight:800,w:342});
-    text(phonePlans,24,164,'One free hour to find your route.',15,c.muted,{w:342});
-    const options=[['Weekly','149','7 days',' · Weekly'],['Monthly','299','1 month',''],['Six months','999','6 months',' · Six months']];
+    text(phonePlans,24,106,'Flagg passes.',37,c.ink,{weight:800,w:342});
+    text(phonePlans,24,164,'Your first hour of optimized play is free.',15,c.muted,{w:342});
+    const options=productContract.plans.map((plan,index)=>[plan.name,String(plan.amountMinor/100),plan.days+' days',[' · Weekly','',' · Six months'][index]]);
     options.forEach(([name,price,duration,suffix],k)=>{
       const y=222+k*224;
       box(phonePlans,24,y,342,204,k===1?'#20251A':c.panel,{stroke:k===1?c.accent:c.line,r:8});
       text(phonePlans,42,y+18,name.toUpperCase(),11,k===1?c.accent:c.muted,{mono:true,weight:600});
       text(phonePlans,41,y+45,'NPR '+price,44,c.ink,{weight:800});
       text(phonePlans,42,y+104,duration+' · One-time payment',13,c.muted);
+      if(k===2)text(phonePlans,42,y+124,savingCopy,13,c.accent,{weight:700});
       button(phonePlans,42,y+146,306,'Choose '+duration,{kind:k===1?'primary':'secondary',h:42,to:'09 Website · Phone · Google sign-in'+suffix});
     });
-    text(phonePlans,24,932,'eSewa + Khalti',17,c.ink,{weight:650});
+    text(phonePlans,24,932,'Payment options depend on availability',17,c.ink,{weight:650});
     text(phonePlans,24,970,'PC + phone. Manual renewal. No auto charges.',12,c.muted,{w:342});
     text(phonePlans,24,1016,'Google sign-in keeps your access together.',12,c.muted,{w:342});
   }

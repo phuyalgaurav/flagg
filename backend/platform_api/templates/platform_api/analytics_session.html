@@ -16,9 +16,9 @@
       <section class="activity-session-facts" aria-labelledby="session-facts">
         <h2 id="session-facts">Session report</h2>
         <dl>
-          <dt>Relay-confirmed time</dt><dd>{{ session.duration }}</dd>
+          <dt>Time with Flagg</dt><dd>{{ session.duration }}</dd>
           <dt>Game-server region</dt><dd>{{ session.gameRegion|upper }}</dd>
-          <dt>Relay</dt><dd>{{ session.relayLabel|default:session.relayId }}</dd>
+          <dt>Flagg network location</dt><dd>{{ session.relayLabel|default:session.relayId }}</dd>
           <dt>First confirmed</dt><dd><time datetime="{{ session.first|date:'c' }}">{{ session.first|date:"j M Y, H:i:s" }}</time></dd>
           <dt>Last confirmed</dt><dd><time datetime="{{ session.last|date:'c' }}">{{ session.last|date:"j M Y, H:i:s" }}</time></dd>
           <dt>Forwarding intervals</dt><dd>{{ session.intervals }}</dd>
@@ -27,8 +27,8 @@
     </div>
   {% endtimezone %}
   <section class="activity-state" aria-labelledby="comparison-title">
-    <h2 id="comparison-title">Network comparison</h2>
-    <p>No comparable direct and Flagg route measurements were recorded for this session.</p>
+    <h2 id="comparison-title">Connection measurements</h2>
+    <p>There’s no saved connection check for this session. Your confirmed time with Flagg is shown above.</p>
   </section>
 {% else %}
   <section class="activity-state" aria-labelledby="session-unavailable">

@@ -1,5 +1,7 @@
 # Routing session authority
 
+The free hour is valuable because it is reserved for using Flagg, and players expect a verified pass to work when they return. Session admission ties that access to the eligible game, device and route.
+
 The private control API accepts session commands from a trusted account and entitlement broker. Protect the management listener with a private network and authenticated TLS. The broker authenticates the account and device, verifies device ownership, and asks the authority to resolve paid access from Django. It provides a game and relay only after a valid route decision. Keep this credential server-side.
 
 ## Configuration
@@ -27,3 +29,36 @@ The Bengaluru diagnostic uses the single-peer, single-destination WireGuard cana
 Initialize the relay firewall before starting the worker and retain its private state directory across restarts. A lost acknowledgment retries without extending the kernel deadline. After a reset clears the kernel permit, an old command cannot reopen it. An ambiguous local application without a durable receipt needs a fresh signed sequence. The local grant and revoke commands remain available for operator maintenance.
 
 Public operation requires connecting the account and device broker and the Windows, Android and iOS adapters to these session states. Profile qualification remains specific to game, platform and destination region.
+
+## Client tunnel grants and verification
+
+The authenticated device broker returns `clientGrant` for starts and renewals
+that have an authorized WireGuard tunnel. The authority signs the session ID,
+peer public key, relay endpoint and key, policy digest, profile, exact destination
+tuples, sequence, and validity window. The client verifies the signature against
+its trusted authority key and checks the session, peer, route and time window
+before programming the tunnel. The window ends at the relay firewall's deadline
+guard. The private command and receipt API remains between the relay and authority.
+
+The Windows UI reads the routing service's public key before using the browser
+enrollment flow. It requires the service key and enrolled key to match before it
+requests a relay session. The service IPC accepts the signed grant on session
+start and renewal. The Windows service implementation must protect the private
+key, verify the signed grant, enforce expiry locally, scope traffic to the approved
+game process and report actual forwarding validation.
+
+Run the isolated acceptance check from the repository root with
+`routing/tests/relay_pipeline.sh`. It starts a disposable PostgreSQL database,
+runs Django's authenticated device endpoints over TLS, delivers the real relay
+commands to a Linux WireGuard interface, and sends fresh authenticated UDP
+packets across the resulting tunnel. The test checks that forwarding continues
+past the first deadline after renewal and stops after revocation. It requires a
+Linux Docker engine with WireGuard and network namespace support.
+
+The `relay-pilot` command can also exercise an operator-approved, enrolled
+test peer. Generate its key with `relay-pilot -keygen -device-key <private-file>`.
+Enroll the public key into a dedicated test account. Supply the trusted
+authority public key and approved responder address to the command, with the
+device token in `FLAGG_DEVICE_TOKEN` and the controlled responder's token in
+`FLAGG_PATH_PROBE_KEY`. The pilot sends its own datagrams through a userspace
+WireGuard interface and does not change the machine's routes.

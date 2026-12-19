@@ -1,6 +1,6 @@
 # Flagg website
 
-Next.js serves the Flagg homepage and route comparison, the searchable game library, platform downloads, pricing, support and privacy pages. The public site forwards `/platform/` to the private Django backend for sign-in, account and wallet checkout. Pricing follows the Flagg 4.1 product catalog.
+The Flagg site sells the first match. It leads with the free hour, helps players find supported games and available apps, and offers prepaid passes when they want more time. Next.js serves the marketing, library, download, pricing, support and privacy pages. The public site forwards `/platform/` to the private Django backend for sign-in, account and wallet checkout. Pricing follows the Flagg 4.1 product catalog.
 
 ## Run locally
 

@@ -14,7 +14,7 @@
 \urlstyle{same}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\textcolor{muted}{FLAGG / PRODUCTION ENGINEERING}}
-\fancyhead[R]{\small\textcolor{muted}{v4.2 / 25 NOV 2026}}
+\fancyhead[R]{\small\textcolor{muted}{v4.2 / 29 NOV 2026}}
 \fancyfoot[L]{\small\textcolor{muted}{Specification / implementation and acceptance required}}
 \fancyfoot[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
@@ -33,7 +33,7 @@
 {\Huge\bfseries\color{ink} FLAGG\par}
 \vspace{7mm}{\Large\color{brand} Production specification / v4.2\par}
 \vspace{17mm}{\huge\bfseries Windows Frontend\par}
-\vspace{5mm}{\large Rust application, privileged service boundary and production interaction design\par}
+\vspace{5mm}{\large A fast path from game selection to a measured result and confirmed play\par}
 \vspace{12mm}\begin{center}\begin{tikzpicture}[node distance=5mm,box/.style={draw=brand,fill=pale,rounded corners=2pt,align=center,text width=42mm,minimum height=14mm,font=\small},arr/.style={-{Latex},thick,brand}]
 \node[box](a){Rust UI and user identity};
 \node[box,right=of a](b){Native service and authority};
@@ -43,7 +43,7 @@
 \vspace{8mm}
 \begin{tabularx}{\textwidth}{@{}lX@{}}\toprule
 Scope & Production requirements and implementation status\\
-Document date & 25 November 2026 / Asia-Kathmandu\\
+Document date & 29 November 2026 / Asia-Kathmandu\\
 Status & Dated deployment evidence and release requirements\\
 Topology & Django and Go on gvps, with regional WireGuard relays and PostgreSQL\\
 Access model & Google identity; one lifetime free hour per account; prepaid passes\\
@@ -61,6 +61,9 @@ The words must and required identify release obligations. The deployment snapsho
 The release uses the product values in docs/product/contract.json (v4.1). Website passes are prepaid for exact durations of 7, 30 and 180 days. Native store terms follow the approved storefront. The lifetime allowance belongs to the account. Relay preference and game-server region are independent.
 
 The engineering specifications share one source build. Django owns identity, commerce and reviewed match observations. Go owns session admission and relay policy distribution. The routing and client specifications govern data-plane enforcement. The UI/UX specification governs design handoff and real game imagery. The Player Analytics specification defines Home reporting and its evidence requirements.
+\Needspace{7\baselineskip}\section{Player outcome / Get into the next match}
+Show the player that Flagg is checking the connection, what it found, and how to play. The first hour with Flagg is free. Offer the qualified gain as the headline of a ready result, with the full measurement and source underneath. When no route qualifies, show Connection checked and explain that free time was saved. Put the technical route choice in details. Show Playing with Flagg only after the service and local validation confirm forwarding.
+
 \Needspace{7\baselineskip}\section{W01 / Scope and architectural decisions}
 The current Rust foundation shows the relay directory. The production design adds game discovery, Google authentication, account access, one lifetime free hour, purchasing handoff, measured routing, live sessions, recovery, history, support, appearance, installation and updates. macOS and Linux are outside this Windows acceptance matrix.
 
@@ -71,11 +74,11 @@ Use four trust boundaries: unprivileged UI; per-user session broker; privileged 
 Target Windows 11 x64 on supported Microsoft servicing releases. Qualify ARM64 independently before listing it as supported. Run ordinary interaction without elevation; request elevation only for signed installation, repair or service/driver changes. The release must work with Secure Boot and Memory Integrity enabled.
 
 \Needspace{7\baselineskip}\section{W02 / Product information architecture and visual system}
-Sign-in opens Home, which shows paired route trends, recent sessions, account limits and remaining access. Use a 1200 by 800 reference layout, a minimum 960 by 680 window and adaptive scaling at 100, 125, 150 and 200 percent. A narrow sidebar contains Home, Games, Activity and Account. Games owns game selection and route setup. Check route can start from Games or the matching Home game context. A qualified result offers Enable Flagg route. Appearance and support remain within Account. Follow the Player Analytics specification for reporting and evidence and use the repository's Windows Figma screen index for frame-level implementation references. [WindowsDesign]
+Sign-in opens Home, which shows paired route trends, recent sessions, account limits and remaining access. Use a 1200 by 800 reference layout, a minimum 960 by 680 window and adaptive scaling at 100, 125, 150 and 200 percent. A narrow sidebar contains Home, Games, Activity and Account. Games owns game selection and route setup. Check route can start from Games or the matching Home game context. A qualified result offers Turn on Flagg. Appearance and support remain within Account. Follow the Player Analytics specification for reporting and evidence and use the repository's Windows Figma screen index for frame-level implementation references. [WindowsDesign]
 
 Apply approved colors and components from Figma. Use real publisher game art and permitted gameplay captures as required by the shared UI and UX specification. Reserve the brightest action color for the primary action and current selection. Avoid decorative metrics that have no measurement source. Local components include GameCover, AccessBalance, RouteComparison, SessionHealth, ProgressSteps, EmptyState, RecoveryPanel and PlanHandoff. Tokens control color, spacing, typography, focus ring, density and motion rather than per-screen hardcoded styling.
 
-Every measurement component carries units, sample age, source and confidence state. Display relay-probe RTT as relay RTT; never label it in-game ping. A graph must expose a readable summary, distinguish missing samples from zero, and preserve independent color and line-style encodings. The direct path is a valid winning result, with no artificial success animation implying a gain.
+Every measurement component carries units, sample age, source and confidence state. Display relay-probe RTT as relay RTT; never label it in-game ping. A graph must expose a readable summary, distinguish missing samples from zero, and preserve independent color and line-style encodings. When the current connection stays in place, lead with the completed check and preserved free time. The evidence remains available on demand.
 
 Required complete surfaces:
 

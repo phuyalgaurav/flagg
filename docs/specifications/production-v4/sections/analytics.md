@@ -1,4 +1,7 @@
 ## A01 / Home and reporting surfaces
+
+Make confirmed Time with Flagg, games played and session history easy to find. On the live web dashboard, this duration comes from acknowledged forwarding. Session detail says when a connection check is unavailable. Lead each qualified check with the observed result and its unit. If the check found no qualified gain, show the completed check and saved free time. Keep the paired path evidence, source and sample count available for players who want to inspect it.
+
 Home opens after sign-in on Windows, Android and iOS. Use a game artwork header and show the plan, remaining time, network performance and recent sessions. Windows pairs the chart and session list with a plan and limits rail. Mobile stacks the plan and limits together beneath the header, followed by performance and sessions. Keep Home, Games, Activity and Account reachable during scrolling. Session rows open a report for that session.
 
 [[dashboard-evidence]]
@@ -10,7 +13,7 @@ Home opens after sign-in on Windows, Android and iOS. Use a game artwork header 
 
 ## A02 / Source and metric definitions
 ### Paired target checks
-Use the same approved target, transport, payload, deadline, probe method and bounded measurement window for direct and Flagg. Each admitted comparison uses 20 to 160 transmitted probes per path over at least five seconds and at least 15 valid replies on both paths. Read limits from the current routing policy and record its revision. Keep cancelled, stale or incomparable checks out of the comparison series. Graph both measured paths when the pair is valid, including when Direct is best. The reporting pipeline never changes route decisions.
+Use the same approved target, transport, payload, deadline, probe method and bounded measurement window for direct and Flagg. Each admitted comparison uses 20 to 160 transmitted probes per path over at least five seconds and at least 15 valid replies on both paths. Read limits from the current routing policy and record its revision. Keep cancelled, stale or incomparable checks out of the comparison series. Graph both measured paths in the evidence views when the pair is valid, including when the usual connection stays in place. The reporting pipeline never changes route decisions.
 
 - Median RTT is the median of valid round-trip durations measured with a monotonic clock. Compute p95 as nearest rank at index ceil(0.95 times n), using sorted samples and one-based indexes. Show milliseconds and the valid reply count.
 - Jitter is the median absolute RTT difference between adjacent probe attempts with two on-time valid replies. A gap resets adjacency. Report unavailable when no adjacent valid pair exists.

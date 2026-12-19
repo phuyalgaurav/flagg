@@ -19,11 +19,11 @@ use crate::{
     },
 };
 
-const HEADER_HEIGHT: f32 = 44.0;
+const HEADER_HEIGHT: f32 = 54.0;
 const SIDEBAR_WIDTH_COMPACT: f32 = 176.0;
-const SIDEBAR_WIDTH_STANDARD: f32 = 196.0;
+const SIDEBAR_WIDTH_STANDARD: f32 = 218.0;
 
-/// Renders the complete desktop window shell (44px custom header bar, left nav rail, modals, and active screen).
+/// Renders the complete desktop window shell (54px custom header bar, left nav rail, modals, and active screen).
 pub fn render(
     ui: &mut egui::Ui,
     state: &AppState,
@@ -50,13 +50,13 @@ pub fn render(
                 egui::Frame::new()
                     .fill(theme.sidebar_bg)
                     .stroke(Stroke::new(1.0, theme.border))
-                    .inner_margin(Margin::symmetric(12, 16)),
+                    .inner_margin(Margin::symmetric(14, 22)),
             )
             .show(ui, |ui| render_sidebar(ui, state, theme, actions));
     }
 
-    let pad_x: i8 = if compact { 18 } else { 28 };
-    let pad_y: i8 = if compact { 16 } else { 22 };
+    let pad_x: i8 = if compact { 18 } else { 36 };
+    let pad_y: i8 = if compact { 16 } else { 30 };
     egui::CentralPanel::default()
         .frame(
             egui::Frame::new()
@@ -65,12 +65,20 @@ pub fn render(
         )
         .show(ui, |ui| {
             let screen = active_screen_id(state);
-            let opacity = screen_opacity(ui.ctx(), screen, theme.animations_enabled);
+            let opacity = screen_progress(ui.ctx(), screen, theme.animations_enabled);
             egui::ScrollArea::vertical()
                 .id_salt(screen)
                 .auto_shrink([false, false])
                 .show(ui, |ui| {
-                    ui.set_max_width(ui.available_width().min(980.0));
+                    if state.auth_flow.is_signed_in() {
+                        let width = ui.available_width().min(1240.0);
+                        if width >= 850.0 {
+                            ui.spacing_mut().item_spacing.y = 18.0;
+                            ui.spacing_mut().interact_size.y = 44.0;
+                            ui.spacing_mut().button_padding = Vec2::new(16.0, 10.0);
+                        }
+                        ui.set_max_width(width);
+                    }
                     if state.ui.quit_disconnect_pending {
                         notice_banner(
                             ui,
@@ -85,7 +93,10 @@ pub fn render(
                         render_dismissible_notice(ui, theme, message, actions);
                         ui.add_space(SP_SM);
                     }
-                    ui.multiply_opacity(opacity);
+                    if opacity < 1.0 {
+                        ui.add_space(18.0 * (1.0 - opacity));
+                        ui.multiply_opacity(0.35 + 0.65 * opacity);
+                    }
                     dispatch_active_screen(ui, state, catalog, art, theme, actions);
                 });
         });
@@ -116,7 +127,7 @@ fn active_screen_id(state: &AppState) -> Id {
     }
 }
 
-fn screen_opacity(ctx: &egui::Context, screen: Id, animated: bool) -> f32 {
+fn screen_progress(ctx: &egui::Context, screen: Id, animated: bool) -> f32 {
     let now = ctx.input(|input| input.time);
     let progress = ctx.data_mut(|data| {
         let current = data.get_temp_mut_or(Id::unique("flagg_screen_transition"), (screen, None));
@@ -127,13 +138,13 @@ fn screen_opacity(ctx: &egui::Context, screen: Id, animated: bool) -> f32 {
             current.1 = None;
         }
         current.1.map_or(1.0, |started| {
-            ((now - started) / 0.18).clamp(0.0, 1.0) as f32
+            ((now - started) / 0.34).clamp(0.0, 1.0) as f32
         })
     });
     if progress < 1.0 {
         ctx.request_repaint();
     }
-    egui::lerp(0.6..=1.0, egui::emath::easing::cubic_out(progress))
+    egui::emath::easing::cubic_out(progress)
 }
 
 fn render_header_bar(
@@ -244,22 +255,38 @@ fn chrome_icon_button(
 }
 
 fn header_route_badge(state: &AppState) -> (NoticeTone, String) {
+    if state.routing.phase == RoutingPhase::DirectSession {
+        return (NoticeTone::Info, "Direct connection".into());
+    }
     if let Some(session) = &state.routing.active_session {
         let tone = match state.routing.phase {
             RoutingPhase::Degraded | RoutingPhase::Reconnecting => NoticeTone::Danger,
             RoutingPhase::LowBalance => NoticeTone::Warning,
             _ => NoticeTone::Success,
         };
+        let phase_label = if matches!(
+            state.routing.phase,
+            RoutingPhase::Connected
+                | RoutingPhase::DuringRecheck
+                | RoutingPhase::GameOpened
+                | RoutingPhase::LowBalance
+        ) {
+            "Flagg On"
+        } else {
+            state.routing.phase.label()
+        };
         let label = format!(
             "{} · {} ({})",
-            state.routing.phase.label(),
+            phase_label,
             session.game_name,
             format_duration_short(session.elapsed_seconds)
         );
         return (tone, label);
     }
     let tone = match state.routing.phase {
-        RoutingPhase::Ready | RoutingPhase::Connected => NoticeTone::Success,
+        RoutingPhase::Ready | RoutingPhase::Connected | RoutingPhase::DirectSession => {
+            NoticeTone::Success
+        }
         RoutingPhase::Measuring | RoutingPhase::Starting | RoutingPhase::InstallingService => {
             NoticeTone::Info
         }
@@ -306,11 +333,11 @@ fn render_sidebar(
             .show(ui, |ui| {
                 // The footer allocates upward from the bottom of the rail.
                 ui.set_min_width(ui.available_width());
-                if state.routing.phase.is_session_active()
-                    && secondary_button(ui, theme, "View live route", Some(IconKind::Arrow))
-                        .clicked()
+                if (state.routing.phase.is_session_active()
+                    || state.routing.phase == RoutingPhase::DirectSession)
+                    && secondary_button(ui, theme, "View session", Some(IconKind::Arrow)).clicked()
                 {
-                    actions.push(Action::Navigate(Page::Games));
+                    actions.push(Action::OpenCurrentSession);
                 }
                 ui.label(
                     RichText::new(format!(
@@ -321,8 +348,19 @@ fn render_sidebar(
                     .size(theme.font_size(11.5))
                     .color(theme.muted),
                 );
-                let (tone, _) = header_route_badge(state);
-                wrapped_status_pill(ui, theme, tone, state.routing.phase.label());
+                let (tone, label) = header_route_badge(state);
+                wrapped_status_pill(
+                    ui,
+                    theme,
+                    tone,
+                    if state.routing.phase == RoutingPhase::DirectSession {
+                        "Direct"
+                    } else if label.starts_with("Flagg On") {
+                        "Flagg On"
+                    } else {
+                        state.routing.phase.label()
+                    },
+                );
                 ui.label(
                     RichText::new("This PC")
                         .size(theme.font_size(13.0))
@@ -341,9 +379,9 @@ fn nav_rail_item(
     selected: bool,
 ) -> egui::Response {
     let width = ui.available_width();
-    let desired = Vec2::new(width, 38.0);
+    let desired = Vec2::new(width, 48.0);
     let (rect, resp) = ui.allocate_exact_size(desired, egui::Sense::click());
-    resp.widget_info(|| WidgetInfo::labeled(Role::Tab, true, label));
+    resp.widget_info(|| WidgetInfo::selected(Role::Tab, true, selected, label));
 
     let hover = theme.animate(ui.ctx(), resp.id.with("hover"), resp.hovered());
     let selection = theme.animate(ui.ctx(), resp.id.with("selection"), selected);
@@ -355,9 +393,17 @@ fn nav_rail_item(
     ui.painter()
         .rect(rect, 8.0, fill, stroke, eframe::egui::StrokeKind::Inside);
 
-    let fg = if selected { theme.accent } else { theme.ink };
+    let fg = theme.ink.lerp_to_gamma(theme.accent, selection);
+    let inset = 4.0 * hover + 3.0 * selection;
+    if selection > 0.0 {
+        let marker = egui::Rect::from_center_size(
+            egui::pos2(rect.left() + 2.0, rect.center().y),
+            Vec2::new(3.0, 26.0 * selection),
+        );
+        ui.painter().rect_filled(marker, 2.0, theme.accent);
+    }
     let icon_rect = egui::Rect::from_center_size(
-        egui::pos2(rect.left() + 18.0, rect.center().y),
+        egui::pos2(rect.left() + 18.0 + inset, rect.center().y),
         Vec2::splat(15.0),
     );
     paint_icon(
@@ -369,7 +415,7 @@ fn nav_rail_item(
     );
 
     let text_rect = egui::Rect::from_min_max(
-        egui::pos2(rect.left() + 34.0, rect.top()),
+        egui::pos2(rect.left() + 36.0 + inset, rect.top()),
         egui::pos2(rect.right() - 10.0, rect.bottom()),
     );
     ui.scope_builder(UiBuilder::new().max_rect(text_rect), |ui| {
@@ -377,7 +423,7 @@ fn nav_rail_item(
             ui.add(
                 egui::Label::new(
                     RichText::new(label)
-                        .size(theme.font_size(13.5))
+                        .size(theme.font_size(15.0))
                         .semibold()
                         .color(fg),
                 )
@@ -583,23 +629,107 @@ mod tests {
     }
 
     #[test]
-    fn renders_all_146_figma_frames_cleanly_at_desktop_and_compact_sizes() {
+    fn renders_all_146_figma_frames_without_horizontal_text_clipping() {
+        fn clipped_text(shape: &Shape, clip: Rect) -> Option<&str> {
+            match shape {
+                Shape::Text(text) => {
+                    let bounds = text.galley.rect.translate(text.pos.to_vec2());
+                    // Allow minor pixel overhang from font rounding. The window
+                    // scrolls vertically, so only check the horizontal edges.
+                    (bounds.intersects(clip)
+                        && (bounds.left() < clip.left() - 2.0
+                            || bounds.right() > clip.right() + 2.0))
+                        .then(|| text.galley.text())
+                }
+                Shape::Vec(shapes) => shapes.iter().find_map(|shape| clipped_text(shape, clip)),
+                _ => None,
+            }
+        }
+
         let catalog = Catalog::bundled();
         let art = ArtStore::default();
-        let mut rendered = 0usize;
-        for frame_key in AppState::all_figma_frame_keys() {
-            let state = AppState::from_frame_key(frame_key)
+        let frames = AppState::all_figma_frame_keys();
+        assert_eq!(frames.len(), 146);
+        let mut failures = Vec::new();
+        for frame_key in frames {
+            let mut state = AppState::from_frame_key(frame_key)
                 .unwrap_or_else(|| panic!("missing frame state for {frame_key}"));
-            for size in [Vec2::new(1200.0, 800.0), Vec2::new(960.0, 680.0)] {
-                let (out, _actions) = render_headless(&state, &catalog, &art, size, vec![]);
-                assert!(
-                    !out.shapes.is_empty(),
-                    "frame {frame_key} at {size:?} produced no shapes"
-                );
+            for size in [
+                Vec2::new(960.0, 680.0),
+                Vec2::new(1040.0, 800.0),
+                Vec2::new(1200.0, 800.0),
+            ] {
+                state.preferences.window_size = [size.x, size.y];
+                for larger_text in [false, true] {
+                    state.preferences.larger_text = larger_text;
+                    let (output, _) = render_headless(&state, &catalog, &art, size, vec![]);
+                    assert!(
+                        !output.shapes.is_empty(),
+                        "{frame_key} at {size:?} produced no shapes"
+                    );
+                    if let Some(text) = output
+                        .shapes
+                        .iter()
+                        .find_map(|clipped| clipped_text(&clipped.shape, clipped.clip_rect))
+                    {
+                        failures.push(format!(
+                            "{frame_key} at {size:?} (larger text: {larger_text}): {text:?}"
+                        ));
+                    }
+                }
             }
-            rendered += 1;
         }
-        assert_eq!(rendered, 146);
+        assert!(
+            failures.is_empty(),
+            "Clipped text:\n{}",
+            failures.join("\n")
+        );
+    }
+
+    #[test]
+    fn settings_and_route_panels_do_not_overlap_at_larger_text_sizes() {
+        let catalog = Catalog::bundled();
+        let art = ArtStore::default();
+        for frame in ["appearance", "customTheme", "compactReady", "exhausted"] {
+            for width in [960.0, 1040.0, 1200.0] {
+                let mut state = AppState::from_frame_key(frame).unwrap();
+                state.preferences.window_size = [width, 800.0];
+                state.preferences.larger_text = true;
+                let theme = ThemeTokens::from_preferences(&state.preferences, false);
+                let (output, _) =
+                    render_headless(&state, &catalog, &art, Vec2::new(width, 800.0), vec![]);
+                let panels: Vec<_> = output
+                    .shapes
+                    .iter()
+                    .filter_map(|painted| {
+                        let Shape::Rect(rect) = &painted.shape else {
+                            return None;
+                        };
+                        (rect.stroke.width > 0.0
+                            && rect.rect.width() > 200.0
+                            && rect.rect.height() > 40.0
+                            && (rect.fill == theme.surface || rect.fill == theme.inner_surface))
+                            .then_some(rect.rect)
+                    })
+                    .collect();
+                assert!(
+                    panels.len() >= 2,
+                    "{frame} at {width}px should render both panels"
+                );
+                for (index, first) in panels.iter().enumerate() {
+                    for second in &panels[index + 1..] {
+                        if first.contains_rect(*second) || second.contains_rect(*first) {
+                            continue;
+                        }
+                        let overlap = first.intersect(*second);
+                        assert!(
+                            overlap.width() <= 1.5 || overlap.height() <= 1.5,
+                            "{frame} at {width}px: {first:?} and {second:?} overlap by {overlap:?}",
+                        );
+                    }
+                }
+            }
+        }
     }
 
     #[test]
@@ -655,7 +785,7 @@ mod tests {
                     ..Default::default()
                 },
                 |ui| {
-                    *opacity = screen_opacity(
+                    *opacity = screen_progress(
                         ui.ctx(),
                         active_screen_id(state),
                         !state.preferences.reduced_motion,
@@ -669,10 +799,10 @@ mod tests {
 
         state.apply(Action::Navigate(Page::Games));
         render(1.0, &state, &mut opacity);
-        assert_eq!(opacity, 0.6);
+        assert_eq!(opacity, 0.0);
         render(1.08, &state, &mut opacity);
-        assert!((0.6..1.0).contains(&opacity));
-        render(1.2, &state, &mut opacity);
+        assert!((0.0..1.0).contains(&opacity));
+        render(1.36, &state, &mut opacity);
         assert_eq!(opacity, 1.0);
 
         state.preferences.reduced_motion = true;

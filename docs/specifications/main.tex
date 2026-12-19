@@ -14,7 +14,7 @@
 \urlstyle{same}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\textcolor{muted}{FLAGG / PRODUCTION ENGINEERING}}
-\fancyhead[R]{\small\textcolor{muted}{v4.2 / 25 NOV 2026}}
+\fancyhead[R]{\small\textcolor{muted}{v4.2 / 29 NOV 2026}}
 \fancyfoot[L]{\small\textcolor{muted}{Specification / implementation and acceptance required}}
 \fancyfoot[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
@@ -43,7 +43,7 @@
 \vspace{8mm}
 \begin{tabularx}{\textwidth}{@{}lX@{}}\toprule
 Scope & Production requirements and implementation status\\
-Document date & 25 November 2026 / Asia-Kathmandu\\
+Document date & 29 November 2026 / Asia-Kathmandu\\
 Status & Dated deployment evidence and release requirements\\
 Topology & Django and Go on gvps, with regional WireGuard relays and PostgreSQL\\
 Access model & Google identity; one lifetime free hour per account; prepaid passes\\
@@ -61,6 +61,9 @@ The words must and required identify release obligations. The deployment snapsho
 The release uses the product values in docs/product/contract.json (v4.1). Website passes are prepaid for exact durations of 7, 30 and 180 days. Native store terms follow the approved storefront. The lifetime allowance belongs to the account. Relay preference and game-server region are independent.
 
 The engineering specifications share one source build. Django owns identity, commerce and reviewed match observations. Go owns session admission and relay policy distribution. The routing and client specifications govern data-plane enforcement. The UI/UX specification governs design handoff and real game imagery. The Player Analytics specification defines Home reporting and its evidence requirements.
+\Needspace{7\baselineskip}\section{Player outcome / Get into the next match}
+Show the player that Flagg is checking the connection, what it found, and how to play. The first hour with Flagg is free. Offer the qualified gain as the headline of a ready result, with the full measurement and source underneath. When no route qualifies, show Connection checked and explain that free time was saved. Put the technical route choice in details. Show Playing with Flagg only after the service and local validation confirm forwarding.
+
 \Needspace{7\baselineskip}\section{W01 / Scope and architectural decisions}
 The current Rust foundation shows the relay directory. The production design adds game discovery, Google authentication, account access, one lifetime free hour, purchasing handoff, measured routing, live sessions, recovery, history, support, appearance, installation and updates. macOS and Linux are outside this Windows acceptance matrix.
 
@@ -71,11 +74,11 @@ Use four trust boundaries: unprivileged UI; per-user session broker; privileged 
 Target Windows 11 x64 on supported Microsoft servicing releases. Qualify ARM64 independently before listing it as supported. Run ordinary interaction without elevation; request elevation only for signed installation, repair or service/driver changes. The release must work with Secure Boot and Memory Integrity enabled.
 
 \Needspace{7\baselineskip}\section{W02 / Product information architecture and visual system}
-Sign-in opens Home, which shows paired route trends, recent sessions, account limits and remaining access. Use a 1200 by 800 reference layout, a minimum 960 by 680 window and adaptive scaling at 100, 125, 150 and 200 percent. A narrow sidebar contains Home, Games, Activity and Account. Games owns game selection and route setup. Check route can start from Games or the matching Home game context. A qualified result offers Enable Flagg route. Appearance and support remain within Account. Follow the Player Analytics specification for reporting and evidence and use the repository's Windows Figma screen index for frame-level implementation references. [WindowsDesign]
+Sign-in opens Home, which shows paired route trends, recent sessions, account limits and remaining access. Use a 1200 by 800 reference layout, a minimum 960 by 680 window and adaptive scaling at 100, 125, 150 and 200 percent. A narrow sidebar contains Home, Games, Activity and Account. Games owns game selection and route setup. Check route can start from Games or the matching Home game context. A qualified result offers Turn on Flagg. Appearance and support remain within Account. Follow the Player Analytics specification for reporting and evidence and use the repository's Windows Figma screen index for frame-level implementation references. [WindowsDesign]
 
 Apply approved colors and components from Figma. Use real publisher game art and permitted gameplay captures as required by the shared UI and UX specification. Reserve the brightest action color for the primary action and current selection. Avoid decorative metrics that have no measurement source. Local components include GameCover, AccessBalance, RouteComparison, SessionHealth, ProgressSteps, EmptyState, RecoveryPanel and PlanHandoff. Tokens control color, spacing, typography, focus ring, density and motion rather than per-screen hardcoded styling.
 
-Every measurement component carries units, sample age, source and confidence state. Display relay-probe RTT as relay RTT; never label it in-game ping. A graph must expose a readable summary, distinguish missing samples from zero, and preserve independent color and line-style encodings. The direct path is a valid winning result, with no artificial success animation implying a gain.
+Every measurement component carries units, sample age, source and confidence state. Display relay-probe RTT as relay RTT; never label it in-game ping. A graph must expose a readable summary, distinguish missing samples from zero, and preserve independent color and line-style encodings. When the current connection stays in place, lead with the completed check and preserved free time. The evidence remains available on demand.
 
 Required complete surfaces:
 
@@ -156,6 +159,9 @@ Ship a signed installer with verified publisher identity, a service and signed d
 Uninstall ends sessions, removes owned filters, tunnel adapters and scheduled tasks, then removes the service and driver using supported Windows procedures. It does not delete account purchases. Test interrupted installation, reboot during upgrade, partial rollback, multiple Windows users, sleep/resume, driver crash and full disk.
 
 Production sign-off requires keyboard and screen-reader testing; eight-hour active and 24-hour idle runs; process-tree and PID reuse tests; IPv4/IPv6 and MTU coverage; other-VPN conflicts; service/GUI crash recovery; real supported-game sessions on multiple Nepal ISP cohorts; and confirmation that unrelated application traffic is unchanged. Driver signing and anti-cheat compatibility are release blockers, not backlog items. Unit tests and screenshots alone cannot establish these results.
+
+\Needspace{7\baselineskip}\section{Player outcome / Try Flagg from your phone}
+Players should find their game, see where they can play, and use the free hour before deciding whether to buy more time. Use plain labels for checking, ready, active play, saved minutes and a required reconnect. Present system permissions at the moment the player needs them. The current foundation shows Flagg network availability while native game optimization is in development.
 
 \Needspace{7\baselineskip}\section{M01 / Shared application and native boundaries}
 The current mobile foundation displays the relay directory and the native routing adapters are release targets. Maintain one React Native TypeScript repository and one shared product state machine for Android and iOS. Share navigation, game catalog, identity orchestration, access presentation, comparison logic, telemetry models, account screens, themes, localization and API clients. Use the supported React Native architecture and typed native module interfaces. Pin dependencies and native build tools after qualification rather than freezing this document to an untested latest release. [RN]
@@ -256,6 +262,9 @@ Support VoiceOver and TalkBack, scalable text, contrast, safe areas, touch targe
 
 Required acceptance includes eight-hour gameplay sessions, backgrounding and app kill, airplane mode, Wi-Fi/cellular switching, permission revocation, NAT64 and IPv6, MTU black holes, low memory, store interruptions, duplicate purchase callbacks, restore on a different account and simultaneous Windows/mobile admissions. Sign store artifacts, protect signing identities, stage rollout and retain a compatible prior release. The client must tolerate the current and previous backend contract during rollout.
 
+\Needspace{7\baselineskip}\section{Player outcome / Buy more time with confidence}
+A player gets a single account for free time, confirmed sessions and prepaid passes. Show the pass duration, exact price and manual renewal up front. Preserve the chosen pass across sign-in and return, grant it after provider verification, and make any pending order easy to find again. Report confirmed game activity independently of access reservations.
+
 \Needspace{7\baselineskip}\section{B01 / Ownership and deployment}
 Django owns Google identity, browser sessions, account UUIDs, device enrollment, the website plan catalog, payment and promo state, pass expiry, and match destination review. Go owns the game and relay directory, path recommendations, device-bound admission, free-time reservation, forwarding leases, agent commands and receipts, and accepted destination snapshots. PostgreSQL is durable authority for both services. The production application database and routing database are distinct, with separate roles on gvps. Data flows through authenticated service interfaces.
 
@@ -330,6 +339,9 @@ Test duplicate settlement and callbacks, promo contention, concurrent admission,
 
 The PostgreSQL match log and private destination reader are deployed. At the 20 November verification the production match log was empty, and the Bengaluru collector had no match-capture profile enabled. Automated collection from consumer clients is a future integration. The website catalog reported live payment mode and an empty wallet list on 20 November. Live gameplay qualification and provider settlement require separate evidence. [PlatformRepo]
 
+\Needspace{7\baselineskip}\section{Player outcome / Let Flagg handle the connection}
+A player picks a game and region. Flagg looks for a faster path and only offers one after it passes the comparison policy. If the usual connection stays in place, the product can show that it completed the check and kept the player's free balance. Backend decisions and forwarding evidence support both outcomes.
+
 \Needspace{7\baselineskip}\section{R01 / Topology and current inventory}
 Use a direct candidate and at most one regional WireGuard relay per route. The Go routing authority runs on gvps with the application services isolated in their own units. Routing state is durable in its own PostgreSQL database. A regional host runs Linux kernel WireGuard, nftables, the Go data-plane and agent services, and the destination collector as required. Region IDs identify user-facing locations. Relay IDs identify actual inventory entries.
 
@@ -372,22 +384,25 @@ Keep staff and management listeners behind controlled access. Public ports are l
 
 Exercise the authenticated reader, stale snapshot behavior and approved-profile publication in CI and a pilot. Prove real gameplay through the pinned destination and exercise active-session stability across a snapshot change. The deployed Django reader and Bengaluru refresh configuration were verified on 20 November. Publication with a live match-derived destination remains awaiting real capture and qualification. [Feed]
 
+\Needspace{7\baselineskip}\section{Player outcome / Prove it in your first hour}
+Lead with Stay in the fight and the first free hour of optimized play. Help players find their game and see which apps they can install. The 29 November 2026 production revision, 5fd6aab, shipped this homepage order and the pricing, checkout and account copy described below.
+
 \Needspace{7\baselineskip}\section{V01 / Product surfaces and service ownership}
 The Next.js site at flagg.dankey.tech explains the product, presents the game catalog and plans, and brings customers into sign-in, checkout and the account dashboard. Vercel hosts the website. Django owns authorization, order history, receipts, promo validation, payments and access status. Next.js reads catalog values from Django and forwards account and checkout requests through the website origin. [PlatformRepo]
 
 Design the homepage, game library, pricing and help for anonymous visitors. Signed-in users can view access, receipts, orders and registered devices. Staff use the separate, permission-scoped Django admin for order and promo operations and match-destination evidence. The shared UI/UX specification governs layout, publisher artwork and release review.
 
 \Needspace{7\baselineskip}\section{V02 / Homepage, library and truthful capability}
-The homepage leads with one clear Flagg promise, a direct primary action and a compact route comparison that labels sample data. The hero composition uses real character art from the named games in the UI/UX spec. Keep the headline and control real text, and keep the relationship between the art and selected game clear.
+The homepage opens with the game benefit and free hour. Use Get Flagg free when a release link exists and See app availability otherwise. Follow the hero with the game library, then explain what the connection check does and what activity records. End with a link to prepaid passes. The homepage reads the game catalog. Pricing reads the checkout catalog independently. Keep invented performance examples off the public homepage. The hero composition uses real character art from the named games in the UI/UX spec. Keep the headline and control real text, and keep the relationship between the art and selected game clear.
 
 Cards use a stable game's own authentic key art and title. Use catalog IDs to map art, platform support and known game-server regions. Distinguish titles with active routing from listed titles under qualification. A franchise or character appearing in hero art does not imply routing availability. Avoid invented ping results, packet-loss guarantees, decorative counters and empty badges.
 
 Support direct navigation to pricing and game information, clear fallbacks when game data is unavailable, and origin-safe app-download links when native builds qualify. Use preview environments with isolated provider and service configuration.
 
 \Needspace{7\baselineskip}\section{V03 / Pricing, sign-in and purchase}
-Present the three NPR passes with exact periods of 7, 30 and 180 days and manual renewal. The selected plan survives Google sign-in, return, checkout cancellation and retry. Django returns the authoritative offer. Promo entry shows confirmed savings and final price after server validation. Controls reflect the merchant methods available in that environment. On 20 November the live catalog exposed no wallet methods.
+Present the three NPR passes with exact periods of 7, 30 and 180 days and manual renewal. The selected plan survives Google sign-in, return, checkout cancellation and retry. Django returns the authoritative offer. The pricing page computes the saving for an equivalent number of monthly passes in the same currency and rounds down to a whole percent. At the listed prices, NPR 999 for 180 days saves 44 percent against six NPR 299 monthly passes. Promo entry shows confirmed discounts and final prices after server validation. Show a purchase action when a wallet is enabled, a promo action when promo redemption is available without a wallet, and an explicitly labelled test action in sandbox. Without either payment or promo availability, show the pass prices and the unavailable state.
 
-Use browser Google sign-in and safe same-origin redirects. A real checkout presents distinct pending, verified, canceled, expired, refunded and error states. Provider handoff helps the user recognize the payment channel. Verified payment triggers account access through Django. Show the server's payment status with an explicit recheck if status is delayed. A callback, query parameter or return page is only a prompt for verification.
+Use browser Google sign-in and safe same-origin redirects. A real checkout presents distinct pending, verified, canceled, expired, refunded and error states. Provider handoff helps the user recognize the payment channel. Verified payment triggers account access through Django. The verified-order page links to app downloads and asks the player to sign in with the same account. Show the server's payment status with an explicit recheck if status is delayed. A callback, query parameter or return page is only a prompt for verification.
 
 Windows opens pricing and account management in the system browser. The website owns the complete order and provider journey, including receipts and refunds. The desktop can recheck its authenticated access snapshot after the browser journey. Website order status and native access are separate server reads.
 
@@ -401,7 +416,10 @@ Test public pages and account transitions at mobile and desktop widths, with key
 
 Build responsive image variants and reserve their layout dimensions. Prioritize the lead hero visual, lazy-load below-fold art and preserve usable text and controls while assets load. Check content, keyboard focus and layout shift at target screen sizes. Release the image set together with its manifest and usage approvals.
 
-CI builds and type-checks the website. Django migrations and tests run against PostgreSQL. Production verifies the active Vercel and backend revisions and cookie/host routing. Local product workspace web examples and design preview states are reference artifacts. The website source is in the Flagg repository's web directory. [PlatformRepo]
+CI builds and type-checks the website. Django migrations and tests run against PostgreSQL. For the 29 November release, the public domain served the updated homepage, pricing, game library, downloads, and monthly-pass sign-in after the production rollout. Platform readiness returned ready. For each release, verify the active Vercel revision, the expected copy on Django routes, and cookie and host routing. Local product workspace web examples and design preview states are reference artifacts. The website source is in the Flagg repository's web directory. [PlatformRepo]
+
+\Needspace{7\baselineskip}\section{Player outcome / Make the next action obvious}
+Use game artwork and a short benefit-led headline to bring players into the free hour. The game selection, connection check and play controls should read like one journey. On the website, place game discovery ahead of the prepaid offer. Pricing keeps the free hour visible ahead of the paid cards and shows the catalog-derived long-pass saving. The dashboard earns the next session by showing the work confirmed by the product and how much play time remains.
 
 \Needspace{7\baselineskip}\section{U01 / Design source and engineering handoff}
 Use Flagg Product Design in Figma for approved layouts, responsive behavior, components and interaction flows. Record the exact frames and revision used in implementation. For Windows, use the repository's Windows Figma screen index and implementation guide to identify the reference frames and release requirements. Document deliberate platform adaptations in the handoff. Preserve the typography, grid, hierarchy, components, intent and progression of the approved design. Use native permission and authentication controls for the owning platform. Native store controls apply only to eligible mobile builds. [Design] [WindowsDesign]
@@ -418,7 +436,7 @@ Home, Games, Activity and Account form the signed-in navigation. Highlight the o
 \Needspace{7\baselineskip}\section{U02 / Real imagery is a release requirement}
 Use real game imagery wherever a surface depicts a game or character. Source artwork from the publisher's media kit, verified official game pages or store listings, licensed campaign art, or permitted screenshots captured in the actual game. Use real game covers in game cards and pickers, and use publisher art or real gameplay screenshots on game details, marketing pages, website visuals, native clients and Figma. Generated character art and generic gaming stock are ineligible for these placements.
 
-The homepage hero combines authentic source art for Jett from VALORANT, Ahri from League of Legends, Kelly from Free Fire, an official PUBG MOBILE character or gameplay asset, and Miya from Mobile Legends. Preserve each game's visual identity. Cropping, masking, transparent cutouts, color grading, shadows and compositing are acceptable where the asset terms allow. Keep the Flagg headline, actions and comparison controls legible over the composition. Crop deliberately for desktop, tablet and phone. [WebArt]
+The homepage hero combines authentic source art for Jett from VALORANT, Ahri from League of Legends, Kelly from Free Fire, an official PUBG MOBILE character or gameplay asset, and Miya from Mobile Legends. Preserve each game's visual identity. Cropping, masking, transparent cutouts, color grading, shadows and compositing are acceptable where the asset terms allow. Keep the Flagg headline, free-hour offer and primary action legible over the composition. Crop deliberately for desktop, tablet and phone. [WebArt]
 
 When approved art is unavailable, display the title and a neutral Flagg surface in that placement. Artwork and support status are independent. A real cover or hero image carries no implication that the game has a public route. Give each game, edition and mobile variant its own asset mapping.
 
@@ -428,7 +446,7 @@ For each image, maintain the game ID, publisher, exact source reference, origina
 Keep the approved original in the asset library and publish optimized derivatives. Use responsive sizes and modern formats where supported, including WebP or AVIF on web with an appropriate fallback. Preserve transparent edges where needed and check images at real card sizes. Give informative images useful alt text. Use empty alt text for decorative hero layers with adjacent equivalent content. Match asset IDs and crops between Figma and implementation. Spot-check the actual build on slow connections and with images unavailable.
 
 \Needspace{7\baselineskip}\section{U04 / Routing and account states}
-Use distinct UI states for Checking route, Direct is best, Ready, Starting, Connected, Reconnecting and Unavailable. Ready means a qualified path is offered. Connected requires confirmed forwarding and local tunnel validation. Direct play remains a normal outcome. Preserve the game and game-server region across measurement, permission, reconnect and session history. Show relay region in its own control.
+Use Checking connection while measurement runs, Flagg is ready for a qualified result and Playing with Flagg after forwarding and local validation. When the usual connection stays in place, use Connection checked and explain that setup and checking consumed no free time. Keep start, reconnect and unavailable states distinct. Preserve the game and game-server region across measurement, permission, reconnect and session history. Show relay region in its own control.
 
 Label RTT by source and show units and sample freshness. Real in-game telemetry can be called in-game ping. Probe data retains its probe label. Use shape and text as well as color for loss, outages and warnings. Keep measured results separate from sample values shown in design previews.
 
@@ -442,6 +460,8 @@ Validate Windows keyboard and screen-reader navigation, scalable layout and cont
 Before release review representative hero, library, detail, route results and account states against Figma with screenshots. Review checkout on the website and in eligible mobile stores. Review the browser handoff and access refresh in Windows. Confirm each game image's source, crop, placement, rights and expected alt treatment. Verify that the approved artwork is served and that image fallbacks preserve legibility. Validate motion settings, focus order, actual text, state transitions and payment or routing status labels. Use real-device and deployed-browser evidence where the launch surface is live.
 
 \Needspace{7\baselineskip}\section{A01 / Home and reporting surfaces}
+Make confirmed Time with Flagg, games played and session history easy to find. On the live web dashboard, this duration comes from acknowledged forwarding. Session detail says when a connection check is unavailable. Lead each qualified check with the observed result and its unit. If the check found no qualified gain, show the completed check and saved free time. Keep the paired path evidence, source and sample count available for players who want to inspect it.
+
 Home opens after sign-in on Windows, Android and iOS. Use a game artwork header and show the plan, remaining time, network performance and recent sessions. Windows pairs the chart and session list with a plan and limits rail. Mobile stacks the plan and limits together beneath the header, followed by performance and sessions. Keep Home, Games, Activity and Account reachable during scrolling. Session rows open a report for that session.
 
 
@@ -487,7 +507,7 @@ Home opens after sign-in on Windows, Android and iOS. Use a game artwork header 
 \end{itemize}
 \Needspace{7\baselineskip}\section{A02 / Source and metric definitions}
 \Needspace{4\baselineskip}\subsection{Paired target checks}
-Use the same approved target, transport, payload, deadline, probe method and bounded measurement window for direct and Flagg. Each admitted comparison uses 20 to 160 transmitted probes per path over at least five seconds and at least 15 valid replies on both paths. Read limits from the current routing policy and record its revision. Keep cancelled, stale or incomparable checks out of the comparison series. Graph both measured paths when the pair is valid, including when Direct is best. The reporting pipeline never changes route decisions.
+Use the same approved target, transport, payload, deadline, probe method and bounded measurement window for direct and Flagg. Each admitted comparison uses 20 to 160 transmitted probes per path over at least five seconds and at least 15 valid replies on both paths. Read limits from the current routing policy and record its revision. Keep cancelled, stale or incomparable checks out of the comparison series. Graph both measured paths in the evidence views when the pair is valid, including when the usual connection stays in place. The reporting pipeline never changes route decisions.
 
 \begin{itemize}
 \item Median RTT is the median of valid round-trip durations measured with a monotonic clock. Compute p95 as nearest rank at index ceil(0.95 times n), using sorted samples and one-based indexes. Show milliseconds and the valid reply count.

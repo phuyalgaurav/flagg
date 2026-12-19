@@ -103,7 +103,7 @@ fn show_activity_list(
             ui,
             theme,
             "Activity",
-            "Your session history will appear after your first optimized session.",
+            "See which games you played with Flagg and what your connection checks found.",
         );
         empty_state_card(
             ui,
@@ -119,9 +119,9 @@ fn show_activity_list(
     }
 
     let subtitle = match state.activity.tab {
-        ActivityTab::Sessions => "Session duration is confirmed forwarding time.",
-        ActivityTab::Checks => "A route check compares paired probes to the same target.",
-        ActivityTab::All => "Confirmed forwarding sessions and saved comparable route checks.",
+        ActivityTab::Sessions => "See how much time you played with Flagg.",
+        ActivityTab::Checks => "See what Flagg measured before you played.",
+        ActivityTab::All => "Your play time with Flagg and saved connection checks.",
     };
     header_row(
         ui,
@@ -208,8 +208,8 @@ fn render_activity_summary_tiles(
                 theme,
                 &[
                     ("Route checks", total.to_string(), true),
-                    ("Flagg recommended", flagg_rec.to_string(), false),
-                    ("Direct recommended", direct_rec.to_string(), false),
+                    ("Flagg routes found", flagg_rec.to_string(), false),
+                    ("Usual connection kept", direct_rec.to_string(), false),
                 ],
             );
         }
@@ -229,7 +229,7 @@ fn render_activity_summary_tiles(
                 ui,
                 theme,
                 &[
-                    ("Flagg forwarding", total_label, true),
+                    ("Time with Flagg", total_label, true),
                     ("Completed sessions", sessions.len().to_string(), false),
                     ("Games played", unique_games.to_string(), false),
                 ],
@@ -408,7 +408,7 @@ fn render_activity_filters(
                         "Interrupted",
                         "Provisional",
                         "Flagg ready",
-                        "Direct best",
+                        "Direct connection",
                         "No result",
                         "Unavailable",
                     ] {
@@ -1561,7 +1561,7 @@ fn show_passes(
         ui,
         theme,
         "Routing access",
-        "Review your plan and free time.",
+        "See how much play time you have left and get more when you want it.",
         Some((
             "Back to account",
             Action::OpenAccountSubPage(AccountSubPage::Overview),
@@ -1570,11 +1570,15 @@ fn show_passes(
         actions,
     );
 
-    let right_w = if state.is_compact() { 260.0 } else { 320.0 };
+    show_pass_status(ui, &state.account, theme);
+    show_website_pass_offers(ui, theme, actions);
+    ui.add_space(SP_MD);
+
+    let right_w = 244.0 * theme.text_scale;
     two_column_with_actions(
         ui,
         actions,
-        720.0,
+        760.0 * theme.text_scale,
         right_w,
         |ui, actions| {
             let acc = &state.account;
@@ -1610,7 +1614,7 @@ fn show_passes(
                             ui,
                             theme,
                             "Free time remaining",
-                            &format_duration_short(acc.free_remaining_seconds),
+                            &acc.free_balance_display(),
                             if acc.is_exhausted() {
                                 theme.danger
                             } else if acc.is_low_free_balance() {
@@ -1649,10 +1653,7 @@ fn show_passes(
                             ui,
                             theme,
                             "Unused free balance",
-                            &format!(
-                                "{} (preserved)",
-                                format_duration_short(acc.free_remaining_seconds)
-                            ),
+                            &format!("{} (preserved)", acc.free_balance_display()),
                             theme.muted,
                         );
                     }
@@ -1672,7 +1673,7 @@ fn show_passes(
                             ui,
                             theme,
                             "Free time remaining",
-                            &format_duration_short(acc.free_remaining_seconds),
+                            &acc.free_balance_display(),
                             if acc.free_remaining_seconds == 0 {
                                 theme.danger
                             } else {
@@ -1693,115 +1694,14 @@ fn show_passes(
                     },
                 );
 
-                // Contextual status notice
-                match &acc.entitlement {
-                    EntitlementState::PaidPass {
-                        expires_at_label, ..
-                    } if acc.is_pass_expiring_soon() => {
-                        ui.add_space(SP_XS);
-                        notice_banner(
-                            ui,
-                            theme,
-                            NoticeTone::Warning,
-                            "Pass expiring within 72 hours",
-                            &format!(
-                                "Expires {expires_at_label}. Prepaid passes renew manually on the website."
-                            ),
-                        );
-                    }
-                    EntitlementState::ExpiredPass {
-                        expired_at_label, ..
-                    } => {
-                        ui.add_space(SP_XS);
-                        notice_banner(
-                            ui,
-                            theme,
-                            NoticeTone::Warning,
-                            "Pass expired",
-                            &format!(
-                                "Expired on {expired_at_label}. Available free balance: {}. Renew on the website for unlimited session time.",
-                                format_duration_short(acc.free_remaining_seconds)
-                            ),
-                        );
-                    }
-                    _ if acc.is_low_free_balance() => {
-                        ui.add_space(SP_XS);
-                        notice_banner(
-                            ui,
-                            theme,
-                            NoticeTone::Warning,
-                            "5 minutes of free time left",
-                            "Your optimized session stops when your free allowance reaches 0.",
-                        );
-                    }
-                    _ if acc.is_exhausted() => {
-                        ui.add_space(SP_XS);
-                        notice_banner(
-                            ui,
-                            theme,
-                            NoticeTone::Danger,
-                            "Free routing time used",
-                            "Your lifetime 1h free allowance has been used. Buy a prepaid pass on the website to continue optimized routing.",
-                        );
-                    }
-                    _ => {}
-                }
-
                 ui.add_space(SP_SM);
                 ui.separator();
                 ui.add_space(SP_XS);
                 ui.horizontal_wrapped(|ui| {
-                    if primary_button(ui, theme, "Manage passes on website", Some(IconKind::Arrow))
-                        .clicked()
-                    {
-                        actions.push(Action::OpenWebsiteUrl {
-                            url: WEBSITE_PRICING_URL.into(),
-                            for_passes: true,
-                        });
-                    }
                     if secondary_button(ui, theme, "Recheck access", Some(IconKind::Refresh))
                         .clicked()
                     {
                         actions.push(Action::RecheckAccess);
-                    }
-                });
-            });
-
-            ui.add_space(SP_MD);
-
-            // Authoritative prepaid pass options from contract.json
-            section_card(ui, theme, |ui| {
-                ui.label(
-                    RichText::new("Prepaid website passes")
-                        .size(theme.font_size(17.0))
-                        .semibold()
-                        .color(theme.ink),
-                );
-                ui.label(
-                    RichText::new(
-                        "Purchases, receipts, and manual renewals happen on flagg.dankey.tech.",
-                    )
-                    .size(theme.font_size(12.5))
-                    .color(theme.muted),
-                );
-                ui.add_space(SP_XS);
-                ui.horizontal_wrapped(|ui| {
-                    for plan in WEBSITE_PLANS {
-                        inner_card(ui, theme, |ui| {
-                            ui.set_min_width(148.0);
-                            ui.label(RichText::new(plan.name).semibold().color(theme.ink));
-                            ui.label(
-                                RichText::new(plan.price_label)
-                                    .size(theme.font_size(18.0))
-                                    .semibold()
-                                    .color(theme.accent),
-                            );
-                            ui.label(
-                                RichText::new(format!("{} days · Manual renewal", plan.days))
-                                    .size(theme.font_size(12.0))
-                                    .color(theme.muted),
-                            );
-                        });
                     }
                 });
             });
@@ -1835,6 +1735,128 @@ fn show_passes(
             });
         },
     );
+}
+
+fn show_pass_status(ui: &mut egui::Ui, account: &AccountSnapshot, theme: &ThemeTokens) {
+    let (tone, title, detail) = match &account.entitlement {
+        EntitlementState::PaidPass {
+            expires_at_label, ..
+        } if account.is_pass_expiring_soon() => (
+            NoticeTone::Warning,
+            "Pass expiring within 72 hours",
+            format!(
+                "{} · Expires {expires_at_label}",
+                account.remaining_display()
+            ),
+        ),
+        EntitlementState::ExpiredPass {
+            expired_at_label, ..
+        } => (
+            NoticeTone::Warning,
+            "Pass expired",
+            format!(
+                "Expired on {expired_at_label}. Free time left: {}.",
+                account.free_balance_display()
+            ),
+        ),
+        _ if account.is_low_free_balance() => (
+            NoticeTone::Warning,
+            "Free time is almost up",
+            format!(
+                "{} left. Get a pass to keep playing with Flagg.",
+                account.free_balance_display()
+            ),
+        ),
+        _ if account.is_exhausted() => (
+            NoticeTone::Danger,
+            "You’ve used your free hour",
+            "Get a prepaid pass to keep playing with Flagg.".to_owned(),
+        ),
+        _ => return,
+    };
+    notice_banner(ui, theme, tone, title, &detail);
+    ui.add_space(SP_SM);
+}
+
+fn show_website_pass_offers(ui: &mut egui::Ui, theme: &ThemeTokens, actions: &mut Vec<Action>) {
+    section_card(ui, theme, |ui| {
+        ui.label(
+            RichText::new("More time for your queue")
+                .size(theme.font_size(19.0))
+                .semibold()
+                .color(theme.ink),
+        );
+        ui.label(
+            RichText::new("Pay once. Renew when you choose.")
+                .size(theme.font_size(13.0))
+                .color(theme.muted),
+        );
+        ui.add_space(SP_SM);
+
+        let monthly = WEBSITE_PLANS.iter().find(|plan| plan.id == "monthly");
+        let width = ui.available_width();
+        let per_row = WEBSITE_PLANS.len() as f32;
+        let card_w = ((width - (per_row - 1.0) * SP_XS) / per_row)
+            .max(154.0 * theme.text_scale)
+            .min(width);
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing = Vec2::splat(SP_XS);
+            for plan in WEBSITE_PLANS {
+                let savings = monthly
+                    .filter(|monthly| {
+                        plan.days > monthly.days && plan.days.is_multiple_of(monthly.days)
+                    })
+                    .map(|monthly| {
+                        let total =
+                            u64::from(monthly.amount_minor) * u64::from(plan.days / monthly.days);
+                        total.saturating_sub(u64::from(plan.amount_minor)) * 100 / total
+                    })
+                    .unwrap_or_default();
+                let border = if savings > 0 {
+                    theme.soft_accent_border
+                } else {
+                    theme.border
+                };
+                egui::Frame::new()
+                    .fill(theme.inner_surface)
+                    .stroke(Stroke::new(1.0, border))
+                    .corner_radius(8)
+                    .inner_margin(11)
+                    .show(ui, |ui| {
+                        ui.vertical(|ui| {
+                            ui.set_width(card_w - 24.0);
+                            ui.set_min_height(92.0 * theme.text_scale);
+                            ui.label(RichText::new(plan.name).semibold().color(theme.ink));
+                            ui.label(
+                                RichText::new(plan.price_label)
+                                    .size(theme.font_size(22.0))
+                                    .semibold()
+                                    .color(theme.accent),
+                            );
+                            ui.label(
+                                RichText::new(format!("{} days of access", plan.days))
+                                    .size(theme.font_size(12.0))
+                                    .color(theme.muted),
+                            );
+                            if savings > 0 {
+                                ui.label(
+                                    RichText::new(format!("Save {savings}% vs. monthly"))
+                                        .size(theme.font_size(12.0))
+                                        .color(theme.accent),
+                                );
+                            }
+                        });
+                    });
+            }
+        });
+        ui.add_space(SP_SM);
+        if primary_button(ui, theme, "Manage passes on website", Some(IconKind::Arrow)).clicked() {
+            actions.push(Action::OpenWebsiteUrl {
+                url: WEBSITE_PRICING_URL.into(),
+                for_passes: true,
+            });
+        }
+    });
 }
 
 fn show_web_account(ui: &mut egui::Ui, theme: &ThemeTokens, actions: &mut Vec<Action>) {
@@ -3519,7 +3541,7 @@ mod tests {
         assert!(text.contains("Flagg sessions"));
         assert!(text.contains("Counter-Strike 2"));
         assert!(text.contains("Singapore"));
-        assert!(text.contains("Bengaluru"));
+        assert!(text.contains("India"));
 
         // Switch to Route checks tab
         let checks_tab = text_center(&out, "Route checks").expect("Route checks tab");
@@ -3529,7 +3551,7 @@ mod tests {
         let (checks_out, _) = render_frame(&mut state, size, vec![]);
         let checks_text = collect_text(&checks_out);
         assert!(checks_text.contains("Flagg ready"));
-        assert!(checks_text.contains("Direct best"));
+        assert!(checks_text.contains("Direct connection"));
 
         // Drill into VALORANT directReport and verify negative paired difference with operands
         let val_row = text_center(&checks_out, "VALORANT").expect("VALORANT check row");
@@ -3589,7 +3611,7 @@ mod tests {
         assert!(text.contains("Pre-session route check"));
         assert!(text.contains("27 min"));
         assert!(text.contains("Singapore"));
-        assert!(text.contains("Bengaluru"));
+        assert!(text.contains("India"));
         assert!(text.contains("81 ms − 49 ms = +32 ms"));
 
         let mut apex = AppState::from_frame_key("apexReport").unwrap();
@@ -3619,6 +3641,10 @@ mod tests {
             assert!(text.contains("7 days"), "{key} missing 7 days");
             assert!(text.contains("30 days"), "{key} missing 30 days");
             assert!(text.contains("180 days"), "{key} missing 180 days");
+            assert!(
+                text.contains("Save 44% vs. monthly"),
+                "{key} missing pass savings"
+            );
             assert!(!text.contains("NPR 399"), "{key} contains stale NPR 399");
             assert!(!text.contains("6 months"), "{key} contains stale 6 months");
             assert!(!text.contains("6-month"), "{key} contains stale 6-month");

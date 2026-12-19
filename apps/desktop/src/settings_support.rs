@@ -283,33 +283,50 @@ fn appearance(ui: &mut Ui, state: &AppState, theme: &ThemeTokens, actions: &mut 
                     ThemeId::Ember,
                     ThemeId::Arcade,
                 ];
-                let card_w =
-                    ((ui.available_width() - SP_SM * 3.0 - 12.0) / 4.0).clamp(110.0, 166.0);
-                ui.horizontal_wrapped(|ui| {
-                    for preset in presets {
-                        let preset_tokens = ThemeTokens::for_theme(
-                            preset,
-                            &editor.custom_hex_input,
-                            state.preferences.larger_text,
-                            state.preferences.high_contrast,
-                            state.preferences.reduced_motion,
-                            state.ui.minimized,
-                        );
-                        let selected = editor.preview_theme == preset;
-                        if theme_preset_card(
-                            ui,
-                            theme,
-                            &preset_tokens,
-                            preset.label(),
-                            selected,
-                            card_w,
-                        )
-                        .clicked()
-                        {
-                            actions.push(Action::PreviewTheme(preset));
+                let available = ui.available_width();
+                let min_card_width = 120.0 * theme.text_scale;
+                let columns = if available >= 4.0 * min_card_width + 3.0 * SP_SM {
+                    4
+                } else if available >= 2.0 * min_card_width + SP_SM {
+                    2
+                } else {
+                    1
+                };
+                let card_width = ((available - (columns - 1) as f32 * SP_SM) / columns as f32)
+                    .min(166.0 * theme.text_scale);
+                for row in presets.chunks(columns) {
+                    ui.horizontal_top(|ui| {
+                        ui.spacing_mut().item_spacing.x = SP_SM;
+                        for preset in row {
+                            let preset_tokens = ThemeTokens::for_theme(
+                                *preset,
+                                &editor.custom_hex_input,
+                                state.preferences.larger_text,
+                                state.preferences.high_contrast,
+                                state.preferences.reduced_motion,
+                                state.ui.minimized,
+                            );
+                            let selected = editor.preview_theme == *preset;
+                            let response = ui.allocate_ui_with_layout(
+                                Vec2::new(card_width, 0.0),
+                                Layout::top_down(Align::Min),
+                                |ui| {
+                                    theme_preset_card(
+                                        ui,
+                                        theme,
+                                        &preset_tokens,
+                                        preset.label(),
+                                        selected,
+                                        card_width,
+                                    )
+                                },
+                            );
+                            if response.inner.clicked() {
+                                actions.push(Action::PreviewTheme(*preset));
+                            }
                         }
-                    }
-                });
+                    });
+                }
 
                 ui.add_space(SP_SM);
                 ui.separator();
@@ -575,7 +592,7 @@ fn theme_preset_card(
         .corner_radius(8)
         .inner_margin(9)
         .show(ui, |ui| {
-            ui.set_width((width - 20.0).max(96.0));
+            ui.set_width((width - 18.0 - 2.0 * border.width).max(0.0));
             let preview_w = ui.available_width();
             let (preview_rect, _) =
                 ui.allocate_exact_size(Vec2::new(preview_w, 60.0), Sense::hover());
@@ -1159,6 +1176,13 @@ fn support_hub(ui: &mut Ui, state: &AppState, theme: &ThemeTokens, actions: &mut
                 {
                     actions.push(Action::SetAnalyticsEnabled(analytics));
                 }
+                ui.label(
+                    RichText::new(
+                        "Sends connection timings, path status, and probe counts to improve Flagg.",
+                    )
+                    .size(theme.font_size(11.5))
+                    .color(theme.muted),
+                );
             });
         },
     );
@@ -2026,35 +2050,7 @@ fn two_column_layout(
     left: impl FnOnce(&mut Ui, &mut Vec<Action>),
     right: impl FnOnce(&mut Ui, &mut Vec<Action>),
 ) {
-    let avail = ui.available_width();
-    if avail >= 840.0 {
-        let gap = SP_MD;
-        let left_w = ((avail - gap) * 0.64).floor();
-        let right_w = (avail - gap - left_w).max(220.0);
-        ui.horizontal_top(|ui| {
-            ui.allocate_ui_with_layout(
-                Vec2::new(left_w, 0.0),
-                Layout::top_down(Align::Min),
-                |ui| {
-                    ui.set_width(left_w);
-                    left(ui, actions);
-                },
-            );
-            ui.add_space(gap);
-            ui.allocate_ui_with_layout(
-                Vec2::new(right_w, 0.0),
-                Layout::top_down(Align::Min),
-                |ui| {
-                    ui.set_width(right_w);
-                    right(ui, actions);
-                },
-            );
-        });
-    } else {
-        left(ui, actions);
-        ui.add_space(SP_SM);
-        right(ui, actions);
-    }
+    theme::panel_columns(ui, actions, 840.0, 0.64, left, right);
 }
 
 fn section_title(ui: &mut Ui, theme: &ThemeTokens, text: &str) {
@@ -2730,7 +2726,7 @@ mod tests {
         // Connection status shows relays and dispatches Refresh status
         let status_state = AppState::from_frame_key("serviceStatus").unwrap();
         let (status_out, _) = render_screen(&status_state, &ctx, [1200.0, 800.0], vec![]);
-        assert!(text_center(&status_out, "India · Bengaluru").is_some());
+        assert!(text_center(&status_out, "India").is_some());
         let refresh_actions =
             click_text_collect(&status_state, &ctx, [1200.0, 800.0], "Refresh status");
         assert!(refresh_actions.contains(&Action::RefreshServiceStatus));

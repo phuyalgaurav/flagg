@@ -560,6 +560,53 @@ pub fn page_heading(ui: &mut egui::Ui, theme: &ThemeTokens, title: &str, subtitl
     ui.add_space(SP_SM);
 }
 
+// Reserve both column bounds before laying out content so a wider card can’t
+// push the neighboring panel past the edge of the window.
+pub fn panel_columns<T>(
+    ui: &mut egui::Ui,
+    state: &mut T,
+    min_width: f32,
+    left_fraction: f32,
+    left: impl FnOnce(&mut egui::Ui, &mut T),
+    right: impl FnOnce(&mut egui::Ui, &mut T),
+) {
+    let available = ui.available_rect_before_wrap();
+    if available.width() < min_width {
+        left(ui, state);
+        ui.add_space(SP_SM);
+        right(ui, state);
+        return;
+    }
+
+    let split = available.left() + ((available.width() - SP_MD) * left_fraction).floor();
+    let mut left_column = ui.new_child(
+        egui::UiBuilder::new()
+            .max_rect(Rect::from_min_max(
+                available.min,
+                Pos2::new(split, available.bottom()),
+            ))
+            .layout(egui::Layout::top_down(egui::Align::Min)),
+    );
+    let mut right_column = ui.new_child(
+        egui::UiBuilder::new()
+            .max_rect(Rect::from_min_max(
+                Pos2::new(split + SP_MD, available.top()),
+                available.max,
+            ))
+            .layout(egui::Layout::top_down(egui::Align::Min)),
+    );
+    left(&mut left_column, state);
+    right(&mut right_column, state);
+    let bottom = left_column
+        .min_rect()
+        .bottom()
+        .max(right_column.min_rect().bottom());
+    ui.advance_cursor_after_rect(Rect::from_min_max(
+        available.min,
+        Pos2::new(available.right(), bottom),
+    ));
+}
+
 pub fn section_card(ui: &mut egui::Ui, theme: &ThemeTokens, contents: impl FnOnce(&mut egui::Ui)) {
     let width = ui.available_width();
     let border_w = if theme.high_contrast { 1.5 } else { 1.0 };
@@ -747,7 +794,7 @@ fn action_button(
     .gap(6.0)
     .fill(Color32::TRANSPARENT)
     .stroke(Stroke::NONE)
-    .min_size(Vec2::new(0.0, 38.0));
+    .min_size(Vec2::new(0.0, ui.spacing().interact_size.y.max(38.0)));
 
     let resp = ui
         .scope(|ui| {
@@ -900,10 +947,13 @@ pub fn route_comparison_card(
             .map(|r| format!("Flagg via {r}"))
             .unwrap_or_else(|| "Flagg route".into());
 
+        let column_gap = 12.0;
+        let column_width = ((ui.available_width() - 2.0 * column_gap) / 3.0).floor();
         egui::Grid::new(("route_cmp_grid", cmp.attempt_id))
             .num_columns(3)
-            .spacing([20.0, 8.0])
-            .min_col_width(110.0)
+            .spacing([column_gap, 8.0])
+            .min_col_width(column_width)
+            .max_col_width(column_width)
             .show(ui, |ui| {
                 ui.label(RichText::new("Metric").semibold().color(theme.muted));
                 ui.label(RichText::new("Direct path").semibold().color(theme.muted));
@@ -1178,7 +1228,7 @@ mod tests {
 
     #[test]
     fn loads_flagg_mark_png_cleanly() {
-        let decoded = crate::catalog::DecodedArt::decode_all();
+        let decoded = crate::catalog::DecodedArt::decode_hero_art();
         assert!(decoded.flagg_mark.is_some());
     }
 }

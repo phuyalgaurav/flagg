@@ -5,7 +5,7 @@ function reconcileDesign(d) {
  const walk=(items,fn)=>items.forEach(i=>{fn(i);if(i.items)walk(i.items,fn);});
  function rename(i,value,to){i.name=value;const t=i.items?.find(n=>n.type==='text');if(t)t.value=value;if(to)i.to=to;}
  for(const b of d.boards){
-  b.revision='contract-'+productContract.version;
+  b.revision='contract-'+productContract.version+'-2026-11-29';
   if(b.auto&&/Measuring|Comparing paths|Free measuring/i.test(b.name))b.auto.ms=Math.max(5000,b.auto.ms);
   walk(b.items,i=>{
    if(i.value)i.value=i.value.replaceAll('NPR 399','NPR 299').replaceAll('6 months','180 days').replaceAll('6-month','180-day').replaceAll('6 MONTHS','180 DAYS').replaceAll('1 month','30 days').replaceAll('Ice','Midnight').replaceAll('93 ms','84 ms').replaceAll('−35 ms','−26 ms').replaceAll('nisha@example.com','player@example.com').replaceAll('Nisha','Player').replaceAll('History','Sessions');
@@ -90,4 +90,59 @@ function reconcileDesign(d) {
  }
  // Relabel durations in action names without changing stable frame IDs.
  for(const b of d.boards)walk(b.items,i=>{if(i.role==='Button'&&i.name?.includes('Choose '))i.name=i.name.replace('1 month','30 days').replace('6 months','180 days');});
+ // Update visible copy after cloning states so frame keys and prototype destinations stay stable.
+ const copy = new Map([
+  ["Flagg tests available routes before you play.", "Flagg looks for a faster path before you queue."],
+  ["Flagg checks your route and uses the connection that performs best.", "Flagg looks for a faster way to your game server."],
+  ["Choose a game to compare available routes.", "Pick a game and let Flagg check your connection."],
+  ["Choose a game to check its route.", "Find your game and get ready to play."],
+  ["Keep Flagg open for the connection check.", "Keep Flagg open during the check."],
+  ["Testing your route", "Checking your connection"],
+  ["Checking routes", "Checking connection"],
+  ["Direct is best", "Connection checked"],
+  ["Direct best", "Connection checked"],
+  ["Direct route best", "Connection checked"],
+  ["Your usual connection measured better in this check.", "Your connection is already the better option. Keep your free minutes for another match."],
+  ["Direct connection selected", "Free minutes saved"],
+  ["Your device can keep using its direct connection.", "You can still play over your usual connection."],
+  ["Play directly", "Continue to game"],
+  ["See direct-route outcome", "See another check result"],
+  ["Route ready", "Flagg is ready"],
+  ["Flagg relay · Connection active", "Playing with Flagg"],
+  ["Route active", "Playing with Flagg"],
+  ["Connection is active", "Playing with Flagg"],
+  ["Return here to review the route or disconnect.", "View details or disconnect here."],
+  ["Route comparison", "Connection results"],
+  ["ROUTE COMPARISON", "CONNECTION RESULTS"],
+  ["Free tier", "Free hour"],
+  ["Start with 1 hour free", "Your first hour is free"],
+  ["The optimized route is active. Your free balance is shared by all devices on this account.", "Flagg is carrying your game traffic. Your free time follows your account."],
+  ["Your free hour is used", "You’ve used your free hour"],
+  ["Buy a pass to use optimized routes again on devices signed in to this Flagg account.", "Ready for another match? Get a prepaid pass to keep playing with Flagg."],
+  ["Use Flagg on a supported device to spend your 60 free minutes. You can also buy a pass on this website.", "Play your first hour with Flagg free on a supported device. Get a pass when you want more time."],
+  ["Choose a pass for your Flagg account.", "Pick how long you want to play with Flagg."],
+  ["Find a lower-ping\nroute.", "the fight."],
+  ["Pick your game.", "Stay in"],
+  ["GAME ROUTE OPTIMIZATION", "YOUR FIRST HOUR IS FREE"],
+  ["Flagg checks your connection for a faster route to supported games.", "Flagg looks for faster paths to your game server."],
+  ["See plans & downloads", "See app availability"],
+  ["ROUTE DEMO", "HOW FLAGG HELPS"],
+  ["Results vary by game and network.", "Example only. Results vary."],
+  ["Flagg Plus", "Monthly pass"],
+  ["Comparison", "Results"],
+ ]);
+ for (const board of d.boards) walk(board.items, item => {
+  if (item.type !== 'text') return;
+  if (board.section.startsWith('Mobile') && /Home/.test(board.name)) {
+   if (item.value === 'Direct connection') item.value = 'No active session';
+   if (item.value === 'Network performance') item.value = 'Connection history';
+   if (item.value === 'Plan tiers') item.value = 'See passes';
+   item.value = item.value.replace(/^Latest paired check · /, 'Connection check · ');
+  }
+  if (item.value === 'Optimize & play') {
+   item.value = /Optimized|Ready/.test(board.name) ? 'Turn on Flagg' : 'Check connection';
+  }
+  if (copy.has(item.value)) item.value = copy.get(item.value);
+ });
+
 }

@@ -179,6 +179,18 @@ func (a *API) issueLease(w http.ResponseWriter, r *http.Request) {
 					tunnel["trafficScope"] = trafficScope
 				}
 				payload["tunnel"] = tunnel
+				endpoint, parseErr := netip.ParseAddrPort(node.TunnelEndpoint)
+				if parseErr != nil {
+					log.Print("could not parse the client tunnel endpoint")
+					break
+				}
+				clientGrant, grantErr := a.leases.signer.SignClientGrant(request, result.Command, endpoint,
+					node.TunnelPublicKey, trafficScope, destinations)
+				if grantErr != nil {
+					log.Print("could not sign client tunnel parameters")
+					break
+				}
+				payload["clientGrant"] = clientGrant
 				break
 			}
 		}

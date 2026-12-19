@@ -1,12 +1,5 @@
 [
   {
-    "id": "sg-01",
-    "region": "sg",
-    "label": "Singapore",
-    "probeUrl": "http://127.0.0.1:8083/v1/probe",
-    "tokenEnv": "SG_01_TOKEN"
-  },
-  {
     "id": "in-01",
     "region": "in",
     "label": "India",

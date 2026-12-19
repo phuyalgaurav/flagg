@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import analytics, views
+from . import analytics, desktop_sign_in, views
 from .routing_sessions import routing_device_enrollment
 
 urlpatterns = [
@@ -8,6 +8,13 @@ urlpatterns = [
     path("readyz", views.ready),
     path("api/v1/catalog/", views.catalog, name="catalog"),
     path("api/v1/account/", views.account_json, name="account_json"),
+    path("oauth/google/desktop/", desktop_sign_in.preview_entry, name="desktop_preview_entry"),
+    path("desktop/connect/", desktop_sign_in.connect, name="desktop_connect"),
+    path("api/v1/auth/desktop/exchange/", desktop_sign_in.exchange, name="desktop_exchange"),
+    path("api/v1/auth/desktop/access/", desktop_sign_in.access, name="desktop_access"),
+    path("desktop/legacy/exchange/", desktop_sign_in.exchange, {"legacy": True}, name="desktop_legacy_exchange"),
+    path("desktop/legacy/account/", desktop_sign_in.legacy_snapshot, {"resource": "account"}, name="desktop_legacy_account"),
+    path("desktop/legacy/devices/", desktop_sign_in.legacy_snapshot, {"resource": "devices"}, name="desktop_legacy_devices"),
     path("api/v1/routing/devices/", routing_device_enrollment),
     path("sign-in/", views.sign_in, name="sign_in"),
     path("sign-out/", views.sign_out, name="sign_out"),

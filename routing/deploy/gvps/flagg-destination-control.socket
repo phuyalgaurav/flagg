@@ -1,0 +1,11 @@
+[Unit]
+Description=Flagg private destination publisher transport
+
+[Socket]
+ListenStream=/run/flagg-destination-control.sock
+SocketMode=0660
+SocketGroup=flagg_destination_feed
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

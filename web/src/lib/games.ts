@@ -1,15 +1,15 @@
 export const platforms = {
   windows: {
     name: "Windows",
-    description: "Routes traffic from approved game processes on Windows.",
+    description: "For supported games on your PC.",
   },
   android: {
     name: "Android",
-    description: "Routes traffic from the selected Android game after VPN permission.",
+    description: "For supported games on Android.",
   },
   ios: {
     name: "iOS",
-    description: "Routes traffic to approved game destinations using an iOS packet tunnel.",
+    description: "For supported games on iPhone and iPad.",
   },
 } as const;
 

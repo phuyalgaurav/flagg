@@ -24,7 +24,7 @@ pub const IPC_PROTOCOL_VERSION: u32 = 1;
 pub const MAX_IPC_FRAME_BYTES: usize = 64 * 1024;
 
 /// Maximum lease envelope payload size permitted inside `StartSession` IPC requests.
-pub const MAX_LEASE_BYTES: usize = 8 * 1024;
+pub const MAX_LEASE_BYTES: usize = 17 * 1024;
 
 /// Maximum size for launcher manifest files read during bounded discovery.
 const MAX_MANIFEST_BYTES: u64 = 1024 * 1024;
@@ -529,6 +529,41 @@ fn current_os_user_scope() -> String {
     }
 }
 
+fn telemetry_path(device_id: &str) -> Result<PathBuf, PlatformError> {
+    if device_id.len() != 36
+        || !device_id
+            .bytes()
+            .all(|character| character == b'-' || character.is_ascii_hexdigit())
+    {
+        return Err(PlatformError::service_unavailable(
+            "Invalid telemetry device identity.",
+        ));
+    }
+    let directory = flagg_user_data_dir()?;
+    ensure_private_dir(&directory)?;
+    Ok(directory.join(format!("telemetry-{device_id}.json")))
+}
+
+pub fn load_telemetry_queue(device_id: &str) -> Option<Vec<u8>> {
+    let path = telemetry_path(device_id).ok()?;
+    read_bounded_utf8(&path, 1024 * 1024)
+        .ok()
+        .map(String::into_bytes)
+}
+
+pub fn save_telemetry_queue(device_id: &str, bytes: &[u8]) -> Result<(), PlatformError> {
+    let path = telemetry_path(device_id)?;
+    if bytes.is_empty() {
+        if path.exists() {
+            fs::remove_file(path).map_err(|_| {
+                PlatformError::service_unavailable("Could not clear local telemetry.")
+            })?;
+        }
+        return Ok(());
+    }
+    write_private_atomic(&path, bytes)
+}
+
 fn flagg_user_data_dir() -> Result<PathBuf, PlatformError> {
     #[cfg(target_os = "windows")]
     {
@@ -896,7 +931,9 @@ mod win_dpapi {
 pub enum IpcCommand {
     GetState,
     InstallSetup,
+    MeasureRoute,
     StartSession,
+    RenewSession,
     Recheck,
     StopSession,
     RepairService,
@@ -911,6 +948,7 @@ impl IpcCommand {
             self,
             Self::InstallSetup
                 | Self::StartSession
+                | Self::RenewSession
                 | Self::StopSession
                 | Self::RepairService
                 | Self::ApplyUpdate
@@ -941,6 +979,16 @@ pub struct InstallSetupPayload {
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct MeasureRoutePayload {
+    pub game_id: String,
+    pub game_region: String,
+    pub catalog_revision: String,
+    pub comparable_target: String,
+    pub relay_ids: Vec<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct StartSessionPayload {
     pub session_id: String,
     pub game_id: String,
@@ -952,6 +1000,14 @@ pub struct StartSessionPayload {
     pub lease: String,
     pub relay_forwarding_acked: bool,
     pub data_plane_probe_ok: bool,
+}
+
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RenewSessionPayload {
+    pub session_id: String,
+    pub expected_service_epoch: u64,
+    pub client_grant: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -1001,6 +1057,14 @@ pub struct ServicePipeState {
     pub installed: bool,
     pub running: bool,
     pub driver_healthy: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub device_public_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub relay_game_ids: Vec<String>,
+    #[serde(default)]
+    pub forwarded_packets: u64,
+    #[serde(default)]
+    pub received_packets: u64,
     pub phase: RoutingPhase,
     pub active_session_id: Option<String>,
     pub active_game_id: Option<String>,
@@ -1019,6 +1083,10 @@ impl Default for ServicePipeState {
             installed: true,
             running: true,
             driver_healthy: true,
+            device_public_key: None,
+            relay_game_ids: Vec::new(),
+            forwarded_packets: 0,
+            received_packets: 0,
             phase: RoutingPhase::Idle,
             active_session_id: None,
             active_game_id: None,
@@ -1030,6 +1098,17 @@ impl Default for ServicePipeState {
             rollback_floor_sequence: 100,
             last_error: None,
         }
+    }
+}
+
+impl ServicePipeState {
+    pub fn confirms_forwarding_for(&self, session_id: &str) -> bool {
+        self.installed
+            && self.running
+            && self.driver_healthy
+            && self.active_session_id.as_deref() == Some(session_id)
+            && self.relay_forwarding_acked
+            && self.data_plane_probe_ok
     }
 }
 
@@ -1056,6 +1135,8 @@ pub struct IpcResponseEnvelope {
     pub message: Option<String>,
     pub state: Option<ServicePipeState>,
     pub update_info: Option<UpdateCheckResult>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub route_measurement: Option<crate::routing::PairedMeasurement>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -1122,6 +1203,31 @@ impl IpcRequestEnvelope {
             IpcCommand::InstallSetup => {
                 let _: InstallSetupPayload = deserialize_typed_payload(&self.payload)?;
             }
+            IpcCommand::MeasureRoute => {
+                let p: MeasureRoutePayload = deserialize_typed_payload(&self.payload)?;
+                if p.catalog_revision.is_empty()
+                    || p.catalog_revision.len() > 128
+                    || !p.catalog_revision.bytes().all(|b| {
+                        b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'+' | b'_')
+                    })
+                {
+                    return Err(PlatformError::service_unavailable(
+                        "Invalid route catalog revision.",
+                    ));
+                }
+                for id in [&p.game_id, &p.game_region, &p.comparable_target]
+                    .into_iter()
+                    .chain(p.relay_ids.iter())
+                {
+                    validate_safe_identifier(id, 64, "route selector")?;
+                }
+                if p.relay_ids.is_empty() || p.relay_ids.len() > crate::routing::MAX_MEASURED_RELAYS
+                {
+                    return Err(PlatformError::service_unavailable(
+                        "Invalid relay candidate count.",
+                    ));
+                }
+            }
             IpcCommand::StartSession => {
                 let p: StartSessionPayload = deserialize_typed_payload(&self.payload)?;
                 validate_safe_identifier(&p.session_id, 128, "session_id")?;
@@ -1150,8 +1256,17 @@ impl IpcRequestEnvelope {
                 if p.lease.trim().is_empty() || p.lease.len() > MAX_LEASE_BYTES {
                     return Err(PlatformError::new(
                         PlatformErrorKind::InvalidFrame,
-                        "Signed lease envelope is missing or exceeds 8 KiB.",
+                        "Signed client grant is missing or exceeds its size limit.",
                         None,
+                    ));
+                }
+            }
+            IpcCommand::RenewSession => {
+                let p: RenewSessionPayload = deserialize_typed_payload(&self.payload)?;
+                validate_safe_identifier(&p.session_id, 128, "session_id")?;
+                if p.client_grant.is_empty() || p.client_grant.len() > MAX_LEASE_BYTES {
+                    return Err(PlatformError::service_unavailable(
+                        "Invalid client renewal grant.",
                     ));
                 }
             }
@@ -1723,6 +1838,14 @@ impl LocalServiceBroker {
                 Some(guard.state.clone()),
                 None,
             ),
+            IpcCommand::MeasureRoute => error_resp(
+                &req.request_id,
+                guard.service_epoch,
+                guard.sequence,
+                "SERVICE_UNAVAILABLE",
+                "The local simulator does not measure game routes.",
+                None,
+            ),
             IpcCommand::InstallSetup => {
                 guard.state.installed = true;
                 guard.state.running = true;
@@ -1808,6 +1931,14 @@ impl LocalServiceBroker {
                     None,
                 )
             }
+            IpcCommand::RenewSession => error_resp(
+                &req.request_id,
+                guard.service_epoch,
+                guard.sequence,
+                "SERVICE_UNAVAILABLE",
+                "The local simulator does not renew forwarding grants.",
+                None,
+            ),
             IpcCommand::Recheck => {
                 let p: RecheckPayload =
                     serde_json::from_value(req.payload).expect("validated recheck payload");
@@ -2048,6 +2179,7 @@ fn ok_resp(
         message: None,
         state,
         update_info,
+        route_measurement: None,
     }
 }
 
@@ -2070,6 +2202,7 @@ fn error_resp(
         message: Some(message.to_owned()),
         state,
         update_info: None,
+        route_measurement: None,
     }
 }
 
@@ -2181,18 +2314,6 @@ impl ServiceIpcClient {
         self.get_state()
     }
 
-    pub fn install_setup(&mut self) -> Result<ServicePipeState, PlatformError> {
-        let req_id = self.next_request_id("install-setup");
-        let payload = serde_json::to_value(InstallSetupPayload {
-            expected_service_epoch: self.last_service_epoch,
-        })
-        .expect("serializable payload");
-        let env = IpcRequestEnvelope::new(req_id, IpcCommand::InstallSetup, payload);
-        let resp = self.send_raw(&env, true)?;
-        resp.state
-            .ok_or_else(|| PlatformError::service_unavailable("InstallSetup returned empty state."))
-    }
-
     pub fn start_session(
         &mut self,
         payload: StartSessionPayload,
@@ -2209,6 +2330,54 @@ impl ServiceIpcClient {
         let resp = self.send_raw(&env, true)?;
         resp.state
             .ok_or_else(|| PlatformError::service_unavailable("StartSession returned empty state."))
+    }
+
+    pub fn measure_route(
+        &mut self,
+        payload: &MeasureRoutePayload,
+    ) -> Result<crate::routing::PairedMeasurement, PlatformError> {
+        let request = IpcRequestEnvelope::new(
+            self.next_request_id("measure-route"),
+            IpcCommand::MeasureRoute,
+            serde_json::to_value(payload).expect("serializable payload"),
+        );
+        let response = self.send_raw(&request, true)?;
+        let measurement = response.route_measurement.ok_or_else(|| {
+            PlatformError::service_unavailable(
+                "The Windows service returned no paired route samples.",
+            )
+        })?;
+        if measurement.comparable_target != payload.comparable_target
+            || measurement
+                .relays
+                .keys()
+                .any(|id| !payload.relay_ids.contains(id))
+        {
+            return Err(PlatformError::service_unavailable(
+                "The Windows service samples did not match the requested routes.",
+            ));
+        }
+        Ok(measurement)
+    }
+
+    pub fn renew_session(
+        &mut self,
+        session_id: &str,
+        client_grant: &str,
+    ) -> Result<ServicePipeState, PlatformError> {
+        let payload = RenewSessionPayload {
+            session_id: session_id.to_owned(),
+            expected_service_epoch: self.last_service_epoch.unwrap_or(1),
+            client_grant: client_grant.to_owned(),
+        };
+        let env = IpcRequestEnvelope::new(
+            self.next_request_id("renew-session"),
+            IpcCommand::RenewSession,
+            serde_json::to_value(payload).expect("serializable payload"),
+        );
+        self.send_raw(&env, true)?.state.ok_or_else(|| {
+            PlatformError::service_unavailable("RenewSession response omitted service state.")
+        })
     }
 
     pub fn recheck(&mut self, session_id: &str) -> Result<ServicePipeState, PlatformError> {
@@ -3968,20 +4137,45 @@ pub fn open_external_url(url: &str) -> Result<(), String> {
     let valid = validate_external_website_url(url).map_err(|e| e.to_owned())?;
     #[cfg(target_os = "windows")]
     {
-        std::process::Command::new("rundll32.exe")
-            .arg("url.dll,FileProtocolHandler")
-            .arg(valid)
-            .spawn()
-            .map(|_| ())
-            .map_err(|err| format!("Could not open browser: {err}"))
+        #[link(name = "shell32")]
+        unsafe extern "system" {
+            fn ShellExecuteW(
+                hwnd: *mut std::ffi::c_void,
+                operation: *const u16,
+                file: *const u16,
+                parameters: *const u16,
+                directory: *const u16,
+                show: i32,
+            ) -> isize;
+        }
+        let url: Vec<u16> = valid.encode_utf16().chain([0]).collect();
+        // ShellExecuteW copies these null-terminated strings during the call.
+        let result = unsafe {
+            ShellExecuteW(
+                std::ptr::null_mut(),
+                std::ptr::null(),
+                url.as_ptr(),
+                std::ptr::null(),
+                std::ptr::null(),
+                1,
+            )
+        };
+        if result > 32 {
+            Ok(())
+        } else {
+            Err("Windows could not open the default browser.".to_owned())
+        }
     }
     #[cfg(target_os = "macos")]
     {
-        std::process::Command::new("open")
+        let status = std::process::Command::new("/usr/bin/open")
             .arg(valid)
-            .spawn()
-            .map(|_| ())
-            .map_err(|err| format!("Could not open browser: {err}"))
+            .status()
+            .map_err(|err| format!("Could not open browser: {err}"))?;
+        status
+            .success()
+            .then_some(())
+            .ok_or_else(|| "macOS could not open the default browser.".into())
     }
     #[cfg(all(not(target_os = "windows"), not(target_os = "macos")))]
     {
@@ -3991,6 +4185,20 @@ pub fn open_external_url(url: &str) -> Result<(), String> {
             .map(|_| ())
             .map_err(|err| format!("Could not open browser: {err}"))
     }
+}
+
+/// Stable per-user installation identifier, independent of sign-in credentials.
+pub fn desktop_installation_id() -> Result<String, PlatformError> {
+    let directory = flagg_user_data_dir()?;
+    ensure_private_dir(&directory)?;
+    let path = directory.join("desktop-installation-id");
+    if path.exists() {
+        return read_bounded_utf8(&path, 36);
+    }
+    let id = crate::routing::generate_request_id()
+        .map_err(|message| PlatformError::new(PlatformErrorKind::CredentialError, message, None))?;
+    write_private_atomic(&path, id.as_bytes())?;
+    Ok(id)
 }
 
 /// Launches a verified game executable directly without invoking a shell (`W05`).
@@ -4258,6 +4466,43 @@ mod tests {
         os_store.clear().unwrap();
         assert!(os_store.load().unwrap().is_none());
         let _ = raw_on_disk;
+    }
+
+    #[test]
+    #[cfg(target_os = "windows")]
+    #[ignore = "requires the installed qualification service on a disposable Windows runner"]
+    fn installed_windows_desktop_pipe() {
+        let mut client = ServiceIpcClient::windows_pipe();
+        let state = client
+            .get_state()
+            .expect("desktop must decode installed service state");
+        assert!(state.installed && state.running && state.driver_healthy);
+        assert!(
+            state
+                .device_public_key
+                .as_deref()
+                .is_some_and(crate::routing::is_valid_peer_key)
+        );
+        assert!(
+            state
+                .relay_game_ids
+                .iter()
+                .any(|game| game == "counter-strike-2")
+        );
+        assert_eq!(state.phase, RoutingPhase::Idle);
+        let epoch = client.service_epoch().unwrap();
+        let mut payload = sample_start_payload(epoch, false, false);
+        payload.session_id = "cc0922f9-82f8-4cb5-8a44-80cb07dbc421".into();
+        let error = client
+            .start_session(payload)
+            .expect_err("unsigned lease must be rejected");
+        assert!(
+            error.message.contains("signed grant"),
+            "unexpected failure: {error}"
+        );
+        let state = client.get_state().unwrap();
+        assert!(state.active_session_id.is_none());
+        assert_eq!(client.service_epoch(), Some(epoch));
     }
 
     #[test]
