@@ -13,9 +13,10 @@ use crate::{
         WEBSITE_PRICING_URL, format_duration_short, game_region_label,
     },
     theme::{
-        IconKind, NoticeTone, SP_LG, SP_MD, SP_SM, SP_XS, TextWeight, ThemeTokens, game_cover,
-        ghost_link, inner_card, notice_banner, page_heading, paint_flagg_mark, paint_focus_ring,
-        paint_icon, primary_button, secondary_button, section_card, status_pill,
+        IconKind, NoticeTone, SP_LG, SP_MD, SP_SM, SP_XS, TextWeight, ThemeTokens, card_heading,
+        card_shadow, game_cover, ghost_link, icon_badge, inner_card, notice_banner, page_heading,
+        paint_flagg_mark, paint_focus_ring, paint_icon, primary_button, secondary_button,
+        section_card, status_pill,
     },
 };
 
@@ -218,8 +219,9 @@ fn entry_panel(
             if theme.high_contrast { 1.5 } else { 1.0 },
             theme.border,
         ))
-        .corner_radius(14)
+        .corner_radius(16)
         .inner_margin(Margin::same(38))
+        .shadow(card_shadow(theme))
         .show(ui, |ui| {
             ui.set_min_width((width - 78.0).max(140.0));
             ui.set_min_height((height - 78.0).max(0.0));
@@ -264,7 +266,14 @@ fn show_welcome(ui: &mut egui::Ui, art: &ArtStore, theme: &ThemeTokens, actions:
                 ui.spacing_mut().interact_size.y = 48.0;
                 ui.add_space(if compact { SP_XS } else { SP_SM });
                 paint_flagg_mark(ui, art.flagg_mark(), 54.0, theme);
-                ui.add_space(SP_LG);
+                ui.add_space(SP_MD);
+                ui.label(
+                    RichText::new("FLAGG DESKTOP")
+                        .size(theme.font_size(10.5))
+                        .semibold()
+                        .color(theme.accent),
+                );
+                ui.add_space(4.0);
                 entry_heading(
                     ui,
                     theme,
@@ -625,6 +634,14 @@ fn show_home_hero(
     } else {
         format!("{} server", game_region_label(game_region))
     };
+    let detail = if !is_fresh
+        && !session_in_progress
+        && let Some(game) = catalog.find(game_id)
+    {
+        format!("{detail} · {} · {}", game.genre, game.publisher)
+    } else {
+        detail
+    };
 
     let hero_tex = art.get(game_id, ArtVariant::Hero);
     let pad = if compact { 14 } else { 22 };
@@ -721,21 +738,23 @@ fn show_plan_card(
     let width = ui.available_width();
     egui::Frame::new()
         .fill(theme.surface)
-        .stroke(Stroke::new(1.0, theme.soft_accent_border))
-        .corner_radius(12)
-        .inner_margin(14)
+        .stroke(Stroke::new(
+            if theme.high_contrast { 1.5 } else { 1.0 },
+            theme.soft_accent_border,
+        ))
+        .corner_radius(14)
+        .inner_margin(16)
+        .shadow(card_shadow(theme))
         .show(ui, |ui| {
-            ui.set_min_width((width - 30.0).max(160.0));
-            ui.horizontal_wrapped(|ui| {
-                let (icon, _) = ui.allocate_exact_size(Vec2::splat(17.0), Sense::hover());
-                paint_icon(ui.painter(), icon, IconKind::Clock, theme.accent, 1.6);
-                ui.label(
-                    RichText::new("Your play time")
-                        .size(theme.font_size(16.0))
-                        .semibold()
-                        .color(theme.ink),
-                );
-            });
+            ui.set_min_width((width - 34.0).max(160.0));
+            card_heading(
+                ui,
+                theme,
+                IconKind::Clock,
+                NoticeTone::Info,
+                "Your play time",
+                None,
+            );
             ui.add_space(SP_XS);
 
             let (headline, subtitle, detail_line, value_color, bar_color) =
@@ -884,11 +903,13 @@ fn show_plan_card(
 
 fn show_account_limits_card(ui: &mut egui::Ui, account: &AccountSnapshot, theme: &ThemeTokens) {
     section_card(ui, theme, |ui| {
-        ui.label(
-            RichText::new("Account limits")
-                .size(theme.font_size(17.0))
-                .semibold()
-                .color(theme.ink),
+        card_heading(
+            ui,
+            theme,
+            IconKind::Shield,
+            NoticeTone::Success,
+            "Account limits",
+            None,
         );
         ui.add_space(SP_XS);
         limit_row(
@@ -956,17 +977,24 @@ fn show_route_performance_card(
         if ui.available_width() >= 420.0 {
             ui.horizontal(|ui| {
                 ui.vertical(|ui| {
-                    ui.label(
-                        RichText::new("Connection history")
-                            .size(theme.font_size(17.5))
-                            .semibold()
-                            .color(theme.ink),
-                    );
-                    ui.label(
-                        RichText::new(&summary)
-                            .size(theme.font_size(12.0))
-                            .color(theme.muted),
-                    );
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 10.0;
+                        icon_badge(ui, theme, IconKind::Signal, NoticeTone::Info, 32.0);
+                        ui.vertical(|ui| {
+                            ui.spacing_mut().item_spacing.y = 1.0;
+                            ui.label(
+                                RichText::new("Connection history")
+                                    .size(theme.font_size(16.5))
+                                    .semibold()
+                                    .color(theme.ink),
+                            );
+                            ui.label(
+                                RichText::new(&summary)
+                                    .size(theme.font_size(12.0))
+                                    .color(theme.muted),
+                            );
+                        });
+                    });
                 });
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if !points.is_empty() && state.preferences.analytics_enabled {
@@ -975,16 +1003,13 @@ fn show_route_performance_card(
                 });
             });
         } else {
-            ui.label(
-                RichText::new("Connection history")
-                    .size(theme.font_size(17.5))
-                    .semibold()
-                    .color(theme.ink),
-            );
-            ui.label(
-                RichText::new(&summary)
-                    .size(theme.font_size(12.0))
-                    .color(theme.muted),
+            card_heading(
+                ui,
+                theme,
+                IconKind::Signal,
+                NoticeTone::Info,
+                "Connection history",
+                Some(&summary),
             );
             if !points.is_empty() && state.preferences.analytics_enabled {
                 ui.add_space(4.0);
@@ -1718,12 +1743,17 @@ fn show_recent_sessions_card(
 ) {
     section_card(ui, theme, |ui| {
         ui.horizontal(|ui| {
-            ui.label(
-                RichText::new("Recent sessions")
-                    .size(theme.font_size(17.5))
-                    .semibold()
-                    .color(theme.ink),
-            );
+            ui.spacing_mut().item_spacing.x = 10.0;
+            icon_badge(ui, theme, IconKind::Activity, NoticeTone::Info, 28.0);
+            ui.vertical(|ui| {
+                ui.spacing_mut().item_spacing.y = 1.0;
+                ui.label(
+                    RichText::new("Recent sessions")
+                        .size(theme.font_size(16.0))
+                        .semibold()
+                        .color(theme.ink),
+                );
+            });
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ghost_link(ui, theme, "All activity").clicked() {
                     actions.push(Action::Navigate(Page::Activity));

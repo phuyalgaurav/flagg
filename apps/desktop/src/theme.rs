@@ -210,7 +210,7 @@ impl ThemeTokens {
         let border = if high_contrast {
             Color32::from_rgb(0x9A, 0xA6, 0xB8)
         } else {
-            Color32::from_rgb(0x30, 0x35, 0x3D)
+            Color32::from_rgb(0x2B, 0x32, 0x3D)
         };
         let control_border = if high_contrast {
             Color32::from_rgb(0xF3, 0xF5, 0xF7)
@@ -219,21 +219,21 @@ impl ThemeTokens {
         };
 
         Self {
-            window_bg: Color32::from_rgb(0x12, 0x14, 0x18),
-            sidebar_bg: Color32::from_rgb(0x15, 0x18, 0x1C),
-            canvas_bg: Color32::from_rgb(0x10, 0x12, 0x16),
-            surface: Color32::from_rgb(0x1A, 0x1D, 0x22),
-            inner_surface: Color32::from_rgb(0x14, 0x17, 0x1B),
-            raised: Color32::from_rgb(0x23, 0x27, 0x2D),
+            window_bg: Color32::from_rgb(0x10, 0x13, 0x18),
+            sidebar_bg: Color32::from_rgb(0x11, 0x14, 0x19),
+            canvas_bg: Color32::from_rgb(0x0E, 0x11, 0x15),
+            surface: Color32::from_rgb(0x18, 0x1C, 0x22),
+            inner_surface: Color32::from_rgb(0x12, 0x16, 0x1B),
+            raised: Color32::from_rgb(0x24, 0x2A, 0x33),
             border,
             control_border,
-            ink: Color32::from_rgb(0xF3, 0xF5, 0xF7),
+            ink: Color32::from_rgb(0xF4, 0xF7, 0xFA),
             muted: if high_contrast {
-                Color32::from_rgb(0xD2, 0xD8, 0xE2)
+                Color32::from_rgb(0xD4, 0xDA, 0xE4)
             } else {
-                Color32::from_rgb(0xA9, 0xB0, 0xBC)
+                Color32::from_rgb(0xAD, 0xB7, 0xC4)
             },
-            dim: Color32::from_rgb(0x89, 0x93, 0x9F),
+            dim: Color32::from_rgb(0x7F, 0x8A, 0x99),
             accent,
             accent_ink,
             soft_accent_bg,
@@ -317,6 +317,12 @@ pub fn configure(
     visuals.widgets.hovered.bg_stroke = Stroke::new(border_w, tokens.accent);
     visuals.widgets.active.bg_fill = tokens.soft_accent_bg;
     visuals.widgets.active.bg_stroke = Stroke::new(2.0, tokens.accent);
+    let radius = CornerRadius::same(8);
+    visuals.widgets.noninteractive.corner_radius = radius;
+    visuals.widgets.inactive.corner_radius = radius;
+    visuals.widgets.hovered.corner_radius = radius;
+    visuals.widgets.active.corner_radius = radius;
+    visuals.widgets.open.corner_radius = radius;
     visuals.window_stroke = Stroke::new(border_w, tokens.border);
     context.set_visuals(visuals);
 
@@ -577,12 +583,18 @@ pub fn paint_focus_ring(
 }
 
 pub fn page_heading(ui: &mut egui::Ui, theme: &ThemeTokens, title: &str, subtitle: &str) {
-    ui.label(
-        RichText::new(title)
-            .size(theme.font_size(28.0))
-            .semibold()
-            .color(theme.ink),
-    );
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 10.0;
+        let (marker, _) =
+            ui.allocate_exact_size(Vec2::new(4.0, theme.font_size(22.0)), egui::Sense::hover());
+        ui.painter().rect_filled(marker, 2.0, theme.accent);
+        ui.label(
+            RichText::new(title)
+                .size(theme.font_size(28.0))
+                .semibold()
+                .color(theme.ink),
+        );
+    });
     if !subtitle.is_empty() {
         ui.label(
             RichText::new(subtitle)
@@ -591,6 +603,61 @@ pub fn page_heading(ui: &mut egui::Ui, theme: &ThemeTokens, title: &str, subtitl
         );
     }
     ui.add_space(SP_SM);
+}
+
+/// Draws a small rounded icon tile used in card headers and empty states.
+pub fn icon_badge(
+    ui: &mut egui::Ui,
+    theme: &ThemeTokens,
+    icon: IconKind,
+    tone: NoticeTone,
+    size: f32,
+) -> Rect {
+    let (rect, _) = ui.allocate_exact_size(Vec2::splat(size), egui::Sense::hover());
+    let (fg, bg, _) = theme.tone_colors(tone);
+    ui.painter().rect_filled(rect, size * 0.28, bg);
+    ui.painter().rect_stroke(
+        rect,
+        size * 0.28,
+        Stroke::new(1.0, fg.linear_multiply(0.28)),
+        StrokeKind::Inside,
+    );
+    paint_icon(ui.painter(), rect.shrink(size * 0.24), icon, fg, 1.7);
+    rect
+}
+
+/// Standard card header with icon tile, title, and optional caption.
+pub fn card_heading(
+    ui: &mut egui::Ui,
+    theme: &ThemeTokens,
+    icon: IconKind,
+    tone: NoticeTone,
+    title: &str,
+    caption: Option<&str>,
+) {
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 8.0;
+        icon_badge(ui, theme, icon, tone, 28.0);
+        ui.vertical(|ui| {
+            ui.spacing_mut().item_spacing.y = 1.0;
+            ui.label(
+                RichText::new(title)
+                    .size(theme.font_size(16.0))
+                    .semibold()
+                    .color(theme.ink),
+            );
+            if let Some(caption) = caption {
+                ui.add(
+                    egui::Label::new(
+                        RichText::new(caption)
+                            .size(theme.font_size(11.5))
+                            .color(theme.muted),
+                    )
+                    .wrap(),
+                );
+            }
+        });
+    });
 }
 
 // Reserve both column bounds before laying out content so a wider card can’t
@@ -640,14 +707,28 @@ pub fn panel_columns<T>(
     ));
 }
 
+pub fn card_shadow(theme: &ThemeTokens) -> egui::epaint::Shadow {
+    if theme.high_contrast {
+        egui::epaint::Shadow::NONE
+    } else {
+        egui::epaint::Shadow {
+            offset: [0, 6],
+            blur: 18,
+            spread: 0,
+            color: Color32::from_black_alpha(64),
+        }
+    }
+}
+
 pub fn section_card(ui: &mut egui::Ui, theme: &ThemeTokens, contents: impl FnOnce(&mut egui::Ui)) {
     let width = ui.available_width();
     let border_w = if theme.high_contrast { 1.5 } else { 1.0 };
     egui::Frame::new()
         .fill(theme.surface)
         .stroke(Stroke::new(border_w, theme.border))
-        .corner_radius(12)
+        .corner_radius(14)
         .inner_margin(16)
+        .shadow(card_shadow(theme))
         .show(ui, |ui| {
             ui.set_min_width((width - 34.0).max(160.0));
             contents(ui);
@@ -702,6 +783,12 @@ fn paint_status_pill(
     let (rect, response) = ui.allocate_exact_size(size, egui::Sense::hover());
     response.widget_info(|| WidgetInfo::labeled(Role::Label, true, label));
     ui.painter().rect_filled(rect, 13.0, bg);
+    ui.painter().rect_stroke(
+        rect,
+        13.0,
+        Stroke::new(1.0, fg.linear_multiply(0.30)),
+        StrokeKind::Inside,
+    );
     ui.painter().circle_filled(
         Pos2::new(rect.left() + padding + dot_size / 2.0, rect.center().y),
         dot_size / 2.0,

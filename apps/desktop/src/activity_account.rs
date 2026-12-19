@@ -13,10 +13,10 @@ use crate::{
         WebsiteHandoffState, format_duration_short, game_region_label,
     },
     theme::{
-        IconKind, NoticeTone, SP_MD, SP_SM, SP_XS, TextWeight, ThemeTokens, empty_state_card,
-        game_cover, ghost_link, inner_card, notice_banner, page_heading, paint_focus_ring,
-        paint_icon, primary_button, primary_button_enabled, secondary_button, section_card,
-        status_pill,
+        IconKind, NoticeTone, SP_MD, SP_SM, SP_XS, TextWeight, ThemeTokens, card_heading,
+        empty_state_card, game_cover, ghost_link, inner_card, notice_banner, page_heading,
+        paint_focus_ring, paint_icon, primary_button, primary_button_enabled, secondary_button,
+        section_card, status_pill,
     },
 };
 
@@ -488,11 +488,13 @@ fn render_sessions_card(
     }
 
     section_card(ui, theme, |ui| {
-        ui.label(
-            RichText::new("Flagg sessions")
-                .size(theme.font_size(17.5))
-                .semibold()
-                .color(theme.ink),
+        card_heading(
+            ui,
+            theme,
+            IconKind::Activity,
+            NoticeTone::Info,
+            "Flagg sessions",
+            None,
         );
         ui.add_space(SP_XS);
 
@@ -544,11 +546,13 @@ fn render_checks_card(
     }
 
     section_card(ui, theme, |ui| {
-        ui.label(
-            RichText::new("Route checks")
-                .size(theme.font_size(17.5))
-                .semibold()
-                .color(theme.ink),
+        card_heading(
+            ui,
+            theme,
+            IconKind::Signal,
+            NoticeTone::Info,
+            "Route checks",
+            None,
         );
         ui.add_space(SP_XS);
 
@@ -3213,20 +3217,28 @@ fn metric_tile(ui: &mut egui::Ui, theme: &ThemeTokens, label: &str, value: &str,
     let border_w = if theme.high_contrast { 1.5 } else { 1.0 };
     egui::Frame::new()
         .fill(theme.inner_surface)
-        .stroke(Stroke::new(border_w, theme.border))
-        .corner_radius(CornerRadius::same(10))
-        .inner_margin(12)
+        .stroke(Stroke::new(
+            border_w,
+            if highlight {
+                theme.soft_accent_border
+            } else {
+                theme.border
+            },
+        ))
+        .corner_radius(CornerRadius::same(12))
+        .inner_margin(14)
         .show(ui, |ui| {
-            ui.set_min_width((width - 26.0).max(100.0));
+            ui.set_min_width((width - 30.0).max(100.0));
             ui.label(
                 RichText::new(label)
-                    .size(theme.font_size(12.0))
-                    .color(theme.muted),
+                    .size(theme.font_size(11.0))
+                    .semibold()
+                    .color(theme.dim),
             );
             ui.add_space(4.0);
             ui.label(
                 RichText::new(value)
-                    .size(theme.font_size(24.0))
+                    .size(theme.font_size(26.0))
                     .semibold()
                     .color(if highlight { theme.accent } else { theme.ink }),
             );

@@ -305,6 +305,13 @@ fn render_sidebar(
     actions: &mut Vec<Action>,
 ) {
     ui.spacing_mut().item_spacing.y = 6.0;
+    ui.label(
+        RichText::new("WORKSPACE")
+            .size(theme.font_size(10.0))
+            .semibold()
+            .color(theme.dim),
+    );
+    ui.add_space(2.0);
     for page in Page::ALL {
         let selected = state.ui.page == page;
         let icon = match page {
@@ -584,6 +591,18 @@ mod tests {
         render_headless_on(&context, state, catalog, art, size, events)
     }
 
+    fn visit_rects(shape: &Shape, visit: &mut impl FnMut(&egui::epaint::RectShape)) {
+        match shape {
+            Shape::Rect(rect) => visit(rect),
+            Shape::Vec(shapes) => {
+                for shape in shapes {
+                    visit_rects(shape, visit);
+                }
+            }
+            _ => {}
+        }
+    }
+
     fn text_center(output: &egui::FullOutput, needle: &str) -> Option<Pos2> {
         fn find(shape: &Shape, needle: &str, exact: bool) -> Option<Pos2> {
             match shape {
@@ -681,20 +700,18 @@ mod tests {
                 let theme = ThemeTokens::from_preferences(&state.preferences, false);
                 let (output, _) =
                     render_headless(&state, &catalog, &art, Vec2::new(width, 800.0), vec![]);
-                let panels: Vec<_> = output
-                    .shapes
-                    .iter()
-                    .filter_map(|painted| {
-                        let Shape::Rect(rect) = &painted.shape else {
-                            return None;
-                        };
-                        (rect.stroke.width > 0.0
+                let mut panels = Vec::new();
+                for painted in &output.shapes {
+                    visit_rects(&painted.shape, &mut |rect| {
+                        if rect.stroke.width > 0.0
                             && rect.rect.width() > 200.0
                             && rect.rect.height() > 40.0
-                            && (rect.fill == theme.surface || rect.fill == theme.inner_surface))
-                            .then_some(rect.rect)
-                    })
-                    .collect();
+                            && (rect.fill == theme.surface || rect.fill == theme.inner_surface)
+                        {
+                            panels.push(rect.rect);
+                        }
+                    });
+                }
                 assert!(
                     panels.len() >= 2,
                     "{frame} at {width}px should render both panels"
@@ -733,19 +750,20 @@ mod tests {
                     let theme = ThemeTokens::from_preferences(&state.preferences, false);
                     let mut checked_cards = 0;
                     for clipped in &output.shapes {
-                        if let Shape::Rect(card) = &clipped.shape
-                            && card.fill == theme.surface
-                            && card.rect.height() >= 64.0
-                            && card.rect.intersects(clipped.clip_rect)
-                        {
-                            checked_cards += 1;
-                            assert!(
-                                card.rect.right() <= clipped.clip_rect.right() + 1.0,
-                                "{frame} at {width}px (larger text: {larger_text}) has a card outside the viewport: {:?}, clip {:?}",
-                                card.rect,
-                                clipped.clip_rect,
-                            );
-                        }
+                        visit_rects(&clipped.shape, &mut |card| {
+                            if card.fill == theme.surface
+                                && card.rect.height() >= 64.0
+                                && card.rect.intersects(clipped.clip_rect)
+                            {
+                                checked_cards += 1;
+                                assert!(
+                                    card.rect.right() <= clipped.clip_rect.right() + 1.0,
+                                    "{frame} at {width}px (larger text: {larger_text}) has a card outside the viewport: {:?}, clip {:?}",
+                                    card.rect,
+                                    clipped.clip_rect,
+                                );
+                            }
+                        });
                     }
                     assert!(
                         checked_cards > 0,

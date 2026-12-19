@@ -1,5 +1,5 @@
 use eframe::egui::{
-    self, Align, Align2, Color32, Id, Layout, Pos2, Rect, RichText, Role, Sense, Stroke,
+    self, Align, Align2, Color32, Id, Layout, Margin, Pos2, Rect, RichText, Role, Sense, Stroke,
     StrokeKind, UiBuilder, Vec2, WidgetInfo,
 };
 
@@ -84,7 +84,18 @@ fn render_library(
             egui::TextEdit::singleline(&mut query)
                 .id(Id::unique("games_search_input"))
                 .align(Align2::LEFT_CENTER)
-                .hint_text("Search games by name, genre, or publisher"),
+                .hint_text("Search games by name, genre, or publisher")
+                .text_color(theme.ink)
+                .margin(Margin::symmetric(12, 9))
+                .frame(
+                    egui::Frame::new()
+                        .fill(theme.inner_surface)
+                        .stroke(Stroke::new(
+                            if theme.high_contrast { 1.5 } else { 1.0 },
+                            theme.border,
+                        ))
+                        .corner_radius(10),
+                ),
         );
         search_resp.widget_info(|| WidgetInfo::labeled(Role::TextInput, true, "Search games"));
         paint_focus_ring(ui, theme, &search_resp, 8.0);
@@ -2219,19 +2230,28 @@ mod tests {
                     let (output, _) =
                         run_frame(&context, screen, &mut state, &catalog, &art, vec![]);
                     let theme = ThemeTokens::from_preferences(&state.preferences, false);
-                    let rows: Vec<_> = output
-                        .shapes
-                        .iter()
-                        .filter_map(|painted| {
-                            let Shape::Rect(rect) = &painted.shape else {
-                                return None;
-                            };
-                            (rect.stroke.width > 0.0
-                                && (rect.fill == theme.inner_surface
-                                    || rect.fill == theme.soft_accent_bg))
-                                .then_some(rect.rect)
-                        })
-                        .collect();
+                    fn collect_rows(shape: &Shape, theme: &ThemeTokens, rows: &mut Vec<Rect>) {
+                        match shape {
+                            Shape::Rect(rect) => {
+                                if rect.stroke.width > 0.0
+                                    && (rect.fill == theme.inner_surface
+                                        || rect.fill == theme.soft_accent_bg)
+                                {
+                                    rows.push(rect.rect);
+                                }
+                            }
+                            Shape::Vec(shapes) => {
+                                for shape in shapes {
+                                    collect_rows(shape, theme, rows);
+                                }
+                            }
+                            _ => {}
+                        }
+                    }
+                    let mut rows = Vec::new();
+                    for painted in &output.shapes {
+                        collect_rows(&painted.shape, &theme, &mut rows);
+                    }
                     let texts = collect_texts(&output);
                     for description in descriptions {
                         let (_, bounds) = texts

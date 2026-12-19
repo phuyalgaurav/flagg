@@ -1566,19 +1566,38 @@ fn render_live_session(
     }
     ui.add_space(SP_XS);
     theme::section_card(ui, theme, |ui| {
+        ui.label(
+            RichText::new("ACTIVE SESSION")
+                .size(theme.font_size(10.0))
+                .semibold()
+                .color(theme.dim),
+        );
+        ui.add_space(2.0);
         ui.horizontal_wrapped(|ui| {
-            ui.label(
-                RichText::new(&ctx.game_name)
-                    .size(theme.font_size(26.0))
-                    .semibold()
-                    .color(theme.ink),
-            );
+            ui.spacing_mut().item_spacing.x = 10.0;
             let (tone, label) = match phase {
                 RoutingPhase::DirectSession => (NoticeTone::Info, "Direct session"),
                 RoutingPhase::Degraded => (NoticeTone::Warning, "Connection degraded"),
                 RoutingPhase::DuringRecheck => (NoticeTone::Info, "Rechecking active route"),
                 _ => (NoticeTone::Success, "Relay connected"),
             };
+            theme::icon_badge(
+                ui,
+                theme,
+                IconKind::Games,
+                if direct {
+                    NoticeTone::Info
+                } else {
+                    NoticeTone::Success
+                },
+                38.0,
+            );
+            ui.label(
+                RichText::new(&ctx.game_name)
+                    .size(theme.font_size(25.0))
+                    .semibold()
+                    .color(theme.ink),
+            );
             theme::wrapped_status_pill(ui, theme, tone, label);
         });
         ui.add_space(SP_SM);
@@ -1870,20 +1889,34 @@ fn paint_live_dot(ui: &mut egui::Ui, theme: &ThemeTokens, live: bool, color: Col
 
 fn session_values(ui: &mut egui::Ui, theme: &ThemeTokens, items: &[(&str, &str)]) {
     let value = |ui: &mut egui::Ui, (label, reading): (&str, &str)| {
-        ui.label(
-            RichText::new(label)
-                .size(theme.font_size(12.0))
-                .color(theme.muted),
-        );
-        ui.add(
-            egui::Label::new(
-                RichText::new(reading)
-                    .size(theme.font_size(16.0))
-                    .semibold()
-                    .color(theme.ink),
-            )
-            .wrap(),
-        );
+        let width = ui.available_width();
+        egui::Frame::new()
+            .fill(theme.inner_surface)
+            .stroke(Stroke::new(
+                if theme.high_contrast { 1.5 } else { 1.0 },
+                theme.border,
+            ))
+            .corner_radius(10)
+            .inner_margin(egui::Margin::symmetric(12, 10))
+            .show(ui, |ui| {
+                ui.set_min_width((width - 28.0).max(72.0));
+                ui.label(
+                    RichText::new(label)
+                        .size(theme.font_size(11.0))
+                        .semibold()
+                        .color(theme.dim),
+                );
+                ui.add_space(2.0);
+                ui.add(
+                    egui::Label::new(
+                        RichText::new(reading)
+                            .size(theme.font_size(15.5))
+                            .semibold()
+                            .color(theme.ink),
+                    )
+                    .wrap(),
+                );
+            });
     };
     if items.len() > 1 && ui.available_width() >= 430.0 * theme.text_scale {
         ui.columns(items.len(), |columns| {
@@ -1894,6 +1927,7 @@ fn session_values(ui: &mut egui::Ui, theme: &ThemeTokens, items: &[(&str, &str)]
     } else {
         for item in items.iter().copied() {
             value(ui, item);
+            ui.add_space(SP_XS);
         }
     }
 }
