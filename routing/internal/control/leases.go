@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"flagg.app/routing/internal/dataplane"
 	"flagg.app/routing/internal/games"
 	"flagg.app/routing/internal/httpserver"
 	"flagg.app/routing/internal/leases"
@@ -31,18 +32,24 @@ type policyPresence interface {
 }
 
 type leaseEndpoint struct {
-	expected [sha256.Size]byte
-	signer   *leases.Authority
-	access   *leases.AccessClient
-	store    leaseStore
+	expected       [sha256.Size]byte
+	commerceDigest [sha256.Size]byte
+	signer         *leases.Authority
+	access         *leases.AccessClient
+	store          leaseStore
 }
 
-func (a *API) ConfigureLeases(token, key, policies, commerceOrigin, commerceToken string, dev bool, store leaseStore) error {
+func (a *API) ConfigureLeases(ctx context.Context, token, key, policies, commerceOrigin, commerceToken string, dev bool, store leaseStore) error {
 	if !ValidToken(token) || key == "" || policies == "" {
 		return errors.New("lease broker token, signing key, and relay policy directory are required together")
 	}
-	for _, node := range a.nodes {
-		if token == node.token || token == node.probeToken {
+	nodes, err := a.relayNodes(ctx)
+	if err != nil {
+		return err
+	}
+	brokerDigest := sha256.Sum256([]byte(token))
+	for _, node := range nodes {
+		if node.HasCredential(brokerDigest) {
 			return errors.New("lease broker must use a dedicated credential")
 		}
 	}
@@ -51,12 +58,14 @@ func (a *API) ConfigureLeases(token, key, policies, commerceOrigin, commerceToke
 		return err
 	}
 	var access *leases.AccessClient
+	var commerceDigest [sha256.Size]byte
 	if !dev || commerceOrigin != "" || commerceToken != "" {
 		if !ValidToken(commerceToken) || commerceToken == token {
 			return errors.New("Django routing access must use a dedicated credential")
 		}
-		for _, node := range a.nodes {
-			if commerceToken == node.token || commerceToken == node.probeToken {
+		commerceDigest = sha256.Sum256([]byte(commerceToken))
+		for _, node := range nodes {
+			if node.HasCredential(commerceDigest) {
 				return errors.New("Django routing access must use a dedicated credential")
 			}
 		}
@@ -65,7 +74,7 @@ func (a *API) ConfigureLeases(token, key, policies, commerceOrigin, commerceToke
 			return err
 		}
 	}
-	a.leases = &leaseEndpoint{expected: sha256.Sum256([]byte(token)), signer: signer, access: access, store: store}
+	a.leases = &leaseEndpoint{expected: brokerDigest, commerceDigest: commerceDigest, signer: signer, access: access, store: store}
 	return nil
 }
 
@@ -89,37 +98,72 @@ func (a *API) issueLease(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	a.applyLease(w, r, request)
+}
+
+func (a *API) applyLease(w http.ResponseWriter, r *http.Request, request leases.Request) {
 	var binding leases.Binding
-	var trafficScope string
+	var sharedDestinations bool
 	var notBefore, profileExpiry time.Time
 	if request.Action != "stop" {
-		game, exists := a.catalog.Game(request.GameID)
+		catalog, ok := a.requestCatalog(w, r)
+		if !ok {
+			return
+		}
+		game, exists := catalog.Game(request.GameID)
 		if !exists {
 			gameError(w, http.StatusNotFound, "UNKNOWN_GAME")
 			return
 		}
-		candidates, reason, ok := a.routes(w, r, game, routeRequest{
+		candidates, reason, ok := a.routes(w, r, catalog, game, routeRequest{
 			Platform: request.Platform, GameRegion: request.GameRegion, canary: request.Canary, renewal: request.Action == "renew",
 		})
 		if !ok {
 			return
 		}
-		approved, found := a.leaseApproval(request, candidates)
+		approved, found := leaseApproval(catalog, request, candidates)
 		if !found {
 			if len(candidates) != 0 {
 				reason = "RELAY_UNAVAILABLE"
 			}
-			gameError(w, http.StatusConflict, reason)
+			if request.DecisionToken != "" {
+				leaseError(w, leases.ErrReplan)
+			} else {
+				gameError(w, http.StatusConflict, reason)
+			}
 			return
 		}
-		var err error
+		lookupCtx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+		node, found, err := a.relayNode(lookupCtx, approved.RelayID)
+		cancel()
+		if err != nil {
+			leaseError(w, err)
+			return
+		}
+		if !found || !node.AllowsGrant(request.Action == "renew", time.Now()) {
+			leaseError(w, admissionError(request, leases.ErrRelayUnavailable))
+			return
+		}
 		binding, err = a.leases.signer.Bind(request, approved)
 		if err != nil {
 			gameError(w, http.StatusForbidden, "PEER_OR_POLICY_UNAVAILABLE")
 			return
 		}
+		binding.RegistryManaged = a.inventory != nil
+		binding.Generation = node.Generation
+		if node.TunnelEndpoint != "" {
+			endpoint, parseErr := netip.ParseAddrPort(node.TunnelEndpoint)
+			if parseErr != nil {
+				leaseError(w, admissionError(request, leases.ErrProfile))
+				return
+			}
+			binding.ClientTunnel = leases.TunnelMaterial{
+				Endpoint: endpoint, RelayKey: node.TunnelPublicKey, TrafficScope: approved.TrafficScope,
+			}
+		}
+		binding.ApprovalEdition = catalog.ApprovalEdition()
 		notBefore, profileExpiry = approved.NotBefore, approved.ExpiresAt
-		trafficScope = approved.TrafficScope
+		sharedDestinations = approved.SharedDestinations
 		if a.leases.access != nil {
 			if request.PaidUntil != nil {
 				gameError(w, http.StatusBadRequest, "PAID_ACCESS_IS_SERVER_MANAGED")
@@ -139,17 +183,48 @@ func (a *API) issueLease(w http.ResponseWriter, r *http.Request) {
 
 	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 	defer cancel()
+	if request.Action == "start" && sharedDestinations && !binding.Pool.IsValid() {
+		leaseError(w, leases.ErrDestinationFeed)
+		return
+	}
 	if request.Action == "start" && binding.Pool.IsValid() {
-		if err := a.feed.pin(ctx, &binding, time.Now().UTC()); err != nil {
+		if err := a.feed.pin(ctx, &binding, sharedDestinations, time.Now().UTC()); err != nil {
 			leaseError(w, err)
 			return
 		}
 	}
+	if request.DecisionToken != "" && binding.PinnedDestinations == "" {
+		targets := a.leases.signer.Destinations(binding.Node, binding.Profile, binding.PolicySHA256)
+		if len(targets) == 0 || len(targets) > 32 || !binding.ClientTunnel.Endpoint.IsValid() || !binding.Pool.IsValid() {
+			leaseError(w, leases.ErrReplan)
+			return
+		}
+		pinned, err := json.Marshal(targets)
+		if err != nil {
+			leaseError(w, err)
+			return
+		}
+		binding.PinnedDestinations = string(pinned)
+		binding.PinnedUntil = profileExpiry
+	}
 	result, err := a.leases.store.IssueLease(ctx, request, binding, notBefore, profileExpiry)
 	if err != nil {
-		leaseError(w, err)
+		leaseError(w, admissionError(request, err))
 		return
 	}
+	a.writeLease(w, request, result)
+}
+
+func admissionError(request leases.Request, err error) error {
+	if request.DecisionToken != "" && (errors.Is(err, leases.ErrRelayUnavailable) ||
+		errors.Is(err, leases.ErrRelayFull) || errors.Is(err, leases.ErrProfile) ||
+		errors.Is(err, leases.ErrDestinationFeed)) {
+		return leases.ErrReplan
+	}
+	return err
+}
+
+func (a *API) writeLease(w http.ResponseWriter, request leases.Request, result leases.Result) {
 	token, err := a.leases.signer.Sign(result.Command)
 	if err != nil {
 		log.Printf("signing a committed routing command failed: %v", err)
@@ -158,52 +233,42 @@ func (a *API) issueLease(w http.ResponseWriter, r *http.Request) {
 	}
 	payload := map[string]any{
 		"state":     map[string]string{"start": "prepared", "renew": "renewal_prepared", "stop": "stop_prepared"}[request.Action],
-		"sessionId": result.Command.SessionID, "relayId": result.Command.Node,
+		"sessionId": result.Command.SessionID, "relayId": result.Command.Node, "profileId": result.Command.Profile,
 		"action": result.Command.Action, "sequence": result.Command.Sequence,
 		"validUntil": result.Command.Expires, "signedCommand": token,
 		"freeRemaining": result.FreeRemaining, "billingBasis": result.BillingBasis,
 	}
-	if request.Action != "stop" {
-		for _, node := range a.nodes {
-			if node.ID == result.Command.Node && node.TunnelEndpoint != "" {
-				destinations := result.Command.Destinations
-				if len(destinations) == 0 {
-					destinations = a.leases.signer.Destinations(node.ID, result.Command.Profile, result.Command.PolicySHA256)
-				}
-				tunnel := map[string]any{
-					"address":  netip.PrefixFrom(result.Command.Address, 32).String(),
-					"endpoint": node.TunnelEndpoint, "relayPublicKey": node.TunnelPublicKey,
-					"destinations": destinations,
-				}
-				if trafficScope != "" {
-					tunnel["trafficScope"] = trafficScope
-				}
-				payload["tunnel"] = tunnel
-				endpoint, parseErr := netip.ParseAddrPort(node.TunnelEndpoint)
-				if parseErr != nil {
-					log.Print("could not parse the client tunnel endpoint")
-					break
-				}
-				clientGrant, grantErr := a.leases.signer.SignClientGrant(request, result.Command, endpoint,
-					node.TunnelPublicKey, trafficScope, destinations)
-				if grantErr != nil {
-					log.Print("could not sign client tunnel parameters")
-					break
-				}
-				payload["clientGrant"] = clientGrant
-				break
-			}
+	material := result.ClientTunnel
+	if request.Action != "stop" && material.Endpoint.IsValid() {
+		destinations := result.Command.Destinations
+		if len(destinations) == 0 {
+			destinations = a.leases.signer.Destinations(result.Command.Node, result.Command.Profile, result.Command.PolicySHA256)
+		}
+		tunnel := map[string]any{
+			"address":  netip.PrefixFrom(result.Command.Address, 32).String(),
+			"endpoint": material.Endpoint.String(), "relayPublicKey": material.RelayKey,
+			"destinations": destinations,
+		}
+		if material.TrafficScope != "" {
+			tunnel["trafficScope"] = material.TrafficScope
+		}
+		payload["tunnel"] = tunnel
+		if grant, err := a.leases.signer.SignClientGrant(request, result.Command, material.Endpoint,
+			material.RelayKey, material.TrafficScope, destinations); err != nil {
+			log.Print("could not sign client tunnel parameters")
+		} else {
+			payload["clientGrant"] = grant
 		}
 	}
 	httpserver.JSON(w, http.StatusOK, payload)
 }
 
-func (a *API) leaseApproval(request leases.Request, candidates []games.Candidate) (games.Approval, bool) {
+func leaseApproval(catalog *games.Catalog, request leases.Request, candidates []games.Candidate) (games.Approval, bool) {
 	for _, candidate := range candidates {
 		if candidate.RelayID != request.RelayID {
 			continue
 		}
-		for _, approval := range a.catalog.Approvals(time.Now(), request.GameID, request.Platform, request.GameRegion, request.Canary) {
+		for _, approval := range catalog.Approvals(time.Now(), request.GameID, request.Platform, request.GameRegion, request.Canary) {
 			if approval.RelayID == candidate.RelayID && approval.PolicySHA256 == candidate.PolicySHA256 &&
 				approval.ProfileID == candidate.ProfileID {
 				return approval, true
@@ -215,6 +280,8 @@ func (a *API) leaseApproval(request leases.Request, candidates []games.Candidate
 
 func leaseError(w http.ResponseWriter, err error) {
 	switch {
+	case errors.Is(err, leases.ErrReplan):
+		gameError(w, http.StatusConflict, "REPLAN_REQUIRED")
 	case errors.Is(err, leases.ErrConflict):
 		gameError(w, http.StatusConflict, "SESSION_CONFLICT")
 	case errors.Is(err, leases.ErrExpired):
@@ -223,6 +290,8 @@ func leaseError(w http.ResponseWriter, err error) {
 		gameError(w, http.StatusConflict, "RENEWAL_NOT_DUE")
 	case errors.Is(err, leases.ErrProfile):
 		gameError(w, http.StatusConflict, "PROFILE_UNAVAILABLE")
+	case errors.Is(err, leases.ErrRelayUnavailable):
+		gameError(w, http.StatusConflict, "RELAY_UNAVAILABLE")
 	case errors.Is(err, leases.ErrRelayFull):
 		gameError(w, http.StatusConflict, "RELAY_FULL")
 	case errors.Is(err, leases.ErrDestinationFeed):
@@ -271,8 +340,7 @@ func (a *API) leaseStatus(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) leaseReceipt(w http.ResponseWriter, r *http.Request) {
-	if !a.authenticateNode(r, false) {
-		gameError(w, http.StatusUnauthorized, "NODE_AUTH_REQUIRED")
+	if _, ok := a.authenticateNode(w, r, false); !ok {
 		return
 	}
 	defer r.Body.Close()
@@ -285,7 +353,11 @@ func (a *API) leaseReceipt(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 	defer cancel()
-	if err := a.leases.store.RecordLeaseReceipt(ctx, r.PathValue("id"), receipt); err != nil {
+	err := a.leases.store.RecordLeaseReceipt(ctx, r.PathValue("id"), receipt)
+	if errors.Is(err, leases.ErrConflict) && a.comparison != nil && receipt.Action == "grant" {
+		err = a.comparison.store.ComparisonReceipt(ctx, r.PathValue("id"), receipt)
+	}
+	if err != nil {
 		leaseError(w, err)
 		return
 	}
@@ -293,25 +365,17 @@ func (a *API) leaseReceipt(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) leaseCommands(w http.ResponseWriter, r *http.Request) {
-	if !a.authenticateNode(r, false) {
-		gameError(w, http.StatusUnauthorized, "NODE_AUTH_REQUIRED")
+	active, authorized := a.authenticateNode(w, r, false)
+	if !authorized {
 		return
 	}
 	nodeID := r.PathValue("id")
 	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 	defer cancel()
-	var active Node
-	for _, node := range a.nodes {
-		if node.ID == nodeID {
-			active = node
-			break
-		}
-	}
 	if active.TunnelEndpoint != "" {
 		digest := r.Header.Get("X-Flagg-Relay-Policy")
-		if digest != active.GamePolicySHA256 {
-			gameError(w, http.StatusConflict, "POLICY_MISMATCH")
-			return
+		if !games.ValidPolicySHA256(digest) {
+			digest = ""
 		}
 		store, ok := a.leases.store.(policyPresence)
 		if !ok {
@@ -322,21 +386,46 @@ func (a *API) leaseCommands(w http.ResponseWriter, r *http.Request) {
 			leaseError(w, err)
 			return
 		}
+		if digest != active.GamePolicySHA256 {
+			gameError(w, http.StatusConflict, "POLICY_MISMATCH")
+			return
+		}
 	}
 	commands, err := a.leases.store.PendingLeaseCommands(ctx, nodeID)
 	if err != nil {
 		leaseError(w, err)
 		return
 	}
+	var probes []leases.QueuedCommand
+	if a.comparison != nil && len(commands) < 16 && active.AllowsGrant(false, time.Now()) {
+		probes, err = a.comparison.store.PendingComparisonCommands(ctx, nodeID, 16-len(commands))
+		if err != nil {
+			leaseError(w, err)
+			return
+		}
+	}
 	var ready bool
-	if len(commands) != 0 {
+	if len(commands)+len(probes) != 0 {
 		fresh, presenceErr := a.store.Fresh(ctx)
 		forwarding, forwardingErr := a.store.FreshForwarding(ctx)
-		ready = presenceErr == nil && forwardingErr == nil && active.forwardingReady(fresh, forwarding)
+		ready = presenceErr == nil && forwardingErr == nil && active.AllowsGrant(true, time.Now()) && active.ForwardingReady(fresh, forwarding)
 	}
-	deliveries := make([]leases.Delivery, 0, len(commands))
-	for _, command := range commands {
-		if command.Command.Action == "grant" && (!ready || !a.approvedDelivery(active, command)) {
+	var catalog *games.Catalog
+	if ready {
+		if a.approvals == nil {
+			catalog = a.catalog
+		} else {
+			catalog, err = a.approvals(ctx)
+			if err != nil {
+				// Approval outages block grants. Revocations remain deliverable.
+				ready = false
+			}
+		}
+	}
+	deliveries := make([]leases.Delivery, 0, len(commands)+len(probes))
+	for i, command := range append(commands, probes...) {
+		if command.Command.Action == "grant" && (!ready ||
+			!approvedDelivery(catalog, active, command, i >= len(commands))) {
 			continue
 		}
 		token, err := a.leases.signer.Sign(command.Command)
@@ -349,14 +438,24 @@ func (a *API) leaseCommands(w http.ResponseWriter, r *http.Request) {
 	httpserver.JSON(w, http.StatusOK, map[string]any{"commands": deliveries})
 }
 
-func (a *API) approvedDelivery(node Node, item leases.QueuedCommand) bool {
+func approvedDelivery(catalog *games.Catalog, node Node, item leases.QueuedCommand, probe bool) bool {
 	binding := item.Binding
-	if binding.PolicySHA256 != node.GamePolicySHA256 {
+	if binding.PolicySHA256 != node.GamePolicySHA256 ||
+		(binding.Generation != 0 && binding.Generation != node.Generation) ||
+		(probe && (catalog.ApprovalEdition() != binding.ApprovalEdition || !node.AllowsGrant(false, time.Now()))) {
 		return false
 	}
-	for _, approval := range a.catalog.Approvals(time.Now(), binding.GameID, binding.Platform, binding.GameRegion, binding.Canary) {
-		if approval.RelayID == node.ID && approval.PolicySHA256 == binding.PolicySHA256 &&
-			approval.ProfileID == binding.Profile && !item.Command.Expires.After(approval.ExpiresAt) {
+	for _, approval := range catalog.Approvals(time.Now(), binding.GameID, binding.Platform, binding.GameRegion, binding.Canary) {
+		if approval.RelayID != node.ID || approval.PolicySHA256 != binding.PolicySHA256 || item.Command.Expires.After(approval.ExpiresAt) {
+			continue
+		}
+		if !probe && approval.ProfileID == binding.Profile {
+			return true
+		}
+		if probe && approval.ComparisonProfile == binding.Profile && len(item.Command.Destinations) == 1 &&
+			item.Command.Destinations[0] == (dataplane.Target{
+				Address: approval.ComparisonTarget.Addr(), Protocol: "udp", Port: approval.ComparisonTarget.Port(),
+			}) {
 			return true
 		}
 	}

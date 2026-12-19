@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/netip"
 	"os"
 	"regexp"
 	"slices"
@@ -58,19 +59,22 @@ func (g Game) Supports(platform Platform) bool {
 }
 
 type Approval struct {
-	GameID           string    `json:"gameId"`
-	Platform         Platform  `json:"platform"`
-	GameRegion       string    `json:"gameRegion"`
-	RelayID          string    `json:"relayId"`
-	ProfileID        string    `json:"profileId"`
-	PolicySHA256     string    `json:"policySha256"`
-	ComparableTarget string    `json:"comparableTarget"`
-	TrafficScope     string    `json:"trafficScope,omitempty"`
-	AuthorizationRef string    `json:"authorizationRef"`
-	QualificationRef string    `json:"qualificationRef"`
-	Visibility       string    `json:"visibility"`
-	NotBefore        time.Time `json:"notBefore"`
-	ExpiresAt        time.Time `json:"expiresAt"`
+	GameID             string         `json:"gameId"`
+	Platform           Platform       `json:"platform"`
+	GameRegion         string         `json:"gameRegion"`
+	RelayID            string         `json:"relayId"`
+	ProfileID          string         `json:"profileId"`
+	PolicySHA256       string         `json:"policySha256"`
+	ComparableTarget   string         `json:"comparableTarget"`
+	ComparisonTarget   netip.AddrPort `json:"comparisonTarget,omitzero"`
+	ComparisonProfile  string         `json:"comparisonProfile,omitempty"`
+	TrafficScope       string         `json:"trafficScope,omitempty"`
+	SharedDestinations bool           `json:"sharedDestinations,omitempty"`
+	AuthorizationRef   string         `json:"authorizationRef"`
+	QualificationRef   string         `json:"qualificationRef"`
+	Visibility         string         `json:"visibility"`
+	NotBefore          time.Time      `json:"notBefore"`
+	ExpiresAt          time.Time      `json:"expiresAt"`
 }
 
 type release struct {
@@ -83,6 +87,7 @@ type Catalog struct {
 	games           []Game
 	byID            map[string]Game
 	approvalRelease release
+	approvalEdition int64
 }
 
 func decode(raw []byte, into any) error {
@@ -138,7 +143,19 @@ func Load(approvalPath, keyPath string) (*Catalog, error) {
 	if approvalPath == "" || keyPath == "" {
 		return nil, errors.New("configure both the game approval bundle and its verification key")
 	}
-	encodedKey, err := readFile(keyPath, 256)
+	key, err := ReadApprovalKey(keyPath)
+	if err != nil {
+		return nil, err
+	}
+	envelope, err := ReadApprovalEnvelope(approvalPath)
+	if err != nil {
+		return nil, err
+	}
+	return c.WithApprovals(envelope, key, 0)
+}
+
+func ReadApprovalKey(path string) (ed25519.PublicKey, error) {
+	encodedKey, err := readFile(path, 256)
 	if err != nil {
 		return nil, fmt.Errorf("game approval key: %w", err)
 	}
@@ -146,15 +163,33 @@ func Load(approvalPath, keyPath string) (*Catalog, error) {
 	if err != nil || len(key) != ed25519.PublicKeySize || bytes.Equal(key, make([]byte, ed25519.PublicKeySize)) {
 		return nil, errors.New("game approval key must be a nonzero standard base64 Ed25519 public key")
 	}
-	envelope, err := readFile(approvalPath, 1024*1024)
+	return key, nil
+}
+
+const MaxApprovalEnvelope = 1024 * 1024
+
+func ReadApprovalEnvelope(path string) ([]byte, error) {
+	envelope, err := readFile(path, MaxApprovalEnvelope)
 	if err != nil {
 		return nil, fmt.Errorf("game approval bundle: %w", err)
 	}
-	if err := c.verify(envelope, key); err != nil {
+	return bytes.TrimSpace(envelope), nil
+}
+
+// WithApprovals shares the immutable game definitions with a verified release.
+func (c *Catalog) WithApprovals(envelope []byte, key ed25519.PublicKey, edition int64) (*Catalog, error) {
+	if len(envelope) > MaxApprovalEnvelope {
+		return nil, errors.New("game approval bundle exceeds size limit")
+	}
+	next := *c
+	next.approvalEdition = edition
+	if err := next.verify(envelope, key); err != nil {
 		return nil, err
 	}
-	return c, nil
+	return &next, nil
 }
+
+func (c *Catalog) ApprovalEdition() int64 { return c.approvalEdition }
 
 func (c *Catalog) verify(envelope []byte, key ed25519.PublicKey) error {
 	encoded, signature, ok := strings.Cut(strings.TrimSpace(string(envelope)), ".")
@@ -192,6 +227,11 @@ func (c *Catalog) verify(envelope []byte, key ed25519.PublicKey) error {
 			!digest.MatchString(approval.PolicySHA256) || !slug.MatchString(approval.ComparableTarget) ||
 			strings.TrimSpace(approval.AuthorizationRef) == "" || strings.TrimSpace(approval.QualificationRef) == "" ||
 			(approval.Visibility != "public" && approval.Visibility != "canary") ||
+			(approval.SharedDestinations && approval.Visibility != "public") ||
+			(approval.ComparisonTarget.IsValid() != (approval.ComparisonProfile != "")) ||
+			(approval.ComparisonProfile != "" && (!slug.MatchString(approval.ComparisonProfile) ||
+				approval.ComparisonProfile == approval.ProfileID || !approval.ComparisonTarget.Addr().Is4() ||
+				approval.ComparisonTarget.Port() < 1024 || approval.Visibility != "public")) ||
 			(approval.TrafficScope != "" && (approval.TrafficScope != "steam-sdr" || approval.Platform != Windows)) ||
 			approval.NotBefore.IsZero() || !approval.ExpiresAt.After(approval.NotBefore) || seen[k] {
 			return fmt.Errorf("invalid or duplicate approval for %s, %s, %s on %s", k.game, k.platform, k.region, k.relay)
@@ -212,6 +252,9 @@ func (c *Catalog) Game(id string) (Game, bool) {
 }
 
 func (c *Catalog) Revision() string {
+	if c.approvalEdition > 0 {
+		return fmt.Sprintf("%s+%s.%d", CatalogRevision, c.approvalRelease.Revision, c.approvalEdition)
+	}
 	if c.approvalRelease.Revision != "" {
 		return CatalogRevision + "+" + c.approvalRelease.Revision
 	}

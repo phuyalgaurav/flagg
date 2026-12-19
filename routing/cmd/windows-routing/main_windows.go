@@ -18,6 +18,7 @@ import (
 	"io"
 	"log"
 	"net"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -26,6 +27,8 @@ import (
 	"sync"
 	"time"
 
+	"flagg.app/routing/internal/clienttunnel"
+	"flagg.app/routing/internal/comparison"
 	"flagg.app/routing/internal/leases"
 	"flagg.app/routing/internal/wingame"
 	"github.com/Microsoft/go-winio"
@@ -59,6 +62,11 @@ type service struct {
 	grant                  leases.ClientGrant
 	epoch, sequence, fence uint64
 	stateDir               string
+	comparisonAttempt      string
+	comparisonCanceled     string
+	lastCompared           string
+	lastComparisonSource   netip.Addr
+	comparisonCancel       context.CancelFunc
 }
 
 type request struct {
@@ -69,33 +77,35 @@ type request struct {
 }
 
 type response struct {
-	Protocol uint32 `json:"protocol"`
-	ID       string `json:"request_id"`
-	OK       bool   `json:"ok"`
-	Epoch    uint64 `json:"service_epoch"`
-	Sequence uint64 `json:"sequence"`
-	Error    string `json:"error_code,omitempty"`
-	Message  string `json:"message,omitempty"`
-	State    state  `json:"state"`
+	Protocol   uint32                   `json:"protocol"`
+	ID         string                   `json:"request_id"`
+	OK         bool                     `json:"ok"`
+	Epoch      uint64                   `json:"service_epoch"`
+	Sequence   uint64                   `json:"sequence"`
+	Error      string                   `json:"error_code,omitempty"`
+	Message    string                   `json:"message,omitempty"`
+	State      state                    `json:"state"`
+	Comparison *comparison.Measurements `json:"comparison_measurement,omitempty"`
 }
 
 type state struct {
-	Installed    bool     `json:"installed"`
-	Running      bool     `json:"running"`
-	Healthy      bool     `json:"driver_healthy"`
-	Peer         string   `json:"device_public_key"`
-	Games        []string `json:"relay_game_ids"`
-	Phase        string   `json:"phase"`
-	Session      string   `json:"active_session_id,omitempty"`
-	Game         string   `json:"active_game_id,omitempty"`
-	Relay        string   `json:"active_relay_id,omitempty"`
-	Acknowledged bool     `json:"relay_forwarding_acked"`
-	Validated    bool     `json:"data_plane_probe_ok"`
-	Forwarded    uint64   `json:"forwarded_packets"`
-	Received     uint64   `json:"received_packets"`
-	Version      string   `json:"service_version"`
-	Release      uint64   `json:"release_sequence"`
-	Floor        uint64   `json:"rollback_floor_sequence"`
+	Installed       bool     `json:"installed"`
+	Running         bool     `json:"running"`
+	Healthy         bool     `json:"driver_healthy"`
+	Peer            string   `json:"device_public_key"`
+	Games           []string `json:"relay_game_ids"`
+	ProbeCapability string   `json:"probe_capability"`
+	Phase           string   `json:"phase"`
+	Session         string   `json:"active_session_id,omitempty"`
+	Game            string   `json:"active_game_id,omitempty"`
+	Relay           string   `json:"active_relay_id,omitempty"`
+	Acknowledged    bool     `json:"relay_forwarding_acked"`
+	Validated       bool     `json:"data_plane_probe_ok"`
+	Forwarded       uint64   `json:"forwarded_packets"`
+	Received        uint64   `json:"received_packets"`
+	Version         string   `json:"service_version"`
+	Release         uint64   `json:"release_sequence"`
+	Floor           uint64   `json:"rollback_floor_sequence"`
 }
 
 type sessionRequest struct {
@@ -155,7 +165,7 @@ func (s *service) stop() {
 }
 
 func (s *service) snapshot() state {
-	current := state{Installed: true, Running: true, Healthy: true, Peer: s.peer,
+	current := state{ProbeCapability: comparison.Policy, Installed: true, Running: true, Healthy: true, Peer: s.peer,
 		Phase: "Idle", Version: serviceVersion, Release: 1, Floor: 1}
 	for game := range s.settings.Games {
 		current.Games = append(current.Games, game)
@@ -202,13 +212,24 @@ func (s *service) apply(input request) (err error) {
 	case "get_state":
 		var payload struct{}
 		return decode(input.Payload, &payload)
+	case "cancel_comparison":
+		var payload struct {
+			Attempt string `json:"attempt_id"`
+		}
+		if decode(input.Payload, &payload) != nil || !leases.ValidRequestID(payload.Attempt) {
+			return errors.New("invalid comparison cancellation")
+		}
+		s.comparisonCanceled = payload.Attempt
+		if s.comparisonAttempt == payload.Attempt {
+			s.comparisonCancel()
+		}
 	case "start_session":
 		var payload startRequest
 		if decode(input.Payload, &payload) != nil || payload.Epoch != s.epoch || payload.Ack || payload.Probe {
 			return errors.New("invalid start request or service epoch")
 		}
-		if s.session != nil {
-			return errors.New("a Windows game tunnel is already active")
+		if s.session != nil || s.comparisonAttempt != "" {
+			return errors.New("a Windows game tunnel or comparison is already active")
 		}
 		grant, err := leases.VerifyClientGrant(payload.Lease, s.authority, time.Now())
 		if err != nil || grant.PeerKey != s.peer || grant.GameID != payload.Game || grant.GameRegion != payload.Region ||
@@ -258,6 +279,54 @@ func (s *service) apply(input request) (err error) {
 	return nil
 }
 
+func (s *service) measure(input request) (*comparison.Measurements, error) {
+	var body struct {
+		Attempt string   `json:"attempt_id"`
+		Round   int      `json:"round"`
+		Probes  []string `json:"authorizations"`
+	}
+	if decode(input.Payload, &body) != nil || !leases.ValidRequestID(body.Attempt) ||
+		body.Round < 1 || body.Round > comparison.MaxRounds {
+		return nil, errors.New("invalid comparison request")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), comparison.AttemptTTL)
+	defer cancel()
+	s.mu.Lock()
+	if s.comparisonCanceled == body.Attempt {
+		s.mu.Unlock()
+		return nil, context.Canceled
+	}
+	if s.session != nil || s.comparisonAttempt != "" {
+		s.mu.Unlock()
+		return nil, errors.New("the service already has an active route or comparison")
+	}
+	var priorSource netip.Addr
+	if body.Round == 2 {
+		if s.lastCompared != body.Attempt || !s.lastComparisonSource.IsValid() {
+			s.mu.Unlock()
+			return nil, errors.New("the initial comparison is unavailable")
+		}
+		priorSource = s.lastComparisonSource
+	}
+	s.comparisonAttempt, s.comparisonCancel = body.Attempt, cancel
+	s.mu.Unlock()
+	defer func() {
+		s.mu.Lock()
+		s.comparisonAttempt, s.comparisonCancel = "", nil
+		s.mu.Unlock()
+	}()
+	measurement, err := clienttunnel.Measure(ctx, body.Attempt, body.Probes, s.key, s.authority, body.Round, priorSource)
+	if err != nil {
+		return nil, err
+	}
+	if measurement.Round == 1 {
+		s.mu.Lock()
+		s.lastCompared, s.lastComparisonSource = body.Attempt, measurement.Source
+		s.mu.Unlock()
+	}
+	return &measurement, nil
+}
+
 func (s *service) handle(conn net.Conn) {
 	defer conn.Close()
 	_ = conn.SetDeadline(time.Now().Add(4 * time.Second))
@@ -266,13 +335,21 @@ func (s *service) handle(conn net.Conn) {
 	if err != nil || decode(raw, &input) != nil || input.Protocol != 1 || !requestID.MatchString(input.ID) {
 		return
 	}
+	var measurements *comparison.Measurements
+	if input.Command == "compare_routes" {
+		_ = conn.SetDeadline(time.Now().Add(comparison.AttemptTTL + time.Second))
+		measurements, err = s.measure(input)
+	}
 	s.mu.Lock()
 	if s.session != nil && !s.session.Live() {
 		s.stop()
 	}
-	err = s.apply(input)
+	if input.Command != "compare_routes" {
+		err = s.apply(input)
+	}
 	s.sequence++
-	reply := response{Protocol: 1, ID: input.ID, OK: err == nil, Epoch: s.epoch, Sequence: s.sequence, State: s.snapshot()}
+	reply := response{Protocol: 1, ID: input.ID, OK: err == nil, Epoch: s.epoch,
+		Sequence: s.sequence, State: s.snapshot(), Comparison: measurements}
 	s.mu.Unlock()
 	if err != nil {
 		reply.Error, reply.Message = "SERVICE_UNAVAILABLE", err.Error()

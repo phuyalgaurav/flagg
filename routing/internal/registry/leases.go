@@ -34,11 +34,14 @@ func (r *Registry) IssueLease(ctx context.Context, request leases.Request, bindi
 		return leases.Result{}, err
 	}
 	defer tx.Rollback(ctx)
+	if err := lockRoutingAccount(ctx, tx, request.AccountID); err != nil {
+		return leases.Result{}, err
+	}
 	if _, err = tx.Exec(ctx, `INSERT INTO lease_accounts (account_id) VALUES ($1) ON CONFLICT DO NOTHING`, request.AccountID); err != nil {
 		return leases.Result{}, err
 	}
 	var remaining int
-	if err = tx.QueryRow(ctx, `SELECT free_remaining FROM lease_accounts WHERE account_id=$1 FOR UPDATE`,
+	if err = tx.QueryRow(ctx, `SELECT free_remaining FROM lease_accounts WHERE account_id=$1 FOR NO KEY UPDATE`,
 		request.AccountID).Scan(&remaining); err != nil {
 		return leases.Result{}, err
 	}
@@ -46,6 +49,20 @@ func (r *Registry) IssueLease(ctx context.Context, request leases.Request, bindi
 	hash := request.Fingerprint()
 	if cached, exists, err := existingLease(ctx, tx, request, hash); err != nil || exists {
 		return cached, err
+	}
+	if request.DecisionToken != "" {
+		if err := consumeDecision(ctx, tx, request, binding); err != nil {
+			return leases.Result{}, err
+		}
+	}
+	if request.Action == "start" && request.DecisionToken == "" {
+		blocked, err := comparisonBlocksSession(ctx, tx, request)
+		if err != nil {
+			return leases.Result{}, err
+		}
+		if blocked {
+			return leases.Result{}, leases.ErrConflict
+		}
 	}
 	if request.Action != "stop" && binding.Pool.IsValid() {
 		binding.Address, err = allocatePeer(ctx, tx, binding)
@@ -80,6 +97,18 @@ func (r *Registry) IssueLease(ctx context.Context, request leases.Request, bindi
 	if request.Action != "start" && (current.stopped || !current.until.After(now)) {
 		return leases.Result{}, leases.ErrExpired
 	}
+	if request.Action != "stop" {
+		if err := lockApprovalEdition(ctx, tx, binding.ApprovalEdition); err != nil {
+			return leases.Result{}, err
+		}
+		deadline, err := checkRelayAdmission(ctx, tx, binding, request.Action == "renew", now)
+		if err != nil {
+			return leases.Result{}, err
+		}
+		if deadline != nil && deadline.Before(profileExpiry) {
+			profileExpiry = *deadline
+		}
+	}
 	if request.Action == "start" {
 		if err := prepareSession(ctx, tx, request, binding, now); err != nil {
 			return leases.Result{}, err
@@ -87,6 +116,10 @@ func (r *Registry) IssueLease(ctx context.Context, request leases.Request, bindi
 	}
 
 	var result leases.Result
+	result.ClientTunnel = current.binding.ClientTunnel
+	if request.Action != "stop" && !result.ClientTunnel.Endpoint.IsValid() {
+		result.ClientTunnel = binding.ClientTunnel
+	}
 	result.FreeRemaining = remaining
 	result.Command = dataplane.Permit{
 		Version: 1, Action: "grant", SessionID: id, Node: current.binding.Node,
@@ -124,21 +157,41 @@ func (r *Registry) IssueLease(ctx context.Context, request leases.Request, bindi
 		}
 	}
 
-	if err := tx.QueryRow(ctx, `SELECT nextval('relay_permit_sequence')`).Scan(&result.Command.Sequence); err != nil {
-		return leases.Result{}, err
-	}
-	if _, err := tx.Exec(ctx, `
-		INSERT INTO lease_attempts (account_id, request_id, session_id, request_hash,
-			command_sequence, command_action, command_expires, result)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-	`, request.AccountID, request.RequestID, id, hash, result.Command.Sequence, result.Command.Action,
-		result.Command.Expires, result); err != nil {
+	if err := queueLeaseCommand(ctx, tx, request.AccountID, request.RequestID, hash, &result); err != nil {
 		return leases.Result{}, err
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return leases.Result{}, err
 	}
 	return result, nil
+}
+
+func lockApprovalEdition(ctx context.Context, tx pgx.Tx, expected int64) error {
+	if expected == 0 {
+		return nil
+	}
+	var edition int64
+	err := tx.QueryRow(ctx, `SELECT edition FROM relay_approval_release WHERE singleton FOR SHARE`).Scan(&edition)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return err
+	}
+	if edition != expected {
+		return leases.ErrProfile
+	}
+	return nil
+}
+
+func queueLeaseCommand(ctx context.Context, tx pgx.Tx, accountID, requestID, hash string, result *leases.Result) error {
+	command := &result.Command
+	if err := tx.QueryRow(ctx, `SELECT nextval('relay_permit_sequence')`).Scan(&command.Sequence); err != nil {
+		return err
+	}
+	_, err := tx.Exec(ctx, `
+		INSERT INTO lease_attempts (account_id, request_id, session_id, request_hash,
+			command_sequence, command_action, command_expires, result)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+	`, accountID, requestID, command.SessionID, hash, command.Sequence, command.Action, command.Expires, result)
+	return err
 }
 
 func allocatePeer(ctx context.Context, tx pgx.Tx, binding leases.Binding) (netip.Addr, error) {
@@ -180,7 +233,11 @@ func allocatePeer(ctx context.Context, tx pgx.Tx, binding leases.Binding) (netip
 	return address, err
 }
 
-func existingLease(ctx context.Context, tx pgx.Tx, request leases.Request, hash string) (leases.Result, bool, error) {
+type rowQueryer interface {
+	QueryRow(context.Context, string, ...any) pgx.Row
+}
+
+func existingLease(ctx context.Context, tx rowQueryer, request leases.Request, hash string) (leases.Result, bool, error) {
 	var seenHash string
 	var receipt leases.Result
 	var now time.Time
@@ -216,7 +273,7 @@ func lockPeer(ctx context.Context, tx pgx.Tx, binding leases.Binding) error {
 	return err
 }
 
-func readSession(ctx context.Context, tx pgx.Tx, request leases.Request) (session, error) {
+func readSession(ctx context.Context, tx rowQueryer, request leases.Request) (session, error) {
 	var result session
 	err := tx.QueryRow(ctx, `
 		SELECT device_id::text, binding, until_at, stopped_at IS NOT NULL FROM route_sessions
@@ -387,6 +444,7 @@ func (r *Registry) PendingLeaseCommands(ctx context.Context, relayID string) ([]
 	rows, err := r.db.Query(ctx, `
 		SELECT s.binding, command.result
 		FROM route_sessions s
+		LEFT JOIN relay_inventory n ON n.node_id=s.relay_id
 		CROSS JOIN LATERAL (
 			SELECT a.result, a.applied_at, a.command_expires, a.command_action, a.command_sequence
 			FROM lease_attempts a WHERE a.session_id=s.session_id
@@ -394,7 +452,9 @@ func (r *Registry) PendingLeaseCommands(ctx context.Context, relayID string) ([]
 		) AS command
 		WHERE s.relay_id=$1 AND s.until_at>clock_timestamp() AND command.applied_at IS NULL
 			AND command.command_expires>clock_timestamp()
-			AND ((s.stopped_at IS NULL AND command.command_action='grant') OR
+			AND ((s.stopped_at IS NULL AND command.command_action='grant' AND
+				(n.state IS NULL OR n.state='serving' OR
+				 (n.state='draining' AND command.command_expires<=n.drain_until AND n.drain_until>clock_timestamp()))) OR
 				(s.stopped_at IS NOT NULL AND command.command_action='revoke'))
 		ORDER BY (command.command_action='revoke') DESC, command.command_sequence LIMIT 16
 	`, relayID)

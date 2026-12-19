@@ -27,6 +27,7 @@ import (
 	"time"
 
 	"flagg.app/routing/internal/clienttunnel"
+	"flagg.app/routing/internal/comparison"
 	"flagg.app/routing/internal/control"
 	"flagg.app/routing/internal/leases"
 	"flagg.app/routing/internal/pathprobe"
@@ -36,9 +37,11 @@ var credentialFormat = regexp.MustCompile(`^frt1_[A-Za-z0-9_-]{43}$`)
 var uuidFormat = regexp.MustCompile(`^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$`)
 
 type broker struct {
-	origin *url.URL
-	token  string
-	client *http.Client
+	decision string
+	startID  string
+	origin   *url.URL
+	token    string
+	client   *http.Client
 }
 
 type reply struct {
@@ -62,7 +65,11 @@ func (b broker) request(ctx context.Context, route string, payload map[string]st
 		}
 		body = strings.NewReader(string(encoded))
 	}
-	req, err := http.NewRequestWithContext(ctx, method, b.origin.JoinPath("routing/v1/sessions", route).String(), body)
+	base := "routing/v1/sessions"
+	if b.decision != "" {
+		base = "routing/v2/sessions"
+	}
+	req, err := http.NewRequestWithContext(ctx, method, b.origin.JoinPath(base, route).String(), body)
 	if err != nil {
 		return result, err
 	}
@@ -137,6 +144,16 @@ func (r route) provision(ctx context.Context, b broker, id string) (reply, error
 		"requestId": requestID(), "gameId": r.game, "gameRegion": r.region, "relayId": r.relay,
 	}
 	action := "start"
+	if b.decision != "" {
+		if id == "" {
+			id := b.startID
+			if id == "" {
+				id = requestID()
+			}
+			return b.request(ctx, action, map[string]string{"requestId": id, "decisionToken": b.decision})
+		}
+		return b.request(ctx, "renew", map[string]string{"requestId": requestID(), "sessionId": id})
+	}
 	if id != "" {
 		action = "renew"
 		body["sessionId"] = id
@@ -310,21 +327,13 @@ func run() error {
 	region := flag.String("region", "", "game server region")
 	relay := flag.String("relay", "", "relay ID")
 	targetFlag := flag.String("target", "", "authorized controlled UDP responder IPv4:port")
+	measurePlan := flag.String("measure-plan", "", "run the signed comparison authorizations in this JSON plan")
 	flag.Parse()
 	if *keyFile == "" {
 		return errors.New("set -device-key")
 	}
 	if *makeKey {
 		return createKey(*keyFile)
-	}
-	origin, err := control.ValidateURL(*originFlag, true)
-	if err != nil || (origin.Scheme == "http" && origin.Hostname() != "127.0.0.1") {
-		return errors.New("use HTTPS or an isolated IPv4 loopback development API")
-	}
-	target, err := netip.ParseAddrPort(*targetFlag)
-	if err != nil || !target.Addr().Is4() || target.Port() == 0 ||
-		!control.ApprovedID(*game) || !control.ApprovedID(*region) || !control.ApprovedID(*relay) {
-		return errors.New("set the approved game, game region, relay and numeric probe target")
 	}
 	rawKey, err := readKey(*keyFile)
 	if err != nil {
@@ -339,6 +348,18 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	if *measurePlan != "" {
+		return runComparison(*measurePlan, private, authority)
+	}
+	origin, err := control.ValidateURL(*originFlag, true)
+	if err != nil || (origin.Scheme == "http" && origin.Hostname() != "127.0.0.1") {
+		return errors.New("use HTTPS or an isolated IPv4 loopback development API")
+	}
+	target, err := netip.ParseAddrPort(*targetFlag)
+	if err != nil || !target.Addr().Is4() || target.Port() == 0 ||
+		!control.ApprovedID(*game) || !control.ApprovedID(*region) || !control.ApprovedID(*relay) {
+		return errors.New("set the approved game, game region, relay and numeric probe target")
+	}
 	key, err := pathprobe.ParseKey(os.Getenv("FLAGG_PATH_PROBE_KEY"))
 	if err != nil {
 		return err
@@ -349,7 +370,7 @@ func run() error {
 	}
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.Proxy = nil
-	b := broker{origin: origin, token: token, client: &http.Client{
+	b := broker{origin: origin, token: token, decision: os.Getenv("FLAGG_ROUTE_DECISION"), startID: os.Getenv("FLAGG_ROUTE_REQUEST_ID"), client: &http.Client{
 		Transport: transport, Timeout: 3 * time.Second,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}}
@@ -359,6 +380,36 @@ func run() error {
 	ctx, cancel := context.WithTimeout(ctx, 75*time.Second)
 	defer cancel()
 	return exercise(ctx, b, route{*game, *region, *relay}, authority, private, target, key)
+}
+
+func runComparison(path string, private *ecdh.PrivateKey, authority ed25519.PublicKey) error {
+	file, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	var plan struct {
+		AttemptID string `json:"attemptId"`
+		Probes    []struct {
+			Authorization string `json:"authorization"`
+		} `json:"probes"`
+	}
+	if err := json.NewDecoder(io.LimitReader(file, 32*1024)).Decode(&plan); err != nil {
+		return err
+	}
+	tokens := make([]string, 0, len(plan.Probes))
+	for _, probe := range plan.Probes {
+		tokens = append(tokens, probe.Authorization)
+	}
+	ctx, release := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer release()
+	ctx, cancel := context.WithTimeout(ctx, comparison.AttemptTTL)
+	defer cancel()
+	measurements, err := clienttunnel.Measure(ctx, plan.AttemptID, tokens, private, authority, 0, netip.Addr{})
+	if err != nil {
+		return err
+	}
+	return json.NewEncoder(os.Stdout).Encode(measurements)
 }
 
 func main() {

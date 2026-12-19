@@ -17,7 +17,7 @@ struct RouteContext<'a> {
     game_name: String,
     game_genre: String,
     region_label: &'static str,
-    relay_preference: RelayPreference,
+    relay_preference: &'a RelayPreference,
     resolved_relay_label: String,
 }
 
@@ -48,7 +48,7 @@ impl<'a> RouteContext<'a> {
             game_region
         };
         let region_label = game_region_label(game_region);
-        let relay_preference = state.selection.relay_preference;
+        let relay_preference = &state.selection.relay_preference;
         let resolved_relay_label = state
             .routing
             .active_session
@@ -693,7 +693,7 @@ fn render_checking(
                     ui,
                     theme,
                     ctx.region_label,
-                    ctx.relay_preference.short_label(),
+                    ctx.relay_preference.label(),
                     None,
                 );
                 ui.add_space(SP_SM);
@@ -722,10 +722,10 @@ fn render_checking(
                         .color(theme.ink),
                 );
                 ui.add_space(SP_XS);
-                let flagg_path = if ctx.relay_preference == RelayPreference::Auto {
+                let flagg_path = if ctx.relay_preference == &RelayPreference::Auto {
                     "Automatic relay selection".to_owned()
                 } else {
-                    format!("{} (selected relay)", ctx.relay_preference.short_label())
+                    format!("{} (selected relay)", ctx.relay_preference.label())
                 };
                 detail_rows(
                     ui,
@@ -1545,7 +1545,7 @@ fn render_starting(
                     &[
                         ("Game server", ctx.region_label),
                         ("Relay", ctx.resolved_relay_label.as_str()),
-                        ("Relay preference", ctx.relay_preference.short_label()),
+                        ("Relay preference", ctx.relay_preference.label()),
                         ("Game", ctx.game_name.as_str()),
                         ("State", "Waiting for game traffic"),
                     ],
@@ -2827,6 +2827,7 @@ mod tests {
         state.apply(Action::SessionConfirmed {
             attempt_id,
             session: ActiveSessionState {
+                comparison_session: false,
                 session_id: Some("s1".into()),
                 request_id: "start-1".into(),
                 game_id: "counter-strike-2".into(),
@@ -2852,6 +2853,7 @@ mod tests {
         state.apply(Action::SessionConfirmed {
             attempt_id,
             session: ActiveSessionState {
+                comparison_session: false,
                 session_id: Some("s1".into()),
                 request_id: "start-1".into(),
                 game_id: "counter-strike-2".into(),

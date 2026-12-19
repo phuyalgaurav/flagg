@@ -2,6 +2,7 @@ package control
 
 import (
 	"crypto/ed25519"
+	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
 	"net/http"
@@ -14,6 +15,7 @@ import (
 	"time"
 
 	"flagg.app/routing/internal/games"
+	"flagg.app/routing/internal/relays"
 )
 
 func TestDiscoveryAndRoutePlan(t *testing.T) {
@@ -28,7 +30,7 @@ func TestDiscoveryAndRoutePlan(t *testing.T) {
 	})
 	store := &memoryPresence{agent: true, ready: true}
 	api := New([]Node{{ID: "in-blr-01", Region: "in", GamePolicySHA256: policyHash,
-		probeToken: strings.Repeat("p", 32)}}, store, catalog)
+		State: relays.Serving, ProbeDigest: sha256.Sum256([]byte(strings.Repeat("p", 32)))}}, store, catalog)
 	handler := api.Public()
 	send := func(method, path, body string, want int) string {
 		t.Helper()

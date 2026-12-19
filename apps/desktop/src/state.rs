@@ -272,33 +272,33 @@ pub fn normalize_hex_string(rgb: [u8; 3]) -> String {
     format!("#{:02X}{:02X}{:02X}", rgb[0], rgb[1], rgb[2])
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RelayPreference {
     #[default]
     #[serde(alias = "Singapore")]
     Auto,
+    // Keep the serialized value used by earlier previews.
     India,
+    Location {
+        id: String,
+        label: String,
+    },
 }
 
 impl RelayPreference {
-    pub fn wire_value(self) -> &'static str {
+    pub fn wire_value(&self) -> &str {
         match self {
             Self::Auto => "auto",
             Self::India => "in",
+            Self::Location { id, .. } => id,
         }
     }
 
-    pub fn label(self) -> &'static str {
+    pub fn label(&self) -> &str {
         match self {
             Self::Auto => "Automatic",
             Self::India => "India",
-        }
-    }
-
-    pub fn short_label(self) -> &'static str {
-        match self {
-            Self::Auto => "Automatic",
-            Self::India => "India",
+            Self::Location { label, .. } => label,
         }
     }
 }
@@ -713,12 +713,10 @@ impl HomeAnalytics {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct EligibleRelay {
-    pub relay_id: String,
-    pub relay_region: String,
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+pub struct RelayLocation {
+    pub id: String,
     pub label: String,
-    pub forwarding_ready: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -737,7 +735,8 @@ pub struct GameSelection {
     pub approved_regions: Vec<String>,
     pub regions_loading: bool,
     pub regions_error: Option<String>,
-    pub eligible_relays: Vec<EligibleRelay>,
+    pub relay_locations: Option<Vec<RelayLocation>>,
+    pub relay_location_request: u64,
     pub unavailable_selected_relay: Option<String>,
     pub installed_games: HashMap<String, InstalledGameInfo>,
 }
@@ -779,12 +778,8 @@ impl Default for GameSelection {
             approved_regions: vec!["sg".into(), "in".into()],
             regions_loading: false,
             regions_error: None,
-            eligible_relays: vec![EligibleRelay {
-                relay_id: "in-blr-01".into(),
-                relay_region: "in".into(),
-                label: "India".into(),
-                forwarding_ready: true,
-            }],
+            relay_locations: None,
+            relay_location_request: 0,
             unavailable_selected_relay: None,
             installed_games,
         }
@@ -881,6 +876,7 @@ pub enum BillingBasis {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ActiveSessionState {
+    pub comparison_session: bool,
     pub session_id: Option<String>,
     pub request_id: String,
     pub game_id: String,
@@ -938,6 +934,7 @@ pub struct RoutingState {
     next_connection_sample: Option<Instant>,
     connection_sample_pending: bool,
     connect_requested: bool,
+    route_replanned: bool,
     eligible_relay: Option<String>,
     after_stop: Option<AfterStop>,
     pub error_code: Option<ErrorCode>,
@@ -956,6 +953,7 @@ impl RoutingState {
         self.next_connection_sample = None;
         self.connection_sample_pending = false;
         self.connect_requested = false;
+        self.route_replanned = false;
         self.eligible_relay = None;
         self.after_stop = None;
         self.error_code = None;
@@ -1159,6 +1157,7 @@ pub struct RelayStatusItem {
     pub id: String,
     pub region: String,
     pub label: String,
+    pub location_label: Option<String>,
     pub agent_reporting: bool,
     pub forwarding_ready: bool,
 }
@@ -1195,6 +1194,7 @@ impl Default for ServiceSnapshot {
                 id: "in-blr-01".into(),
                 region: "in".into(),
                 label: "India".into(),
+                location_label: None,
                 agent_reporting: true,
                 forwarding_ready: true,
             }],
@@ -1413,6 +1413,9 @@ pub enum Action {
     DismissLowBalanceWarning,
     StartWindowsSetup,
     DeclineWindowsSetup,
+    RoutePlanStale {
+        attempt_id: u64,
+    },
     RouteFailure {
         attempt_id: u64,
         phase: RoutingPhase,
@@ -1483,6 +1486,11 @@ pub enum SideEffect {
     RefreshCatalog,
     FetchGameRegions {
         game_id: String,
+    },
+    FetchRelayLocations {
+        request: u64,
+        game_id: String,
+        game_region: String,
     },
     VerifyGameFolder {
         game_id: String,
@@ -1908,6 +1916,18 @@ impl AppState {
                     self.ui.page = Page::Games;
                     self.ui.games_subpage = GamesSubPage::RelayPicker;
                     effects.extend(self.apply(Action::RefreshServiceStatus));
+                    self.selection.relay_locations = None;
+                    self.selection.relay_location_request =
+                        self.selection.relay_location_request.wrapping_add(1);
+                    if let Some(game_id) = &self.selection.game_id
+                        && !self.selection.game_region.is_empty()
+                    {
+                        effects.push(SideEffect::FetchRelayLocations {
+                            request: self.selection.relay_location_request,
+                            game_id: game_id.clone(),
+                            game_region: self.selection.game_region.clone(),
+                        });
+                    }
                 }
             }
             Action::SelectGameRegion(region) => {
@@ -2407,6 +2427,23 @@ impl AppState {
                 self.routing.phase = RoutingPhase::SetupDeclined;
                 self.ui.games_subpage = GamesSubPage::RouteWorkflow;
             }
+            Action::RoutePlanStale { attempt_id } => {
+                if self.routing.attempt_id != attempt_id
+                    || self.routing.phase != RoutingPhase::Starting
+                {
+                    return effects;
+                }
+                if self.routing.route_replanned {
+                    if self.routing.connect_requested {
+                        return self.apply(Action::PlayDirect);
+                    }
+                    self.routing.phase = RoutingPhase::NoEvidence;
+                } else {
+                    let for_connect = self.routing.connect_requested;
+                    effects.extend(self.start_route_check_internal(for_connect));
+                    self.routing.route_replanned = true;
+                }
+            }
             Action::RouteFailure {
                 attempt_id,
                 phase,
@@ -2747,7 +2784,7 @@ impl AppState {
             attempt_id,
             game_id,
             game_region: self.selection.game_region.clone(),
-            relay_preference: self.selection.relay_preference,
+            relay_preference: self.selection.relay_preference.clone(),
         }]
     }
 
@@ -3745,6 +3782,7 @@ fn sample_insufficient_comparison() -> RouteComparisonSnapshot {
 
 fn sample_active_session(region: &str, relay_label: &str) -> ActiveSessionState {
     ActiveSessionState {
+        comparison_session: false,
         session_id: Some("11111111-1111-4111-8111-111111111111".into()),
         request_id: "req-live-1".into(),
         game_id: "counter-strike-2".into(),
@@ -4252,6 +4290,42 @@ mod tests {
         assert_eq!(state.routing.phase, RoutingPhase::Starting);
         assert_eq!(state.routing.start_step, 2);
         assert!(state.routing.active_session.is_none());
+    }
+
+    #[test]
+    fn a_stale_v2_decision_checks_the_same_location_once_then_uses_direct() {
+        let mut state = AppState::from_frame_key("game").unwrap();
+        state.selection.game_id = Some("counter-strike-2".into());
+        state.selection.game_region = "sg".into();
+        state.selection.relay_preference = RelayPreference::Location {
+            id: "np".into(),
+            label: "Nepal".into(),
+        };
+        state.routing.phase = RoutingPhase::Starting;
+        state.routing.connect_requested = true;
+        let attempt = state.routing.attempt_id;
+        let retries = state.apply(Action::RoutePlanStale {
+            attempt_id: attempt,
+        });
+        assert!(retries.iter().any(|effect| matches!(
+            effect,
+            SideEffect::RunRouteCheck { for_connect: true, game_region, relay_preference, .. }
+                if game_region == "sg" && relay_preference.wire_value() == "np"
+        )));
+        let next_attempt = state.routing.attempt_id;
+        assert_ne!(next_attempt, attempt);
+        state.routing.phase = RoutingPhase::Starting;
+        assert!(
+            state
+                .apply(Action::RoutePlanStale {
+                    attempt_id: attempt
+                })
+                .is_empty()
+        );
+        state.apply(Action::RoutePlanStale {
+            attempt_id: next_attempt,
+        });
+        assert_eq!(state.routing.phase, RoutingPhase::DirectSession);
     }
 
     #[test]

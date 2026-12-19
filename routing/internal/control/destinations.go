@@ -24,7 +24,7 @@ type destinationEndpoint struct {
 	store  destinationStore
 }
 
-func (a *API) ConfigureDestinationFeed(path, keyPath string, store destinationStore) error {
+func (a *API) ConfigureDestinationFeed(ctx context.Context, path, keyPath string, store destinationStore) error {
 	if a.leases == nil {
 		return errors.New("destination updates require the routing lease authority")
 	}
@@ -36,13 +36,18 @@ func (a *API) ConfigureDestinationFeed(path, keyPath string, store destinationSt
 	if err != nil {
 		return err
 	}
-	for _, node := range a.nodes {
-		if node.ID == config.Node && node.TunnelEndpoint != "" {
-			a.feed = &destinationEndpoint{config: config, key: key, store: store}
-			return nil
+	if a.inventory == nil {
+		node, found, err := a.relayNode(ctx, config.Node)
+		if err != nil {
+			return err
+		}
+		if !found || node.TunnelEndpoint == "" {
+			return errors.New("the legacy destination feed needs an enrolled managed relay")
 		}
 	}
-	return errors.New("destination feed needs an enrolled managed relay")
+
+	a.feed = &destinationEndpoint{config: config, key: key, store: store}
+	return nil
 }
 
 // The collector uses a separate signing key and never receives the node lease
@@ -73,8 +78,8 @@ func (a *API) publishDestinations(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func (endpoint *destinationEndpoint) pin(ctx context.Context, binding *leases.Binding, now time.Time) error {
-	if !endpoint.manages(binding.Node, binding.Profile) || binding.Canary {
+func (endpoint *destinationEndpoint) pin(ctx context.Context, binding *leases.Binding, shared bool, now time.Time) error {
+	if binding.Canary || (!shared && !endpoint.manages(binding.Node, binding.Profile)) {
 		return nil
 	}
 	entry, err := endpoint.available(ctx, binding.Profile, now)
@@ -99,6 +104,12 @@ func (endpoint *destinationEndpoint) manages(node, profile string) bool {
 }
 
 func (endpoint *destinationEndpoint) available(ctx context.Context, profile string, now time.Time) (destinationfeed.Entry, error) {
+	if endpoint == nil {
+		return destinationfeed.Entry{}, leases.ErrDestinationFeed
+	}
+	if _, exists := endpoint.config.Rules[profile]; !exists {
+		return destinationfeed.Entry{}, leases.ErrDestinationFeed
+	}
 	raw, err := endpoint.store.DestinationSnapshot(ctx, endpoint.config.Node)
 	if err != nil {
 		return destinationfeed.Entry{}, err

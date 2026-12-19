@@ -2,13 +2,14 @@ name: Windows routing qualification
 
 on:
   push:
-    branches: ['codex/windows-routing', 'codex/relay-recovery']
+    branches: ['codex/windows-routing', 'codex/relay-recovery', 'codex/dynamic-relay-registry']
   pull_request:
     paths:
       - '.github/workflows/windows-routing.yml'
       - 'routing/cmd/windows-routing/**'
       - 'routing/internal/wingame/**'
       - 'routing/internal/clienttunnel/**'
+      - 'routing/internal/comparison/**'
       - 'routing/internal/leases/**'
       - 'routing/deploy/windows/**'
 

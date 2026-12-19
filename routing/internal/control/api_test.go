@@ -2,6 +2,7 @@ package control
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -9,6 +10,7 @@ import (
 	"testing"
 
 	"flagg.app/routing/internal/games"
+	"flagg.app/routing/internal/relays"
 )
 
 type memoryPresence struct {
@@ -40,7 +42,7 @@ func TestDirectoryNeedsIndependentForwardingReport(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	api := New([]Node{{ID: "in-blr-01", token: heartbeat, probeToken: probe}}, store, catalog)
+	api := New([]Node{{ID: "in-blr-01", State: relays.Serving, AgentDigest: sha256.Sum256([]byte(heartbeat)), ProbeDigest: sha256.Sum256([]byte(probe))}}, store, catalog)
 	management := api.Management()
 	submit := func(path, token, body string, status int) {
 		t.Helper()

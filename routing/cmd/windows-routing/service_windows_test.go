@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"flagg.app/routing/internal/comparison"
 	"github.com/Microsoft/go-winio"
 )
 
@@ -54,7 +55,7 @@ func TestInstalledServicePipeRejectsUnsignedGrant(t *testing.T) {
 	idle := call("get_state", struct{}{})
 	key, err := base64.StdEncoding.DecodeString(idle.State.Peer)
 	if err != nil || len(key) != 32 || !idle.OK || !idle.State.Installed || !idle.State.Running ||
-		!idle.State.Healthy || idle.State.Phase != "Idle" || !slices.Contains(idle.State.Games, "counter-strike-2") {
+		!idle.State.Healthy || idle.State.Phase != "Idle" || idle.State.ProbeCapability != comparison.Policy || !slices.Contains(idle.State.Games, "counter-strike-2") {
 		t.Fatal("installed Windows routing service did not report a ready device")
 	}
 	rejected := call("start_session", startRequest{
@@ -64,5 +65,15 @@ func TestInstalledServicePipeRejectsUnsignedGrant(t *testing.T) {
 	if rejected.OK || rejected.State.Session != "" || rejected.State.Acknowledged ||
 		rejected.State.Validated || rejected.Epoch != idle.Epoch || rejected.Sequence <= idle.Sequence {
 		t.Fatal("an unsigned grant armed the Windows game bridge")
+	}
+	for _, round := range []int{1, 2} {
+		probe := call("compare_routes", map[string]any{
+			"attempt_id": "cc0922f9-82f8-4cb5-8a44-80cb07dbc421",
+			"round":      round, "authorizations": []string{"unsigned", "unsigned"},
+		})
+		if probe.OK || probe.Comparison != nil || probe.State.Session != "" ||
+			probe.Epoch != idle.Epoch || probe.Sequence <= rejected.Sequence {
+			t.Fatalf("comparison round %d accepted unsigned measurement authorizations", round)
+		}
 	}
 }
