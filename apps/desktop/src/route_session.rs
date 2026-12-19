@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use eframe::egui::{self, Align, Layout, RichText, Vec2};
+use eframe::egui::{self, Align, Color32, Layout, RichText, Stroke, Vec2};
 
 use crate::{
     catalog::{ArtStore, ArtVariant, Catalog},
@@ -1675,12 +1675,18 @@ fn render_live_session(
     }
 
     theme::section_card(ui, theme, |ui| {
-        ui.label(
-            RichText::new("Live telemetry")
-                .size(theme.font_size(18.0))
-                .semibold()
-                .color(theme.ink),
-        );
+        ui.horizontal(|ui| {
+            let live = !direct && !degraded && phase != RoutingPhase::DuringRecheck;
+            ui.spacing_mut().item_spacing.x = 8.0;
+            let dot = if live { theme.green } else { theme.muted };
+            paint_live_dot(ui, theme, live, dot);
+            ui.label(
+                RichText::new("Live telemetry")
+                    .size(theme.font_size(18.0))
+                    .semibold()
+                    .color(theme.ink),
+            );
+        });
         ui.add_space(SP_XS);
         if direct {
             let response = match route.connection_sample {
@@ -1694,9 +1700,14 @@ fn render_live_session(
                 theme,
                 "Flagg measures its HTTPS service. Your game uses its normal connection and preserves your Flagg play time.",
             );
-            if let Some(detail) = route.error_detail.as_deref() {
-                session_note(ui, theme, detail);
-            }
+            session_note(
+                ui,
+                theme,
+                route
+                    .error_detail
+                    .as_deref()
+                    .unwrap_or("No relay is active."),
+            );
             if let Some(observed_at) = route.connection_sample_at {
                 session_note(
                     ui,
@@ -1835,6 +1846,26 @@ fn render_live_session(
             );
         }
     });
+}
+
+fn paint_live_dot(ui: &mut egui::Ui, theme: &ThemeTokens, live: bool, color: Color32) {
+    let (rect, _) = ui.allocate_exact_size(Vec2::splat(10.0), egui::Sense::hover());
+    let center = rect.center();
+    let radius = rect.width() * 0.35;
+    if live && theme.animations_enabled {
+        let time = ui.ctx().input(|input| input.time);
+        let pulse = ((time * 2.4).sin() * 0.5 + 0.5) as f32;
+        let ring = Color32::from_rgba_unmultiplied(
+            color.r(),
+            color.g(),
+            color.b(),
+            ((1.0 - pulse) * 120.0) as u8,
+        );
+        ui.painter()
+            .circle_stroke(center, radius + 2.5 * pulse, Stroke::new(1.2, ring));
+        ui.ctx().request_repaint_after(Duration::from_millis(80));
+    }
+    ui.painter().circle_filled(center, radius, color);
 }
 
 fn session_values(ui: &mut egui::Ui, theme: &ThemeTokens, items: &[(&str, &str)]) {
