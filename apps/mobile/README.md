@@ -1,5 +1,7 @@
 # Flagg mobile
 
+The mobile product is built around a quick path from game selection to play and a free hour to try Flagg. This foundation shows regional network availability. Game optimization and mobile purchasing depend on separate native release qualification.
+
 One React Native 0.88 project supplies the Android and iOS apps. The native projects use the application ID `app.flagg.mobile`. TypeScript handles the shared dashboard and reads the Go relay directory. A recent heartbeat indicates that an agent is reporting.
 
 ## Run locally

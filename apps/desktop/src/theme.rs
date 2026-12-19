@@ -794,7 +794,7 @@ fn action_button(
     .gap(6.0)
     .fill(Color32::TRANSPARENT)
     .stroke(Stroke::NONE)
-    .min_size(Vec2::new(0.0, 38.0));
+    .min_size(Vec2::new(0.0, ui.spacing().interact_size.y.max(38.0)));
 
     let resp = ui
         .scope(|ui| {

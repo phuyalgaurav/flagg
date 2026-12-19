@@ -25,25 +25,31 @@
       <p>Expired <time datetime="{{ until|date:'c' }}">{{ until|timezone:"Asia/Kathmandu"|date:"j M Y, H:i" }} NPT</time></p>
     {% else %}
       <strong class="portal-access-title">No active pass</strong>
-      <p>Verified purchases appear here with their expiration date.</p>
+      <p>Flagg includes one free hour per account. Open the app to see your remaining time.</p>
     {% endif %}
     <div class="actions">
-      <a class="button" href="/pricing">{% if active and checkout_available %}Extend access{% else %}Compare passes{% endif %}</a>
+      {% if active and checkout_available %}
+      <a class="button" href="/pricing">Extend my pass</a>
+      {% elif checkout_available %}
+      <a class="button" href="/pricing">See prepaid passes</a>
+      {% else %}
+      <a class="button" href="/downloads">See app availability</a>
+      {% endif %}
     </div>
     {% if not checkout_available %}<p class="portal-note">Online checkout is currently unavailable.</p>{% endif %}
   </section>
 
   <nav class="portal-links" aria-label="Games and support">
     <a href="{% url 'game_activity' %}">
-      <strong>Your game activity</strong><span>See your games, sessions and relay activity.</span>
+      <strong>Your game activity</strong><span>See which games you played and how much time you spent with Flagg.</span>
       <span class="portal-arrow" aria-hidden="true">↗</span>
     </a>
     <a href="/downloads">
-      <strong>Downloads</strong><span>Check Windows, Android and iOS release availability.</span>
+      <strong>Downloads</strong><span>Find the Flagg app for your device.</span>
       <span class="portal-arrow" aria-hidden="true">↗</span>
     </a>
     <a href="/games">
-      <strong>Game library</strong><span>Find your title and check its planned platform support.</span>
+      <strong>Game library</strong><span>Find your title and check its Flagg support.</span>
       <span class="portal-arrow" aria-hidden="true">↗</span>
     </a>
     <a href="/support#billing">

@@ -10,19 +10,19 @@ export const metadata: Metadata = {
 
 const groups = [
   {
-    id: "routing", name: "Games and routing", Icon: Route,
+    id: "routing", name: "Getting into a match", Icon: Route,
     questions: [
       {
-        question: "Which games and devices will Flagg support?",
-        answer: <>The <Link href="/games">game library</Link> lists planned profiles and their platforms. The <Link href="/downloads">downloads page</Link> shows release availability for Windows, Android, and iOS.</>,
+        question: "Can I use Flagg with my game?",
+        answer: <>Find your game in the <Link href="/games">game library</Link> and check whether Flagg supports it. The <Link href="/downloads">downloads page</Link> shows which apps you can get today.</>,
       },
       {
-        question: "What do the numbers in the route preview mean?",
-        answer: <>The homepage uses examples to show how a direct path and a relay path compare. A test uses the same destination on both paths. In-game ping can vary with the server, your ISP, and the conditions during play.</>,
+        question: "What can Flagg improve?",
+        answer: <>Flagg looks for a faster path to supported game servers. Results depend on your internet provider, game server and network conditions. When you see a pre-match reading in the app, it measures a test connection. Your in-game ping can differ.</>,
       },
       {
-        question: "When should I stay on my direct connection?",
-        answer: <>Stay direct when it measures faster, or when the available relay gives no clear improvement. The route preview includes an example where direct is the better path.</>,
+        question: "What counts toward my free hour?",
+        answer: <>Your free time is for sessions carried by Flagg. Setup and connection checks leave your balance intact, and if there’s no clear improvement, your regular connection stays in place and you keep your minutes.</>,
       },
       {
         question: "What traffic will Flagg route?",
@@ -47,8 +47,8 @@ const groups = [
     id: "billing", name: "Passes and wallet payments", Icon: Wallet,
     questions: [
       {
-        question: "How do prepaid passes renew?",
-        answer: <>Passes are one-time purchases. Choose another pass when you want more time. See <Link href="/pricing">pricing</Link> for durations and wallet availability.</>,
+        question: "Will my pass renew automatically?",
+        answer: <>You pay once for each pass. Buy another whenever you want more time. See <Link href="/pricing">pricing</Link> for durations and wallet availability.</>,
       },
       {
         question: "What should I do if a payment is pending?",
@@ -67,7 +67,7 @@ export default function SupportPage() {
     <div className="container interior-page">
       <header className="page-heading">
         <h1>Flagg support</h1>
-        <p>Find answers about game profiles, Google sign-in, and wallet orders.</p>
+        <p>Get help starting your free hour, signing in, or finding a payment.</p>
       </header>
       <div className="support-layout">
         <nav aria-label="Support topics" className="panel support-topics">

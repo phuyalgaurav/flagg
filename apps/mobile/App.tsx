@@ -13,7 +13,6 @@ import {
   fetchRelays,
   type Relay,
   routingOrigin,
-  routingScope,
 } from './src/regions';
 
 type Directory =
@@ -62,17 +61,17 @@ function Dashboard() {
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.wordmark}>Flagg</Text>
         <Text accessibilityRole="header" style={styles.title}>
-          Game routing
+          Built for smoother matches
         </Text>
         <Text style={styles.body}>
-          Traffic is using your normal connection.
+          Game optimization is in development for this device.
         </Text>
         <View style={styles.card}>
           <Text accessibilityRole="header" style={styles.heading}>
-            Regional relays
+            Flagg network
           </Text>
           <Text style={styles.body}>
-            Agent status shows relay availability.
+            See which network locations are reporting in.
           </Text>
           {routingOrigin ? (
             <Pressable
@@ -82,15 +81,15 @@ function Dashboard() {
               onPress={refresh}
               style={styles.button}
             >
-              <Text style={styles.buttonText}>Refresh relays</Text>
+              <Text style={styles.buttonText}>Check network</Text>
             </Pressable>
           ) : (
-            <Text style={styles.body}>Relay directory is unavailable.</Text>
+            <Text style={styles.body}>Network status is unavailable in this build.</Text>
           )}
           {loading && <ActivityIndicator color="#bfb5ff" />}
           {directory.status === 'error' && (
             <Text accessibilityRole="alert" style={styles.body}>
-              Could not reach the relay directory. Try again.
+              Couldn’t load network status. Try again.
             </Text>
           )}
           {directory.status === 'ready' &&
@@ -99,15 +98,14 @@ function Dashboard() {
                 <View style={styles.row} key={node.id}>
                   <Text style={styles.relay}>{node.label}</Text>
                   <Text style={styles.body}>
-                    {node.agentReporting ? 'Reporting' : 'No recent heartbeat'}
+                    {node.agentReporting ? 'Reporting in' : 'Status unavailable'}
                   </Text>
                 </View>
               ))
             ) : (
-              <Text style={styles.body}>No relays are configured.</Text>
+              <Text style={styles.body}>No network locations to show yet.</Text>
             ))}
         </View>
-        <Text style={styles.body}>Routing scope · {routingScope}</Text>
       </ScrollView>
     </SafeAreaView>
   );

@@ -1,5 +1,7 @@
 # Match destinations for VALORANT and mobile games
 
+Players pick their game and region. Flagg handles discovery behind the scenes so a reviewed match destination can benefit the next player who queues in the same region.
+
 When a publisher supplies no match-endpoint feed, Flagg uses controlled device captures. The analyzer produces evidence for exact IPv4 address, transport and remote port. The published routing profile stays scoped to a game, platform and game-server region. Repeating the capture across matches keeps addresses that rotate between sessions visible to the reviewer.
 
 ## Collect and analyze

@@ -4469,6 +4469,43 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_os = "windows")]
+    #[ignore = "requires the installed qualification service on a disposable Windows runner"]
+    fn installed_windows_desktop_pipe() {
+        let mut client = ServiceIpcClient::windows_pipe();
+        let state = client
+            .get_state()
+            .expect("desktop must decode installed service state");
+        assert!(state.installed && state.running && state.driver_healthy);
+        assert!(
+            state
+                .device_public_key
+                .as_deref()
+                .is_some_and(crate::routing::is_valid_peer_key)
+        );
+        assert!(
+            state
+                .relay_game_ids
+                .iter()
+                .any(|game| game == "counter-strike-2")
+        );
+        assert_eq!(state.phase, RoutingPhase::Idle);
+        let epoch = client.service_epoch().unwrap();
+        let mut payload = sample_start_payload(epoch, false, false);
+        payload.session_id = "cc0922f9-82f8-4cb5-8a44-80cb07dbc421".into();
+        let error = client
+            .start_session(payload)
+            .expect_err("unsigned lease must be rejected");
+        assert!(
+            error.message.contains("signed grant"),
+            "unexpected failure: {error}"
+        );
+        let state = client.get_state().unwrap();
+        assert!(state.active_session_id.is_none());
+        assert_eq!(client.service_epoch(), Some(epoch));
+    }
+
+    #[test]
     fn missing_windows_named_pipe_maps_gracefully_without_panicking() {
         let transport = WindowsNamedPipeTransport::new();
         assert_eq!(transport.pipe_path(), WINDOWS_NAMED_PIPE_PATH);

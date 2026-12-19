@@ -22,8 +22,11 @@
       {% else %}
       <p>Flagg is waiting for confirmation. If your bank or wallet shows a debit, contact support with your order ID before paying again.</p>
       {% endif %}
+    {% elif order.status == "paid" %}
+      <p>Your payment is verified. Sign in to the app with this account and check your pass under Account.</p>
     {% endif %}
     <div class="checkout-order-actions">
+      {% if order.status == "paid" %}<a class="button" href="/downloads">Get the Flagg app</a>{% endif %}
       {% if can_resume %}<a class="button secondary" href="{% url 'resume_wallet' order.id %}">Resume wallet checkout</a>{% endif %}
       {% if can_check and order.status != "refunded" %}
       <form method="post" action="{% url 'payment_return' order.id %}">

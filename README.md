@@ -1,5 +1,7 @@
 # Flagg
 
+**Stay in the fight.** Flagg looks for faster paths to supported game servers. Players get their first hour of optimized play free and can pick a prepaid pass when they want more time. The [product positioning](docs/product/POSITIONING.md) connects the offer to what the apps can measure and prove.
+
 Flagg's website, Django control plane, routing services, Windows and mobile clients, and product specifications live in this repository.
 
 | Directory | Component |

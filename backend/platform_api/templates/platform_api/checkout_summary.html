@@ -2,7 +2,7 @@
   <header class="checkout-pass">
     <img src="/brand/flagg-logo.svg" alt="Flagg" width="104" height="29">
     <h2 id="plan">{{ pass_name }}</h2>
-    <p>{{ pass_days }} days of access</p>
+    <p>{{ pass_days }} days to play with Flagg</p>
   </header>
   <div class="checkout-breakdown">
     {% if quote.promo or order.promo_label %}
@@ -15,6 +15,6 @@
       <span>{% if order %}Order total{% else %}Total{% endif %}</span>
       <strong>{{ currency }} {{ total|floatformat:2 }}</strong>
     </div>
-    <p>One-time payment</p>
+    <p>One-time payment · No automatic renewal</p>
   </div>
 </aside>

@@ -54,7 +54,7 @@ class PlayerAnalyticsTests(TestCase):
         broker.return_value = 200, {"session": session}
         response = self.client.get(report_path)
         self.assertContains(response, "Bengaluru relay")
-        self.assertContains(response, "No comparable direct and Flagg route measurements")
+        self.assertContains(response, "no saved connection check for this session")
         broker.return_value = 404, None
         self.assertEqual(self.client.get(report_path).status_code, 404)
         broker.return_value = 503, None

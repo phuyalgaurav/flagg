@@ -5,7 +5,7 @@ import { GameLibrary } from "@/components/game-library";
 
 export const metadata: Metadata = {
   title: "Game library",
-  description: "Browse Flagg’s game catalog and check Windows, Android, and iOS routing profile status.",
+  description: "Find your game in the Flagg library and check support for your device.",
   alternates: { canonical: "/games" },
 };
 
@@ -14,11 +14,11 @@ export default async function GamesPage() {
   return (
     <div className="container interior-page">
       <header className="page-heading library-heading">
-        <h1>Game library</h1>
-        <p>Search by title or filter by platform and relay profile status. For installers, see <Link href="/downloads">app availability</Link>.</p>
+        <h1>Find your game.</h1>
+        <p>Search for the title you queue for and check its Flagg support.</p>
       </header>
       <GameLibrary games={games} />
-      <Link href="/pricing" className="button button-primary library-plans">Compare prepaid passes</Link>
+      <Link href="/downloads" className="button button-secondary library-download">See app availability</Link>
     </div>
   );
 }

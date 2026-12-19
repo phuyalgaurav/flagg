@@ -5,8 +5,8 @@ import { ReleaseList } from "@/components/release-list";
 import { checkoutCatalog } from "@/lib/server/catalog";
 
 export const metadata: Metadata = {
-  title: "Plans",
-  description: "Compare Flagg’s free allowance and prepaid passes. Check release availability for Windows, Android, and iOS.",
+  title: "Passes",
+  description: "Start with a free hour of optimized play. Get more time with a prepaid Flagg pass that never auto-renews.",
   alternates: { canonical: "/pricing" },
 };
 
@@ -16,8 +16,8 @@ export default async function PricingPage() {
   return (
     <div className="container interior-page pricing-page">
       <header className="page-heading">
-        <h1>Flagg plans</h1>
-        <p>Start with the free allowance. Prepaid passes renew when you choose.</p>
+        <h1>Flagg passes.</h1>
+        <p>Give Flagg a free hour on your own connection, then pick a pass when you want more time.</p>
       </header>
 
       <PlanComparison catalog={catalog} />

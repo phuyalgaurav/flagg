@@ -1,38 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight, Gamepad2, Timer, Zap } from "lucide-react";
 import { GameCard } from "@/components/game-card";
 import { HeroArtwork } from "@/components/hero-artwork";
-import { HeroLatency } from "@/components/hero-latency";
-import { PlanComparison } from "@/components/plan-comparison";
-import { RoutePreview } from "@/components/route-preview";
 import { getGameCatalog } from "@/lib/game-catalog";
 import { gameArt } from "@/lib/games";
-import { checkoutCatalog } from "@/lib/server/catalog";
 import { downloadFor } from "@/lib/server/releases";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-const openingGames = ["pubg-mobile", "valorant", "counter-strike-2", "pubg-battlegrounds", "free-fire", "mobile-legends"];
-const sampleDirectRtt = [104, 96, 88, 109, 91, 98];
-const sampleImprovementMs = 50;
+const playerBenefits = [
+  { Icon: Gamepad2, title: "Queue where you play", description: "Pick your game and the server region you already use." },
+  { Icon: Zap, title: "Let Flagg check the connection", description: "Before you queue, Flagg looks for a faster path and shows you what it measured." },
+  { Icon: Timer, title: "See what your hour got you", description: "Your activity shows which games connected through Flagg and how long each session ran." },
+];
 
 export default async function Home() {
-  const [catalog, plans] = await Promise.all([getGameCatalog(), checkoutCatalog()]);
-  const featured = catalog.filter(({ routingStatus }) => routingStatus === "profile_approved").slice(0, 4);
-  const orderedGames = [
-    ...openingGames.flatMap((slug) => catalog.filter((game) => game.slug === slug)),
-    ...catalog.filter(({ slug }) => !openingGames.includes(slug)),
-  ];
-  const examples = orderedGames.map((game, index) => {
-    const direct = sampleDirectRtt[index % sampleDirectRtt.length];
-    return {
-      slug: game.slug,
-      title: game.title,
-      artwork: gameArt(game),
-      direct,
-      relay: direct - sampleImprovementMs,
-    };
-  });
+  const catalog = await getGameCatalog();
+  const approved = catalog.filter(({ routingStatus }) => routingStatus === "profile_approved");
+  const featured = (approved.length ? approved : catalog.filter(gameArt)).slice(0, 4);
   const canDownload = (["windows", "android", "ios"] as const).some(downloadFor);
 
   return (
@@ -41,40 +27,13 @@ export default async function Home() {
         <HeroArtwork />
         <div className="container launch-hero-inner">
           <div className="launch-copy">
-            <h1 id="hero-heading">
-              <span>Pick your game.</span>
-              <em>Check your route.</em>
-            </h1>
-            <p>Compare your normal connection with a regional relay. Flagg keeps the better measured path to the game.</p>
+            <h1 id="hero-heading"><span>Stay in</span><em>the fight.</em></h1>
+            <p>Flagg looks for a faster way to your game server, so you can spend more time in the match. <strong>Your first hour of optimized play is free.</strong></p>
             <div className="actions">
-              <Link href="/games" className="button button-primary">Explore games</Link>
-              <Link href="/downloads" className="button button-hero">{canDownload ? "Get Flagg" : "App availability"}</Link>
+              <Link href="/downloads" className="button button-primary">{canDownload ? "Get Flagg free" : "See app availability"}</Link>
+              <Link href="/games" className="text-link hero-game-link">Find your game <ArrowRight size={16} aria-hidden="true" /></Link>
             </div>
-            <HeroLatency examples={examples} />
           </div>
-        </div>
-      </section>
-
-      <section className="home-plans" id="plans" aria-labelledby="home-plans-heading">
-        <div className="container">
-          <div className="section-heading">
-            <div>
-              <h2 id="home-plans-heading">Flagg plans</h2>
-              <p>Start free. Renew prepaid passes when you choose.</p>
-            </div>
-            <Link href="/pricing" className="text-link">Plans and app availability</Link>
-          </div>
-          <PlanComparison catalog={plans} headingLevel="h3" />
-        </div>
-      </section>
-
-      <section className="route-section" id="route-demo" aria-labelledby="route-heading">
-        <div className="container route-section-inner">
-          <div className="route-intro">
-            <h2 id="route-heading">Compare direct and relay routes.</h2>
-            <p>Flagg checks latency and packet loss on both paths. If your direct connection performs better, Flagg keeps it.</p>
-          </div>
-          <RoutePreview />
         </div>
       </section>
 
@@ -83,8 +42,8 @@ export default async function Home() {
           <div className="container">
             <div className="section-heading">
               <div>
-                <h2 id="game-heading">Game library</h2>
-                <p>Explore titles with approved relay profiles.</p>
+                <h2 id="game-heading">Find your game.</h2>
+                <p>Choose a title to see where you can use Flagg.</p>
               </div>
               <Link href="/games" className="text-link">See all games</Link>
             </div>
@@ -94,6 +53,33 @@ export default async function Home() {
           </div>
         </section>
       )}
+
+      <section className="route-section" id="route-demo" aria-labelledby="route-heading">
+        <div className="container route-section-inner">
+          <div className="route-intro">
+            <h2 id="route-heading">Save your free hour for play.</h2>
+            <p>Get set up and check your connection without using any of your free minutes.</p>
+          </div>
+          <ul className="player-benefits">
+            {playerBenefits.map(({ Icon, title, description }) => (
+              <li key={title}>
+                <Icon size={21} aria-hidden="true" />
+                <div><h3>{title}</h3><p>{description}</p></div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="home-plans" id="plans" aria-labelledby="home-plans-heading">
+        <div className="container home-plans-inner">
+          <div>
+            <h2 id="home-plans-heading">Keep playing with Flagg.</h2>
+            <p>Want more after your free hour? Get a 7-, 30-, or 180-day pass. Pay once and renew when you choose.</p>
+          </div>
+          <Link href="/pricing" className="button button-primary">See prepaid passes</Link>
+        </div>
+      </section>
     </div>
   );
 }

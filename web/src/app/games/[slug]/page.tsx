@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const game = (await getGameCatalog()).find((entry) => entry.slug === slug);
   return game ? {
     title: game.title,
-    description: "Flagg routing profile and platform information for " + game.title + ".",
+    description: "Find Flagg support and app availability for " + game.title + ".",
     alternates: { canonical: gameHref(game) },
   } : { title: "Game not found" };
 }
@@ -27,6 +27,8 @@ export default async function GamePage({ params }: Props) {
   const game = (await getGameCatalog()).find((entry) => entry.slug === slug);
   if (!game) notFound();
   const artwork = gameArt(game);
+  const supported = game.routingStatus === "profile_approved";
+  const appAvailable = game.platforms.some(downloadFor);
 
   return (
     <div className="container interior-page">
@@ -40,19 +42,23 @@ export default async function GamePage({ params }: Props) {
         <div className="detail-copy">
           <p className="eyebrow">{game.genre}</p>
           <h1>{game.title}</h1>
-          <p>{game.routingStatus === "profile_approved" ? "Routing profile approved. Check client availability." :
-            game.routingStatus === "planned" ? "Routing profile in qualification." : "Check current release availability."}</p>
+          <p>{supported ? "Run a connection check in Flagg before you queue. Your first hour of optimized play is free." :
+            game.routingStatus === "planned" ? "Flagg support for this game is planned." : "Support for this title could not be confirmed right now."}</p>
           <div className="profile-list">
             {game.platforms.map((id) => (
               <section key={id} className="profile-row">
                 <h2>{platforms[id].name}</h2>
-                <p>{downloadFor(id) ? "Flagg app available" : "Flagg app in development"}</p>
+                <p>{downloadFor(id) ? <Link href={"/downloads#" + id}>See the Flagg app</Link> : "Flagg download unavailable"}</p>
               </section>
             ))}
           </div>
           <div className="actions">
-            <Link href="/downloads" className="button button-primary">Check release availability</Link>
-            <Link href="/support#routing" className="button button-secondary">Routing help</Link>
+            {supported ? (
+              <Link href="/downloads" className="button button-primary">{appAvailable ? "Get Flagg free" : "See app availability"}</Link>
+            ) : (
+              <Link href="/games" className="button button-primary">Browse other games</Link>
+            )}
+            <Link href="/support#routing" className="text-link">Connection help</Link>
           </div>
         </div>
       </div>

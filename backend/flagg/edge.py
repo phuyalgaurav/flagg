@@ -59,7 +59,9 @@ class VercelOIDCMiddleware:
             )
         if request.path_info.startswith("/internal/routing/v1/access/"):
             return self.get_response(request)
-        public_health = request.path_info in ("/platform/healthz", "/platform/readyz")
-        if self.jwks and not public_health and not self.accepts(request.headers.get("X-Flagg-Vercel-Token")):
+        public_entry = request.path_info in ("/platform/healthz", "/platform/readyz") or (
+            request.method == "GET" and request.path_info == "/platform/oauth/google/desktop/"
+        )
+        if self.jwks and not public_entry and not self.accepts(request.headers.get("X-Flagg-Vercel-Token")):
             return HttpResponseNotFound()
         return self.get_response(request)

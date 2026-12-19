@@ -1,6 +1,6 @@
 [Unit]
 Description=Flagg Django application
-Requires=postgresql@16-main.service
+Wants=postgresql@16-main.service
 After=postgresql@16-main.service
 
 [Service]
@@ -11,7 +11,7 @@ WorkingDirectory=/opt/flagg/current/backend
 EnvironmentFile=/etc/flagg/backend.env
 Environment=PYTHONDONTWRITEBYTECODE=1
 ExecStart=/opt/flagg/current/venv/bin/gunicorn flagg.wsgi:application --bind 127.0.0.1:8000 --workers 2 --threads 2 --timeout 25 --no-control-socket
-Restart=on-failure
+Restart=always
 RestartSec=3s
 NoNewPrivileges=yes
 PrivateTmp=yes
