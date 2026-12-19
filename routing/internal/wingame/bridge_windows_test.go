@@ -138,6 +138,12 @@ func TestSignedDriverForwardsWindowsGameSocket(t *testing.T) {
 	if sent, received := bridge.Counts(); sent == 0 || received == 0 || !bridge.Forwarding() {
 		t.Fatalf("missing forwarding evidence: sent=%d received=%d", sent, received)
 	}
+	traffic := bridge.TrafficDetails()
+	if traffic.SentBytes < uint64(len("fixture-packet")) ||
+		traffic.ReceivedBytes != uint64(len("flagg-reply:fixture-packet")) ||
+		traffic.LastReplyAgeMS == nil {
+		t.Fatalf("missing game payload telemetry: %+v", traffic)
+	}
 	bridge.Close()
 	if bridge.Live() || bridge.Forwarding() {
 		t.Fatal("Disconnect left a live game bridge")

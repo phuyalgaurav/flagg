@@ -49,9 +49,9 @@ use crate::{
     state::{
         AccessCheckState, AccountSnapshot, Action, ActiveSessionState, AppState, AuthFlowState,
         BillingBasis, ConnectionSample, EntitlementState, ErrorCode, HomeAnalytics, PathMetrics,
-        Preferences, RegisteredDevice, RelayPreference, RelayStatusItem, RouteComparisonSnapshot,
-        RoutingPhase, SessionOutcome, SessionRecord, SideEffect, SignInFailure, TrendCohort,
-        TrendDays, TrendPoint, game_region_label,
+        Preferences, RegisteredDevice, RelayIssue, RelayPreference, RelayStatusItem, RelayTraffic,
+        RouteComparisonSnapshot, RoutingPhase, SessionOutcome, SessionRecord, SideEffect,
+        SignInFailure, TrendCohort, TrendDays, TrendPoint, game_region_label,
     },
 };
 
@@ -148,6 +148,7 @@ fn hydrate_startup_state(state: &mut AppState) {
 
 enum WorkerEvent {
     DispatchAction(Action),
+    VerifyingSignIn(Arc<AtomicBool>),
     SignInFinished {
         attempt: Arc<AtomicBool>,
         action: Action,
@@ -157,8 +158,8 @@ enum WorkerEvent {
         pipe: Option<ServicePipeState>,
         pipe_epoch: Option<u64>,
         pipe_sequence: Option<u64>,
-        relays: Result<Vec<RelayStatusItem>, String>,
     },
+    RelayDirectoryUpdated(Result<Vec<RelayStatusItem>, String>),
     RelayLocationsUpdated {
         request: u64,
         game_id: String,
@@ -174,7 +175,12 @@ enum WorkerEvent {
         record: Option<SessionRecord>,
         confirmed: bool,
     },
+    AccountResult {
+        generation: u64,
+        action: Action,
+    },
     HomeAnalyticsUpdated {
+        generation: u64,
         days: TrendDays,
         result: Result<HomeAnalytics, String>,
     },
@@ -184,6 +190,7 @@ struct WorkerContext {
     tx: mpsc::Sender<WorkerEvent>,
     ctx: egui::Context,
     oauth_attempt: Mutex<Option<Arc<AtomicBool>>>,
+    pending_verification: Mutex<Option<routing::OAuthCodeExchangeResponse>>,
     route_cancels: Mutex<HashMap<u64, CancellationToken>>,
     route_decision: Mutex<Option<(u64, String, String)>>,
     comparing: Mutex<Option<(u64, String)>>,
@@ -249,10 +256,11 @@ struct EffectContext {
     analytics_zone: String,
     available_update_version: Option<String>,
     account_access_fallback: AccountSnapshot,
+    generation: u64,
 }
 
 impl EffectContext {
-    fn capture(state: &AppState, catalog: &Catalog) -> Self {
+    fn capture(state: &AppState, catalog: &Catalog, generation: u64) -> Self {
         let game_id = state
             .selection
             .game_id
@@ -299,6 +307,7 @@ impl EffectContext {
             analytics_zone: state.analytics.zone.clone(),
             available_update_version: state.ui.update.available_version.clone(),
             account_access_fallback: state.account.clone(),
+            generation,
         }
     }
 }
@@ -317,6 +326,7 @@ struct FlaggApp {
     telemetry_enabled: Arc<AtomicBool>,
     telemetry_attempt: String,
     last_telemetry_sample: Option<Instant>,
+    account_generation: u64,
 }
 
 impl FlaggApp {
@@ -324,9 +334,15 @@ impl FlaggApp {
         let (art_tx, art_rx) = mpsc::channel();
         let repaint_ctx = ctx.clone();
         thread::spawn(move || {
-            if art_tx.send(DecodedArt::decode_hero_art()).is_ok() {
-                repaint_ctx.request_repaint();
-                let _ = art_tx.send(DecodedArt::decode_game_covers());
+            // Show the sign-in artwork before decoding the entire game library.
+            for decode in [
+                DecodedArt::decode_hero_art,
+                DecodedArt::decode_banners,
+                DecodedArt::decode_game_covers,
+            ] {
+                if art_tx.send(decode()).is_err() {
+                    break;
+                }
                 repaint_ctx.request_repaint();
             }
         });
@@ -351,6 +367,7 @@ impl FlaggApp {
             tx: worker_tx,
             ctx: ctx.clone(),
             oauth_attempt: Mutex::new(None),
+            pending_verification: Mutex::new(None),
             route_cancels: Mutex::new(HashMap::new()),
             route_decision: Mutex::new(None),
             comparing: Mutex::new(None),
@@ -380,6 +397,7 @@ impl FlaggApp {
             telemetry_enabled,
             telemetry_attempt: String::new(),
             last_telemetry_sample: None,
+            account_generation: 0,
         };
 
         if app.state.auth_flow.is_signed_in() && !preview {
@@ -410,6 +428,17 @@ impl FlaggApp {
     }
 
     fn apply_action(&mut self, action: Action) -> Vec<SideEffect> {
+        // In-flight access checks from an older login must never expire a new one,
+        // even when the user signed back into the same account.
+        if matches!(
+            action,
+            Action::ConfirmSignOut
+                | Action::SwitchAccount
+                | Action::SessionExpired
+                | Action::SignInCompleted { .. }
+        ) {
+            self.account_generation = self.account_generation.wrapping_add(1);
+        }
         if self.preview {
             return self.state.apply(action);
         }
@@ -521,9 +550,30 @@ impl FlaggApp {
 
         while let Ok(event) = self.worker_rx.try_recv() {
             match event {
-                WorkerEvent::DispatchAction(action) => {
+                WorkerEvent::HomeAnalyticsUpdated { generation, .. }
+                | WorkerEvent::AccountResult { generation, .. }
+                    if generation != self.account_generation
+                        || !self.state.auth_flow.is_signed_in() =>
+                {
+                    continue;
+                }
+                WorkerEvent::DispatchAction(action) | WorkerEvent::AccountResult { action, .. } => {
                     let followups = self.apply_action(action);
                     self.dispatch_effects(ctx, followups);
+                }
+                WorkerEvent::VerifyingSignIn(attempt) => {
+                    if self
+                        .worker
+                        .oauth_attempt
+                        .lock()
+                        .unwrap()
+                        .as_ref()
+                        .is_some_and(|active| Arc::ptr_eq(active, &attempt))
+                    {
+                        self.state.auth_flow = crate::state::AuthFlowState::Verifying;
+                        ctx.send_viewport_cmd(ViewportCommand::Minimized(false));
+                        ctx.send_viewport_cmd(ViewportCommand::Focus);
+                    }
                 }
                 WorkerEvent::SignInFinished { attempt, action } => {
                     let mut current = self.worker.oauth_attempt.lock().unwrap();
@@ -555,9 +605,7 @@ impl FlaggApp {
                     pipe,
                     pipe_epoch,
                     pipe_sequence,
-                    relays,
                 } => {
-                    self.state.service.relays_loading = false;
                     if let Some(pipe_state) = pipe {
                         self.state.service.installed = pipe_state.installed;
                         self.state.service.running = pipe_state.running;
@@ -574,6 +622,9 @@ impl FlaggApp {
                     if let Some(seq) = pipe_sequence {
                         self.state.service.last_sequence = seq;
                     }
+                }
+                WorkerEvent::RelayDirectoryUpdated(relays) => {
+                    self.state.service.relays_loading = false;
                     match relays {
                         Ok(nodes) => {
                             self.state.service.relays = nodes;
@@ -638,7 +689,7 @@ impl FlaggApp {
                         self.dispatch_effects(ctx, followups);
                     }
                 }
-                WorkerEvent::HomeAnalyticsUpdated { days, result } => {
+                WorkerEvent::HomeAnalyticsUpdated { days, result, .. } => {
                     self.state.analytics.loading = false;
                     self.state.ui.home_loading = false;
                     if self.state.analytics.days == days {
@@ -676,7 +727,8 @@ impl FlaggApp {
                     self.state.ui.diagnostics.preview_text = report.preview_text();
                 }
                 other => {
-                    let snap = EffectContext::capture(&self.state, &self.catalog);
+                    let snap =
+                        EffectContext::capture(&self.state, &self.catalog, self.account_generation);
                     spawn_side_effect(Arc::clone(&self.worker), other, snap);
                 }
             }
@@ -780,9 +832,11 @@ fn spawn_side_effect(worker: Arc<WorkerContext>, effect: SideEffect, snap: Effec
             if let Some(previous) = worker.oauth_attempt.lock().unwrap().take() {
                 previous.store(true, Ordering::Release);
             }
+            worker.pending_verification.lock().unwrap().take();
             return;
         }
-        SideEffect::LaunchGoogleOAuth { returning: _ } => {
+        SideEffect::LaunchGoogleOAuth { .. } | SideEffect::VerifyPendingSignIn => {
+            let verify_only = matches!(effect, SideEffect::VerifyPendingSignIn);
             let attempt = Arc::new(AtomicBool::new(false));
             if let Some(previous) = worker
                 .oauth_attempt
@@ -792,8 +846,16 @@ fn spawn_side_effect(worker: Arc<WorkerContext>, effect: SideEffect, snap: Effec
             {
                 previous.store(true, Ordering::Release);
             }
+            let pending = worker.pending_verification.lock().unwrap().take();
             thread::spawn(move || {
-                let action = handle_google_oauth(&worker, &attempt);
+                let action = if verify_only {
+                    match pending {
+                        Some(exchange) => handle_google_oauth(&worker, &attempt, Some(exchange)),
+                        None => Action::SignInFailed(SignInFailure::AccountVerification),
+                    }
+                } else {
+                    handle_google_oauth(&worker, &attempt, None)
+                };
                 let _ = worker
                     .tx
                     .send(WorkerEvent::SignInFinished { attempt, action });
@@ -832,13 +894,16 @@ fn execute_side_effect(worker: Arc<WorkerContext>, effect: SideEffect, snap: Eff
             worker.emit(WorkerEvent::CatalogUpdated(res));
         }
         SideEffect::CheckServiceStatus => {
-            let (pipe, pipe_epoch, pipe_sequence) = {
+            // Send local snapshots in IPC order. A directory request can
+            // take seconds and must not delay or overwrite a newer probe.
+            {
                 let mut ipc = worker.ipc.lock().expect("ipc lock");
-                match ipc.get_state() {
-                    Ok(state) => (Some(state), ipc.service_epoch(), ipc.last_sequence()),
-                    Err(_) => (None, ipc.service_epoch(), ipc.last_sequence()),
-                }
-            };
+                worker.emit(WorkerEvent::ServiceStatusUpdated {
+                    pipe: ipc.get_state().ok(),
+                    pipe_epoch: ipc.service_epoch(),
+                    pipe_sequence: ipc.last_sequence(),
+                });
+            }
             let relays = RoutingClient::configured()
                 .map_err(str::to_owned)
                 .and_then(|c| {
@@ -858,12 +923,7 @@ fn execute_side_effect(worker: Arc<WorkerContext>, effect: SideEffect, snap: Eff
                         })
                         .map_err(|e| e.message.to_owned())
                 });
-            worker.emit(WorkerEvent::ServiceStatusUpdated {
-                pipe,
-                pipe_epoch,
-                pipe_sequence,
-                relays,
-            });
+            worker.emit(WorkerEvent::RelayDirectoryUpdated(relays));
         }
         SideEffect::FetchRelayLocations {
             request,
@@ -932,22 +992,32 @@ fn execute_side_effect(worker: Arc<WorkerContext>, effect: SideEffect, snap: Eff
             attempt_id,
             session_id,
         } => {
-            let sample = if let Some(session_id) = session_id {
-                snap.active_session
-                    .as_ref()
-                    .and_then(|session| maintain_relay_lease(&worker, session, &session_id))
-                    .map(sample_forwarding)
-                    .unwrap_or(ConnectionSample::ForwardingUnconfirmed)
+            let (sample, observed_at) = if let Some(session_id) = session_id {
+                match snap.active_session.as_ref() {
+                    Some(session) => sample_relay_connection(&worker, session, &session_id),
+                    None => (
+                        ConnectionSample::Relay {
+                            traffic: None,
+                            issue: Some(RelayIssue::TunnelMissing),
+                        },
+                        Instant::now(),
+                    ),
+                }
             } else {
-                match RoutingClient::configured()
+                let sample = match RoutingClient::configured()
                     .ok()
                     .and_then(|client| client.control_response_ms().ok())
                 {
                     Some(ms) => ConnectionSample::ServiceResponse { ms },
                     None => ConnectionSample::ServiceUnreachable,
-                }
+                };
+                (sample, Instant::now())
             };
-            worker.emit_action(Action::ConnectionSampled { attempt_id, sample });
+            worker.emit_action(Action::ConnectionSampled {
+                attempt_id,
+                observed_at,
+                sample,
+            });
         }
         SideEffect::RunRouteCheck {
             for_connect,
@@ -984,39 +1054,6 @@ fn execute_side_effect(worker: Arc<WorkerContext>, effect: SideEffect, snap: Eff
                 snap.service_epoch,
                 snap.relay_preference,
             );
-        }
-        SideEffect::RecheckActiveSession {
-            attempt_id,
-            session_id,
-        } => {
-            let ipc_res = {
-                let mut ipc = worker.ipc.lock().expect("ipc lock");
-                ipc.recheck(&session_id)
-            };
-            match ipc_res {
-                Ok(state) if state.confirms_forwarding_for(&session_id) => {
-                    worker.emit_action(Action::ConnectionSampled {
-                        attempt_id,
-                        sample: sample_forwarding(state),
-                    });
-                }
-                Ok(_) => {
-                    worker.emit_action(Action::RouteFailure {
-                        attempt_id,
-                        phase: RoutingPhase::Degraded,
-                        code: ErrorCode::ServiceUnavailable,
-                        detail: "The active relay connection degraded during recheck.".into(),
-                    });
-                }
-                Err(err) => {
-                    worker.emit_action(Action::RouteFailure {
-                        attempt_id,
-                        phase: RoutingPhase::Degraded,
-                        code: err.actionable.unwrap_or(ErrorCode::ServiceUnavailable),
-                        detail: redact_secrets(&err.message),
-                    });
-                }
-            }
         }
         SideEffect::StopRoutingSession {
             request_id,
@@ -1136,23 +1173,34 @@ fn execute_side_effect(worker: Arc<WorkerContext>, effect: SideEffect, snap: Eff
         }
         SideEffect::RefreshAccountAccess => {
             let res = refresh_account_snapshot(&snap.account_access_fallback);
-            worker.emit_action(Action::AccessRefreshed(res));
+            worker.emit(WorkerEvent::AccountResult {
+                generation: snap.generation,
+                action: Action::AccessRefreshed(res),
+            });
         }
         SideEffect::RemoveRegisteredDevice { device_id } => {
             let res =
                 remove_device_via_backend(&device_id, snap.account_access_fallback.devices.len());
-            worker.emit_action(Action::DeviceRemovalFinished(res));
+            worker.emit(WorkerEvent::AccountResult {
+                generation: snap.generation,
+                action: Action::DeviceRemovalFinished(res),
+            });
         }
         SideEffect::RefreshHomeAnalytics { days } => {
             match fetch_home_analytics(days, &snap.analytics_zone) {
                 Ok(report) => worker.emit(WorkerEvent::HomeAnalyticsUpdated {
+                    generation: snap.generation,
                     days,
                     result: Ok(report),
                 }),
                 Err((Some(ErrorCode::AuthRequired), _)) => {
-                    worker.emit_action(Action::SessionExpired);
+                    worker.emit(WorkerEvent::AccountResult {
+                        generation: snap.generation,
+                        action: Action::SessionExpired,
+                    });
                 }
                 Err((_, err)) => worker.emit(WorkerEvent::HomeAnalyticsUpdated {
+                    generation: snap.generation,
                     days,
                     result: Err(err),
                 }),
@@ -1223,17 +1271,21 @@ fn generate_ephemeral_peer_key() -> String {
     routing::base64_encode(&digest)
 }
 
-fn handle_google_oauth(worker: &WorkerContext, attempt: &Arc<AtomicBool>) -> Action {
-    use SignInFailure::{
-        AccountVerification, Browser, Canceled, DeviceLimit, LocalStorage, SiteUnavailable,
-        TimedOut,
-    };
+fn handle_google_oauth(
+    worker: &WorkerContext,
+    attempt: &Arc<AtomicBool>,
+    pending: Option<routing::OAuthCodeExchangeResponse>,
+) -> Action {
+    use SignInFailure::{Browser, Canceled, DeviceLimit, LocalStorage, SiteUnavailable, TimedOut};
     use routing::OAuthError;
 
     let sign_in = || -> Result<AccountSnapshot, SignInFailure> {
-        let installation = desktop_installation_id().map_err(|_| LocalStorage)?;
         let store = OsCredentialStore::default_user_store().map_err(|_| LocalStorage)?;
         let website = BackendClient::website().map_err(|_| SiteUnavailable)?;
+        if let Some(exchange) = pending {
+            return verify_sign_in(worker, attempt, &website, &store, exchange);
+        }
+        let installation = desktop_installation_id().map_err(|_| LocalStorage)?;
         let listener = LoopbackOAuthListener::bind("/oauth/callback").map_err(|_| Browser)?;
         let site_url = website
             .desktop_sign_in_url(&listener)
@@ -1252,6 +1304,10 @@ fn handle_google_oauth(worker: &WorkerContext, attempt: &Arc<AtomicBool>) -> Act
         if attempt.load(Ordering::Acquire) {
             return Err(SiteUnavailable);
         }
+        let _ = worker
+            .tx
+            .send(WorkerEvent::VerifyingSignIn(Arc::clone(attempt)));
+        worker.ctx.request_repaint();
         let service_key = worker
             .ipc
             .lock()
@@ -1276,48 +1332,80 @@ fn handle_google_oauth(worker: &WorkerContext, attempt: &Arc<AtomicBool>) -> Act
                     SiteUnavailable
                 }
             })?;
-        let token =
-            DeviceCredential::new(exchanged.credential.clone()).map_err(|_| AccountVerification)?;
-        let access = website
-            .read_desktop_access(&token, &exchanged.account_id, &exchanged.device_id)
-            .map_err(|_| AccountVerification)?;
-        let credentials = StoredCredentials::new(
-            exchanged.account_id.clone(),
-            exchanged.device_id.clone(),
-            exchanged.credential,
-            RefreshMetadata {
-                wireguard_public_key: exchanged.peer_key,
-                ..Default::default()
-            },
-        )
-        .map_err(|_| SiteUnavailable)?;
-        let current = worker.oauth_attempt.lock().unwrap();
-        if !current
-            .as_ref()
-            .is_some_and(|active| Arc::ptr_eq(active, attempt))
-        {
-            return Err(SiteUnavailable);
-        }
-        store.save(&credentials).map_err(|_| LocalStorage)?;
-        drop(current);
-        let display_name = if exchanged.email.is_empty() {
-            "Flagg player".into()
-        } else {
-            exchanged.email
-        };
-        let fallback = AccountSnapshot {
-            account_id: exchanged.account_id,
-            display_name,
-            free_balance_known: false,
-            ..AccountSnapshot::default()
-        };
-        Ok(map_access_snapshot(access, &fallback))
+        verify_sign_in(worker, attempt, &website, &store, exchanged)
     };
     match sign_in() {
         Ok(account) => Action::SignInCompleted { account },
         Err(Canceled) => Action::CancelSignIn,
         Err(issue) => Action::SignInFailed(issue),
     }
+}
+
+fn verify_sign_in(
+    worker: &WorkerContext,
+    attempt: &Arc<AtomicBool>,
+    website: &BackendClient,
+    store: &dyn CredentialStore,
+    exchanged: routing::OAuthCodeExchangeResponse,
+) -> Result<AccountSnapshot, SignInFailure> {
+    use SignInFailure::{
+        AccountVerification, LocalStorage, SiteUnavailable, VerificationUnavailable,
+    };
+    let token =
+        DeviceCredential::new(exchanged.credential.clone()).map_err(|_| AccountVerification)?;
+    let access =
+        match website.read_desktop_access(&token, &exchanged.account_id, &exchanged.device_id) {
+            Ok(access) => access,
+            Err(error)
+                if matches!(
+                    error.code,
+                    ApiErrorCode::TimedOut | ApiErrorCode::ServiceUnavailable
+                ) =>
+            {
+                // The authorization code was already consumed. Hold the exchange only
+                // for this attempt and retry the read, never the OAuth POST.
+                let current = worker.oauth_attempt.lock().unwrap();
+                if current
+                    .as_ref()
+                    .is_some_and(|active| Arc::ptr_eq(active, attempt))
+                {
+                    *worker.pending_verification.lock().unwrap() = Some(exchanged);
+                }
+                return Err(VerificationUnavailable);
+            }
+            Err(_) => return Err(AccountVerification),
+        };
+    let credentials = StoredCredentials::new(
+        exchanged.account_id.clone(),
+        exchanged.device_id.clone(),
+        exchanged.credential,
+        RefreshMetadata {
+            wireguard_public_key: exchanged.peer_key,
+            ..Default::default()
+        },
+    )
+    .map_err(|_| SiteUnavailable)?;
+    let current = worker.oauth_attempt.lock().unwrap();
+    if !current
+        .as_ref()
+        .is_some_and(|active| Arc::ptr_eq(active, attempt))
+    {
+        return Err(SiteUnavailable);
+    }
+    store.save(&credentials).map_err(|_| LocalStorage)?;
+    drop(current);
+    let display_name = if exchanged.email.is_empty() {
+        "Flagg player".into()
+    } else {
+        exchanged.email
+    };
+    let fallback = AccountSnapshot {
+        account_id: exchanged.account_id,
+        display_name,
+        free_balance_known: false,
+        ..AccountSnapshot::default()
+    };
+    Ok(map_access_snapshot(access, &fallback))
 }
 
 fn map_access_snapshot(src: DesktopAccessSnapshot, fallback: &AccountSnapshot) -> AccountSnapshot {
@@ -1807,6 +1895,38 @@ fn handle_route_check(
     ) {
         return;
     }
+    // When connecting directly, verify the local Windows routing service
+    // before falling back to the legacy route-check flow.
+    if for_connect {
+        let mut ipc = worker.ipc.lock().expect("ipc lock");
+        let service = ipc.get_state();
+        if token.is_cancelled() {
+            return;
+        }
+        let problem = match service {
+            Ok(state) if !state.installed || !state.running || !state.driver_healthy => {
+                Some("Check the Windows routing service and driver, then retry.")
+            }
+            Ok(state) if !state.relay_game_ids.iter().any(|id| id == game_id) => {
+                Some("This game is not configured in the Windows routing service.")
+            }
+            Err(_) => Some(
+                "The Windows routing service could not be reached. Check its installation and retry.",
+            ),
+            _ => None,
+        };
+        if let Some(detail) = problem {
+            worker.cancel_route(attempt_id);
+            worker.emit_action(Action::RouteFailure {
+                attempt_id,
+                phase: RoutingPhase::ServiceUnavailable,
+                code: ErrorCode::ServiceUnavailable,
+                detail: detail.into(),
+            });
+            return;
+        }
+        worker.emit_action(Action::RelayServiceReady { attempt_id });
+    }
     let client = match RoutingClient::configured() {
         Ok(c) => c,
         Err(msg) => {
@@ -1848,6 +1968,16 @@ fn handle_route_check(
 
     if routes.candidates.is_empty() {
         worker.cancel_route(attempt_id);
+        if for_connect {
+            worker.emit_action(Action::RouteFailure {
+                attempt_id,
+                phase: RoutingPhase::Unsupported,
+                code: ErrorCode::RegionUnavailable,
+                detail: "No eligible relay for this game and region. Try another game server."
+                    .into(),
+            });
+            return;
+        }
         let comparison = RouteComparisonSnapshot {
             attempt_id,
             game_id: game_id.to_owned(),
@@ -1877,10 +2007,6 @@ fn handle_route_check(
     // authenticated in-game reply confirms forwarding. It cannot claim a
     // pre-match direct-versus-relay improvement.
     if for_connect
-        && let Ok(state) = worker.ipc.lock().expect("ipc lock").get_state()
-        && state.running
-        && state.driver_healthy
-        && state.relay_game_ids.iter().any(|id| id == game_id)
         && let Some(candidate) = routes
             .candidates
             .iter()
@@ -2216,85 +2342,101 @@ fn handle_start_session(
     }
 }
 
-fn sample_forwarding(state: ServicePipeState) -> ConnectionSample {
-    if state.received_packets == 0 {
-        return ConnectionSample::ForwardingConfirmed;
-    }
-    ConnectionSample::RelayPackets {
-        sent: state.forwarded_packets,
-        received: state.received_packets,
-    }
+fn sample_relay_connection(
+    worker: &WorkerContext,
+    session: &ActiveSessionState,
+    session_id: &str,
+) -> (ConnectionSample, Instant) {
+    let pipe = worker
+        .ipc
+        .lock()
+        .ok()
+        .and_then(|mut ipc| ipc.get_state().ok());
+    let observed_at = Instant::now();
+    let (traffic, issue) = match pipe {
+        Some(pipe) if pipe.installed && pipe.running && pipe.driver_healthy => {
+            if pipe.active_session_id.as_deref() == Some(session_id) {
+                let traffic =
+                    pipe.forwarded_packets
+                        .zip(pipe.received_packets)
+                        .map(|(sent, received)| RelayTraffic {
+                            sent,
+                            received,
+                            details: pipe.traffic_details,
+                        });
+                let issue = maintain_relay_lease(worker, session, session_id, pipe).err();
+                (traffic, issue)
+            } else {
+                (None, Some(RelayIssue::TunnelMissing))
+            }
+        }
+        _ => (None, Some(RelayIssue::WindowsServiceUnavailable)),
+    };
+    (ConnectionSample::Relay { traffic, issue }, observed_at)
 }
 
 fn maintain_relay_lease(
     worker: &WorkerContext,
     session: &ActiveSessionState,
     session_id: &str,
-) -> Option<ServicePipeState> {
-    let (backend, credential) = device_routing_client()?;
-    let pipe = worker.ipc.lock().ok()?.get_state().ok()?;
-    if !pipe.running
-        || !pipe.driver_healthy
-        || pipe.active_session_id.as_deref() != Some(session_id)
-    {
-        return None;
-    }
+    pipe: ServicePipeState,
+) -> Result<(), RelayIssue> {
+    let (backend, credential) = device_routing_client().ok_or(RelayIssue::AuthorityUnavailable)?;
     let status = backend
         .session_status_version(&credential, session_id, session.comparison_session)
-        .ok()?;
+        .map_err(|_| RelayIssue::AuthorityUnavailable)?;
+    let now = SystemTime::now();
     let forwarding_until = status
         .forwarding_until
         .as_deref()
-        .and_then(routing::parse_rfc3339_utc);
-    let now = SystemTime::now();
-    let ready = status.state == "ready" && forwarding_until.is_some_and(|until| until > now);
-    if !ready {
-        return None;
-    }
-    if forwarding_until.is_some_and(|until| until > now + Duration::from_secs(8)) {
-        return pipe.confirms_forwarding_for(session_id).then_some(pipe);
-    }
+        .and_then(routing::parse_rfc3339_utc)
+        .filter(|until| status.state == "ready" && *until > now)
+        .ok_or(RelayIssue::AuthorizationEnded)?;
     let reserved_until = status
         .reserved_until
         .as_deref()
         .and_then(routing::parse_rfc3339_utc);
-    if reserved_until
-        .zip(forwarding_until)
-        .is_some_and(|(reserved, forwarding)| reserved > forwarding + Duration::from_secs(3))
+    let pipe = if forwarding_until > now + Duration::from_secs(8)
+        || reserved_until
+            .is_some_and(|reserved| reserved > forwarding_until + Duration::from_secs(3))
     {
-        return pipe.confirms_forwarding_for(session_id).then_some(pipe);
-    }
-    let request = SessionRenewRequest {
-        request_id: routing::generate_request_id().ok()?,
-        session_id: session_id.to_owned(),
-        game_id: session.game_id.clone(),
-        game_region: session.game_region.clone(),
-        relay_id: session.relay_id.clone(),
-    };
-    let renewal = if session.comparison_session {
-        backend.comparison_session_action(&credential, "renew", &request.request_id, session_id)
+        pipe
     } else {
-        backend.renew_session(&credential, &request)
+        let request = SessionRenewRequest {
+            request_id: routing::generate_request_id()
+                .map_err(|_| RelayIssue::RenewalUnconfirmed)?,
+            session_id: session_id.to_owned(),
+            game_id: session.game_id.clone(),
+            game_region: session.game_region.clone(),
+            relay_id: session.relay_id.clone(),
+        };
+        let renewal = if session.comparison_session {
+            backend.comparison_session_action(&credential, "renew", &request.request_id, session_id)
+        } else {
+            backend.renew_session(&credential, &request)
+        };
+        match renewal {
+            Ok(response)
+                if response.session_id.as_deref() == Some(session_id)
+                    && response.relay_id.as_deref() == Some(session.relay_id.as_str()) =>
+            {
+                let grant = response
+                    .client_grant
+                    .ok_or(RelayIssue::RenewalUnconfirmed)?;
+                worker
+                    .ipc
+                    .lock()
+                    .map_err(|_| RelayIssue::WindowsServiceUnavailable)?
+                    .renew_session(session_id, &grant)
+                    .map_err(|_| RelayIssue::RenewalUnconfirmed)?
+            }
+            Err(error) if error.server_code.as_deref() == Some("RENEWAL_NOT_DUE") => pipe,
+            _ => return Err(RelayIssue::RenewalUnconfirmed),
+        }
     };
-    match renewal {
-        Ok(response)
-            if response.session_id.as_deref() == Some(session_id)
-                && response.relay_id.as_deref() == Some(session.relay_id.as_str()) =>
-        {
-            let grant = response.client_grant?;
-            let pipe = worker
-                .ipc
-                .lock()
-                .ok()?
-                .renew_session(session_id, &grant)
-                .ok()?;
-            pipe.confirms_forwarding_for(session_id).then_some(pipe)
-        }
-        Err(error) if error.server_code.as_deref() == Some("RENEWAL_NOT_DUE") => {
-            pipe.confirms_forwarding_for(session_id).then_some(pipe)
-        }
-        _ => None,
-    }
+    pipe.confirms_forwarding_for(session_id)
+        .then_some(())
+        .ok_or(RelayIssue::WindowsForwardingUnconfirmed)
 }
 
 fn device_routing_client() -> Option<(BackendClient, DeviceCredential)> {
@@ -2324,6 +2466,100 @@ fn map_api_error_code(code: ApiErrorCode) -> ErrorCode {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn failed_access_read_reuses_only_the_current_exchange() {
+        use std::io::{BufRead, BufReader, Write};
+        let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let website = BackendClient::test_loopback(server.local_addr().unwrap());
+        let http = thread::spawn(move || {
+            for status in [
+                "502 Bad Gateway",
+                "502 Bad Gateway",
+                "502 Bad Gateway",
+                "200 OK",
+                "401 Unauthorized",
+            ] {
+                let (mut stream, _) = server.accept().unwrap();
+                let mut lines = BufReader::new(&mut stream).lines().map(Result::unwrap);
+                assert_eq!(
+                    lines.next().unwrap(),
+                    "GET /platform/api/v1/auth/desktop/access/ HTTP/1.1"
+                );
+                assert!(lines.take_while(|line| !line.is_empty()).any(|line| {
+                    line.to_lowercase()
+                        .starts_with("authorization: bearer frt1_")
+                }));
+                let body = if status == "200 OK" {
+                    r#"{"accountId":"account","email":"player@example.test","deviceId":"desktop","maxDevices":3,"checkedAt":"2026-12-06T00:00:00Z","devices":[]}"#
+                } else {
+                    "{}"
+                };
+                write!(stream,"HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
+            }
+        });
+        let mut app = FlaggApp::new(&egui::Context::default(), AppState::default(), true);
+        let store = platform::MemoryCredentialStore::new();
+        let attempt = Arc::new(AtomicBool::new(false));
+        *app.worker.oauth_attempt.lock().unwrap() = Some(attempt.clone());
+        let exchange = routing::OAuthCodeExchangeResponse {
+            account_id: "account".into(),
+            device_id: "desktop".into(),
+            email: String::new(),
+            credential: format!("frt1_{}", "a".repeat(43)),
+            peer_key: generate_ephemeral_peer_key(),
+        };
+        let failure =
+            verify_sign_in(&app.worker, &attempt, &website, &store, exchange.clone()).unwrap_err();
+        assert_eq!(failure, SignInFailure::VerificationUnavailable);
+        assert!(store.load().unwrap().is_none());
+        app.apply_action(Action::SignInFailed(failure));
+        assert_eq!(
+            app.apply_action(Action::RetryVerification),
+            vec![SideEffect::VerifyPendingSignIn]
+        );
+        let pending = app
+            .worker
+            .pending_verification
+            .lock()
+            .unwrap()
+            .take()
+            .unwrap();
+        let account = verify_sign_in(&app.worker, &attempt, &website, &store, pending).unwrap();
+        assert_eq!(account.display_name, "player@example.test");
+        assert_eq!(store.load().unwrap().unwrap().device_id, "desktop");
+        store.clear().unwrap();
+        assert_eq!(
+            verify_sign_in(&app.worker, &attempt, &website, &store, exchange).unwrap_err(),
+            SignInFailure::AccountVerification
+        );
+        assert!(app.worker.pending_verification.lock().unwrap().is_none());
+        assert!(store.load().unwrap().is_none());
+        http.join().unwrap();
+    }
+
+    #[test]
+    fn prior_login_cannot_expire_or_populate_the_current_session() {
+        let ctx = egui::Context::default();
+        let mut app = FlaggApp::new(&ctx, AppState::sample_signed_in(), true);
+        let generation = app.account_generation;
+        let account = app.state.account.clone();
+        app.apply_action(Action::ConfirmSignOut);
+        app.apply_action(Action::SignInCompleted { account });
+        app.worker.emit(WorkerEvent::AccountResult {
+            generation,
+            action: Action::SessionExpired,
+        });
+        app.worker.emit(WorkerEvent::HomeAnalyticsUpdated {
+            generation,
+            days: app.state.analytics.days,
+            result: Err("stale".into()),
+        });
+        app.drain_background_events(&ctx);
+        assert!(app.state.auth_flow.is_signed_in());
+        assert!(app.state.ui.home_loading);
+        assert!(!app.state.ui.home_offline);
+    }
 
     #[test]
     fn late_game_region_response_is_discarded_when_selection_changes() {

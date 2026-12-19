@@ -51,7 +51,7 @@ Extract the ZIP and run flagg-desktop.exe. The app is portable and unsigned;
 Windows may warn about it. Verify the release source and compare the ZIP's
 SHA-256 hash with SHA256SUMS.txt before running the app.
 
-Select Sign in on Flagg website. In your browser, sign in with Google and
+Select Continue with Google. In your browser, sign in with Google and
 choose Connect Windows app. Return to Flagg when the browser confirms.
 Pass purchases and receipts are managed on the website.
 

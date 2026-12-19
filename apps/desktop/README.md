@@ -2,7 +2,7 @@
 
 Get ready for your next match. The Windows app checks the game connection, presents a qualified improvement when available, and gives players a history of confirmed sessions. Display the measured gain first and keep the technical evidence in details.
 
-A Windows-first Rust app built with `egui`, `eframe`, `wgpu`, and `AccessKit`. It runs unprivileged with a 44px Flagg header bar, adaptive left navigation rail (`Home`, `Games`, `Activity`, `Account`), 1200×800 reference / 960×680 compact responsive layouts, and full offline/design frame support (`W01`–`W09`). Preview the full Figma flow inventory in [`SCREENS.md`](../../docs/design/windows/SCREENS.md) and release checks in [`WINDOWS-RELEASE.md`](../../docs/WINDOWS-RELEASE.md).
+A Windows-first Rust app built with `egui`, `eframe`, `wgpu`, and `AccessKit`. It runs unprivileged with a 54px Flagg header bar, adaptive left navigation rail (`Home`, `Games`, `Activity`, `Account`), 1200×800 reference / 960×680 compact responsive layouts, and full offline/design frame support (`W01`–`W09`). Preview the full Figma flow inventory in [`SCREENS.md`](../../docs/design/windows/SCREENS.md) and release checks in [`WINDOWS-RELEASE.md`](../../docs/WINDOWS-RELEASE.md).
 
 ## Environment Variables
 
@@ -58,14 +58,22 @@ Keep the preview internal. Review artwork rights and complete the Windows smoke
 checks in the [release handoff](../../docs/WINDOWS-RELEASE.md) before publishing.
 This build is not a production routing client.
 
-## Connect and current telemetry
+## Connect and live telemetry
 
-**Connect** opens the session view. It uses the normal game connection when
-relay access, the local Windows routing component, or a qualified route is
-unavailable. Direct sessions use no Flagg play time. The session view labels
-both paths **Flagg On** with **Connected** in the session details. Direct telemetry
-includes elapsed time and the current Flagg HTTPS service response time. The active path is visible in session details.
-Relay telemetry includes elapsed time and forwarding confirmation.
+**Connect** opens a session. When relay access, the Windows routing service, or
+a qualified route is unavailable, **Direct session** uses the normal game
+connection and preserves Flagg play time. Its response time measures the Flagg
+HTTPS health endpoint. If the relay was skipped, the session explains why and offers **Retry relay**
+or **Reconnect this PC** when enrollment is needed.
+
+**Relay connected** shows the relay, selected game region, and session time.
+Live telemetry shows Windows game UDP packets sent through the relay and
+replies delivered to the game. The updated Windows service also reports UDP
+payload totals and the age of the latest game reply. If the Windows reading
+becomes unavailable, the view marks earlier counters as last known. A failed
+relay authorization check displays the cause alongside any available Windows
+readings. **Recheck route** refreshes Windows forwarding and relay authorization
+on the current route.
 
 A relay connection needs a signed Windows routing service and driver. The
 desktop preview zip contains the UI executable. The UI requests paired game
@@ -82,7 +90,8 @@ times, and paired direct and relay probe summaries when available. The outbox
 queues observations during temporary upload failures and deduplicates them by
 event ID. Players can turn off sharing under **Account → Support →
 Diagnostics**. The client sends timing and connection metadata and leaves
-game packets and destination IP addresses on the device.
+game packets and destination IP addresses on the device. Live packet counts,
+payload totals, and reply ages also stay on the device.
 
 Use `python3 backend/manage.py route_telemetry --game counter-strike-2` for a
 game summary or `--account <account-uuid>` for a player. Probe improvements

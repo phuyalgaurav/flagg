@@ -33,22 +33,24 @@ type path struct {
 }
 
 type Bridge struct {
-	driver    *Driver
-	handle    uintptr
-	device    *device.Device
-	network   *netstack.Net
-	owners    *Ownership
-	grant     leases.ClientGrant
-	deadline  time.Time
-	window    sync.RWMutex
-	closeOnce sync.Once
-	done      chan struct{}
-	stopping  chan struct{}
-	readers   sync.WaitGroup
-	replies   atomic.Uint64
-	sent      atomic.Uint64
-	lastReply atomic.Int64
-	lastSent  atomic.Int64
+	driver        *Driver
+	handle        uintptr
+	device        *device.Device
+	network       *netstack.Net
+	owners        *Ownership
+	grant         leases.ClientGrant
+	deadline      time.Time
+	window        sync.RWMutex
+	closeOnce     sync.Once
+	done          chan struct{}
+	stopping      chan struct{}
+	readers       sync.WaitGroup
+	replies       atomic.Uint64
+	sent          atomic.Uint64
+	lastReply     atomic.Int64
+	lastSent      atomic.Int64
+	sentBytes     atomic.Uint64
+	receivedBytes atomic.Uint64
 }
 
 func Start(driver *Driver, key *ecdh.PrivateKey, grant leases.ClientGrant, executable, ownerSID string) (*Bridge, error) {
@@ -107,6 +109,23 @@ func (b *Bridge) Live() bool {
 
 func (b *Bridge) Counts() (sent, received uint64) {
 	return b.sent.Load(), b.replies.Load()
+}
+
+// TrafficDetails reports game UDP payload totals and the age of the last
+// reply delivered back to Windows. No addresses or packet contents are exposed.
+type TrafficDetails struct {
+	SentBytes      uint64  `json:"sent_bytes"`
+	ReceivedBytes  uint64  `json:"received_bytes"`
+	LastReplyAgeMS *uint64 `json:"last_reply_age_ms,omitempty"`
+}
+
+func (b *Bridge) TrafficDetails() TrafficDetails {
+	detail := TrafficDetails{SentBytes: b.sentBytes.Load(), ReceivedBytes: b.receivedBytes.Load()}
+	if last := b.lastReply.Load(); last != 0 {
+		age := uint64(max(0, time.Since(time.Unix(0, last)).Milliseconds()))
+		detail.LastReplyAgeMS = &age
+	}
+	return detail
 }
 
 func (b *Bridge) Forwarding() bool {
@@ -197,6 +216,7 @@ func (b *Bridge) capture() {
 		case pid == route.owner && b.Live():
 			_ = route.socket.SetWriteDeadline(time.Now().Add(100 * time.Millisecond))
 			if _, err := route.socket.Write(data.Payload); err == nil {
+				b.sentBytes.Add(uint64(len(data.Payload)))
 				b.sent.Add(1)
 				b.lastSent.Store(time.Now().UnixNano())
 			}
@@ -213,6 +233,7 @@ func (b *Bridge) receiveReplies(socket net.Conn, key pathKey, pid uint32, addres
 		}
 		if b.Live() && b.owners.PID(key.local, false) == pid && b.owners.Matches(pid) &&
 			b.driver.injectReply(b.handle, MakeReply(key.local, key.remote, reply[:n]), address) {
+			b.receivedBytes.Add(uint64(n))
 			b.replies.Add(1)
 			b.lastReply.Store(time.Now().UnixNano())
 		}

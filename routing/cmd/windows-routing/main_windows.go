@@ -89,23 +89,24 @@ type response struct {
 }
 
 type state struct {
-	Installed       bool     `json:"installed"`
-	Running         bool     `json:"running"`
-	Healthy         bool     `json:"driver_healthy"`
-	Peer            string   `json:"device_public_key"`
-	Games           []string `json:"relay_game_ids"`
-	ProbeCapability string   `json:"probe_capability"`
-	Phase           string   `json:"phase"`
-	Session         string   `json:"active_session_id,omitempty"`
-	Game            string   `json:"active_game_id,omitempty"`
-	Relay           string   `json:"active_relay_id,omitempty"`
-	Acknowledged    bool     `json:"relay_forwarding_acked"`
-	Validated       bool     `json:"data_plane_probe_ok"`
-	Forwarded       uint64   `json:"forwarded_packets"`
-	Received        uint64   `json:"received_packets"`
-	Version         string   `json:"service_version"`
-	Release         uint64   `json:"release_sequence"`
-	Floor           uint64   `json:"rollback_floor_sequence"`
+	Installed       bool                    `json:"installed"`
+	Running         bool                    `json:"running"`
+	Healthy         bool                    `json:"driver_healthy"`
+	Peer            string                  `json:"device_public_key"`
+	Games           []string                `json:"relay_game_ids"`
+	ProbeCapability string                  `json:"probe_capability"`
+	Phase           string                  `json:"phase"`
+	Session         string                  `json:"active_session_id,omitempty"`
+	Game            string                  `json:"active_game_id,omitempty"`
+	Relay           string                  `json:"active_relay_id,omitempty"`
+	Acknowledged    bool                    `json:"relay_forwarding_acked"`
+	Validated       bool                    `json:"data_plane_probe_ok"`
+	Forwarded       uint64                  `json:"forwarded_packets"`
+	Received        uint64                  `json:"received_packets"`
+	Traffic         *wingame.TrafficDetails `json:"traffic_details,omitempty"`
+	Version         string                  `json:"service_version"`
+	Release         uint64                  `json:"release_sequence"`
+	Floor           uint64                  `json:"rollback_floor_sequence"`
 }
 
 type sessionRequest struct {
@@ -174,6 +175,8 @@ func (s *service) snapshot() state {
 		current.Phase = "Starting"
 		current.Session, current.Game, current.Relay = s.grant.SessionID, s.grant.GameID, s.grant.RelayID
 		current.Forwarded, current.Received = s.session.Counts()
+		details := s.session.TrafficDetails()
+		current.Traffic = &details
 		if s.session.Forwarding() {
 			current.Validated, current.Acknowledged, current.Phase = true, true, "Connected"
 		} else if current.Received > 0 {

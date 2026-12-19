@@ -55,18 +55,33 @@ fn show_auth_flow(
         AuthFlowState::Consent => (
             "What Flagg routes",
             "Flagg looks for a faster path to your game. Your first hour with Flagg is free and connection checks leave your balance intact.",
-            ("Sign in on Flagg website", sign_in),
+            ("Continue with Google", sign_in),
             Some(("Back", Action::BackToWelcome)),
         ),
         AuthFlowState::BrowserAuth { returning } => (
-            "Finish signing in in your browser",
-            "Sign in with Google on the Flagg website, then select Connect Windows app. This window will update when you’re connected.",
-            (
-                "Open a new sign-in link",
-                Action::StartGoogleSignIn { returning },
-            ),
+            "Continue in your browser",
+            "Choose your Google account, then select “Connect Windows app”. Flagg will reopen automatically.",
+            ("Restart sign-in", Action::StartGoogleSignIn { returning }),
             Some(("Cancel sign-in", Action::CancelSignIn)),
         ),
+        AuthFlowState::Verifying => {
+            centered_entry(ui, 620.0, 330.0, |ui| {
+                entry_panel(ui, theme, 0.0, |ui| {
+                    paint_flagg_mark(ui, art.flagg_mark(), 42.0, theme);
+                    ui.add_space(SP_MD);
+                    entry_heading(ui, theme, "Connecting this PC", 32.0);
+                    entry_detail(
+                        ui,
+                        theme,
+                        "Checking your account and saving your sign-in on this device.",
+                    );
+                    if theme.animations_enabled {
+                        ui.add(egui::Spinner::new().size(24.0).color(theme.accent));
+                    }
+                });
+            });
+            return;
+        }
         AuthFlowState::AuthCanceled => (
             "Sign-in canceled",
             "You can open a new sign-in link whenever you’re ready.",
@@ -77,7 +92,7 @@ fn show_auth_flow(
             "Sign in again",
             "Reconnect this PC with the Google account you use on the Flagg website.",
             (
-                "Sign in on Flagg website",
+                "Continue with Google",
                 Action::StartGoogleSignIn { returning: true },
             ),
             Some(("Back to welcome", Action::BackToWelcome)),
@@ -86,10 +101,16 @@ fn show_auth_flow(
             "You’re signed out",
             "Sign in on the website to connect this PC to your Flagg account.",
             (
-                "Sign in on Flagg website",
+                "Continue with Google",
                 Action::StartGoogleSignIn { returning: true },
             ),
             None,
+        ),
+        AuthFlowState::AuthFailure(SignInFailure::VerificationUnavailable) => (
+            "Connection interrupted",
+            "Google sign-in finished. Reconnect to the internet and retry the account check here.",
+            ("Retry account check", Action::RetryVerification),
+            Some(("Cancel sign-in", Action::CancelSignIn)),
         ),
         AuthFlowState::AuthOffline | AuthFlowState::AuthFailure(_) => {
             let (heading, detail) = match state.auth_flow {
@@ -128,7 +149,7 @@ fn show_auth_flow(
         AuthFlowState::Welcome | AuthFlowState::SignedIn => return,
     };
 
-    centered_entry(ui, 600.0, 430.0, |ui| {
+    centered_entry(ui, 660.0, 460.0, |ui| {
         entry_panel(ui, theme, 0.0, |ui| {
             paint_flagg_mark(ui, art.flagg_mark(), 42.0, theme);
             ui.add_space(SP_MD);
@@ -138,7 +159,7 @@ fn show_auth_flow(
             if matches!(state.auth_flow, AuthFlowState::BrowserAuth { .. }) {
                 ui.add_space(SP_MD);
                 ui.horizontal(|ui| {
-                    if !state.preferences.reduced_motion {
+                    if theme.animations_enabled {
                         ui.add(egui::Spinner::new().size(15.0).color(theme.accent));
                     }
                     status_pill(ui, theme, NoticeTone::Info, "Waiting for sign-in");
@@ -198,10 +219,10 @@ fn entry_panel(
             theme.border,
         ))
         .corner_radius(14)
-        .inner_margin(Margin::same(30))
+        .inner_margin(Margin::same(38))
         .show(ui, |ui| {
-            ui.set_min_width((width - 62.0).max(140.0));
-            ui.set_min_height((height - 62.0).max(0.0));
+            ui.set_min_width((width - 78.0).max(140.0));
+            ui.set_min_height((height - 78.0).max(0.0));
             contents(ui);
         });
 }
@@ -230,16 +251,18 @@ fn entry_detail(ui: &mut egui::Ui, theme: &ThemeTokens, text: &str) {
 }
 
 fn show_welcome(ui: &mut egui::Ui, art: &ArtStore, theme: &ThemeTokens, actions: &mut Vec<Action>) {
-    const HEIGHT: f32 = 440.0;
-    centered_entry(ui, 1040.0, HEIGHT, |ui| {
+    const HEIGHT: f32 = 536.0;
+    centered_entry(ui, 1120.0, HEIGHT, |ui| {
         let width = ui.available_width();
-        let gap = SP_SM;
+        let gap = SP_MD;
         let split = width >= 730.0;
         let form_width = if split { (width - gap) * 0.53 } else { width };
         let form = |ui: &mut egui::Ui, actions: &mut Vec<Action>| {
             entry_panel(ui, theme, if split { HEIGHT } else { 0.0 }, |ui| {
                 let compact = form_width < 470.0;
-                ui.add_space(if compact { SP_SM } else { SP_LG });
+                ui.spacing_mut().button_padding = Vec2::new(20.0, 12.0);
+                ui.spacing_mut().interact_size.y = 48.0;
+                ui.add_space(if compact { SP_XS } else { SP_SM });
                 paint_flagg_mark(ui, art.flagg_mark(), 54.0, theme);
                 ui.add_space(SP_LG);
                 entry_heading(
@@ -258,10 +281,10 @@ fn show_welcome(ui: &mut egui::Ui, art: &ArtStore, theme: &ThemeTokens, actions:
                 entry_detail(
                     ui,
                     theme,
-                    "Flagg looks for a faster path to your game server. Setup and connection checks leave your free time intact.",
+                    "Find a faster route to your game. Setup and connection checks are free.",
                 );
                 ui.add_space(SP_LG);
-                if primary_button(ui, theme, "Sign in on Flagg website", Some(IconKind::Arrow))
+                if primary_button(ui, theme, "Continue with Google", Some(IconKind::Arrow))
                     .clicked()
                 {
                     actions.push(Action::StartGoogleSignIn { returning: false });
@@ -269,7 +292,7 @@ fn show_welcome(ui: &mut egui::Ui, art: &ArtStore, theme: &ThemeTokens, actions:
                 ui.add_space(SP_XS);
                 ui.add(
                     egui::Label::new(
-                        RichText::new("Use your Google account in your browser.")
+                        RichText::new("Your browser will open to connect this PC.")
                             .size(theme.font_size(13.0))
                             .color(theme.muted),
                     )
@@ -290,7 +313,21 @@ fn show_welcome(ui: &mut egui::Ui, art: &ArtStore, theme: &ThemeTokens, actions:
                 actions,
                 form,
                 |ui, _| {
-                    paint_hero_container(ui, theme, art.welcome_hero(), HEIGHT, 0, 0.5, |_| {});
+                    let hero = art.welcome_hero();
+                    let reveal = theme.animate(
+                        ui.ctx(),
+                        ui.scope_id().with("welcome-reveal"),
+                        hero.is_some(),
+                    );
+                    paint_hero_container(ui, theme, hero, HEIGHT, 0, 0.5, |ui| {
+                        if reveal < 1.0 && theme.animations_enabled {
+                            ui.painter().rect_filled(
+                                ui.min_rect(),
+                                12,
+                                theme.surface.gamma_multiply(1.0 - reveal),
+                            );
+                        }
+                    });
                 },
             );
         } else {
@@ -469,7 +506,16 @@ fn loading_placeholder_card(ui: &mut egui::Ui, theme: &ThemeTokens, heading: &st
         ui.add_space(SP_XS);
         let bar_w = ui.available_width().max(60.0);
         let (rect, _) = ui.allocate_exact_size(Vec2::new(bar_w, min_h), Sense::hover());
-        ui.painter().rect_filled(rect, 8.0, theme.inner_surface);
+        let fill = if theme.animations_enabled {
+            let time = ui.ctx().input(|input| input.time);
+            let pulse = ((time * 2.6).sin() * 0.5 + 0.5) as f32;
+            ui.ctx()
+                .request_repaint_after(std::time::Duration::from_millis(50));
+            theme.inner_surface.lerp_to_gamma(theme.raised, pulse)
+        } else {
+            theme.inner_surface
+        };
+        ui.painter().rect_filled(rect, 8.0, fill);
     });
 }
 
@@ -545,19 +591,14 @@ fn show_home_hero(
         .map(|session| session.game_region.as_str())
         .or_else(|| direct.map(|session| session.game_region.as_str()))
         .unwrap_or(&state.selection.game_region);
-    let eyebrow = if matches!(
-        state.routing.phase,
-        RoutingPhase::Connected
-            | RoutingPhase::DirectSession
-            | RoutingPhase::LowBalance
-            | RoutingPhase::DuringRecheck
-            | RoutingPhase::GameOpened
-    ) {
-        "Flagg On"
-    } else if session_in_progress {
-        state.routing.phase.label()
-    } else {
-        "Get ready to play"
+    let eyebrow = match state.routing.phase {
+        RoutingPhase::DirectSession => "Direct session",
+        RoutingPhase::Connected | RoutingPhase::LowBalance | RoutingPhase::GameOpened => {
+            "Relay connected"
+        }
+        RoutingPhase::DuringRecheck => "Rechecking relay",
+        phase if session_in_progress => phase.label(),
+        _ => "Get ready to play",
     };
     let title = if is_fresh && !session_in_progress {
         "Pick a game to get started"
@@ -810,9 +851,13 @@ fn show_plan_card(
             let bar_w = ui.available_width();
             let (bar_rect, _) = ui.allocate_exact_size(Vec2::new(bar_w, 6.0), Sense::hover());
             ui.painter().rect_filled(bar_rect, 3.0, theme.raised);
-            let frac = account.progress_fraction();
-            if frac > 0.0 {
-                let fill_w = (bar_w * frac).max(4.0);
+            let frac = theme.animate_progress(
+                ui.ctx(),
+                ui.scope_id().with("plan_progress_fraction"),
+                account.progress_fraction(),
+            );
+            if frac > 0.001 {
+                let fill_w = (bar_w * frac).max(4.0).min(bar_w);
                 let fill_rect = Rect::from_min_size(bar_rect.min, Vec2::new(fill_w, 6.0));
                 ui.painter().rect_filled(fill_rect, 3.0, bar_color);
             }
@@ -1887,10 +1932,15 @@ fn show_recent_sessions_card(
                 ui.scope_id().with(("home_session_row", &sess.id)),
                 Sense::click(),
             );
-            if click_resp.hovered() {
+            let hover = theme.animate(ui.ctx(), click_resp.id.with("hover"), click_resp.hovered());
+            if hover > 0.01 {
                 ui.painter().set(
                     bg_idx,
-                    Shape::from(RectShape::filled(frame_resp.response.rect, 7, theme.raised)),
+                    Shape::from(RectShape::filled(
+                        frame_resp.response.rect,
+                        7,
+                        theme.raised.gamma_multiply(hover),
+                    )),
                 );
             }
             click_resp.widget_info(|| {
@@ -1956,7 +2006,13 @@ fn paint_hero_container(
         let tex_size = tex.size_vec2();
         let ratio = (rect.width() / tex_size.x.max(1.0)) / (rect.height() / tex_size.y.max(1.0));
         let uv_size = Vec2::new(ratio.min(1.0), ratio.recip().min(1.0));
-        let uv = Rect::from_center_size(Pos2::new(0.5, focal_y.max(uv_size.y * 0.5)), uv_size);
+        // Keep the cropped title lettering out of the portrait welcome panel.
+        let focal_x = if pad == 0 {
+            0.39_f32.max(uv_size.x * 0.5)
+        } else {
+            0.5
+        };
+        let uv = Rect::from_center_size(Pos2::new(focal_x, focal_y.max(uv_size.y * 0.5)), uv_size);
         shapes.push(Shape::from(
             RectShape::filled(rect, 12, Color32::WHITE).with_texture(tex.id(), uv),
         ));
@@ -2151,7 +2207,7 @@ mod tests {
 
         let (out, _) = render_at(&context, &state, &catalog, &art, 1200.0, 800.0, vec![]);
         assert!(text_center(&out, "What Flagg routes").is_some());
-        let continue_btn = text_center(&out, "Sign in on Flagg website").expect("consent CTA");
+        let continue_btn = text_center(&out, "Continue with Google").expect("consent CTA");
         click_pos(&context, &mut state, &catalog, &art, continue_btn);
         assert_eq!(
             state.auth_flow,

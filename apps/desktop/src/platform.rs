@@ -1062,10 +1062,12 @@ pub struct ServicePipeState {
     pub probe_capability: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub relay_game_ids: Vec<String>,
-    #[serde(default)]
-    pub forwarded_packets: u64,
-    #[serde(default)]
-    pub received_packets: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub forwarded_packets: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub received_packets: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub traffic_details: Option<crate::state::RelayTrafficDetails>,
     pub phase: RoutingPhase,
     pub active_session_id: Option<String>,
     pub active_game_id: Option<String>,
@@ -1087,8 +1089,9 @@ impl Default for ServicePipeState {
             device_public_key: None,
             probe_capability: None,
             relay_game_ids: Vec::new(),
-            forwarded_packets: 0,
-            received_packets: 0,
+            forwarded_packets: None,
+            received_packets: None,
+            traffic_details: None,
             phase: RoutingPhase::Idle,
             active_session_id: None,
             active_game_id: None,
@@ -4506,6 +4509,30 @@ mod tests {
         let state = client.get_state().unwrap();
         assert!(state.active_session_id.is_none());
         assert_eq!(client.service_epoch(), Some(epoch));
+    }
+
+    #[test]
+    fn service_pipe_reads_new_traffic_and_older_service_replies() {
+        let mut wire = serde_json::to_value(ServicePipeState::default()).unwrap();
+        let fields = wire.as_object_mut().unwrap();
+        fields.remove("forwarded_packets");
+        fields.remove("received_packets");
+        let older: ServicePipeState = serde_json::from_value(wire.clone()).unwrap();
+        assert!(older.forwarded_packets.is_none());
+        assert!(older.received_packets.is_none());
+        assert!(older.traffic_details.is_none());
+
+        wire["forwarded_packets"] = serde_json::json!(2);
+        wire["received_packets"] = serde_json::json!(1);
+        wire["traffic_details"] = serde_json::json!({
+            "sent_bytes": 100,
+            "received_bytes": 64,
+            "last_reply_age_ms": 0,
+        });
+        let current: ServicePipeState = serde_json::from_value(wire).unwrap();
+        assert_eq!(current.forwarded_packets, Some(2));
+        assert_eq!(current.received_packets, Some(1));
+        assert_eq!(current.traffic_details.unwrap().last_reply_age_ms, Some(0));
     }
 
     #[test]

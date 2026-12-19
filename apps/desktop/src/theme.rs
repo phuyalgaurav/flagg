@@ -19,6 +19,10 @@ pub const SP_SM: f32 = 12.0;
 pub const SP_MD: f32 = 20.0;
 pub const SP_LG: f32 = 24.0;
 
+/// Shared motion timings. Keep every transition short and interruptible.
+pub const MOTION_FAST: f32 = 0.16;
+pub const MOTION_MEDIUM: f32 = 0.24;
+
 fn semibold_family() -> egui::FontFamily {
     egui::FontFamily::Name("Inter SemiBold".into())
 }
@@ -254,8 +258,25 @@ impl ThemeTokens {
     }
 
     pub fn animate(&self, ctx: &egui::Context, id: egui::Id, active: bool) -> f32 {
-        let duration = if self.animations_enabled { 0.16 } else { 0.0 };
-        ctx.animate_bool_with_time_and_easing(id, active, duration, egui::emath::easing::cubic_out)
+        if !self.animations_enabled {
+            return if active { 1.0 } else { 0.0 };
+        }
+        ctx.animate_bool_with_time_and_easing(
+            id,
+            active,
+            MOTION_FAST,
+            egui::emath::easing::cubic_out,
+        )
+    }
+
+    /// Smoothly interpolate a bounded numeric value (progress bars, meters, charts).
+    pub fn animate_progress(&self, ctx: &egui::Context, id: egui::Id, target: f32) -> f32 {
+        let target = target.clamp(0.0, 1.0);
+        if !self.animations_enabled {
+            return target;
+        }
+        let value = ctx.animate_value_with_time(id, target, MOTION_MEDIUM);
+        egui::emath::easing::cubic_out(value.clamp(0.0, 1.0))
     }
 
     pub fn tone_colors(&self, tone: NoticeTone) -> (Color32, Color32, IconKind) {
@@ -302,7 +323,11 @@ pub fn configure(
     context.style_mut_of(egui::Theme::Dark, |style| {
         style.spacing.item_spacing = Vec2::new(SP_SM, SP_SM);
         style.spacing.interact_size.y = 36.0;
-        style.animation_time = if tokens.animations_enabled { 0.16 } else { 0.0 };
+        style.animation_time = if tokens.animations_enabled {
+            MOTION_FAST
+        } else {
+            0.0
+        };
         for (text_style, size, family) in [
             (egui::TextStyle::Small, 11.5, egui::FontFamily::Proportional),
             (egui::TextStyle::Body, 13.5, egui::FontFamily::Proportional),
@@ -328,9 +353,17 @@ pub fn paint_icon(painter: &egui::Painter, rect: Rect, icon: IconKind, color: Co
         )
     };
     let stroke = Stroke::new(width.max(1.2), color);
+    // Draw consecutive segments directly: icons are painted every frame, so
+    // avoiding a temporary Vec per polyline removes steady per-frame allocations.
     let poly = |pts: &[(f32, f32)]| {
-        let mapped: Vec<Pos2> = pts.iter().map(|&(x, y)| pt(x, y)).collect();
-        painter.add(Shape::line(mapped, stroke));
+        let mut previous = None;
+        for &(x, y) in pts {
+            let point = pt(x, y);
+            if let Some(last) = previous {
+                painter.line_segment([last, point], stroke);
+            }
+            previous = Some(point);
+        }
     };
 
     match icon {
@@ -804,21 +837,44 @@ fn action_button(
             let background = ui.painter().add(Shape::Noop);
             let resp = ui.add(button);
             let hover = theme.animate(ui.ctx(), resp.id.with("hover"), resp.hovered());
+            let press = theme.animate(
+                ui.ctx(),
+                resp.id.with("press"),
+                resp.is_pointer_button_down_on(),
+            );
             let hover_fill = if primary {
                 fill.lerp_to_gamma(Color32::WHITE, 0.2)
             } else {
                 fill.lerp_to_gamma(theme.ink, 0.12)
             };
-            let fill = if resp.is_pointer_button_down_on() {
-                fill.lerp_to_gamma(theme.canvas_bg, 0.18)
-            } else {
-                fill.lerp_to_gamma(hover_fill, hover)
-            };
+            let pressed_fill = fill.lerp_to_gamma(theme.canvas_bg, 0.18);
+            let fill = fill
+                .lerp_to_gamma(hover_fill, hover)
+                .lerp_to_gamma(pressed_fill, press);
             ui.painter()
                 .set(background, Shape::rect_filled(resp.rect, 8.0, fill));
             if stroke != Stroke::NONE {
                 ui.painter()
                     .rect_stroke(resp.rect, 8.0, stroke, StrokeKind::Inside);
+            }
+            // A soft animated rim gives hover feedback without shifting layout.
+            if hover > 0.01 {
+                let rim = if primary {
+                    Color32::from_rgba_unmultiplied(255, 255, 255, (hover * 70.0).round() as u8)
+                } else {
+                    Color32::from_rgba_unmultiplied(
+                        theme.accent.r(),
+                        theme.accent.g(),
+                        theme.accent.b(),
+                        (hover * 200.0).round() as u8,
+                    )
+                };
+                ui.painter().rect_stroke(
+                    resp.rect.expand(1.0),
+                    9.0,
+                    Stroke::new(1.0, rim),
+                    StrokeKind::Outside,
+                );
             }
             resp
         })
@@ -1224,6 +1280,21 @@ mod tests {
             let minimized_tokens = configure(&context, &prefs, true);
             assert!(!minimized_tokens.animations_enabled);
         }
+    }
+
+    #[test]
+    fn reduced_motion_returns_animation_targets_immediately() {
+        let context = egui::Context::default();
+        let preferences = Preferences {
+            reduced_motion: true,
+            ..Default::default()
+        };
+        let tokens = ThemeTokens::from_preferences(&preferences, false);
+        let hover = egui::Id::unique("test_hover");
+        assert_eq!(tokens.animate(&context, hover, true), 1.0);
+        assert_eq!(tokens.animate(&context, hover, false), 0.0);
+        let progress = egui::Id::unique("test_progress");
+        assert_eq!(tokens.animate_progress(&context, progress, 0.42), 0.42);
     }
 
     #[test]

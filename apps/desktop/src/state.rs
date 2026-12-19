@@ -80,6 +80,7 @@ pub enum AuthFlowState {
     BrowserAuth {
         returning: bool,
     },
+    Verifying,
     AuthCanceled,
     AuthOffline,
     AuthFailure(SignInFailure),
@@ -90,6 +91,7 @@ pub enum AuthFlowState {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SignInFailure {
+    VerificationUnavailable,
     AccountVerification,
     Browser,
     Canceled,
@@ -903,13 +905,63 @@ pub struct DirectSessionState {
     pub started_at: Instant,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RelayTrafficDetails {
+    pub sent_bytes: u64,
+    pub received_bytes: u64,
+    pub last_reply_age_ms: Option<u64>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RelayTraffic {
+    pub sent: u64,
+    pub received: u64,
+    pub details: Option<RelayTrafficDetails>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RelayIssue {
+    WindowsServiceUnavailable,
+    TunnelMissing,
+    WindowsForwardingUnconfirmed,
+    AuthorityUnavailable,
+    AuthorizationEnded,
+    RenewalUnconfirmed,
+}
+
+impl RelayIssue {
+    pub fn description(self) -> &'static str {
+        match self {
+            Self::WindowsServiceUnavailable => {
+                "The Windows routing service is unavailable or its driver is unhealthy."
+            }
+            Self::TunnelMissing => "Windows no longer reports this session’s relay tunnel.",
+            Self::WindowsForwardingUnconfirmed => {
+                "Windows reports the tunnel but could not confirm game forwarding."
+            }
+            Self::AuthorityUnavailable => {
+                "Flagg could not check the relay authorization with its server."
+            }
+            Self::AuthorizationEnded => {
+                "The relay server no longer reports a valid forwarding authorization."
+            }
+            Self::RenewalUnconfirmed => {
+                "Flagg could not confirm renewal of the relay authorization."
+            }
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ConnectionSample {
-    ServiceResponse { ms: u32 },
+    ServiceResponse {
+        ms: u32,
+    },
     ServiceUnreachable,
-    ForwardingConfirmed,
-    RelayPackets { sent: u64, received: u64 },
-    ForwardingUnconfirmed,
+    Relay {
+        traffic: Option<RelayTraffic>,
+        issue: Option<RelayIssue>,
+    },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -931,6 +983,8 @@ pub struct RoutingState {
     pub active_session: Option<ActiveSessionState>,
     pub direct_session: Option<DirectSessionState>,
     pub connection_sample: Option<ConnectionSample>,
+    pub connection_sample_at: Option<Instant>,
+    pub last_relay_traffic: Option<(Instant, RelayTraffic)>,
     next_connection_sample: Option<Instant>,
     connection_sample_pending: bool,
     connect_requested: bool,
@@ -950,6 +1004,8 @@ impl RoutingState {
         self.start_step = 0;
         self.comparison = None;
         self.connection_sample = None;
+        self.connection_sample_at = None;
+        self.last_relay_traffic = None;
         self.next_connection_sample = None;
         self.connection_sample_pending = false;
         self.connect_requested = false;
@@ -1323,6 +1379,7 @@ pub enum Action {
         account: AccountSnapshot,
     },
     SignInFailed(SignInFailure),
+    RetryVerification,
     SessionExpired,
     ConfirmSignOut,
     CancelSignOut,
@@ -1390,8 +1447,11 @@ pub enum Action {
     },
     PlayDirect,
     EndDirectSession,
+    RetryRelay,
+    RelayServiceReady {
+        attempt_id: u64,
+    },
     RecheckActiveRoute,
-    KeepCurrentRoute,
     OpenGameWindow,
     OpenReconnectPrompt,
     ReconnectFlaggRoute,
@@ -1404,6 +1464,7 @@ pub enum Action {
     },
     ConnectionSampled {
         attempt_id: u64,
+        observed_at: Instant,
         sample: ConnectionSample,
     },
     GameLaunchFailed {
@@ -1479,6 +1540,7 @@ pub enum SideEffect {
         returning: bool,
     },
     CancelGoogleOAuth,
+    VerifyPendingSignIn,
     ClearLocalCredentials,
     RefreshHomeAnalytics {
         days: TrendDays,
@@ -1512,10 +1574,6 @@ pub enum SideEffect {
         game_id: String,
         game_region: String,
         relay_id: String,
-    },
-    RecheckActiveSession {
-        attempt_id: u64,
-        session_id: String,
     },
     SampleConnection {
         attempt_id: u64,
@@ -1599,7 +1657,14 @@ impl AppState {
                 session_id: if relay_active { relay_session_id } else { None },
             });
         }
-        if !phase.is_connected_forwarding() || phase == RoutingPhase::Degraded {
+        if !phase.is_connected_forwarding()
+            || phase == RoutingPhase::Degraded
+            || (phase == RoutingPhase::DuringRecheck
+                && matches!(
+                    self.routing.connection_sample,
+                    Some(ConnectionSample::Relay { issue: Some(_), .. })
+                ))
+        {
             return effects;
         }
         let Some(session) = self.routing.active_session.as_mut() else {
@@ -1650,11 +1715,23 @@ impl AppState {
                 self.auth_flow = AuthFlowState::BrowserAuth { returning };
                 effects.push(SideEffect::LaunchGoogleOAuth { returning });
             }
+            Action::RetryVerification => {
+                if self.auth_flow
+                    == AuthFlowState::AuthFailure(SignInFailure::VerificationUnavailable)
+                {
+                    self.auth_flow = AuthFlowState::Verifying;
+                    effects.push(SideEffect::VerifyPendingSignIn);
+                }
+            }
             Action::CancelSignIn => {
                 self.auth_flow = AuthFlowState::AuthCanceled;
                 effects.push(SideEffect::CancelGoogleOAuth);
             }
             Action::SignInCompleted { account } => {
+                if self.account.account_id != account.account_id {
+                    self.analytics = HomeAnalytics::default();
+                    self.activity = ActivityState::default();
+                }
                 self.account = account;
                 self.account.signed_in = true;
                 self.auth_flow = AuthFlowState::SignedIn;
@@ -1667,6 +1744,7 @@ impl AppState {
                 if self.account.last_confirmed_at.is_none() {
                     effects.push(SideEffect::RefreshAccountAccess);
                 }
+                effects.push(SideEffect::RefreshCatalog);
                 effects.push(SideEffect::CheckServiceStatus);
             }
             Action::SignInFailed(reason) => {
@@ -1837,15 +1915,18 @@ impl AppState {
                 }
                 self.ui.page = Page::Games;
                 self.ui.games_subpage = GamesSubPage::RouteWorkflow;
-                if self.service.installed
-                    && self.service.running
-                    && self.service.driver_healthy
-                    && self.account.has_usable_access()
-                    && !self.selection.game_region.is_empty()
-                {
+                // The startup service snapshot may still be loading, or the
+                // player may have started the service since the last check.
+                if self.account.has_usable_access() && !self.selection.game_region.is_empty() {
                     effects.extend(self.start_route_check_internal(true));
                 } else {
+                    let reason = if !self.account.has_usable_access() {
+                        "Check your Flagg play time before connecting."
+                    } else {
+                        "Choose a game server region before connecting."
+                    };
                     effects.extend(self.apply(Action::PlayDirect));
+                    self.routing.error_detail = Some(reason.into());
                 }
             }
             Action::OpenSessionReport(session_id) => {
@@ -2194,8 +2275,13 @@ impl AppState {
                     return effects;
                 }
                 self.routing.connect_requested = false;
-                self.routing.connection_sample = Some(ConnectionSample::ForwardingConfirmed);
+                self.routing.connection_sample = Some(ConnectionSample::Relay {
+                    traffic: None,
+                    issue: None,
+                });
+                self.routing.last_relay_traffic = None;
                 let now = Instant::now();
+                self.routing.connection_sample_at = Some(now);
                 session.started_at.get_or_insert(now);
                 session.last_tick_at = Some(now);
                 self.routing.active_session = Some(session);
@@ -2239,6 +2325,25 @@ impl AppState {
                 self.ui.page = Page::Games;
                 self.ui.games_subpage = GamesSubPage::RouteWorkflow;
             }
+            Action::RetryRelay => {
+                if self.routing.phase == RoutingPhase::DirectSession
+                    && let Some(direct) = self.routing.direct_session.take()
+                {
+                    self.selection.game_id = Some(direct.game_id);
+                    self.selection.game_region = direct.game_region;
+                    self.routing.phase = RoutingPhase::Idle;
+                    return self.apply(Action::Connect);
+                }
+            }
+            Action::RelayServiceReady { attempt_id } => {
+                if self.routing.attempt_id == attempt_id
+                    && self.routing.phase == RoutingPhase::Measuring
+                {
+                    self.service.installed = true;
+                    self.service.running = true;
+                    self.service.driver_healthy = true;
+                }
+            }
             Action::EndDirectSession => {
                 self.routing.advance_attempt();
                 self.routing.direct_session = None;
@@ -2246,23 +2351,17 @@ impl AppState {
                 self.ui.games_subpage = GamesSubPage::GameDetail;
             }
             Action::RecheckActiveRoute => {
-                if let Some(session) = &self.routing.active_session {
+                if self.routing.phase.is_connected_forwarding()
+                    && self
+                        .routing
+                        .active_session
+                        .as_ref()
+                        .and_then(|s| s.session_id.as_ref())
+                        .is_some()
+                {
                     self.routing.phase = RoutingPhase::DuringRecheck;
-                    if let Some(sid) = &session.session_id {
-                        effects.push(SideEffect::RecheckActiveSession {
-                            attempt_id: self.routing.attempt_id,
-                            session_id: sid.clone(),
-                        });
-                    }
-                }
-            }
-            Action::KeepCurrentRoute => {
-                if self.routing.active_session.is_some() {
-                    self.routing.phase = if self.account.is_low_free_balance() {
-                        RoutingPhase::LowBalance
-                    } else {
-                        RoutingPhase::Connected
-                    };
+                    self.routing.next_connection_sample = None;
+                    effects.extend(self.tick(Instant::now()));
                 }
             }
             Action::OpenGameWindow => {
@@ -2356,39 +2455,59 @@ impl AppState {
                         Some("Could not confirm disconnect. Try again from the session.".into());
                 }
             }
-            Action::ConnectionSampled { attempt_id, sample } => {
+            Action::ConnectionSampled {
+                attempt_id,
+                observed_at,
+                sample,
+            } => {
                 if self.routing.attempt_id != attempt_id {
                     return effects;
                 }
                 self.routing.connection_sample_pending = false;
+                let phase = self.routing.phase;
                 match sample {
                     ConnectionSample::ServiceResponse { .. }
                     | ConnectionSample::ServiceUnreachable
-                        if self.routing.phase == RoutingPhase::DirectSession =>
+                        if phase == RoutingPhase::DirectSession =>
                     {
                         self.routing.connection_sample = Some(sample);
+                        self.routing.connection_sample_at = Some(observed_at);
                     }
-                    ConnectionSample::ForwardingConfirmed
-                    | ConnectionSample::RelayPackets { .. }
-                    | ConnectionSample::ForwardingUnconfirmed
-                        if self.routing.phase.is_connected_forwarding() =>
+                    ConnectionSample::Relay { traffic, issue }
+                        if phase.is_connected_forwarding()
+                            && self.routing.active_session.is_some() =>
                     {
+                        let previous = self.routing.connection_sample;
                         self.routing.connection_sample = Some(sample);
-                        if sample == ConnectionSample::ForwardingUnconfirmed {
+                        self.routing.connection_sample_at = Some(observed_at);
+                        if let Some(traffic) = traffic {
+                            self.routing.last_relay_traffic = Some((observed_at, traffic));
+                        }
+                        let session = self.routing.active_session.as_mut().unwrap();
+                        if let Some(issue) = issue {
                             self.routing.phase = RoutingPhase::Degraded;
-                            if let Some(session) = self.routing.active_session.as_mut() {
-                                session.last_tick_at = Some(Instant::now());
-                                session.degraded_reason =
-                                    Some("Windows could not confirm relay forwarding.".into());
-                            }
+                            session.last_tick_at = Some(Instant::now());
+                            session.degraded_reason = Some(issue.description().into());
                         } else if matches!(
-                            self.routing.phase,
+                            phase,
                             RoutingPhase::Degraded | RoutingPhase::DuringRecheck
                         ) {
-                            if let Some(session) = self.routing.active_session.as_mut() {
+                            if phase == RoutingPhase::Degraded
+                                || matches!(
+                                    previous,
+                                    Some(ConnectionSample::Relay { issue: Some(_), .. })
+                                )
+                            {
                                 session.last_tick_at = Some(Instant::now());
                             }
-                            self.routing.phase = RoutingPhase::Connected;
+                            session.degraded_reason = None;
+                            self.routing.phase = if self.account.is_low_free_balance()
+                                && !session.five_min_warning_dismissed
+                            {
+                                RoutingPhase::LowBalance
+                            } else {
+                                RoutingPhase::Connected
+                            };
                         }
                     }
                     _ => {}
@@ -2454,10 +2573,10 @@ impl AppState {
                     return effects;
                 }
                 if self.routing.connect_requested {
-                    if self.routing.phase == RoutingPhase::Starting {
-                        self.ui.notice_banner = Some(detail.clone());
-                    }
-                    return self.apply(Action::PlayDirect);
+                    let effects = self.apply(Action::PlayDirect);
+                    self.routing.error_detail = Some(detail);
+                    self.routing.error_code = Some(code);
+                    return effects;
                 }
                 self.routing.phase = phase;
                 self.routing.error_code = Some(code);
@@ -2570,7 +2689,13 @@ impl AppState {
                         session_id: sid,
                     });
                 }
-                self.routing = RoutingState::default();
+                effects.push(SideEffect::CancelRouteCheck {
+                    attempt_id: self.routing.attempt_id,
+                });
+                self.routing = RoutingState {
+                    attempt_id: self.routing.attempt_id.wrapping_add(1),
+                    ..Default::default()
+                };
                 self.account = AccountSnapshot::default();
                 self.analytics = HomeAnalytics::default();
                 self.activity = ActivityState::default();
@@ -2761,11 +2886,11 @@ impl AppState {
     }
 
     fn start_route_check_internal(&mut self, for_connect: bool) -> Vec<SideEffect> {
-        if !self.service.installed {
+        if !for_connect && !self.service.installed {
             self.routing.phase = RoutingPhase::PermissionRequired;
             return Vec::new();
         }
-        if !self.service.running || !self.service.driver_healthy {
+        if !for_connect && (!self.service.running || !self.service.driver_healthy) {
             self.routing.phase = RoutingPhase::ServiceUnavailable;
             self.routing.error_code = Some(ErrorCode::ServiceUnavailable);
             return Vec::new();
@@ -3051,13 +3176,30 @@ impl AppState {
             "live" => {
                 s.set_route_frame("sg", RelayPreference::Auto, RoutingPhase::Connected);
                 s.routing.active_session = Some(sample_active_session("sg", "India"));
+                s.apply(Action::ConnectionSampled {
+                    attempt_id: s.routing.attempt_id,
+                    observed_at: Instant::now(),
+                    sample: ConnectionSample::Relay {
+                        issue: None,
+                        traffic: Some(RelayTraffic {
+                            sent: 142,
+                            received: 138,
+                            details: Some(RelayTrafficDetails {
+                                sent_bytes: 76_398,
+                                received_bytes: 156_888,
+                                last_reply_age_ms: Some(400),
+                            }),
+                        }),
+                    },
+                });
             }
             "duringRecheck" => {
                 s.set_route_frame("sg", RelayPreference::Auto, RoutingPhase::DuringRecheck);
                 s.routing.active_session = Some(sample_active_session("sg", "India"));
             }
             "directSession" => {
-                s.set_route_frame("sg", RelayPreference::Auto, RoutingPhase::DirectSession);
+                s.set_route_frame("sg", RelayPreference::Auto, RoutingPhase::Idle);
+                s.apply(Action::PlayDirect);
             }
             "gameOpened" => {
                 s.set_route_frame("sg", RelayPreference::Auto, RoutingPhase::GameOpened);
@@ -4220,13 +4362,53 @@ mod tests {
         assert_eq!(state.selection.relay_preference, RelayPreference::India);
     }
 
+    fn connect_without_service(state: &mut AppState) {
+        state.service.installed = false;
+        assert!(matches!(
+            state.apply(Action::Connect).as_slice(),
+            [SideEffect::RunRouteCheck {
+                for_connect: true,
+                ..
+            }]
+        ));
+        state.apply(Action::RouteFailure {
+            attempt_id: state.routing.attempt_id,
+            phase: RoutingPhase::ServiceUnavailable,
+            code: ErrorCode::ServiceUnavailable,
+            detail: "Service unavailable".into(),
+        });
+    }
+
+    #[test]
+    fn connect_rechecks_an_unavailable_startup_service_before_falling_back() {
+        let mut state = AppState::sample_signed_in();
+        state.service.installed = false;
+        state.service.running = false;
+        state.service.driver_healthy = false;
+        assert!(matches!(
+            state.apply(Action::Connect).as_slice(),
+            [SideEffect::RunRouteCheck {
+                for_connect: true,
+                ..
+            }]
+        ));
+        let attempt_id = state.routing.attempt_id;
+        state.apply(Action::RelayServiceReady { attempt_id });
+        let effects = state.apply(Action::RelayAvailable {
+            attempt_id,
+            relay_id: "in-blr-01".into(),
+        });
+        assert!(matches!(
+            effects.as_slice(),
+            [SideEffect::StartRoutingSession { .. }]
+        ));
+    }
+
     #[test]
     fn connect_uses_direct_and_keeps_the_session_when_the_windows_service_is_missing() {
         let mut state = AppState::sample_signed_in();
-        state.service.installed = false;
         let free_time = state.account.free_remaining_seconds;
-
-        assert!(state.apply(Action::Connect).is_empty());
+        connect_without_service(&mut state);
         assert_eq!(state.routing.phase, RoutingPhase::DirectSession);
         assert_eq!(state.routing.phase.label(), "Connected");
         let attempt_id = state.routing.attempt_id;
@@ -4240,7 +4422,11 @@ mod tests {
         );
         assert!(state.tick(now + Duration::from_secs(5)).is_empty());
         let sample = ConnectionSample::ServiceResponse { ms: 35 };
-        state.apply(Action::ConnectionSampled { attempt_id, sample });
+        state.apply(Action::ConnectionSampled {
+            attempt_id,
+            observed_at: Instant::now(),
+            sample,
+        });
         assert_eq!(state.routing.connection_sample, Some(sample));
 
         state.apply(Action::SelectGame("dota-2".into()));
@@ -4254,9 +4440,105 @@ mod tests {
         assert_eq!(state.account.active_sessions_count, 0);
 
         state.apply(Action::EndDirectSession);
-        state.apply(Action::ConnectionSampled { attempt_id, sample });
+        state.apply(Action::ConnectionSampled {
+            attempt_id,
+            observed_at: Instant::now(),
+            sample,
+        });
         assert_eq!(state.routing.phase, RoutingPhase::Idle);
         assert!(state.routing.connection_sample.is_none());
+    }
+
+    #[test]
+    fn retry_checks_the_original_game_and_ignores_stale_service_results() {
+        let mut state = AppState::sample_signed_in();
+        connect_without_service(&mut state);
+        assert!(state.routing.error_detail.is_some());
+        let stale = state.routing.attempt_id;
+        state.apply(Action::SelectGame("dota-2".into()));
+        let effects = state.apply(Action::RetryRelay);
+        assert!(
+            matches!(&effects[..], [SideEffect::RunRouteCheck {game_id, for_connect: true, ..}] if game_id == "counter-strike-2")
+        );
+        state.apply(Action::RelayServiceReady { attempt_id: stale });
+        assert!(!state.service.installed);
+        let attempt_id = state.routing.attempt_id;
+        state.apply(Action::RelayServiceReady { attempt_id });
+        assert!(state.service.installed);
+        state.apply(Action::RouteFailure {
+            attempt_id,
+            phase: RoutingPhase::ServiceUnavailable,
+            code: ErrorCode::ServiceUnavailable,
+            detail: "Relay unavailable".into(),
+        });
+        assert_eq!(state.routing.phase, RoutingPhase::DirectSession);
+        assert_eq!(
+            state.routing.error_detail.as_deref(),
+            Some("Relay unavailable")
+        );
+    }
+
+    #[test]
+    fn relay_samples_keep_local_traffic_during_authority_failure_and_recheck() {
+        let mut state = AppState::from_frame_key("live").unwrap();
+        let attempt_id = state.routing.attempt_id;
+        let now = Instant::now();
+        let first = state.routing.last_relay_traffic.unwrap();
+        let traffic = RelayTraffic {
+            sent: first.1.sent + 6,
+            ..first.1
+        };
+
+        state.apply(Action::ConnectionSampled {
+            attempt_id,
+            observed_at: now,
+            sample: ConnectionSample::Relay {
+                traffic: Some(traffic),
+                issue: Some(RelayIssue::AuthorityUnavailable),
+            },
+        });
+        assert_eq!(state.routing.phase, RoutingPhase::Degraded);
+        assert_eq!(state.routing.last_relay_traffic, Some((now, traffic)));
+
+        assert!(matches!(
+            state.apply(Action::RecheckActiveRoute).as_slice(),
+            [SideEffect::SampleConnection {
+                session_id: Some(_),
+                ..
+            }]
+        ));
+        assert_eq!(state.routing.phase, RoutingPhase::DuringRecheck);
+        assert!(state.tick(now + Duration::from_secs(10)).is_empty());
+
+        state.apply(Action::ConnectionSampled {
+            attempt_id,
+            observed_at: now + Duration::from_secs(1),
+            sample: ConnectionSample::Relay {
+                traffic: None,
+                issue: Some(RelayIssue::WindowsServiceUnavailable),
+            },
+        });
+        assert_eq!(state.routing.phase, RoutingPhase::Degraded);
+        assert_eq!(state.routing.last_relay_traffic, Some((now, traffic)));
+
+        state.apply(Action::ConnectionSampled {
+            attempt_id,
+            observed_at: now + Duration::from_secs(2),
+            sample: ConnectionSample::Relay {
+                traffic: Some(traffic),
+                issue: None,
+            },
+        });
+        assert_eq!(state.routing.phase, RoutingPhase::Connected);
+        assert!(
+            state
+                .routing
+                .active_session
+                .as_ref()
+                .unwrap()
+                .degraded_reason
+                .is_none()
+        );
     }
 
     #[test]

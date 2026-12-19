@@ -1704,6 +1704,20 @@ fn interact_game_art(
     click.widget_info(|| {
         WidgetInfo::labeled(Role::Button, true, format!("Open {} cover", game.name))
     });
+    let hover = theme.animate(ui.ctx(), click.id.with("hover"), click.hovered());
+    if hover > 0.01 {
+        let stroke = Stroke::new(
+            1.5,
+            Color32::from_rgba_unmultiplied(
+                theme.accent.r(),
+                theme.accent.g(),
+                theme.accent.b(),
+                (hover * 210.0).round() as u8,
+            ),
+        );
+        ui.painter()
+            .rect_stroke(rect, corner_radius, stroke, StrokeKind::Inside);
+    }
     paint_focus_ring(ui, theme, &click, corner_radius);
     if click.clicked() {
         actions.push(Action::SelectGame(game.id.clone()));
@@ -1829,25 +1843,31 @@ fn render_choice_row(
 
     let response = row.allocate_space(ui).interact(Sense::click());
     response.widget_info(info);
-    row.frame.fill = if selected {
+    let selection = theme.animate(ui.ctx(), response.id.with("selection"), selected);
+    let hover = theme.animate(ui.ctx(), response.id.with("hover"), response.hovered());
+    let base_fill = theme
+        .inner_surface
+        .lerp_to_gamma(theme.soft_accent_bg, selection);
+    let hover_fill = if selected {
         theme.soft_accent_bg
-    } else if response.hovered() {
-        theme.raised
     } else {
-        theme.inner_surface
+        theme.raised
     };
-    row.frame.stroke.color = if selected {
-        theme.soft_accent_border
-    } else if response.hovered() || response.has_focus() {
+    row.frame.fill = base_fill.lerp_to_gamma(hover_fill, hover);
+    let base_stroke = theme
+        .border
+        .lerp_to_gamma(theme.soft_accent_border, selection);
+    row.frame.stroke.color = if response.has_focus() {
         theme.accent
     } else {
-        theme.border
+        base_stroke.lerp_to_gamma(theme.accent, hover)
     };
     row.paint(ui);
     paint_focus_ring(ui, theme, &response, 8.0);
 
     let rect = response.rect;
-    let icon_color = if selected { theme.accent } else { theme.blue };
+    let icon_color = theme.blue.lerp_to_gamma(theme.accent, selection);
+    let trailing_color = theme.muted.lerp_to_gamma(theme.accent, selection);
     let center = |x| Pos2::new(x, rect.center().y);
     paint_icon(
         ui.painter(),
@@ -1860,7 +1880,7 @@ fn render_choice_row(
         ui.painter(),
         Rect::from_center_size(center(rect.right() - 20.0), Vec2::splat(16.0)),
         trailing,
-        if selected { theme.accent } else { theme.muted },
+        trailing_color,
         1.7,
     );
     response
@@ -1872,11 +1892,15 @@ fn filter_tab_button(
     label: &str,
     active: bool,
 ) -> egui::Response {
-    let (fill, text_color, stroke_color) = if active {
-        (theme.soft_accent_bg, theme.accent, theme.soft_accent_border)
-    } else {
-        (theme.inner_surface, theme.muted, theme.control_border)
-    };
+    let id = ui.make_persistent_id(("filter_tab", label));
+    let selection = theme.animate(ui.ctx(), id, active);
+    let fill = theme
+        .inner_surface
+        .lerp_to_gamma(theme.soft_accent_bg, selection);
+    let text_color = theme.muted.lerp_to_gamma(theme.accent, selection);
+    let stroke_color = theme
+        .control_border
+        .lerp_to_gamma(theme.soft_accent_border, selection);
     let stroke_w = if theme.high_contrast || active {
         1.5
     } else {
@@ -1909,16 +1933,24 @@ fn favorite_toggle_button(
     let (rect, resp) = ui.allocate_exact_size(Vec2::new(width, 36.0), Sense::click());
     let selection = theme.animate(ui.ctx(), resp.id.with("selection"), favorite);
     let hover = theme.animate(ui.ctx(), resp.id.with("hover"), resp.hovered());
+    let press = theme.animate(
+        ui.ctx(),
+        resp.id.with("press"),
+        resp.is_pointer_button_down_on(),
+    );
     let fill = theme.raised.lerp_to_gamma(theme.soft_accent_bg, selection);
     let stroke = theme
         .control_border
         .lerp_to_gamma(theme.soft_accent_border, selection);
     let color = theme.muted.lerp_to_gamma(theme.accent, selection);
+    let fill = fill
+        .lerp_to_gamma(theme.ink, 0.12 * hover)
+        .lerp_to_gamma(theme.canvas_bg, 0.12 * press);
     ui.painter().rect(
         rect,
         7.0,
-        fill.lerp_to_gamma(theme.ink, 0.12 * hover),
-        Stroke::new(1.0, stroke),
+        fill,
+        Stroke::new(1.0 + 0.4 * selection, stroke),
         StrokeKind::Inside,
     );
     let icon_rect = Rect::from_center_size(rect.center(), Vec2::splat(theme.font_size(17.0)));

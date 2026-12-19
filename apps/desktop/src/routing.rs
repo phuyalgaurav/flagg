@@ -1426,8 +1426,8 @@ impl LoopbackOAuthListener {
         }
         let redirect_uri = self.redirect_uri();
         let mut query = vec![
-            format!("response_type=code"),
-            format!("platform=windows"),
+            "response_type=code".to_owned(),
+            "platform=windows".to_owned(),
             format!("redirect_uri={}", percent_encode_component(&redirect_uri)),
             format!(
                 "code_challenge={}",
@@ -1479,7 +1479,7 @@ impl LoopbackOAuthListener {
                         &self.callback_path,
                         &self.challenge.state,
                     ) {
-                        LoopbackStep::IgnoreFavicon => continue,
+                        LoopbackStep::IgnoreConnection => continue,
                         LoopbackStep::Success(code) => {
                             return Ok(OAuthCallbackResult {
                                 code,
@@ -1501,7 +1501,7 @@ impl LoopbackOAuthListener {
 }
 
 enum LoopbackStep {
-    IgnoreFavicon,
+    IgnoreConnection,
     Success(String),
     Failed(OAuthError),
 }
@@ -1519,7 +1519,22 @@ fn handle_oauth_connection(
     {
         let mut reader = BufReader::new(&*stream);
         let mut total = 0usize;
-        if reader.read_line(&mut request_line).is_err() || request_line.is_empty() {
+        // Browsers may open and discard a speculative socket before the redirect.
+        let first_line = reader.read_line(&mut request_line);
+        if request_line.is_empty()
+            && (matches!(first_line, Ok(0))
+                || first_line.as_ref().is_err_and(|err| {
+                    matches!(
+                        err.kind(),
+                        std::io::ErrorKind::TimedOut
+                            | std::io::ErrorKind::WouldBlock
+                            | std::io::ErrorKind::ConnectionReset
+                    )
+                }))
+        {
+            return LoopbackStep::IgnoreConnection;
+        }
+        if first_line.is_err() {
             write_oauth_html(stream, "400 Bad Request", "Sign-in request was incomplete.");
             return LoopbackStep::Failed(OAuthError::MalformedRequest);
         }
@@ -1576,7 +1591,7 @@ fn handle_oauth_connection(
             "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
         );
         let _ = stream.flush();
-        return LoopbackStep::IgnoreFavicon;
+        return LoopbackStep::IgnoreConnection;
     }
     if path != expected_path {
         write_oauth_html(stream, "404 Not Found", "Unexpected callback path.");
@@ -2347,6 +2362,12 @@ impl BackendClient {
         Ok(options.relay_locations)
     }
 
+    #[cfg(test)]
+    pub(super) fn test_loopback(addr: std::net::SocketAddr) -> Self {
+        assert!(addr.ip().is_loopback());
+        Self::new(&format!("http://{addr}"), true).unwrap()
+    }
+
     pub fn desktop_sign_in_url(
         &self,
         listener: &LoopbackOAuthListener,
@@ -2866,32 +2887,65 @@ fn call_json_url_inner<T: DeserializeOwned>(
     headers: &[(&str, &str)],
     limit: u64,
 ) -> Result<T, ApiError> {
-    let response = match method {
-        "GET" => {
-            let mut req = agent.get(url).header("Accept", "application/json");
-            for &(name, value) in headers {
-                req = req.header(name, value);
+    // Retry gateway errors only for reads and request-ID protected lease operations.
+    // Reuse the identical body. A desktop authorization code is single-use.
+    let replayable = method == "GET"
+        || (method == "POST"
+            && ["start", "renew", "stop"]
+                .iter()
+                .any(|op| url.ends_with(&format!("/routing/v1/sessions/{op}")))
+            && body
+                .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(bytes).ok())
+                .is_some_and(|json| json["requestId"].as_str().is_some_and(|id| !id.is_empty())));
+    let started = Instant::now();
+    let mut retries = 0;
+    let response = loop {
+        let response = match method {
+            "GET" => {
+                let mut req = agent.get(url).header("Accept", "application/json");
+                for &(name, value) in headers {
+                    req = req.header(name, value);
+                }
+                req.call()
             }
-            req.call()
-        }
-        "POST" => {
-            let mut req = agent
-                .post(url)
-                .header("Accept", "application/json")
-                .header("Content-Type", "application/json");
-            for &(name, value) in headers {
-                req = req.header(name, value);
+            "POST" => {
+                let mut req = agent
+                    .post(url)
+                    .header("Accept", "application/json")
+                    .header("Content-Type", "application/json");
+                for &(name, value) in headers {
+                    req = req.header(name, value);
+                }
+                req.send(body.unwrap_or(&[]))
             }
-            req.send(body.unwrap_or(&[]))
-        }
-        _ => {
-            return Err(ApiError::new(
-                ApiErrorCode::InvalidRequest,
-                "Unsupported HTTP method.",
-            ));
-        }
-    };
+            _ => {
+                return Err(ApiError::new(
+                    ApiErrorCode::InvalidRequest,
+                    "Unsupported HTTP method.",
+                ));
+            }
+        };
 
+        let transient = match &response {
+            Ok(res) => {
+                matches!(res.status().as_u16(), 502..=504)
+                    && !res.headers().contains_key("retry-after")
+            }
+            Err(ureq::Error::Io(err)) => matches!(
+                err.kind(),
+                std::io::ErrorKind::ConnectionReset
+                    | std::io::ErrorKind::BrokenPipe
+                    | std::io::ErrorKind::ConnectionRefused
+            ),
+            _ => false,
+        };
+        if !replayable || !transient || retries >= 2 || started.elapsed() > Duration::from_secs(2) {
+            break response;
+        }
+        drop(response);
+        retries += 1;
+        thread::sleep(Duration::from_millis(200 * retries));
+    };
     let mut response = match response {
         Ok(res) => res,
         Err(ureq::Error::Timeout(_)) => {
@@ -3322,7 +3376,7 @@ pub fn sha256(data: &[u8]) -> [u8; 32] {
     padded.resize(padded.len() + pad_zeros, 0);
     padded.extend_from_slice(&bit_len.to_be_bytes());
 
-    for block in padded.chunks_exact(64) {
+    for block in padded.as_chunks::<64>().0 {
         let mut w = [0u32; 64];
         for i in 0..16 {
             w[i] = u32::from_be_bytes([
@@ -3375,7 +3429,7 @@ pub fn sha256(data: &[u8]) -> [u8; 32] {
     }
 
     let mut out = [0u8; 32];
-    for (chunk, word) in out.chunks_exact_mut(4).zip(state) {
+    for (chunk, word) in out.as_chunks_mut::<4>().0.iter_mut().zip(state) {
         chunk.copy_from_slice(&word.to_be_bytes());
     }
     out
@@ -3436,7 +3490,7 @@ pub fn base64_decode_32(encoded: &str) -> Result<[u8; 32], &'static str> {
 
     let mut out = [0u8; 32];
     let mut idx = 0usize;
-    for chunk in bytes[..40].chunks_exact(4) {
+    for chunk in bytes[..40].as_chunks::<4>().0 {
         let v = (decode_char(chunk[0])? << 18)
             | (decode_char(chunk[1])? << 12)
             | (decode_char(chunk[2])? << 6)
@@ -3564,7 +3618,8 @@ pub fn parse_rfc3339_utc(ts: &str) -> Option<SystemTime> {
 
     let (time_body, offset_secs) = if let Some(stripped) = rest.strip_suffix(['Z', 'z']) {
         (stripped, 0i64)
-    } else if let Some(pos) = rest.rfind(['+', '-']) {
+    } else {
+        let pos = rest.rfind(['+', '-'])?;
         let (time_body, offset_str) = rest.split_at(pos);
         let sign = if offset_str.starts_with('-') {
             -1i64
@@ -3578,8 +3633,6 @@ pub fn parse_rfc3339_utc(ts: &str) -> Option<SystemTime> {
             return None;
         }
         (time_body, sign * (oh * 3600 + om * 60))
-    } else {
-        return None;
     };
 
     let (hms, _frac) = time_body.split_once('.').unwrap_or((time_body, ""));
@@ -3772,6 +3825,85 @@ mod tests {
             .unwrap();
         });
         RoutingClient::new(&origin, true).unwrap()
+    }
+
+    #[test]
+    fn gateway_errors_retry_reads_and_idempotent_leases_only() {
+        for (method, path, payload, expected) in [
+            ("GET", "/v1/regions", "", 3),
+            (
+                "POST",
+                "/routing/v1/sessions/start",
+                r#"{"requestId":"8bb8f51c-d550-4c46-b309-0c9504af68b2"}"#,
+                3,
+            ),
+            ("POST", "/routing/v1/sessions/start", "{}", 1),
+            ("POST", "/platform/api/v1/auth/desktop/exchange/", "{}", 1),
+        ] {
+            let socket = TcpListener::bind("127.0.0.1:0").unwrap();
+            let url = format!("http://{}{path}", socket.local_addr().unwrap());
+            let server = thread::spawn(move || {
+                for index in 0..expected {
+                    let (mut stream, _) = socket.accept().unwrap();
+                    let mut reader = BufReader::new(&mut stream);
+                    let mut line = String::new();
+                    reader.read_line(&mut line).unwrap();
+                    assert_eq!(line.trim_end(), format!("{method} {path} HTTP/1.1"));
+                    while line != "\r\n" {
+                        line.clear();
+                        assert!(reader.read_line(&mut line).unwrap() > 0);
+                    }
+                    let mut bytes = vec![0; payload.len()];
+                    std::io::Read::read_exact(&mut reader, &mut bytes).unwrap();
+                    assert_eq!(bytes, payload.as_bytes());
+                    let status = ["502 Bad Gateway", "503 Unavailable", "200 OK"][index];
+                    write!(stream, "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}").unwrap();
+                }
+            });
+            let result = call_json_url::<serde_json::Value>(
+                &build_http_agent(),
+                method,
+                &url,
+                (method == "POST").then_some(payload.as_bytes()),
+                &[],
+                MAX_SMALL_JSON_BYTES,
+            );
+            if expected == 1 {
+                assert_eq!(result.unwrap_err().status, Some(502));
+            } else {
+                assert!(result.is_ok());
+            }
+            server.join().unwrap();
+        }
+    }
+
+    #[test]
+    #[ignore = "read-only production smoke test"]
+    fn live_windows_routes() {
+        let client = RoutingClient::with_origin(PRODUCTION_ORIGIN).unwrap();
+        client.control_response_ms().unwrap();
+        client.catalog_detailed().unwrap();
+        let directory = client.relays_detailed().unwrap();
+        for id in ["counter-strike-2", "dota-2", "apex-legends", "destiny-2"] {
+            let game = client.game_detailed(id).unwrap();
+            assert!(!game.approved_game_regions.is_empty(), "{id}");
+            for region in game.approved_game_regions {
+                let routes = client
+                    .routes_detailed(id, &region.game_region, "auto")
+                    .unwrap();
+                assert!(
+                    routes
+                        .candidates
+                        .iter()
+                        .any(|c| c.traffic_scope == "steam-sdr"
+                            && directory.nodes.iter().any(|n| n.id == c.relay_id
+                                && n.agent_reporting
+                                && n.forwarding_ready)),
+                    "{id} / {}",
+                    region.game_region
+                );
+            }
+        }
     }
 
     #[test]
@@ -4000,11 +4132,12 @@ mod tests {
 
     #[test]
     fn loopback_oauth_validates_state_path_cancellation_and_closes_after_one_exchange() {
-        // 1. Valid exchange closes listener immediately afterwards.
+        // An empty browser preconnect must not consume the real callback.
         let listener = LoopbackOAuthListener::bind("/oauth/callback").unwrap();
         let port = listener.port();
         let state = listener.challenge().state.clone();
         let verifier = listener.challenge().code_verifier.clone();
+        drop(TcpStream::connect(("127.0.0.1", port)).unwrap());
         // The backend must use HTTPS in a release build. Only the local
         // browser callback uses loopback HTTP; no backend request is made here.
         let auth_url = listener

@@ -10,7 +10,7 @@ use crate::{
     entry_home, games_catalog, route_session, settings_support,
     state::{
         AccountSubPage, Action, AppState, COMPACT_WIDTH_BREAKPOINT, GamesSubPage, Page,
-        RoutingPhase, format_duration_short,
+        RoutingPhase,
     },
     theme::{
         IconKind, NoticeTone, SP_SM, SP_XS, TextWeight, ThemeTokens, notice_banner,
@@ -19,11 +19,11 @@ use crate::{
     },
 };
 
-const HEADER_HEIGHT: f32 = 44.0;
+const HEADER_HEIGHT: f32 = 54.0;
 const SIDEBAR_WIDTH_COMPACT: f32 = 176.0;
-const SIDEBAR_WIDTH_STANDARD: f32 = 196.0;
+const SIDEBAR_WIDTH_STANDARD: f32 = 218.0;
 
-/// Renders the complete desktop window shell (44px custom header bar, left nav rail, modals, and active screen).
+/// Renders the complete desktop window shell (54px custom header bar, left nav rail, modals, and active screen).
 pub fn render(
     ui: &mut egui::Ui,
     state: &AppState,
@@ -50,13 +50,13 @@ pub fn render(
                 egui::Frame::new()
                     .fill(theme.sidebar_bg)
                     .stroke(Stroke::new(1.0, theme.border))
-                    .inner_margin(Margin::symmetric(12, 16)),
+                    .inner_margin(Margin::symmetric(14, 22)),
             )
             .show(ui, |ui| render_sidebar(ui, state, theme, actions));
     }
 
-    let pad_x: i8 = if compact { 18 } else { 28 };
-    let pad_y: i8 = if compact { 16 } else { 22 };
+    let pad_x: i8 = if compact { 18 } else { 36 };
+    let pad_y: i8 = if compact { 16 } else { 30 };
     egui::CentralPanel::default()
         .frame(
             egui::Frame::new()
@@ -65,13 +65,19 @@ pub fn render(
         )
         .show(ui, |ui| {
             let screen = active_screen_id(state);
-            let opacity = screen_opacity(ui.ctx(), screen, theme.animations_enabled);
+            let progress = screen_progress(ui.ctx(), screen, theme.animations_enabled);
             egui::ScrollArea::vertical()
                 .id_salt(screen)
                 .auto_shrink([false, false])
                 .show(ui, |ui| {
                     if state.auth_flow.is_signed_in() {
-                        ui.set_max_width(ui.available_width().min(980.0));
+                        let width = ui.available_width().min(1240.0);
+                        if width >= 850.0 {
+                            ui.spacing_mut().item_spacing.y = 18.0;
+                            ui.spacing_mut().interact_size.y = 44.0;
+                            ui.spacing_mut().button_padding = Vec2::new(16.0, 10.0);
+                        }
+                        ui.set_max_width(width);
                     }
                     if state.ui.quit_disconnect_pending {
                         notice_banner(
@@ -87,7 +93,11 @@ pub fn render(
                         render_dismissible_notice(ui, theme, message, actions);
                         ui.add_space(SP_SM);
                     }
-                    ui.multiply_opacity(opacity);
+                    if progress < 1.0 {
+                        let eased = progress;
+                        ui.add_space(18.0 * (1.0 - eased));
+                        ui.multiply_opacity(0.35 + 0.65 * eased);
+                    }
                     dispatch_active_screen(ui, state, catalog, art, theme, actions);
                 });
         });
@@ -95,6 +105,13 @@ pub fn render(
     if state.ui.quit_confirm_open {
         render_quit_confirm_modal(ui.ctx(), state, theme, actions);
     }
+}
+
+fn showing_live_session(state: &AppState) -> bool {
+    state.ui.page == Page::Games
+        && state.ui.games_subpage == GamesSubPage::RouteWorkflow
+        && (state.routing.phase == RoutingPhase::DirectSession
+            || state.routing.phase.is_connected_forwarding())
 }
 
 fn active_screen_id(state: &AppState) -> Id {
@@ -110,6 +127,9 @@ fn active_screen_id(state: &AppState) -> Id {
             let page = section.with(discriminant(&state.ui.games_subpage));
             match state.ui.games_subpage {
                 GamesSubPage::Library | GamesSubPage::FullCatalog => page,
+                GamesSubPage::RouteWorkflow if showing_live_session(state) => {
+                    page.with("live").with(state.routing.attempt_id)
+                }
                 _ => page.with(state.selection.game_id.as_deref()),
             }
         }
@@ -118,7 +138,7 @@ fn active_screen_id(state: &AppState) -> Id {
     }
 }
 
-fn screen_opacity(ctx: &egui::Context, screen: Id, animated: bool) -> f32 {
+fn screen_progress(ctx: &egui::Context, screen: Id, animated: bool) -> f32 {
     let now = ctx.input(|input| input.time);
     let progress = ctx.data_mut(|data| {
         let current = data.get_temp_mut_or(Id::unique("flagg_screen_transition"), (screen, None));
@@ -129,13 +149,16 @@ fn screen_opacity(ctx: &egui::Context, screen: Id, animated: bool) -> f32 {
             current.1 = None;
         }
         current.1.map_or(1.0, |started| {
-            ((now - started) / 0.18).clamp(0.0, 1.0) as f32
+            ((now - started) / 0.34).clamp(0.0, 1.0) as f32
         })
     });
+    if !animated {
+        return 1.0;
+    }
     if progress < 1.0 {
         ctx.request_repaint();
     }
-    egui::lerp(0.6..=1.0, egui::emath::easing::cubic_out(progress))
+    egui::emath::easing::cubic_out(progress)
 }
 
 fn render_header_bar(
@@ -164,14 +187,14 @@ fn render_header_bar(
                         .semibold()
                         .color(theme.ink),
                 );
-                if state.auth_flow.is_signed_in() {
+                if state.auth_flow.is_signed_in() && !showing_live_session(state) {
                     ui.label(
                         RichText::new("·")
                             .size(theme.font_size(13.0))
                             .color(theme.dim),
                     );
                     let (tone, badge_label) = header_route_badge(state);
-                    status_pill(ui, theme, tone, &badge_label);
+                    status_pill(ui, theme, tone, badge_label);
                 }
 
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -227,72 +250,52 @@ fn chrome_icon_button(
     let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
     resp.widget_info(|| WidgetInfo::labeled(Role::Button, true, label));
     let hover = theme.animate(ui.ctx(), resp.id.with("hover"), resp.hovered());
+    let press = theme.animate(
+        ui.ctx(),
+        resp.id.with("press"),
+        resp.is_pointer_button_down_on(),
+    );
     let fill = if danger_hover {
         theme.danger_bg
     } else {
         theme.raised
     };
     ui.painter()
-        .rect_filled(rect, 6.0, fill.gamma_multiply(hover));
-    let color = if danger_hover && resp.hovered() {
-        theme.danger
-    } else {
-        theme.muted
-    };
+        .rect_filled(rect, 6.0, fill.gamma_multiply(hover * (1.0 - 0.16 * press)));
+    let color = theme.muted.lerp_to_gamma(
+        if danger_hover {
+            theme.danger
+        } else {
+            theme.ink
+        },
+        hover,
+    );
     let icon_rect = egui::Rect::from_center_size(rect.center(), Vec2::splat(14.0));
     paint_icon(ui.painter(), icon_rect, icon, color, 1.8);
     paint_focus_ring(ui, theme, &resp, 6.0);
     resp
 }
 
-fn header_route_badge(state: &AppState) -> (NoticeTone, String) {
-    if state.routing.phase == RoutingPhase::DirectSession {
-        return (NoticeTone::Success, "Flagg On".into());
-    }
-    if let Some(session) = &state.routing.active_session {
-        let tone = match state.routing.phase {
-            RoutingPhase::Degraded | RoutingPhase::Reconnecting => NoticeTone::Danger,
-            RoutingPhase::LowBalance => NoticeTone::Warning,
-            _ => NoticeTone::Success,
-        };
-        let phase_label = if matches!(
-            state.routing.phase,
-            RoutingPhase::Connected
-                | RoutingPhase::DuringRecheck
-                | RoutingPhase::GameOpened
-                | RoutingPhase::LowBalance
-        ) {
-            "Flagg On"
-        } else {
-            state.routing.phase.label()
-        };
-        let label = format!(
-            "{} · {} ({})",
-            phase_label,
-            session.game_name,
-            format_duration_short(session.elapsed_seconds)
-        );
-        return (tone, label);
-    }
-    let tone = match state.routing.phase {
-        RoutingPhase::Ready | RoutingPhase::Connected | RoutingPhase::DirectSession => {
-            NoticeTone::Success
+fn header_route_badge(state: &AppState) -> (NoticeTone, &'static str) {
+    let phase = state.routing.phase;
+    match phase {
+        RoutingPhase::DirectSession => (NoticeTone::Info, "Direct session"),
+        RoutingPhase::Connected | RoutingPhase::GameOpened => {
+            (NoticeTone::Success, "Relay connected")
         }
-        RoutingPhase::Measuring | RoutingPhase::Starting | RoutingPhase::InstallingService => {
-            NoticeTone::Info
-        }
+        RoutingPhase::DuringRecheck => (NoticeTone::Info, "Rechecking relay"),
+        RoutingPhase::LowBalance => (NoticeTone::Warning, "Relay · Low time"),
+        RoutingPhase::Ready => (NoticeTone::Success, phase.label()),
         RoutingPhase::Degraded
         | RoutingPhase::Reconnecting
         | RoutingPhase::ServiceUnavailable
         | RoutingPhase::Exhausted
-        | RoutingPhase::AccessDenied => NoticeTone::Danger,
+        | RoutingPhase::AccessDenied => (NoticeTone::Danger, phase.label()),
         RoutingPhase::PermissionRequired
         | RoutingPhase::SetupDeclined
-        | RoutingPhase::LowBalance
-        | RoutingPhase::NoEvidence => NoticeTone::Warning,
-        _ => NoticeTone::Info,
-    };
-    (tone, state.routing.phase.label().to_owned())
+        | RoutingPhase::NoEvidence => (NoticeTone::Warning, phase.label()),
+        _ => (NoticeTone::Info, phase.label()),
+    }
 }
 
 fn render_sidebar(
@@ -324,8 +327,10 @@ fn render_sidebar(
             .show(ui, |ui| {
                 // The footer allocates upward from the bottom of the rail.
                 ui.set_min_width(ui.available_width());
-                if (state.routing.phase.is_session_active()
-                    || state.routing.phase == RoutingPhase::DirectSession)
+                let showing_live_session = showing_live_session(state);
+                if !showing_live_session
+                    && (state.routing.phase.is_session_active()
+                        || state.routing.phase == RoutingPhase::DirectSession)
                     && secondary_button(ui, theme, "View session", Some(IconKind::Arrow)).clicked()
                 {
                     actions.push(Action::OpenCurrentSession);
@@ -339,17 +344,10 @@ fn render_sidebar(
                     .size(theme.font_size(11.5))
                     .color(theme.muted),
                 );
-                let (tone, label) = header_route_badge(state);
-                wrapped_status_pill(
-                    ui,
-                    theme,
-                    tone,
-                    if label.starts_with("Flagg On") {
-                        "Flagg On"
-                    } else {
-                        state.routing.phase.label()
-                    },
-                );
+                if !showing_live_session {
+                    let (tone, label) = header_route_badge(state);
+                    wrapped_status_pill(ui, theme, tone, label);
+                }
                 ui.label(
                     RichText::new("This PC")
                         .size(theme.font_size(13.0))
@@ -368,7 +366,7 @@ fn nav_rail_item(
     selected: bool,
 ) -> egui::Response {
     let width = ui.available_width();
-    let desired = Vec2::new(width, 38.0);
+    let desired = Vec2::new(width, 48.0);
     let (rect, resp) = ui.allocate_exact_size(desired, egui::Sense::click());
     resp.widget_info(|| WidgetInfo::selected(Role::Tab, true, selected, label));
 
@@ -382,21 +380,25 @@ fn nav_rail_item(
     ui.painter()
         .rect(rect, 8.0, fill, stroke, eframe::egui::StrokeKind::Inside);
 
-    let fg = if selected { theme.accent } else { theme.ink };
+    let emphasis = (selection * 0.82 + hover * 0.18).clamp(0.0, 1.0);
+    let fg = theme.ink.lerp_to_gamma(theme.accent, selection);
+    let inset = 4.0 * hover + 3.0 * selection;
+    if selection > 0.01 {
+        let marker = egui::Rect::from_center_size(
+            egui::pos2(rect.left() + 2.0, rect.center().y),
+            Vec2::new(3.0, 26.0 * selection),
+        );
+        ui.painter().rect_filled(marker, 2.0, theme.accent);
+    }
+    let icon_color = theme.muted.lerp_to_gamma(theme.accent, emphasis);
     let icon_rect = egui::Rect::from_center_size(
-        egui::pos2(rect.left() + 18.0, rect.center().y),
+        egui::pos2(rect.left() + 18.0 + inset, rect.center().y),
         Vec2::splat(15.0),
     );
-    paint_icon(
-        ui.painter(),
-        icon_rect,
-        icon,
-        if selected { theme.accent } else { theme.muted },
-        1.8,
-    );
+    paint_icon(ui.painter(), icon_rect, icon, icon_color, 1.8);
 
     let text_rect = egui::Rect::from_min_max(
-        egui::pos2(rect.left() + 34.0, rect.top()),
+        egui::pos2(rect.left() + 36.0 + inset, rect.top()),
         egui::pos2(rect.right() - 10.0, rect.bottom()),
     );
     ui.scope_builder(UiBuilder::new().max_rect(text_rect), |ui| {
@@ -404,7 +406,7 @@ fn nav_rail_item(
             ui.add(
                 egui::Label::new(
                     RichText::new(label)
-                        .size(theme.font_size(13.5))
+                        .size(theme.font_size(15.0))
                         .semibold()
                         .color(fg),
                 )
@@ -755,6 +757,36 @@ mod tests {
     }
 
     #[test]
+    fn live_session_controls_and_telemetry_fit_the_full_shell() {
+        let catalog = Catalog::bundled();
+        let art = ArtStore::default();
+        for (key, reading) in [
+            ("live", "138 packets"),
+            ("directSession", "Flagg service response"),
+            ("degraded", "Connection degraded"),
+            (
+                "duringRecheck",
+                "Checking the Windows tunnel and relay authorization.",
+            ),
+        ] {
+            for size in [Vec2::new(960.0, 680.0), Vec2::new(1200.0, 800.0)] {
+                let mut state = AppState::from_frame_key(key).unwrap();
+                state.preferences.window_size = [size.x, size.y];
+                state.preferences.larger_text = true;
+                let (out, _) = render_headless(&state, &catalog, &art, size, vec![]);
+                let reading_pos =
+                    text_center(&out, reading).unwrap_or_else(|| panic!("missing {reading}"));
+                let telemetry_pos = text_center(&out, "Live telemetry").expect("live telemetry");
+                let disconnect_pos = text_center(&out, "Disconnect").expect("disconnect");
+                assert!(text_center(&out, "View session").is_none());
+                assert!(disconnect_pos.y < telemetry_pos.y);
+                assert!(telemetry_pos.y < reading_pos.y || key == "degraded");
+                assert!(reading_pos.y < size.y && reading_pos.x < size.x);
+            }
+        }
+    }
+
+    #[test]
     fn screen_transitions_finish_and_respect_reduced_motion() {
         let context = egui::Context::default();
         let mut state = AppState::from_frame_key("home").unwrap();
@@ -766,7 +798,7 @@ mod tests {
                     ..Default::default()
                 },
                 |ui| {
-                    *opacity = screen_opacity(
+                    *opacity = screen_progress(
                         ui.ctx(),
                         active_screen_id(state),
                         !state.preferences.reduced_motion,
@@ -780,10 +812,10 @@ mod tests {
 
         state.apply(Action::Navigate(Page::Games));
         render(1.0, &state, &mut opacity);
-        assert_eq!(opacity, 0.6);
+        assert_eq!(opacity, 0.0);
         render(1.08, &state, &mut opacity);
-        assert!((0.6..1.0).contains(&opacity));
-        render(1.2, &state, &mut opacity);
+        assert!((0.0..1.0).contains(&opacity));
+        render(1.36, &state, &mut opacity);
         assert_eq!(opacity, 1.0);
 
         state.preferences.reduced_motion = true;

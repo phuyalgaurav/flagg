@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use eframe::egui::{self, Align, Layout, Rect, RichText, Vec2};
+use eframe::egui::{self, Align, Layout, RichText, Vec2};
 
 use crate::{
     catalog::{ArtStore, ArtVariant, Catalog},
@@ -86,11 +86,6 @@ pub fn show(
     let ctx = RouteContext::resolve(state, catalog);
     let compact = state.is_compact() || ui.available_width() < 820.0;
 
-    if state.routing.phase.is_connected_forwarding() && !state.ui.minimized {
-        // W08: cap live session timer refreshes to at most 1 Hz and pause when minimized.
-        ui.ctx().request_repaint_after(Duration::from_secs(1));
-    }
-
     match state.routing.phase {
         RoutingPhase::PermissionRequired => {
             render_setup(ui, state, art, theme, &ctx, compact, actions)
@@ -117,20 +112,18 @@ pub fn show(
             render_unsupported(ui, state, art, theme, &ctx, compact, actions)
         }
         RoutingPhase::Starting => render_starting(ui, state, art, theme, &ctx, compact, actions),
-        RoutingPhase::Connected | RoutingPhase::DirectSession | RoutingPhase::GameOpened => {
-            render_connected(ui, state, art, theme, &ctx, compact, actions)
-        }
-        RoutingPhase::DuringRecheck => render_during_recheck(ui, state, theme, &ctx, actions),
-        RoutingPhase::Degraded => render_degraded(ui, state, art, theme, &ctx, compact, actions),
+        RoutingPhase::Connected
+        | RoutingPhase::DirectSession
+        | RoutingPhase::GameOpened
+        | RoutingPhase::DuringRecheck
+        | RoutingPhase::Degraded
+        | RoutingPhase::LowBalance => render_live_session(ui, state, theme, &ctx, actions),
         RoutingPhase::Reconnecting => {
             render_reconnect(ui, state, art, theme, &ctx, compact, actions)
         }
         RoutingPhase::Stopping => render_stopping(ui, state, art, theme, &ctx, compact, actions),
         RoutingPhase::ServiceUnavailable => {
             render_service_error(ui, state, art, theme, &ctx, compact, actions);
-        }
-        RoutingPhase::LowBalance => {
-            render_low_balance(ui, state, art, theme, &ctx, compact, actions)
         }
         RoutingPhase::Exhausted | RoutingPhase::AccessDenied => {
             render_exhausted(ui, state, art, theme, &ctx, compact, actions);
@@ -346,17 +339,6 @@ fn context_pair_boxes(
                 .size(theme.font_size(11.5))
                 .color(theme.muted),
         );
-    }
-}
-
-fn render_progress_bar(ui: &mut egui::Ui, theme: &ThemeTokens, progress: f32) {
-    let w = ui.available_width().max(120.0);
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(w, 6.0), egui::Sense::hover());
-    ui.painter().rect_filled(rect, 3.0, theme.raised);
-    let clamped = progress.clamp(0.0, 1.0);
-    if clamped > 0.0 {
-        let fill_rect = Rect::from_min_size(rect.min, Vec2::new((w * clamped).max(6.0), 6.0));
-        ui.painter().rect_filled(fill_rect, 3.0, theme.accent);
     }
 }
 
@@ -1555,22 +1537,20 @@ fn render_starting(
     );
 }
 
-fn render_connected(
+fn render_live_session(
     ui: &mut egui::Ui,
     state: &AppState,
-    art: &ArtStore,
     theme: &ThemeTokens,
     ctx: &RouteContext<'_>,
-    compact: bool,
     actions: &mut Vec<Action>,
 ) {
-    let direct = state.routing.phase == RoutingPhase::DirectSession;
-    let relay = state
-        .routing
-        .active_session
-        .as_ref()
-        .filter(|session| session.forwarding_confirmed);
-    if !direct && relay.is_none() {
+    let phase = state.routing.phase;
+    let direct = phase == RoutingPhase::DirectSession;
+    let degraded = phase == RoutingPhase::Degraded;
+    let route = &state.routing;
+    let relay = route.active_session.as_ref();
+
+    if !direct && !degraded && !relay.is_some_and(|session| session.forwarding_confirmed) {
         theme::notice_banner(
             ui,
             theme,
@@ -1581,344 +1561,346 @@ fn render_connected(
         return;
     }
 
-    breadcrumb_bar(ui, theme, state, actions);
-    render_game_hero(
-        ui,
-        theme,
-        art,
-        ctx,
-        NoticeTone::Success,
-        "Flagg On",
-        compact,
-    );
+    if theme::secondary_button(ui, theme, "Game library", Some(IconKind::Back)).clicked() {
+        actions.push(Action::BackToGamesLibrary);
+    }
+    ui.add_space(SP_XS);
+    theme::section_card(ui, theme, |ui| {
+        ui.horizontal_wrapped(|ui| {
+            ui.label(
+                RichText::new(&ctx.game_name)
+                    .size(theme.font_size(26.0))
+                    .semibold()
+                    .color(theme.ink),
+            );
+            let (tone, label) = match phase {
+                RoutingPhase::DirectSession => (NoticeTone::Info, "Direct session"),
+                RoutingPhase::Degraded => (NoticeTone::Warning, "Connection degraded"),
+                RoutingPhase::DuringRecheck => (NoticeTone::Info, "Rechecking active route"),
+                _ => (NoticeTone::Success, "Relay connected"),
+            };
+            theme::wrapped_status_pill(ui, theme, tone, label);
+        });
+        ui.add_space(SP_SM);
 
-    let elapsed_seconds = relay.map(|session| session.elapsed_seconds).or_else(|| {
-        state
-            .routing
-            .direct_session
-            .as_ref()
-            .map(|session| session.started_at.elapsed().as_secs() as u32)
-    });
-    let elapsed = elapsed_seconds
-        .map(|seconds| {
-            format!(
-                "{:02}:{:02}:{:02}",
-                seconds / 3600,
-                (seconds / 60) % 60,
-                seconds % 60
-            )
-        })
-        .unwrap_or_else(|| "—".into());
-    let (metric, reading) = if direct {
-        let reading = match state.routing.connection_sample {
-            Some(ConnectionSample::ServiceResponse { ms }) => format!("{ms} ms"),
-            Some(ConnectionSample::ServiceUnreachable) => "Unavailable".to_owned(),
-            _ => "Checking…".to_owned(),
+        let path = if direct {
+            "Direct".to_owned()
+        } else if let Some(session) = relay {
+            format!("{} relay", session.relay_label)
+        } else {
+            "Unavailable".to_owned()
         };
-        ("Flagg service response", reading)
-    } else {
-        match state.routing.connection_sample {
-            Some(ConnectionSample::RelayPackets { sent, received }) => {
-                ("Game packets", format!("{sent} sent · {received} received"))
-            }
-            _ => ("Forwarding check", "Confirmed".to_owned()),
-        }
-    };
+        let elapsed = relay
+            .map(|s| u64::from(s.elapsed_seconds))
+            .or_else(|| {
+                route
+                    .direct_session
+                    .as_ref()
+                    .map(|s| s.started_at.elapsed().as_secs())
+            })
+            .map_or_else(
+                || "—".to_owned(),
+                |seconds| {
+                    format!(
+                        "{:02}:{:02}:{:02}",
+                        seconds / 3600,
+                        seconds / 60 % 60,
+                        seconds % 60
+                    )
+                },
+            );
+        session_values(
+            ui,
+            theme,
+            &[
+                ("Route", &path),
+                ("Game region", ctx.region_label),
+                ("Session time", &elapsed),
+            ],
+        );
 
-    let active_path = relay.map_or("Direct", |session| session.relay_label.as_str());
-
-    two_column_responsive(
-        ui,
-        actions,
-        |ui, actions| {
-            theme::section_card(ui, theme, |ui| {
-                ui.label(
-                    RichText::new("Current telemetry")
-                        .size(theme.font_size(17.0))
-                        .semibold()
-                        .color(theme.ink),
-                );
-                ui.add_space(SP_XS);
-                ui.label(
-                    RichText::new(format!("Connected · {active_path}"))
-                        .size(theme.font_size(12.5))
-                        .color(theme.muted),
-                );
-                detail_rows(ui, theme, &[("Session time", &elapsed), (metric, &reading)]);
-                ui.add_space(SP_XS);
-                ui.label(
-                    RichText::new(if direct {
-                        "Measures this PC’s connection to the Flagg service."
-                    } else {
-                        "Game traffic is flowing through Flagg."
-                    })
-                    .size(theme.font_size(12.5))
-                    .color(theme.muted),
-                );
-                ui.add_space(SP_SM);
-                ui.horizontal_wrapped(|ui| {
-                    let installed = state.selection.installed_games.contains_key(ctx.game_id);
-                    let launch_label = if installed {
-                        "Open game"
-                    } else {
-                        "Locate game"
-                    };
-                    if theme::primary_button(ui, theme, launch_label, Some(IconKind::Arrow))
-                        .clicked()
-                    {
-                        actions.push(if installed {
-                            Action::OpenGameWindow
-                        } else {
-                            Action::OpenLocateGame(Some(ctx.game_id.to_owned()))
-                        });
-                    }
-                    if theme::secondary_button(ui, theme, "Disconnect", Some(IconKind::Close))
-                        .clicked()
-                    {
-                        actions.push(if direct {
-                            Action::EndDirectSession
-                        } else {
-                            Action::EndRoutingSession
-                        });
-                    }
+        ui.add_space(SP_SM);
+        ui.separator();
+        ui.add_space(SP_XS);
+        ui.horizontal_wrapped(|ui| {
+            let installed = state.selection.installed_games.contains_key(ctx.game_id);
+            let launch_label = if installed {
+                "Open game"
+            } else {
+                "Locate game"
+            };
+            if !degraded
+                && theme::primary_button(ui, theme, launch_label, Some(IconKind::Arrow)).clicked()
+            {
+                actions.push(if installed {
+                    Action::OpenGameWindow
+                } else {
+                    Action::OpenLocateGame(Some(ctx.game_id.to_owned()))
                 });
-            });
-        },
-        |ui, actions| {
-            theme::section_card(ui, theme, |ui| {
-                ui.label(
-                    RichText::new("Connection")
-                        .size(theme.font_size(17.0))
-                        .semibold()
-                        .color(theme.ink),
-                );
-                ui.add_space(SP_XS);
-                let play_time = if direct { "Preserved" } else { "In use" };
-                detail_rows(
-                    ui,
-                    theme,
-                    &[
-                        ("Game server", ctx.region_label),
-                        ("Flagg play time", play_time),
-                    ],
-                );
-                if relay.is_some() {
-                    ui.add_space(SP_SM);
-                    ui.horizontal_wrapped(|ui| {
-                        if theme::secondary_button(
-                            ui,
-                            theme,
-                            "Recheck route",
-                            Some(IconKind::Refresh),
-                        )
-                        .clicked()
-                        {
-                            actions.push(Action::RecheckActiveRoute);
-                        }
-                        if state
-                            .activity
-                            .checks
-                            .iter()
-                            .any(|check| check.game_id == ctx.game_id)
-                            && theme::ghost_link(ui, theme, "View route").clicked()
-                        {
-                            actions.push(Action::OpenRouteCheckReport(find_linked_check_id(
-                                state,
-                                ctx.game_id,
-                            )));
-                        }
+            }
+            if theme::secondary_button(ui, theme, "Disconnect", Some(IconKind::Close)).clicked() {
+                actions.push(if direct {
+                    Action::EndDirectSession
+                } else {
+                    Action::EndRoutingSession
+                });
+            }
+        });
+    });
+    ui.add_space(SP_SM);
+
+    if phase == RoutingPhase::LowBalance {
+        theme::section_card(ui, theme, |ui| {
+            let remaining = format_duration_short(state.account.free_remaining_seconds);
+            theme::wrapped_status_pill(
+                ui,
+                theme,
+                NoticeTone::Warning,
+                &format!("{remaining} of free time left"),
+            );
+            session_note(ui, theme, "Flagg disconnects when your free time runs out.");
+            ui.horizontal_wrapped(|ui| {
+                if theme::secondary_button(ui, theme, "Keep playing", None).clicked() {
+                    actions.push(Action::DismissLowBalanceWarning);
+                }
+                if theme::ghost_link(ui, theme, "View passes on website").clicked() {
+                    actions.push(Action::OpenWebsiteUrl {
+                        url: WEBSITE_PRICING_URL.into(),
+                        for_passes: true,
                     });
                 }
             });
-        },
-    );
-}
-
-fn render_during_recheck(
-    ui: &mut egui::Ui,
-    state: &AppState,
-    theme: &ThemeTokens,
-    ctx: &RouteContext<'_>,
-    actions: &mut Vec<Action>,
-) {
-    ui.horizontal_wrapped(|ui| {
-        ui.vertical(|ui| {
-            theme::page_heading(ui, theme, "Rechecking active route", "Flagg");
         });
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            if theme::ghost_link(ui, theme, "Back to session").clicked() {
-                actions.push(Action::KeepCurrentRoute);
-            }
-            theme::status_pill(ui, theme, NoticeTone::Success, "Connected");
-        });
-    });
+        ui.add_space(SP_SM);
+    }
 
     theme::section_card(ui, theme, |ui| {
         ui.label(
-            RichText::new("The current relay stays active while new probes run.")
-                .size(theme.font_size(17.5))
+            RichText::new("Live telemetry")
+                .size(theme.font_size(18.0))
                 .semibold()
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);
-        ui.label(
-            RichText::new(format!(
-                "Flagg keeps {} active for {} ({}) and will not change your egress IP mid-match.",
-                ctx.resolved_relay_label, ctx.game_name, ctx.region_label
-            ))
-            .size(theme.font_size(13.5))
-            .color(theme.muted),
-        );
-        ui.add_space(SP_SM);
-        let steps = [
-            (
-                "Keep active relay steady (no egress IP change)",
-                StepState::Done,
-            ),
-            (
-                "Sample paired direct & Flagg probe paths",
-                StepState::Active,
-            ),
-            (
-                "Preserve active session unless you approve switching",
-                StepState::Pending,
-            ),
-        ];
-        theme::progress_steps(ui, theme, &steps);
-        ui.add_space(SP_SM);
-        render_progress_bar(ui, theme, state.routing.probe_progress.max(0.4));
-        ui.add_space(SP_MD);
-        ui.separator();
+        if direct {
+            let response = match route.connection_sample {
+                Some(ConnectionSample::ServiceResponse { ms }) => format!("{ms} ms"),
+                Some(ConnectionSample::ServiceUnreachable) => "Unreachable".into(),
+                _ => "Checking…".into(),
+            };
+            session_values(ui, theme, &[("Flagg service response", &response)]);
+            session_note(
+                ui,
+                theme,
+                "Flagg measures its HTTPS service. Your game uses its normal connection and preserves your Flagg play time.",
+            );
+            if let Some(detail) = route.error_detail.as_deref() {
+                session_note(ui, theme, detail);
+            }
+            if let Some(observed_at) = route.connection_sample_at {
+                session_note(
+                    ui,
+                    theme,
+                    &format!("Checked {}", sample_age(observed_at.elapsed())),
+                );
+            }
+            ui.add_space(SP_XS);
+            ui.horizontal_wrapped(|ui| {
+                let (label, action) = if route.error_code == Some(ErrorCode::AuthRequired) {
+                    ("Reconnect this PC", Action::SwitchAccount)
+                } else {
+                    ("Retry relay", Action::RetryRelay)
+                };
+                if theme::secondary_button(ui, theme, label, Some(IconKind::Refresh)).clicked() {
+                    actions.push(action);
+                }
+            });
+            return;
+        }
+
+        if degraded {
+            session_note(
+                ui,
+                theme,
+                relay
+                    .and_then(|s| s.degraded_reason.as_deref())
+                    .unwrap_or("Flagg could not verify this session’s forwarding."),
+            );
+        } else if phase == RoutingPhase::DuringRecheck {
+            session_note(
+                ui,
+                theme,
+                "Checking the Windows tunnel and relay authorization.",
+            );
+        }
+
+        if let Some((observed_at, traffic)) = route.last_relay_traffic {
+            let age = observed_at.elapsed();
+            let latest_has_counters = matches!(
+                route.connection_sample,
+                Some(ConnectionSample::Relay {
+                    traffic: Some(_),
+                    ..
+                })
+            );
+            let stale = !latest_has_counters || age >= Duration::from_secs(6);
+            let outgoing = packet_total(
+                traffic.sent,
+                traffic.details.map(|details| details.sent_bytes),
+            );
+            let incoming = packet_total(
+                traffic.received,
+                traffic.details.map(|details| details.received_bytes),
+            );
+            let reply = traffic
+                .details
+                .and_then(|details| details.last_reply_age_ms)
+                .map(|ms| Duration::from_millis(ms).saturating_add(age));
+            let reply_label = match reply {
+                Some(duration) => sample_age(duration),
+                None if traffic.received == 0 => "Waiting for traffic".to_owned(),
+                None => "Unavailable".to_owned(),
+            };
+            let received = if stale {
+                "Last known received"
+            } else {
+                "Received by game"
+            };
+            let sent = if stale {
+                "Last known sent"
+            } else {
+                "Sent to tunnel"
+            };
+            session_values(
+                ui,
+                theme,
+                &[
+                    (sent, &outgoing),
+                    (received, &incoming),
+                    ("Last game reply", &reply_label),
+                ],
+            );
+            session_note(
+                ui,
+                theme,
+                &format!("Tunnel totals from Windows · Updated {}", sample_age(age)),
+            );
+        } else if !degraded {
+            let description = match route.connection_sample {
+                Some(ConnectionSample::Relay { issue: None, .. }) => {
+                    "Forwarding confirmed. Waiting for packet counters from Windows."
+                }
+                _ => "Waiting for the first Windows telemetry sample.",
+            };
+            session_note(ui, theme, description);
+        }
+
         ui.add_space(SP_XS);
-        if theme::secondary_button(ui, theme, "Keep current route", Some(IconKind::Back)).clicked()
-        {
-            actions.push(Action::KeepCurrentRoute);
+        ui.horizontal_wrapped(|ui| {
+            if phase != RoutingPhase::DuringRecheck
+                && theme::secondary_button(ui, theme, "Recheck route", Some(IconKind::Refresh))
+                    .clicked()
+            {
+                actions.push(Action::RecheckActiveRoute);
+            }
+            if degraded {
+                if theme::secondary_button(ui, theme, "Reconnect", Some(IconKind::Arrow)).clicked()
+                {
+                    actions.push(Action::OpenReconnectPrompt);
+                }
+                if theme::secondary_button(ui, theme, "Switch to direct", Some(IconKind::Arrow))
+                    .clicked()
+                {
+                    actions.push(Action::PlayDirect);
+                }
+            }
+            if state
+                .activity
+                .checks
+                .iter()
+                .any(|check| check.game_id == ctx.game_id)
+                && theme::ghost_link(ui, theme, "View route").clicked()
+            {
+                actions.push(Action::OpenRouteCheckReport(find_linked_check_id(
+                    state,
+                    ctx.game_id,
+                )));
+            }
+        });
+        if degraded {
+            session_note(
+                ui,
+                theme,
+                "Reconnecting or switching routes can interrupt a match.",
+            );
         }
     });
 }
 
-fn render_degraded(
-    ui: &mut egui::Ui,
-    state: &AppState,
-    art: &ArtStore,
-    theme: &ThemeTokens,
-    ctx: &RouteContext<'_>,
-    compact: bool,
-    actions: &mut Vec<Action>,
-) {
-    breadcrumb_bar(ui, theme, state, actions);
-    render_game_hero(
-        ui,
-        theme,
-        art,
-        ctx,
-        NoticeTone::Warning,
-        "Connection degraded",
-        compact,
-    );
+fn session_values(ui: &mut egui::Ui, theme: &ThemeTokens, items: &[(&str, &str)]) {
+    let value = |ui: &mut egui::Ui, (label, reading): (&str, &str)| {
+        ui.label(
+            RichText::new(label)
+                .size(theme.font_size(12.0))
+                .color(theme.muted),
+        );
+        ui.add(
+            egui::Label::new(
+                RichText::new(reading)
+                    .size(theme.font_size(16.0))
+                    .semibold()
+                    .color(theme.ink),
+            )
+            .wrap(),
+        );
+    };
+    if items.len() > 1 && ui.available_width() >= 430.0 * theme.text_scale {
+        ui.columns(items.len(), |columns| {
+            for (column, item) in columns.iter_mut().zip(items.iter().copied()) {
+                value(column, item);
+            }
+        });
+    } else {
+        for item in items.iter().copied() {
+            value(ui, item);
+        }
+    }
+}
 
-    two_column_responsive(
-        ui,
-        actions,
-        |ui, actions| {
-            theme::section_card(ui, theme, |ui| {
-                ui.label(
-                    RichText::new("Connection degraded")
-                        .size(theme.font_size(18.0))
-                        .semibold()
-                        .color(theme.ink),
-                );
-                ui.add_space(SP_XS);
-                let reason = state
-                    .routing
-                    .active_session
-                    .as_ref()
-                    .and_then(|s| s.degraded_reason.as_deref())
-                    .unwrap_or("Current route checks show delayed or missing replies.");
-                ui.label(
-                    RichText::new(reason)
-                        .size(theme.font_size(14.5))
-                        .semibold()
-                        .color(theme.ink),
-                );
-                ui.label(
-                    RichText::new("The route remains active while Flagg checks the connection.")
-                        .size(theme.font_size(13.5))
-                        .color(theme.muted),
-                );
-                ui.label(
-                    RichText::new("Rechecking keeps the current relay. Switching relays requires your approval.")
-                        .size(theme.font_size(13.5))
-                        .color(theme.muted),
-                );
-                ui.add_space(SP_SM);
-                theme::notice_banner(
-                    ui,
-                    theme,
-                    NoticeTone::Warning,
-                    "Protect an active match",
-                    "Changing relay or egress IP can interrupt the game connection.",
-                );
-                ui.add_space(SP_SM);
-                ui.separator();
-                ui.add_space(SP_XS);
-                ui.horizontal_wrapped(|ui| {
-                    if theme::primary_button(ui, theme, "Recheck route", Some(IconKind::Refresh))
-                        .clicked()
-                    {
-                        actions.push(Action::RecheckActiveRoute);
-                    }
-                    if theme::secondary_button(ui, theme, "Reconnect", Some(IconKind::Arrow))
-                        .clicked()
-                    {
-                        actions.push(Action::OpenReconnectPrompt);
-                    }
-                    if theme::secondary_button(ui, theme, "Switch to direct", Some(IconKind::Arrow))
-                        .clicked()
-                    {
-                        actions.push(Action::PlayDirect);
-                    }
-                    if theme::secondary_button(ui, theme, "Disconnect", Some(IconKind::Close))
-                        .clicked()
-                    {
-                        actions.push(Action::EndRoutingSession);
-                    }
-                });
-            });
-        },
-        |ui, actions| {
-            theme::section_card(ui, theme, |ui| {
-                ui.label(
-                    RichText::new("Session health")
-                        .size(theme.font_size(17.0))
-                        .semibold()
-                        .color(theme.ink),
-                );
-                ui.add_space(SP_XS);
-                let elapsed = state.routing.active_session.as_ref().map_or_else(
-                    || "0 min".into(),
-                    |s| format_duration_short(s.elapsed_seconds),
-                );
-                detail_rows(
-                    ui,
-                    theme,
-                    &[
-                        ("Status", "Intermittent replies"),
-                        ("Current relay", ctx.resolved_relay_label.as_str()),
-                        ("Game server", ctx.region_label),
-                        ("Time with Flagg", elapsed.as_str()),
-                    ],
-                );
-                ui.add_space(SP_SM);
-                if theme::ghost_link(ui, theme, "View route report").clicked() {
-                    actions.push(Action::OpenRouteCheckReport(find_linked_check_id(
-                        state,
-                        ctx.game_id,
-                    )));
-                }
-            });
-        },
+fn session_note(ui: &mut egui::Ui, theme: &ThemeTokens, note: &str) {
+    ui.add(
+        egui::Label::new(
+            RichText::new(note)
+                .size(theme.font_size(12.5))
+                .color(theme.muted),
+        )
+        .wrap(),
     );
+}
+
+fn sample_age(age: Duration) -> String {
+    match age.as_secs() {
+        0 => "just now".into(),
+        seconds @ 1..60 => format!("{seconds}s ago"),
+        seconds => format!(
+            "{} ago",
+            format_duration_short(seconds.min(u64::from(u32::MAX)) as u32)
+        ),
+    }
+}
+
+fn packet_total(packets: u64, bytes: Option<u64>) -> String {
+    let unit = if packets == 1 { "packet" } else { "packets" };
+    let Some(bytes) = bytes else {
+        return format!("{packets} {unit}");
+    };
+    let bytes_label = match bytes {
+        0..1024 => format!("{bytes} B"),
+        1024..1_048_576 => format!("{:.1} KiB", bytes as f64 / 1024.0),
+        1_048_576..1_073_741_824 => format!("{:.1} MiB", bytes as f64 / 1_048_576.0),
+        _ => format!("{:.1} GiB", bytes as f64 / 1_073_741_824.0),
+    };
+    format!("{packets} {unit} · {bytes_label}")
 }
 
 fn render_reconnect(
@@ -2244,121 +2226,6 @@ fn render_service_error(
                 if theme::ghost_link(ui, theme, "Help and support").clicked() {
                     actions.push(Action::OpenAccountSubPage(AccountSubPage::Support));
                 }
-            });
-        },
-    );
-}
-
-fn render_low_balance(
-    ui: &mut egui::Ui,
-    state: &AppState,
-    art: &ArtStore,
-    theme: &ThemeTokens,
-    ctx: &RouteContext<'_>,
-    compact: bool,
-    actions: &mut Vec<Action>,
-) {
-    breadcrumb_bar(ui, theme, state, actions);
-    render_game_hero(
-        ui,
-        theme,
-        art,
-        ctx,
-        NoticeTone::Warning,
-        "Connected",
-        compact,
-    );
-
-    let remaining = format_duration_short(state.account.free_remaining_seconds);
-    two_column_responsive(
-        ui,
-        actions,
-        |ui, actions| {
-            theme::section_card(ui, theme, |ui| {
-                ui.label(
-                    RichText::new("5 minutes of free time left")
-                        .size(theme.font_size(18.0))
-                        .semibold()
-                        .color(theme.ink),
-                );
-                ui.add_space(SP_XS);
-                ui.label(
-                    RichText::new(format!(
-                        "You have {remaining} of optimized routing remaining."
-                    ))
-                    .size(theme.font_size(14.5))
-                    .semibold()
-                    .color(theme.ink),
-                );
-                ui.label(
-                    RichText::new("Your session can continue until the allowance reaches zero.")
-                        .size(theme.font_size(13.5))
-                        .color(theme.muted),
-                );
-                ui.label(
-                    RichText::new(
-                        "At zero, Flagg disconnects and restores your regular connection.",
-                    )
-                    .size(theme.font_size(13.5))
-                    .color(theme.muted),
-                );
-                ui.add_space(SP_SM);
-                theme::notice_banner(
-                    ui,
-                    theme,
-                    NoticeTone::Warning,
-                    "Still connected",
-                    "A paid pass preserves any unused free time while the pass is active.",
-                );
-                ui.add_space(SP_SM);
-                ui.separator();
-                ui.add_space(SP_XS);
-                ui.horizontal_wrapped(|ui| {
-                    if theme::primary_button(
-                        ui,
-                        theme,
-                        "View passes on website",
-                        Some(IconKind::Arrow),
-                    )
-                    .clicked()
-                    {
-                        actions.push(Action::OpenWebsiteUrl {
-                            url: WEBSITE_PRICING_URL.into(),
-                            for_passes: true,
-                        });
-                    }
-                    if theme::secondary_button(ui, theme, "Keep playing", Some(IconKind::Arrow))
-                        .clicked()
-                    {
-                        actions.push(Action::DismissLowBalanceWarning);
-                    }
-                    if theme::secondary_button(ui, theme, "Disconnect", Some(IconKind::Close))
-                        .clicked()
-                    {
-                        actions.push(Action::EndRoutingSession);
-                    }
-                });
-            });
-        },
-        |ui, _actions| {
-            theme::section_card(ui, theme, |ui| {
-                ui.label(
-                    RichText::new("Routing access")
-                        .size(theme.font_size(17.0))
-                        .semibold()
-                        .color(theme.ink),
-                );
-                ui.add_space(SP_XS);
-                detail_rows(
-                    ui,
-                    theme,
-                    &[
-                        ("Free time remaining", remaining.as_str()),
-                        ("Optimized session", "Active"),
-                        ("Game", ctx.game_name.as_str()),
-                        ("Relay", ctx.resolved_relay_label.as_str()),
-                    ],
-                );
             });
         },
     );
@@ -2703,26 +2570,26 @@ mod tests {
             ("insufficient", "Not enough route data"),
             ("unsupported", "Route unavailable"),
             ("startingRoute", "Starting Flagg route"),
-            ("live", "Connected"),
+            ("live", "Relay connected"),
             ("duringRecheck", "Rechecking active route"),
-            ("directSession", "Connected"),
-            ("gameOpened", "Connected"),
+            ("directSession", "Direct session"),
+            ("gameOpened", "Relay connected"),
             ("degraded", "Connection degraded"),
             ("reconnect", "Reconnect this game"),
             ("stopping", "Disconnecting"),
             ("serviceError", "Routing service unavailable"),
-            ("lowBalance", "5 minutes of free time left"),
+            ("lowBalance", "5 min of free time left"),
             ("exhausted", "Free routing time used"),
             ("gameMumbaiCheck", "Mumbai"),
             ("gameMumbaiCheckResult", "Mumbai"),
             ("gameMumbaiCheckStart", "Starting Flagg route"),
-            ("gameMumbaiCheckLive", "Connected"),
+            ("gameMumbaiCheckLive", "Relay connected"),
             ("gameMumbaiCheckRecheck", "Rechecking active route"),
             ("gameMumbaiCheckStop", "Disconnecting"),
             ("gameManualCheck", "India"),
             ("gameManualCheckResult", "India"),
             ("gameManualCheckStart", "Starting Flagg route"),
-            ("gameManualCheckLive", "Connected"),
+            ("gameManualCheckLive", "Relay connected"),
             ("gameManualCheckRecheck", "Rechecking active route"),
             ("gameManualCheckStop", "Disconnecting"),
             ("compactReady", "Route comparison"),
@@ -2770,10 +2637,10 @@ mod tests {
     #[test]
     fn direct_session_renders_live_service_telemetry_and_disconnect_at_both_sizes() {
         let mut state = AppState::sample_signed_in();
-        state.service.running = false;
-        state.apply(Action::Connect);
+        state.apply(Action::PlayDirect);
         state.apply(Action::ConnectionSampled {
             attempt_id: state.routing.attempt_id,
+            observed_at: std::time::Instant::now(),
             sample: ConnectionSample::ServiceResponse { ms: 47 },
         });
 
@@ -2781,9 +2648,9 @@ mod tests {
             let (out, _) = render_at(&state, size, vec![]);
             let text = all_text(&out);
             for label in [
-                "Flagg On",
-                "Connected",
-                "Current telemetry",
+                "Direct session",
+                "Flagg service response",
+                "Live telemetry",
                 "Direct",
                 "47 ms",
                 "Disconnect",
