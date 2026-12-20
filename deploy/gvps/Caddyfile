@@ -1,3 +1,12 @@
+# Allow a short service restart. Once connected, only retry safe reads.
+(restart_window) {
+    lb_try_duration 2s
+    lb_try_interval 200ms
+    lb_retry_match {
+        method GET HEAD
+    }
+}
+
 {$FLAGG_BACKEND_HOST} {
     encode gzip
 
@@ -8,11 +17,14 @@
     }
 
     handle @health {
-        reverse_proxy 127.0.0.1:8000
+        reverse_proxy 127.0.0.1:8000 {
+            import restart_window
+        }
     }
 
     handle @flaggEdge {
         reverse_proxy 127.0.0.1:8000 {
+            import restart_window
             header_up X-Forwarded-Host {$FLAGG_SITE_HOST}
         }
     }
@@ -32,6 +44,7 @@ backend.flagg.dankey.tech {
     }
     handle @desktopPreviewEntry {
         reverse_proxy 127.0.0.1:8000 {
+            import restart_window
             header_up X-Forwarded-Host backend.flagg.dankey.tech
             header_up -Cookie
         }
@@ -57,6 +70,7 @@ backend.flagg.dankey.tech {
             rewrite @desktopPreviewDevices /platform/desktop/legacy/devices/
             @desktopLegacy path /platform/desktop/legacy/exchange/ /platform/desktop/legacy/account/ /platform/desktop/legacy/devices/
             reverse_proxy @desktopLegacy 127.0.0.1:8000 {
+                import restart_window
                 header_up X-Forwarded-Host backend.flagg.dankey.tech
                 header_up -Cookie
             }
@@ -72,18 +86,22 @@ backend.flagg.dankey.tech {
     @routingPublic path /routing/healthz /routing/readyz /routing/v1/regions /routing/v1/games /routing/v1/games/*
     handle @routingPublic {
         uri strip_prefix /routing
-        reverse_proxy 127.0.0.1:8081
+        reverse_proxy 127.0.0.1:8081 {
+            import restart_window
+        }
     }
 
     @djangoRouting path /routing/v1/sessions/* /routing/v1/destinations/* /routing/v1/analytics/* /routing/v2/*
     handle @djangoRouting {
         reverse_proxy 127.0.0.1:8000 {
+            import restart_window
             header_up X-Forwarded-Host backend.flagg.dankey.tech
         }
     }
 
     handle /quadmin/* {
         reverse_proxy 127.0.0.1:8000 {
+            import restart_window
             header_up X-Forwarded-Host backend.flagg.dankey.tech
         }
     }
