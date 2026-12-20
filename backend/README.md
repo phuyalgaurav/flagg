@@ -4,6 +4,12 @@ Players can try Flagg first, buy a pass when they want more time, and see their 
 
 Django 5.2 LTS owns Flagg accounts, browser sessions, the web pass catalog, wallet orders, payment verification, and access expiry. PostgreSQL is the shared database. A SQLite database is available for single-process development.
 
+Windows sign-in starts at `/platform/desktop/connect/` on the website. Older
+clients enter through `/platform/oauth/google/desktop/` on the backend host.
+[Caddy](../deploy/gvps/Caddyfile) strips cookies on that request. Both paths
+use the [same Django validation](platform_api/desktop_sign_in.py) for the loopback
+address, state and PKCE challenge before redirecting with a signed ticket.
+
 ## Run locally
 
 Requires Python 3.13 and uv.

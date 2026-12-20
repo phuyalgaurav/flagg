@@ -31,8 +31,10 @@ backend.flagg.dankey.tech {
         path /platform/oauth/google/desktop/
     }
     handle @desktopPreviewEntry {
-        header Cache-Control "no-store"
-        redir https://{$FLAGG_SITE_HOST}/platform/desktop/connect/?{http.request.uri.query} 302
+        reverse_proxy 127.0.0.1:8000 {
+            header_up X-Forwarded-Host backend.flagg.dankey.tech
+            header_up -Cookie
+        }
     }
 
     @desktopPreviewExchange {

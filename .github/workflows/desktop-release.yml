@@ -27,6 +27,11 @@ on:
 permissions:
   contents: read
 
+env:
+  WINDOWS_ASSETS: >-
+    flagg-desktop-windows-x64.zip SHA256SUMS.txt
+    flagg-windows-x64-with-routing.zip SHA256SUMS-with-routing.txt
+
 jobs:
   preflight:
     name: Find a tested build for the release tag
@@ -62,7 +67,10 @@ jobs:
           fi
 
           if release=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets,isDraft 2>release-error); then
-            if jq -e '[.assets[] | select(.state == "uploaded").name] | index("flagg-desktop-windows-x64.zip") != null and index("SHA256SUMS.txt") != null' <<< "$release" >/dev/null; then
+            if jq -e --arg files "$WINDOWS_ASSETS" '
+              [.assets[] | select(.state == "uploaded").name] as $uploaded |
+              (($files | split(" ")) - $uploaded) == []
+            ' <<< "$release" >/dev/null; then
               echo 'Release assets already exist; nothing needs rebuilding.'
               echo 'mode=complete' >> "$GITHUB_OUTPUT"
               exit 0
@@ -165,6 +173,9 @@ jobs:
           $commit = git rev-parse HEAD
           "commit=$commit" >> $env:GITHUB_OUTPUT
 
+      - name: Test desktop and routing package assembly
+        run: python -m unittest discover -s scripts -p test_package_routing.py
+
       - name: Check formatting
         run: cargo +1.95.0 fmt --all -- --check
 
@@ -198,13 +209,56 @@ jobs:
           compression-level: 0
           retention-days: 14
 
-  draft-release:
-    name: Create draft GitHub Release
+  routing-service:
+    needs: preflight
+    if: needs.preflight.outputs.mode == 'reuse' || needs.preflight.outputs.mode == 'build'
+    uses: ./.github/workflows/windows-routing.yml
+    with:
+      service-only: true
+
+  bundle:
+    name: Combine tested Windows binaries
+    needs: [preflight, build, routing-service]
     if: >-
-      !cancelled() && needs.preflight.result == 'success' &&
+      !cancelled() && needs.routing-service.result == 'success' &&
       (needs.preflight.outputs.mode == 'reuse' ||
       (needs.preflight.outputs.mode == 'build' && needs.build.result == 'success'))
-    needs: [preflight, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: flagg-desktop-windows-x64
+          path: portable
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.preflight.outputs.run-id || github.run_id }}
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: flagg-windows-routing-qualification
+          path: service
+      - name: Verify matching artifacts and package the full ZIP
+        run: |
+          python3 apps/desktop/scripts/package_routing.py portable service combined \
+            --commit "$GITHUB_SHA" --version "${GITHUB_REF_NAME#desktop-v}"
+          cp portable/{BUILD-INFO.json,SHA256SUMS.txt,flagg-desktop-windows-x64.zip} combined/
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: flagg-windows-release
+          path: combined/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  draft-release:
+    name: Create draft GitHub Release
+    needs: bundle
+    if: ${{ !cancelled() && needs.bundle.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -217,10 +271,8 @@ jobs:
       - name: Download the tested build
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: flagg-desktop-windows-x64
+          name: flagg-windows-release
           path: release
-          github-token: ${{ github.token }}
-          run-id: ${{ needs.preflight.outputs.run-id || github.run_id }}
 
       - name: Verify and attach the release assets
         working-directory: release
@@ -229,7 +281,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          sha256sum --check --strict SHA256SUMS.txt
+          sha256sum --check --strict SHA256SUMS.txt SHA256SUMS-with-routing.txt
           version=$(jq -er '.version | strings' BUILD-INFO.json)
           build_commit=$(jq -er '.commit | strings' BUILD-INFO.json)
           tag_commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$RELEASE_TAG" --jq .sha)
@@ -237,7 +289,7 @@ jobs:
             echo 'The tag does not match the tested commit and version.' >&2
             exit 1
           fi
-          assets=(flagg-desktop-windows-x64.zip SHA256SUMS.txt)
+          read -ra assets <<< "$WINDOWS_ASSETS"
           if release=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets,isDraft 2>release-error); then
             missing=()
             for file in "${assets[@]}"; do
@@ -246,13 +298,19 @@ jobs:
                 if [[ -z "$digest" ]]; then
                   digest="sha256:$(gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$file" --output - | sha256sum | cut -d' ' -f1)"
                 fi
-                [[ "$digest" == "sha256:$(sha256sum "$file" | cut -d' ' -f1)" ]]
+                if [[ "$digest" != "sha256:$(sha256sum "$file" | cut -d' ' -f1)" ]]; then
+                  echo "Existing release asset differs from the tested build ($file)." >&2
+                  exit 1
+                fi
               else
                 missing+=("$file")
               fi
             done
             if (( ${#missing[@]} )); then
-              [[ $(jq -r '.isDraft' <<< "$release") == true ]]
+              if [[ $(jq -r '.isDraft' <<< "$release") != true ]]; then
+                echo 'Refusing to change an already published release.' >&2
+                exit 1
+              fi
               gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" "${missing[@]}"
             fi
             exit 0
@@ -266,5 +324,5 @@ jobs:
           fi
           gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
             --verify-tag --draft --generate-notes --title "Flagg Desktop v$version (Windows x64)" \
-            --notes 'Internal Windows 11 x64 preview: this unsigned build is for UI and availability checks, not production routing. Verify the ZIP against SHA256SUMS.txt before extracting it and read the included Quick Start.' \
+            --notes 'Windows 11 x64 preview. Choose the with-routing ZIP for the routing service or the portable ZIP for direct play. Verify the matching SHA-256 checksum and read Quick Start.txt. Both Flagg executables are unsigned.' \
             "${extra[@]}" "${assets[@]}"

@@ -1,6 +1,11 @@
 name: Windows routing qualification
 
 on:
+  workflow_call:
+    inputs:
+      service-only:
+        type: boolean
+        default: false
   push:
     branches: ['codex/windows-routing', 'codex/relay-recovery', 'codex/dynamic-relay-registry']
   pull_request:
@@ -78,6 +83,9 @@ jobs:
                   sc.exe delete FlaggRoutingService | Out-Null
               }
           }
+      - name: Record the tested service commit
+        if: inputs.service-only
+        run: git rev-parse HEAD | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'flagg-routing/COMMIT.txt') -Encoding ascii
       - name: Upload qualification build
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
@@ -87,6 +95,7 @@ jobs:
           retention-days: 14
 
   desktop:
+    if: ${{ !inputs.service-only }}
     runs-on: windows-2025
     timeout-minutes: 25
     env:
@@ -125,6 +134,7 @@ jobs:
           retention-days: 14
 
   windows-bundle:
+    if: ${{ !inputs.service-only }}
     needs: [routing-service, desktop]
     runs-on: windows-2025
     timeout-minutes: 5

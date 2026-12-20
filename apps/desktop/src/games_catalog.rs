@@ -2232,13 +2232,12 @@ mod tests {
                     let theme = ThemeTokens::from_preferences(&state.preferences, false);
                     fn collect_rows(shape: &Shape, theme: &ThemeTokens, rows: &mut Vec<Rect>) {
                         match shape {
-                            Shape::Rect(rect) => {
+                            Shape::Rect(rect)
                                 if rect.stroke.width > 0.0
                                     && (rect.fill == theme.inner_surface
-                                        || rect.fill == theme.soft_accent_bg)
-                                {
-                                    rows.push(rect.rect);
-                                }
+                                        || rect.fill == theme.soft_accent_bg) =>
+                            {
+                                rows.push(rect.rect);
                             }
                             Shape::Vec(shapes) => {
                                 for shape in shapes {

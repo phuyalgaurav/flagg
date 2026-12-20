@@ -6,7 +6,9 @@ The first qualification scope is Counter-Strike 2, Dota 2, Apex Legends and Dest
 
 ## Install an operator qualification build
 
-Download the Windows x64 bundle from the Flagg Relay release or the `flagg-windows-desktop-and-routing` artifact from the Windows routing qualification run. Extract it and verify `SHA256SUMS.txt`. Open PowerShell as administrator in the extracted folder. Use the verified production authority key below and your own installed game path.
+For a desktop preview, verify `flagg-windows-x64-with-routing.zip` against `SHA256SUMS-with-routing.txt` before extracting. The extracted `Flagg` folder includes `SHA256SUMS.txt` for its contents. The Windows qualification workflow also provides the `flagg-windows-desktop-and-routing` artifact with a file manifest.
+
+Open PowerShell as administrator in the extracted folder. Use the verified production authority key below and your own installed game path.
 
 ```powershell
 $game = 'C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\bin\win64\cs2.exe'

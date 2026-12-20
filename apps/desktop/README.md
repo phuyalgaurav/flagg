@@ -50,9 +50,20 @@ unexpired artifact for the same commit after the main build passes. If that buil
 is already queued or running, the tag waits up to about three and a half minutes
 for it. If no tested artifact is available, the tag starts a Windows build with
 the Rust cache. The workflow creates a draft for the tagged version.
-It attaches `flagg-desktop-windows-x64.zip` and
-`SHA256SUMS.txt`. Use `Get-FileHash .\flagg-desktop-windows-x64.zip -Algorithm SHA256`
-to verify the download against the checksum file. The executable is unsigned.
+On a desktop tag the [Windows qualification workflow](../../.github/workflows/windows-routing.yml)
+builds the routing service and tests the driver, UDP round trip and installed
+service protocol. [Package assembly](scripts/package_routing.py) checks both
+artifacts against the tagged commit and their checksums. The draft contains
+the same desktop executable in both downloads.
+
+| Download | Contents | Checksum |
+| --- | --- | --- |
+| `flagg-desktop-windows-x64.zip` | Portable desktop client | `SHA256SUMS.txt` |
+| `flagg-windows-x64-with-routing.zip` | Client, routing service, installer and setup guide | `SHA256SUMS-with-routing.txt` |
+
+Verify the selected ZIP with `Get-FileHash -Algorithm SHA256` before extracting.
+Both Flagg executables are unsigned. The [installer](../../routing/docs/windows-forwarding.md)
+verifies the WinDivert driver signature and archive hash.
 
 Keep the preview internal. Review artwork rights and complete the Windows smoke
 checks in the [release handoff](../../docs/WINDOWS-RELEASE.md) before publishing.
@@ -63,8 +74,8 @@ This build is not a production routing client.
 **Connect** opens a session. When relay access, the Windows routing service, or
 a qualified route is unavailable, **Direct session** uses the normal game
 connection and preserves Flagg play time. Its response time measures the Flagg
-HTTPS health endpoint. If the relay was skipped, the session explains why and offers **Retry relay**
-or **Reconnect this PC** when enrollment is needed.
+HTTPS health endpoint. If the relay was skipped, the session explains why and
+offers **Retry relay** or **Reconnect this PC** when enrollment is needed.
 
 **Relay connected** shows the relay, selected game region, and session time.
 Live telemetry shows Windows game UDP packets sent through the relay and
@@ -75,8 +86,8 @@ relay authorization check displays the cause alongside any available Windows
 readings. **Recheck route** refreshes Windows forwarding and relay authorization
 on the current route.
 
-A relay connection needs a signed Windows routing service and driver. The
-desktop preview zip contains the UI executable. The UI requests paired game
+A relay connection needs the Windows service, signed driver and an active
+game-region approval from the backend. The UI requests paired game
 route samples through the service's `measure_route` IPC command and submits
 them to the route planner. Activation uses the signed lease and authorized
 tunnel configuration. Both the Windows service and the relay authority must
