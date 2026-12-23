@@ -4,6 +4,7 @@ import { Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
+import { Brand } from "@/components/brand";
 import { navigation } from "@/lib/site";
 
 const links = [{ label: "Home", href: "/" }, ...navigation];
@@ -22,6 +23,9 @@ export function SiteNavigation() {
 
   return (
     <>
+      <div onClick={closeMenu}>
+        <Brand />
+      </div>
       <nav aria-label="Main navigation" className="site-nav">
         {links.map(({ href, label }) => (
           <Link key={href} href={href} aria-current={isCurrent(href) ? "page" : undefined}>{label}</Link>
