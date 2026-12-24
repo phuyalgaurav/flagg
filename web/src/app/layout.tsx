@@ -27,7 +27,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a className="skip-link" href="#main">Skip to content</a>
         <header className="site-header">
           <div className="container site-header-inner">
-            <Brand />
             <SiteNavigation />
           </div>
         </header>
