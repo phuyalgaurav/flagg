@@ -7,8 +7,6 @@
   {% with view=request.resolver_match.url_name %}
   <a href="{% url 'account' %}"{% if view == "account" %} aria-current="page"{% endif %}>Overview</a>
   <a href="{% url 'game_activity' %}"{% if view == "game_activity" or view == "game_session_report" %} aria-current="page"{% endif %}>Game activity</a>
-  <a href="{% url 'orders' %}"{% if view == "orders" %} aria-current="page"{% endif %}>Orders</a>
-  <a href="{% url 'receipts' %}"{% if view == "receipts" %} aria-current="page"{% endif %}>Receipts</a>
   {% endwith %}
 </nav>
 {% block portal_content %}{% endblock %}

@@ -38,7 +38,7 @@ class RoutingBrokerTests(TestCase):
 
     @patch("platform_api.routing_sessions.control_request", return_value=JsonResponse({"state": "prepared"}))
     def test_device_identity_and_scope_come_from_database(self, control):
-        for field in ("accountId", "deviceId", "peerKey", "platform", "canary", "paidUntil"):
+        for field in ("accountId", "deviceId", "peerKey", "platform", "canary"):
             self.assertEqual(self.post({**self.start, field: "override"}).status_code, 400)
         control.assert_not_called()
         self.assertEqual(self.post(self.start, host="testserver").status_code, 404)

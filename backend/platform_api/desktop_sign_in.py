@@ -22,8 +22,6 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
-from .catalog import CONTRACT
-from .commerce import access_until
 from .models import DesktopSignInGrant, RoutingDevice
 from .routing_sessions import EnrollmentError, credential_digest, device_for_request, enroll_device, unauthorized
 from .views import render_page
@@ -185,8 +183,8 @@ def legacy_snapshot(request, *, resource):
         devices = account.routing_devices.order_by("id").values("id", "platform", "peer_key", "revoked_at")
         return JsonResponse({"devices": list(devices)})
     return JsonResponse({
-        "id": str(account.pk), "email": account.email, "accessUntil": access_until(account),
-        "maxDevices": CONTRACT["maxDevices"],
+        "id": str(account.pk), "email": account.email,
+        "maxDevices": 3,
     })
 
 
@@ -200,7 +198,6 @@ def access(request):
     devices = account.routing_devices.filter(revoked_at__isnull=True).order_by("id").values("id", "platform")
     return JsonResponse({
         "accountId": str(account.pk), "email": account.email, "deviceId": str(device.pk),
-        "paidUntil": access_until(account), "freeRemainingSeconds": None,
-        "maxDevices": CONTRACT["maxDevices"], "checkedAt": timezone.now(),
+        "maxDevices": 3, "checkedAt": timezone.now(),
         "devices": list(devices),
     })

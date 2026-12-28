@@ -50,7 +50,6 @@ type reply struct {
 	State           string    `json:"state"`
 	ForwardingUntil time.Time `json:"forwardingUntil"`
 	ClientGrant     string    `json:"clientGrant"`
-	FreeRemaining   int       `json:"freeRemaining"`
 }
 
 func (b broker) request(ctx context.Context, route string, payload map[string]string) (reply, error) {

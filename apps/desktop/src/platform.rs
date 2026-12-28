@@ -4076,22 +4076,18 @@ impl PreferencesStore {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[allow(dead_code)]
 pub enum CloseWindowBehavior {
-    MinimizePaidRouteToTray,
+    MinimizeRouteToTray,
     PromptDisconnectBeforeExit,
     ExitImmediately,
 }
 
-/// Determines close-window behavior: only explicit tray consent + active paid pass preserves routing in tray.
+/// Determines close-window behavior: explicit tray consent preserves routing in tray.
 #[allow(dead_code)]
-pub fn close_window_behavior(
-    prefs: &Preferences,
-    session_active: bool,
-    has_paid_pass: bool,
-) -> CloseWindowBehavior {
+pub fn close_window_behavior(prefs: &Preferences, session_active: bool) -> CloseWindowBehavior {
     if !session_active {
         CloseWindowBehavior::ExitImmediately
-    } else if has_paid_pass && prefs.keep_paid_route_in_tray {
-        CloseWindowBehavior::MinimizePaidRouteToTray
+    } else if prefs.keep_route_in_tray {
+        CloseWindowBehavior::MinimizeRouteToTray
     } else {
         CloseWindowBehavior::PromptDisconnectBeforeExit
     }
@@ -4974,7 +4970,7 @@ mod tests {
         assert_eq!(store.path(), prefs_path.as_path());
         let mut prefs = Preferences {
             launch_at_startup: true,
-            keep_paid_route_in_tray: true,
+            keep_route_in_tray: true,
             larger_text: true,
             ..Preferences::default()
         };
@@ -4983,20 +4979,16 @@ mod tests {
 
         let loaded = store.load().unwrap();
         assert!(loaded.launch_at_startup);
-        assert!(loaded.keep_paid_route_in_tray);
+        assert!(loaded.keep_route_in_tray);
         assert!(loaded.larger_text);
         assert!(loaded.favorites.contains("counter-strike-2"));
 
         assert_eq!(
-            close_window_behavior(&loaded, true, true),
-            CloseWindowBehavior::MinimizePaidRouteToTray
+            close_window_behavior(&loaded, true),
+            CloseWindowBehavior::MinimizeRouteToTray
         );
         assert_eq!(
-            close_window_behavior(&loaded, true, false),
-            CloseWindowBehavior::PromptDisconnectBeforeExit
-        );
-        assert_eq!(
-            close_window_behavior(&loaded, false, true),
+            close_window_behavior(&loaded, false),
             CloseWindowBehavior::ExitImmediately
         );
     }

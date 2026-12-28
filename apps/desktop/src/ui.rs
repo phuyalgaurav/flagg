@@ -284,12 +284,10 @@ fn header_route_badge(state: &AppState) -> (NoticeTone, &'static str) {
             (NoticeTone::Success, "Relay connected")
         }
         RoutingPhase::DuringRecheck => (NoticeTone::Info, "Rechecking relay"),
-        RoutingPhase::LowBalance => (NoticeTone::Warning, "Relay · Low time"),
         RoutingPhase::Ready => (NoticeTone::Success, phase.label()),
         RoutingPhase::Degraded
         | RoutingPhase::Reconnecting
         | RoutingPhase::ServiceUnavailable
-        | RoutingPhase::Exhausted
         | RoutingPhase::AccessDenied => (NoticeTone::Danger, phase.label()),
         RoutingPhase::PermissionRequired
         | RoutingPhase::SetupDeclined
@@ -343,13 +341,9 @@ fn render_sidebar(
                     actions.push(Action::OpenCurrentSession);
                 }
                 ui.label(
-                    RichText::new(format!(
-                        "{} · {}",
-                        state.account.plan_label(),
-                        state.account.remaining_display()
-                    ))
-                    .size(theme.font_size(11.5))
-                    .color(theme.muted),
+                    RichText::new("Game routing")
+                        .size(theme.font_size(11.5))
+                        .color(theme.muted),
                 );
                 if !showing_live_session {
                     let (tone, label) = header_route_badge(state);
@@ -516,9 +510,7 @@ fn render_quit_confirm_modal(
                     .color(theme.ink),
             );
             ui.add_space(SP_XS);
-            let detail = if state.account.active_pass() {
-                "Quitting disconnects your active Flagg route. With a paid pass, you can also keep the route running in the system tray."
-            } else {
+            let detail = {
                 "Quitting ends your active Flagg route so game traffic returns to your direct connection."
             };
             ui.label(
@@ -538,7 +530,7 @@ fn render_quit_confirm_modal(
                 {
                     actions.push(Action::ConfirmQuitAndDisconnect);
                 }
-                if state.account.active_pass()
+                if state.preferences.keep_route_in_tray
                     && secondary_button(ui, theme, "Keep in tray", Some(IconKind::Minimize))
                         .clicked()
                 {
@@ -631,7 +623,7 @@ mod tests {
     }
 
     #[test]
-    fn renders_all_146_figma_frames_without_horizontal_text_clipping() {
+    fn renders_all_130_figma_frames_without_horizontal_text_clipping() {
         fn clipped_text(shape: &Shape, clip: Rect) -> Option<&str> {
             match shape {
                 Shape::Text(text) => {
@@ -651,7 +643,7 @@ mod tests {
         let catalog = Catalog::bundled();
         let art = ArtStore::default();
         let frames = AppState::all_figma_frame_keys();
-        assert_eq!(frames.len(), 146);
+        assert_eq!(frames.len(), 130);
         let mut failures = Vec::new();
         for frame_key in frames {
             let mut state = AppState::from_frame_key(frame_key)
@@ -692,7 +684,7 @@ mod tests {
     fn settings_and_route_panels_do_not_overlap_at_larger_text_sizes() {
         let catalog = Catalog::bundled();
         let art = ArtStore::default();
-        for frame in ["appearance", "customTheme", "compactReady", "exhausted"] {
+        for frame in ["appearance", "customTheme", "compactReady"] {
             for width in [960.0, 1040.0, 1200.0] {
                 let mut state = AppState::from_frame_key(frame).unwrap();
                 state.preferences.window_size = [width, 800.0];
@@ -736,7 +728,7 @@ mod tests {
     fn home_cards_fit_at_the_layout_breakpoint_and_with_larger_text() {
         let catalog = Catalog::bundled();
         let art = ArtStore::default();
-        for frame in ["home", "home30", "homeOffline", "paid", "compactHome"] {
+        for frame in ["home", "home30", "homeOffline", "compactHome"] {
             for width in [960.0, 1039.0, 1040.0, 1200.0] {
                 for larger_text in [false, true] {
                     let mut state = AppState::from_frame_key(frame).unwrap();
@@ -854,8 +846,8 @@ mod tests {
         let games_nav = text_center(&home_out, "Games").expect("left nav must include Games");
         assert!(screen.contains(games_nav));
         let footer_title = text_center(&home_out, "This PC").expect("sidebar status title");
-        let footer_balance = text_center(&home_out, "Free tier · 42 min").expect("sidebar balance");
-        assert!(footer_title.y > size.y - 150.0 && footer_title.y < footer_balance.y);
+        let footer_label = text_center(&home_out, "Game routing").expect("sidebar label");
+        assert!(footer_title.y > size.y - 150.0 && footer_title.y < footer_label.y);
 
         let context = egui::Context::default();
         crate::theme::install_fonts(&context);
@@ -925,14 +917,14 @@ mod tests {
         assert!(text_center(&appearance_out, "Appearance").is_some());
 
         // Closing while active without tray consent opens Quit & Disconnect confirmation modal.
-        let mut live_free = AppState::from_frame_key("live").unwrap();
-        let effects = live_free.apply(Action::RequestCloseWindow);
+        let mut live_default = AppState::from_frame_key("live").unwrap();
+        let effects = live_default.apply(Action::RequestCloseWindow);
         assert!(effects.is_empty());
-        assert!(live_free.ui.quit_confirm_open);
+        assert!(live_default.ui.quit_confirm_open);
         let modal_ctx = egui::Context::default();
         let _ = render_headless_on(
             &modal_ctx,
-            &live_free,
+            &live_default,
             &catalog,
             &art,
             Vec2::new(1200.0, 800.0),
@@ -940,7 +932,7 @@ mod tests {
         );
         let (modal_out, _) = render_headless_on(
             &modal_ctx,
-            &live_free,
+            &live_default,
             &catalog,
             &art,
             Vec2::new(1200.0, 800.0),
@@ -949,22 +941,16 @@ mod tests {
         assert!(text_center(&modal_out, "Disconnect and quit Flagg?").is_some());
         assert!(text_center(&modal_out, "Quit and disconnect").is_some());
 
-        // Idle trayAllowed closes immediately; active paid pass + tray opt-in minimizes to tray.
+        // Idle trayAllowed closes immediately; active session + tray opt-in minimizes to tray.
         let mut idle_tray = AppState::from_frame_key("trayAllowed").unwrap();
         assert!(
             idle_tray
                 .apply(Action::RequestCloseWindow)
                 .contains(&crate::state::SideEffect::ExitProcess)
         );
-        let mut paid_live = AppState::from_frame_key("live").unwrap();
-        paid_live.account.entitlement = crate::state::EntitlementState::PaidPass {
-            plan_name: "Monthly pass".into(),
-            days_total: 30,
-            expires_at_label: "30 days".into(),
-            remaining_hours: 720,
-        };
-        paid_live.preferences.keep_paid_route_in_tray = true;
-        let tray_effects = paid_live.apply(Action::RequestCloseWindow);
+        let mut live = AppState::from_frame_key("live").unwrap();
+        live.preferences.keep_route_in_tray = true;
+        let tray_effects = live.apply(Action::RequestCloseWindow);
         assert!(tray_effects.contains(&crate::state::SideEffect::MinimizeWindowToTray));
     }
 }

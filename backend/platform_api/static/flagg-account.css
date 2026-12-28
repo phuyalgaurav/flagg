@@ -88,36 +88,6 @@ main.portal {
 .ledger-header a { font-size: .9rem; font-weight: 650; }
 .ledger-empty { margin: 0; padding: 1.1rem 1rem; border-top: 1px solid var(--border); }
 
-.order-rows { margin: 0; padding: 0; list-style: none; }
-.order-rows li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(6rem, auto) minmax(8rem, 11rem) minmax(5rem, auto);
-  align-items: center;
-  gap: .7rem 1rem;
-  padding: .8rem 1rem;
-  border-top: 1px solid var(--border);
-}
-
-.order-identity { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 .5rem; min-width: 0; overflow-wrap: anywhere; }
-.order-identity .order-name { flex-basis: 100%; color: var(--text); font-weight: 650; }
-.order-identity :is(span, time) { color: var(--muted); font-size: .8rem; }
-.order-total { font-size: .93rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-.order-status {
-  width: fit-content;
-  padding: .2rem .52rem;
-  border-radius: .25rem;
-  background: var(--surface-raised);
-  color: var(--text);
-  font-size: .75rem;
-  line-height: 1.4;
-}
-
-.order-status-paid { background: #263523; color: #b9e8a4; }
-.order-status-pending { background: #3b3020; color: #ffda97; }
-.order-status-refunded { background: #34303d; color: #e2d6f5; }
-.order-actions { text-align: right; }
-.order-actions a { display: inline-flex; gap: .3rem; align-items: center; min-height: 36px; font-size: .85rem; }
 
 .ledger-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; color: var(--muted); font-size: .85rem; }
 .ledger-filter select { max-width: 100%; min-height: 40px; padding: .4rem .55rem; color: var(--text); background: var(--surface-raised); border: 1px solid var(--border); border-radius: .4rem; font: inherit; }
@@ -129,8 +99,6 @@ main.portal {
   .portal-grid { grid-template-columns: 1fr; }
   .portal-grid { gap: 0; }
   .portal-links { border-top: 1px solid var(--border); }
-  .order-rows li { grid-template-columns: minmax(0, 1fr) auto; }
-  .order-total { text-align: right; }
 }
 
 @media (max-width: 560px) {

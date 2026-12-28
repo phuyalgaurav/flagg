@@ -21,7 +21,6 @@ import (
 	"flagg.app/routing/internal/games"
 )
 
-const FreeSeconds = 3600
 const MaxDevices = 3
 
 var uuid = regexp.MustCompile(`^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$`)
@@ -38,11 +37,8 @@ type Request struct {
 	GameRegion    string         `json:"gameRegion,omitempty"`
 	RelayID       string         `json:"relayId,omitempty"`
 	PeerKey       string         `json:"peerKey,omitempty"`
-	PaidUntil     *time.Time     `json:"paidUntil,omitempty"`
 	Canary        bool           `json:"canary,omitempty"`
 	DecisionToken string         `json:"-"`
-	// AccessUntil comes from the entitlement service and is not part of a retry's fingerprint.
-	AccessUntil *time.Time `json:"-"`
 }
 
 func (r Request) Valid() bool {
@@ -60,7 +56,7 @@ func (r Request) Valid() bool {
 	case "renew":
 		return uuid.MatchString(r.SessionID) && r.hasRoute()
 	case "stop":
-		return uuid.MatchString(r.SessionID) && r.PaidUntil == nil && r.GameID == "" &&
+		return uuid.MatchString(r.SessionID) && r.GameID == "" &&
 			r.Platform == "" && r.GameRegion == "" && r.RelayID == "" && r.PeerKey == "" && !r.Canary
 	default:
 		return false
@@ -81,13 +77,6 @@ func (r Request) Fingerprint() string {
 	}
 	sum := sha256.Sum256(joined)
 	return hex.EncodeToString(sum[:])
-}
-
-func (r Request) EffectivePaidUntil() *time.Time {
-	if r.AccessUntil != nil {
-		return r.AccessUntil
-	}
-	return r.PaidUntil
 }
 
 type Binding struct {
@@ -126,10 +115,8 @@ func (b Binding) SameRoute(other Binding) bool {
 }
 
 type Result struct {
-	ClientTunnel  TunnelMaterial   `json:"clientTunnel,omitzero"`
-	Command       dataplane.Permit `json:"command"`
-	FreeRemaining int              `json:"freeRemaining"`
-	BillingBasis  string           `json:"billingBasis"`
+	ClientTunnel TunnelMaterial   `json:"clientTunnel,omitzero"`
+	Command      dataplane.Permit `json:"command"`
 }
 
 type Authority struct {
@@ -236,7 +223,6 @@ func (a *Authority) Destinations(node, profile, digest string) []dataplane.Targe
 var (
 	ErrConflict         = errors.New("session, peer, or request conflicts with existing state")
 	ErrExpired          = errors.New("session or permit window expired")
-	ErrExhausted        = errors.New("routing access exhausted")
 	ErrDeviceLimit      = errors.New("registered device limit reached")
 	ErrNotDue           = errors.New("nothing to extend in this renewal")
 	ErrProfile          = errors.New("game profile unavailable")
@@ -245,40 +231,19 @@ var (
 	ErrDestinationFeed  = errors.New("verified destinations are unavailable")
 )
 
-// Window charges only the extension beyond the interval already reserved.
-func Window(now, previous, profileExpiry time.Time, paidUntil *time.Time, remaining int) (time.Time, int, string, error) {
-	start := now.Truncate(time.Second)
-	through := start.Add(15 * time.Second)
-	chargeFrom := start
-	if previous.After(start) {
-		chargeFrom = previous
-	}
-	basis := "free"
-	if paidUntil != nil && paidUntil.After(now) {
-		basis = "paid"
-		through = start.Add(time.Minute)
-		if end := paidUntil.Truncate(time.Second); through.After(end) {
-			through = end
-		}
-	} else if allowance := chargeFrom.Add(time.Duration(remaining) * time.Second); through.After(allowance) {
-		through = allowance
-	}
+// Window bounds forwarding by both the short-lived grant and the profile.
+func Window(now, previous, profileExpiry time.Time) (time.Time, error) {
+	through := now.Truncate(time.Second).Add(15 * time.Second)
 	if end := profileExpiry.Truncate(time.Second); end.Before(through) {
 		through = end
 	}
-	if !through.After(chargeFrom) {
-		if basis == "free" && remaining <= 0 {
-			return time.Time{}, 0, "", ErrExhausted
-		}
-		return time.Time{}, 0, "", ErrNotDue
-	}
 	if through.Sub(now) <= dataplane.DeadlineGuard {
-		return time.Time{}, 0, "", ErrExhausted
+		return time.Time{}, ErrProfile
 	}
-	if basis == "paid" {
-		return through, 0, basis, nil
+	if !through.After(previous) {
+		return time.Time{}, ErrNotDue
 	}
-	return through, int(through.Sub(chargeFrom) / time.Second), basis, nil
+	return through, nil
 }
 
 type Identity struct {

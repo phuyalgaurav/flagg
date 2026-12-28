@@ -1,6 +1,6 @@
 # Flagg routing
 
-Flagg earns its place in the match by checking for a better connection and carrying eligible game traffic when it finds a qualified improvement. A check can save the player’s free minutes or give them a faster path to turn on.
+Flagg compared the direct route with eligible relays and kept the direct path when no relay improved the connection.
 
 Go services for a regional game routing network. The control binary serves the relay directory and records authenticated heartbeats in shared PostgreSQL. The relay binary reports its node identity to its regional control process and serves a fixed HTTPS reachability probe through the host proxy.
 
@@ -44,7 +44,7 @@ Use the [live relay registry](docs/relay-registry.md) for restart-free enrollmen
 
 - Connect all controller replicas to the same private PostgreSQL database with TLS certificate validation. Apply `route-control -migrate` before starting replicas. The control and agent units in `deploy/systemd/` bind to loopback and run as separate unprivileged services.
 - Publish the public control listener on 8081 and probe listener on 8083 through HTTPS. Keep management on 8082 local to the host or expose it only on an authenticated private HTTPS network. In production, point `ROUTING_MANAGEMENT_ORIGIN` at that private TLS endpoint. Use different tokens for each node, and store environment files with restrictive access.
-- Provision the routing database independently of Django's commerce schema. Use a fresh instance ID and distinct agent and probe credentials for each deployment.
+- Provision the routing database independently of Django's account schema. Use a fresh instance ID and distinct agent and probe credentials for each deployment.
 
 ## Game routing
 
@@ -52,7 +52,7 @@ The Go API exposes a platform-filtered [game catalog and route planner](docs/gam
 
 ## Session authority
 
-The [private session API](docs/session-authority.md) uses PostgreSQL for device binding, session ownership, free-time reservations and command receipts. It issues short signed WireGuard permits and revocations after the relevant game approval and readiness checks. The relay applies the command locally and acknowledges it before a session becomes ready.
+The [private session API](docs/session-authority.md) uses PostgreSQL for device binding, session ownership, forwarding deadlines and command receipts. It issues short signed WireGuard permits and revocations after the relevant game approval and readiness checks. The relay applies the command locally and acknowledges it before a session becomes ready.
 
 ## Forwarding readiness and recovery
 

@@ -26,7 +26,7 @@ Use kernel WireGuard and nftables for the pilot. Build the control plane and ope
 
 ## Game release decisions
 
-The game profile is a product gate. Keep logins, purchases and entitlement checks direct. Forward reviewed gameplay destinations only, preserve the user's real eligibility and game region, and keep payloads intact. Record the publisher's documented position or written approval for the exact game, region, mode and routing method before enabling a public profile. Treat tournament rules separately.
+The game profile is a product gate. Keep logins, account checks direct. Forward reviewed gameplay destinations only, preserve the user's real eligibility and game region, and keep payloads intact. Record the publisher's documented position or written approval for the exact game, region, mode and routing method before enabling a public profile. Treat tournament rules separately.
 
 | Game | Evidence and first test |
 | --- | --- |

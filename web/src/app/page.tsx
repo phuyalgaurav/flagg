@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowDown, ArrowUp, ArrowUpRight, FileArchive } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpRight, Code } from "lucide-react";
 import { Terrain } from "./terrain";
 
 export default function Home() {
@@ -14,7 +14,7 @@ export default function Home() {
           unoptimized
         />
         <nav>
-          <a href="#story">Why we stopped</a>
+          <a href="#story">Why I stopped</a>
           <a href="#source">
             Source code <ArrowDown size={16} />
           </a>
@@ -33,8 +33,8 @@ export default function Home() {
               to the <em>game.</em>
             </h1>
             <p>
-              We built Flagg to lower ping for players in Nepal. Development has
-              ended, and the routing code is now open source.
+              I built Flagg to lower ping for players in Nepal. Development has
+              ended, and the full project is now open source.
             </p>
             <a className="button" href="#source">
               Explore the code <ArrowDown size={19} />
@@ -47,7 +47,7 @@ export default function Home() {
         <section id="story" className="split">
           <div>
             <div className="tag">Project notes</div>
-            <h2>Why we stopped</h2>
+            <h2>Why I stopped</h2>
           </div>
           <div className="story">
             <h3>When an extra hop could help</h3>
@@ -61,9 +61,9 @@ export default function Home() {
             <h3>Running a relay network in Nepal</h3>
             <p>
               Nepal’s telecommunications law requires a licence to operate
-              covered services. We couldn’t establish whether we could run
-              Flagg’s relays under the Nepal Telecommunications Authority’s
-              rules. That uncertainty made us reluctant to launch.
+              covered services. I couldn’t establish whether I could run Flagg’s
+              relays under the Nepal Telecommunications Authority’s rules. That
+              uncertainty made me reluctant to launch.
             </p>
             <a href="https://www.nta.gov.np/uploads/contents/Telecom%20Act%20Upto%20date%20Eng.pdf#page=6">
               Telecommunications Act, section 21 <ArrowUpRight size={16} />
@@ -71,8 +71,8 @@ export default function Home() {
             <h3>A faster route wasn’t worth a ban</h3>
             <p>
               With a relay, the game server sees the relay’s IP address. That
-              can look like proxy use. Rules vary by game, and we couldn’t rule
-              out account restrictions or bans for players. We decided to stop
+              can look like proxy use. Rules vary by game, and I couldn’t rule
+              out account restrictions or bans for players. I decided to stop
               development.
             </p>
             <a href="https://help.playlostark.com/hc/en-us/articles/37754330044827-Account-Restrictions">
@@ -83,21 +83,17 @@ export default function Home() {
         <section id="source" className="split">
           <div>
             <div className="tag">MIT license</div>
-            <h2>Routing code</h2>
+            <h2>Full source code</h2>
           </div>
           <div>
             <p>
-              Download the Go packages and tests for path selection, relay
-              health, traffic controls and session reporting. Start with{" "}
-              <code>internal/games/choice.go</code> to see how Flagg picked a
-              route.
+              Explore the Windows and mobile clients, Django backend, Go routing
+              services and this website. Start with{" "}
+              <code>routing/internal/games/choice.go</code> to see how Flagg
+              compared routes.
             </p>
-            <p>
-              This archive contains the routing components only. It runs locally
-              without a Flagg account or relay network.
-            </p>
-            <a className="button" href="/flagg-routing.zip" download>
-              <FileArchive size={19} /> Download source (.zip)
+            <a className="button" href="https://github.com/phuyalgaurav/flagg">
+              <Code size={19} /> View on GitHub
             </a>
           </div>
         </section>

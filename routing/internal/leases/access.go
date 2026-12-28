@@ -19,7 +19,7 @@ type AccessClient struct {
 	client *http.Client
 }
 
-// NewAccessClient connects the authority to the local Django commerce service.
+// NewAccessClient connects the authority to the local Django account service.
 func NewAccessClient(raw, token string) (*AccessClient, error) {
 	origin, err := url.Parse(raw)
 	if err != nil || origin.Scheme != "http" || origin.Hostname() != "127.0.0.1" || origin.Port() == "" ||
@@ -35,39 +35,35 @@ func NewAccessClient(raw, token string) (*AccessClient, error) {
 	}}, nil
 }
 
-func (a *AccessClient) PaidUntil(ctx context.Context, accountID string) (*time.Time, error) {
+func (a *AccessClient) Verify(ctx context.Context, accountID string) error {
 	if !uuid.MatchString(accountID) {
-		return nil, ErrUnknownAccount
+		return ErrUnknownAccount
 	}
 	endpoint := a.origin.JoinPath("internal", "routing", "v1", "access", accountID).String() + "/"
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	req.Header.Set("Authorization", "Bearer "+a.token)
 	res, err := a.client.Do(req)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	defer res.Body.Close()
 	if res.StatusCode == http.StatusNotFound {
-		return nil, ErrUnknownAccount
+		return ErrUnknownAccount
 	}
 	if res.StatusCode != http.StatusOK {
-		return nil, errors.New("Django routing access request failed")
+		return errors.New("Django routing access request failed")
 	}
 
 	var body struct {
-		PaidUntil json.RawMessage `json:"paidUntil"`
+		Active bool `json:"active"`
 	}
 	d := json.NewDecoder(io.LimitReader(res.Body, 1024))
 	d.DisallowUnknownFields()
-	if err := d.Decode(&body); err != nil || d.Decode(new(any)) != io.EOF || len(body.PaidUntil) == 0 {
-		return nil, errors.New("invalid Django routing access response")
+	if err := d.Decode(&body); err != nil || d.Decode(new(any)) != io.EOF || !body.Active {
+		return errors.New("invalid Django routing access response")
 	}
-	var expiry *time.Time
-	if err := json.Unmarshal(body.PaidUntil, &expiry); err != nil {
-		return nil, errors.New("invalid paid access expiry")
-	}
-	return expiry, nil
+	return nil
 }

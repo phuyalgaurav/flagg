@@ -40,9 +40,9 @@ func (r *Registry) IssueLease(ctx context.Context, request leases.Request, bindi
 	if _, err = tx.Exec(ctx, `INSERT INTO lease_accounts (account_id) VALUES ($1) ON CONFLICT DO NOTHING`, request.AccountID); err != nil {
 		return leases.Result{}, err
 	}
-	var remaining int
-	if err = tx.QueryRow(ctx, `SELECT free_remaining FROM lease_accounts WHERE account_id=$1 FOR NO KEY UPDATE`,
-		request.AccountID).Scan(&remaining); err != nil {
+	var lockedID string
+	if err = tx.QueryRow(ctx, `SELECT account_id::text FROM lease_accounts WHERE account_id=$1 FOR NO KEY UPDATE`,
+		request.AccountID).Scan(&lockedID); err != nil {
 		return leases.Result{}, err
 	}
 
@@ -120,7 +120,6 @@ func (r *Registry) IssueLease(ctx context.Context, request leases.Request, bindi
 	if request.Action != "stop" && !result.ClientTunnel.Endpoint.IsValid() {
 		result.ClientTunnel = binding.ClientTunnel
 	}
-	result.FreeRemaining = remaining
 	result.Command = dataplane.Permit{
 		Version: 1, Action: "grant", SessionID: id, Node: current.binding.Node,
 		PolicyRevision: current.binding.PolicyRevision, PolicySHA256: current.binding.PolicySHA256,
@@ -145,14 +144,12 @@ func (r *Registry) IssueLease(ctx context.Context, request leases.Request, bindi
 		if now.Before(notBefore) || !now.Before(profileExpiry) {
 			return leases.Result{}, leases.ErrProfile
 		}
-		end, debit, basis, err := leases.Window(now, current.until, profileExpiry, request.EffectivePaidUntil(), remaining)
+		end, err := leases.Window(now, current.until, profileExpiry)
 		if err != nil {
 			return leases.Result{}, err
 		}
-		result.BillingBasis = basis
-		result.FreeRemaining -= debit
 		result.Command.Expires = end
-		if err := saveWindow(ctx, tx, request, current.binding, id, end, result.FreeRemaining); err != nil {
+		if err := saveWindow(ctx, tx, request, current.binding, id, end); err != nil {
 			return leases.Result{}, err
 		}
 	}
@@ -355,7 +352,7 @@ func deviceKeyError(err error) error {
 }
 
 func saveWindow(ctx context.Context, tx pgx.Tx, request leases.Request, binding leases.Binding,
-	id string, end time.Time, remaining int) error {
+	id string, end time.Time) error {
 	if request.Action == "start" {
 		if _, err := tx.Exec(ctx, `
 			INSERT INTO route_sessions (session_id, account_id, device_id, relay_id, peer_address, binding, until_at)
@@ -366,8 +363,7 @@ func saveWindow(ctx context.Context, tx pgx.Tx, request leases.Request, binding 
 	} else if _, err := tx.Exec(ctx, `UPDATE route_sessions SET until_at=$2 WHERE session_id=$1`, id, end); err != nil {
 		return err
 	}
-	_, err := tx.Exec(ctx, `UPDATE lease_accounts SET free_remaining=$2 WHERE account_id=$1`, request.AccountID, remaining)
-	return err
+	return nil
 }
 
 func newSessionID() string {

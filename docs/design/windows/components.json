@@ -1521,7 +1521,7 @@
       {
         "spec": {
           "type": "group",
-          "name": "See passes",
+          "name": "Manage devices",
           "x": 18,
           "y": 151,
           "w": 298,

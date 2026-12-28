@@ -75,7 +75,6 @@ class DesktopSignInTests(TestCase):
         self.assertEqual(self.client.get(access_url, secure=True).status_code, 401)
         snapshot = self.client.get(access_url, secure=True, HTTP_AUTHORIZATION="Bearer " + device["credential"])
         self.assertEqual(snapshot.json()["devices"], [{"id": device["deviceId"], "platform": "windows"}])
-        self.assertIsNone(snapshot.json()["freeRemainingSeconds"])
         self.assertNotIn("credential", snapshot.json())
 
         retry = self.approve(self.connect_url())

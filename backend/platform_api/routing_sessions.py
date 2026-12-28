@@ -26,7 +26,7 @@ SESSION_ACTION_FIELDS = {
 }
 PUBLIC_RESPONSE_FIELDS = {
     "error", "state", "sessionId", "relayId", "validUntil", "reservedUntil",
-    "forwardingUntil", "freeRemaining", "billingBasis", "tunnel", "clientGrant", "profileId",
+    "forwardingUntil", "tunnel", "clientGrant", "profileId",
 }
 ROUTING_OPTION_FIELDS = {
     "error", "revision", "validUntil", "gameId", "gameRegion", "gameRegions", "relayLocations", "directAvailable", "reason",

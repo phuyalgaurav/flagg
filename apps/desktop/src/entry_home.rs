@@ -8,9 +8,8 @@ use eframe::egui::{
 use crate::{
     catalog::{ArtStore, ArtVariant, Catalog},
     state::{
-        AccountSnapshot, AccountSubPage, Action, AppState, AuthFlowState, EntitlementState,
-        FREE_ALLOWANCE_SECONDS, Page, RoutingPhase, SignInFailure, TrendDays, TrendPoint,
-        WEBSITE_PRICING_URL, format_duration_short, game_region_label,
+        AccountSnapshot, AccountSubPage, Action, AppState, AuthFlowState, Page, RoutingPhase,
+        SignInFailure, TrendDays, TrendPoint, format_duration_short, game_region_label,
     },
     theme::{
         IconKind, NoticeTone, SP_LG, SP_MD, SP_SM, SP_XS, TextWeight, ThemeTokens, card_heading,
@@ -55,7 +54,7 @@ fn show_auth_flow(
     let (heading, detail, primary, secondary) = match state.auth_flow {
         AuthFlowState::Consent => (
             "What Flagg routes",
-            "Flagg looks for a faster path to your game. Your first hour with Flagg is free and connection checks leave your balance intact.",
+            "Flagg looks for a faster path to your game.",
             ("Continue with Google", sign_in),
             Some(("Back", Action::BackToWelcome)),
         ),
@@ -282,7 +281,7 @@ fn show_welcome(ui: &mut egui::Ui, art: &ArtStore, theme: &ThemeTokens, actions:
                 );
                 ui.add_space(SP_SM);
                 ui.label(
-                    RichText::new("Your first hour is free.")
+                    RichText::new("Find a better route.")
                         .size(theme.font_size(21.0))
                         .semibold()
                         .color(theme.accent),
@@ -290,7 +289,7 @@ fn show_welcome(ui: &mut egui::Ui, art: &ArtStore, theme: &ThemeTokens, actions:
                 entry_detail(
                     ui,
                     theme,
-                    "Find a faster route to your game. Setup and connection checks are free.",
+                    "Compare the direct connection with routes through relays.",
                 );
                 ui.add_space(SP_LG);
                 if primary_button(ui, theme, "Continue with Google", Some(IconKind::Arrow))
@@ -410,12 +409,12 @@ fn show_home(
             gap,
             actions,
             |ui, actions| show_home_hero(ui, state, catalog, art, theme, is_fresh, actions),
-            |ui, actions| show_plan_card(ui, &state.account, theme, actions),
+            |ui, actions| show_device_card(ui, &state.account, theme, actions),
         );
     } else {
         show_home_hero(ui, state, catalog, art, theme, is_fresh, actions);
         ui.add_space(SP_SM);
-        show_plan_card(ui, &state.account, theme, actions);
+        show_device_card(ui, &state.account, theme, actions);
     }
     ui.add_space(SP_MD);
 
@@ -466,7 +465,7 @@ fn show_home_loading(ui: &mut egui::Ui, theme: &ThemeTokens, compact: bool) {
             theme,
             NoticeTone::Info,
             "Account status pending",
-            "Flagg will show the latest plan and history after the account loads.",
+            "Flagg will show your devices and game history after the account loads.",
         );
     });
     ui.add_space(SP_SM);
@@ -490,7 +489,7 @@ fn show_home_loading(ui: &mut egui::Ui, theme: &ThemeTokens, compact: bool) {
                 loading_placeholder_card(ui, theme, "Recent sessions", 120.0);
             },
             |ui, _| {
-                loading_placeholder_card(ui, theme, "Your play time", 150.0);
+                loading_placeholder_card(ui, theme, "Connected devices", 150.0);
                 ui.add_space(SP_SM);
                 loading_placeholder_card(ui, theme, "Account limits", 110.0);
             },
@@ -498,7 +497,7 @@ fn show_home_loading(ui: &mut egui::Ui, theme: &ThemeTokens, compact: bool) {
     } else {
         loading_placeholder_card(ui, theme, "Connection history", 160.0);
         ui.add_space(SP_SM);
-        loading_placeholder_card(ui, theme, "Your plan & limits", 120.0);
+        loading_placeholder_card(ui, theme, "Device limits", 120.0);
         ui.add_space(SP_SM);
         loading_placeholder_card(ui, theme, "Recent sessions", 110.0);
     }
@@ -566,7 +565,7 @@ fn show_home_offline_banner(
                 actions.push(Action::RetryHomeLoad);
             }
             if secondary_button(ui, theme, "Manage access", Some(IconKind::Arrow)).clicked() {
-                actions.push(Action::OpenAccountSubPage(AccountSubPage::Passes));
+                actions.push(Action::OpenAccountSubPage(AccountSubPage::RestoreAccess));
             }
         });
     });
@@ -602,9 +601,7 @@ fn show_home_hero(
         .unwrap_or(&state.selection.game_region);
     let eyebrow = match state.routing.phase {
         RoutingPhase::DirectSession => "Direct session",
-        RoutingPhase::Connected | RoutingPhase::LowBalance | RoutingPhase::GameOpened => {
-            "Relay connected"
-        }
+        RoutingPhase::Connected | RoutingPhase::GameOpened => "Relay connected",
         RoutingPhase::DuringRecheck => "Rechecking relay",
         phase if session_in_progress => phase.label(),
         _ => "Get ready to play",
@@ -729,7 +726,7 @@ fn two_up_columns<S>(
     });
 }
 
-fn show_plan_card(
+fn show_device_card(
     ui: &mut egui::Ui,
     account: &AccountSnapshot,
     theme: &ThemeTokens,
@@ -752,151 +749,23 @@ fn show_plan_card(
                 theme,
                 IconKind::Clock,
                 NoticeTone::Info,
-                "Your play time",
+                "Connected devices",
                 None,
             );
-            ui.add_space(SP_XS);
-
-            let (headline, subtitle, detail_line, value_color, bar_color) =
-                match &account.entitlement {
-                    EntitlementState::FreeTier { .. } => {
-                        let headline = if !account.free_balance_known {
-                            "Balance unavailable".to_owned()
-                        } else if account.free_remaining_seconds == FREE_ALLOWANCE_SECONDS {
-                            "1 hour".to_owned()
-                        } else {
-                            format_duration_short(account.free_remaining_seconds)
-                        };
-                        let subtitle = if !account.free_balance_known {
-                            "Your free time will be checked when you start routing"
-                        } else if account.is_exhausted() {
-                            "Your lifetime free hour is used"
-                        } else if account.free_remaining_seconds == FREE_ALLOWANCE_SECONDS {
-                            "of optimized play, on us"
-                        } else {
-                            "left of your free hour"
-                        };
-                        let color = if account.is_exhausted() {
-                            theme.danger
-                        } else if account.is_low_free_balance() {
-                            theme.amber
-                        } else {
-                            theme.ink
-                        };
-                        let bar = if account.is_exhausted() {
-                            theme.danger
-                        } else if account.is_low_free_balance() {
-                            theme.amber
-                        } else {
-                            theme.accent
-                        };
-                        (headline, subtitle.to_owned(), None, color, bar)
-                    }
-                    EntitlementState::PaidPass {
-                        expires_at_label,
-                        remaining_hours,
-                        ..
-                    } => {
-                        let headline = paid_pass_remaining_value(*remaining_hours);
-                        let soon = account.is_pass_expiring_soon();
-                        let subtitle = if soon {
-                            format!("Expires soon · {expires_at_label}")
-                        } else {
-                            format!("remaining on your pass · Expires {expires_at_label}")
-                        };
-                        let free_note = (account.free_balance_known
-                            && account.free_remaining_seconds > 0)
-                            .then(|| {
-                                format!(
-                                    "Free balance intact: {}",
-                                    format_duration_short(account.free_remaining_seconds)
-                                )
-                            });
-                        let color = if soon { theme.amber } else { theme.ink };
-                        let bar = if soon { theme.amber } else { theme.green };
-                        (headline, subtitle, free_note, color, bar)
-                    }
-                    EntitlementState::ExpiredPass {
-                        plan_name,
-                        expired_at_label,
-                        free_remaining_seconds,
-                    } => {
-                        let headline = "Pass expired".to_owned();
-                        let subtitle = format!("{plan_name} expired on {expired_at_label}");
-                        let balance_note = if *free_remaining_seconds > 0 {
-                            format!(
-                                "Free balance available: {} of 60 min",
-                                format_duration_short(*free_remaining_seconds)
-                            )
-                        } else {
-                            "No free balance remaining · Renew to start routing".to_owned()
-                        };
-                        (
-                            headline,
-                            subtitle,
-                            Some(balance_note),
-                            theme.amber,
-                            theme.amber,
-                        )
-                    }
-                };
-
-            ui.label(
-                RichText::new(headline)
-                    .size(theme.font_size(26.0))
-                    .semibold()
-                    .color(value_color),
-            );
+            ui.label(format!(
+                "{} of {} devices registered",
+                account.devices.len(),
+                account.max_devices
+            ));
+            let used = account.devices.len() as f32 / f32::from(account.max_devices.max(1));
+            let fraction = theme.animate_progress(ui.ctx(), ui.scope_id().with("devices"), used);
             ui.add(
-                egui::Label::new(
-                    RichText::new(subtitle)
-                        .size(theme.font_size(12.5))
-                        .color(theme.muted),
-                )
-                .wrap(),
+                egui::ProgressBar::new(fraction)
+                    .desired_width(ui.available_width())
+                    .desired_height(5.0),
             );
-            if let Some(detail) = detail_line {
-                ui.add(
-                    egui::Label::new(
-                        RichText::new(detail)
-                            .size(theme.font_size(12.0))
-                            .color(theme.ink),
-                    )
-                    .wrap(),
-                );
-            }
-
-            ui.add_space(SP_XS);
-            let bar_w = ui.available_width();
-            let (bar_rect, _) = ui.allocate_exact_size(Vec2::new(bar_w, 6.0), Sense::hover());
-            ui.painter().rect_filled(bar_rect, 3.0, theme.raised);
-            let frac = theme.animate_progress(
-                ui.ctx(),
-                ui.scope_id().with("plan_progress_fraction"),
-                account.progress_fraction(),
-            );
-            if frac > 0.001 {
-                let fill_w = (bar_w * frac).max(4.0).min(bar_w);
-                let fill_rect = Rect::from_min_size(bar_rect.min, Vec2::new(fill_w, 6.0));
-                ui.painter().rect_filled(fill_rect, 3.0, bar_color);
-            }
-
-            ui.add_space(SP_SM);
-            let needs_website_cta = account.is_exhausted()
-                || matches!(account.entitlement, EntitlementState::ExpiredPass { .. });
-            if needs_website_cta {
-                ui.horizontal_wrapped(|ui| {
-                    if primary_button(ui, theme, "View passes on website", Some(IconKind::Arrow))
-                        .clicked()
-                    {
-                        actions.push(Action::OpenWebsiteUrl {
-                            url: WEBSITE_PRICING_URL.into(),
-                            for_passes: true,
-                        });
-                    }
-                });
-            } else if ghost_link(ui, theme, "Passes and free time").clicked() {
-                actions.push(Action::OpenAccountSubPage(AccountSubPage::Passes));
+            if ghost_link(ui, theme, "Manage devices").clicked() {
+                actions.push(Action::OpenAccountSubPage(AccountSubPage::Devices));
             }
         });
 }
@@ -1991,24 +1860,6 @@ fn show_recent_sessions_card(
     });
 }
 
-fn paid_pass_remaining_value(remaining_hours: u32) -> String {
-    if remaining_hours < 24 {
-        let hrs = remaining_hours.max(1);
-        if hrs == 1 {
-            "1 hour".into()
-        } else {
-            format!("{hrs} hours")
-        }
-    } else {
-        let days = remaining_hours / 24;
-        if days == 1 {
-            "1 day".into()
-        } else {
-            format!("{days} days")
-        }
-    }
-}
-
 fn paint_hero_container(
     ui: &mut egui::Ui,
     theme: &ThemeTokens,
@@ -2285,12 +2136,11 @@ mod tests {
     }
 
     #[test]
-    fn returning_browser_cancel_preserves_plan_balance_and_history() {
+    fn returning_browser_cancel_preserves_history() {
         let context = egui::Context::default();
         let catalog = Catalog::bundled();
         let art = ArtStore::default();
         let mut state = AppState::from_frame_key("browserExisting").unwrap();
-        let expected_balance = state.account.free_remaining_seconds;
         let expected_sessions = state.activity.sessions.len();
 
         let (out, _) = render_at(&context, &state, &catalog, &art, 1200.0, 800.0, vec![]);
@@ -2298,7 +2148,6 @@ mod tests {
         click_pos(&context, &mut state, &catalog, &art, cancel_btn);
 
         assert_eq!(state.auth_flow, AuthFlowState::AuthCanceled);
-        assert_eq!(state.account.free_remaining_seconds, expected_balance);
         assert_eq!(state.activity.sessions.len(), expected_sessions);
     }
 
@@ -2313,11 +2162,10 @@ mod tests {
         assert!(text_center(&out, "Pick a game to get started").is_some());
         assert!(text_center(&out, "No route checks yet").is_some());
         assert!(text_center(&out, "No sessions yet").is_some());
-        assert!(text_center(&out, "1 hour").is_some());
+        assert!(text_center(&out, "Connected devices").is_some());
 
         let mut home = AppState::from_frame_key("home").unwrap();
         let original_id = home.account.account_id.clone();
-        let original_balance = home.account.free_remaining_seconds;
         let (out, _) = render_at(&context, &home, &catalog, &art, 1200.0, 800.0, vec![]);
         assert!(text_center(&out, "0% (24/24)").is_some());
         assert!(text_center(&out, "18 Nov").is_some());
@@ -2335,7 +2183,6 @@ mod tests {
         assert!(actions.contains(&Action::SetTrendDays(TrendDays::Days30)));
         assert_eq!(home.analytics.days, TrendDays::Days30);
         assert_eq!(home.account.account_id, original_id);
-        assert_eq!(home.account.free_remaining_seconds, original_balance);
 
         let (out30, _) = render_at(&context, &home, &catalog, &art, 1200.0, 1400.0, vec![]);
         assert!(text_center(&out30, "26 Oct").is_some());
@@ -2346,48 +2193,6 @@ mod tests {
         let sess_actions =
             click_pos_at(&context, &mut home, &catalog, &art, 1200.0, 1400.0, val_pos);
         assert!(sess_actions.contains(&Action::OpenSessionReport("sess-val-in".into())));
-    }
-
-    #[test]
-    fn offline_soon_expired_and_used_states_render_accurate_entitlement_and_recovery() {
-        let context = egui::Context::default();
-        let catalog = Catalog::bundled();
-        let art = ArtStore::default();
-
-        let offline = AppState::from_frame_key("homeOffline").unwrap();
-        let (out, _) = render_at(&context, &offline, &catalog, &art, 1200.0, 800.0, vec![]);
-        assert!(text_center(&out, "Last confirmed Today, 19:18").is_some());
-        assert!(text_center(&out, "Retry").is_some());
-        assert!(text_center(&out, "42 min").is_some());
-
-        // Soon below 24h switches to hours; 24..=72h highlights expiry timestamp.
-        let mut soon = AppState::from_frame_key("soon").unwrap();
-        let (out_day, _) = render_at(&context, &soon, &catalog, &art, 1200.0, 800.0, vec![]);
-        assert!(text_center(&out_day, "1 day").is_some());
-        assert!(text_center(&out_day, "Expires soon · 26 Nov 2026, 23:59 NPT").is_some());
-
-        soon.account.entitlement = EntitlementState::PaidPass {
-            plan_name: "30-day pass".into(),
-            days_total: 30,
-            expires_at_label: "25 Nov 2026, 22:00 NPT".into(),
-            remaining_hours: 14,
-        };
-        let (out_hrs, _) = render_at(&context, &soon, &catalog, &art, 1200.0, 800.0, vec![]);
-        assert!(text_center(&out_hrs, "14 hours").is_some());
-
-        let expired = AppState::from_frame_key("expired").unwrap();
-        let (out_exp, _) = render_at(&context, &expired, &catalog, &art, 1200.0, 800.0, vec![]);
-        assert!(text_center(&out_exp, "Pass expired").is_some());
-        assert!(text_center(&out_exp, "23 Nov 2026").is_some());
-        assert!(text_center(&out_exp, "18 min").is_some());
-        assert!(text_center(&out_exp, "View passes on website").is_some());
-
-        let used = AppState::from_frame_key("used").unwrap();
-        let (out_used, _) = render_at(&context, &used, &catalog, &art, 1200.0, 800.0, vec![]);
-        assert!(text_center(&out_used, "0 min").is_some());
-        assert!(text_center(&out_used, "Your lifetime free hour is used").is_some());
-        assert!(text_center(&out_used, "Check connection").is_none());
-        assert!(text_center(&out_used, "View passes on website").is_some());
     }
 
     #[test]
@@ -2461,10 +2266,6 @@ mod tests {
             "home",
             "home30",
             "homeOffline",
-            "paid",
-            "soon",
-            "expired",
-            "used",
             "signedOut",
             "compactHome",
             "compactHome30",

@@ -90,7 +90,7 @@ func run() error {
 	leasePolicies := os.Getenv("FLAGG_RELAY_POLICY_DIR")
 	if leaseToken != "" || leaseKey != "" || leasePolicies != "" {
 		if err := api.ConfigureLeases(startup, leaseToken, leaseKey, leasePolicies,
-			os.Getenv("FLAGG_COMMERCE_ORIGIN"), os.Getenv("FLAGG_ROUTING_ACCESS_TOKEN"), dev, store); err != nil {
+			os.Getenv("FLAGG_ACCOUNT_ORIGIN"), os.Getenv("FLAGG_ROUTING_ACCESS_TOKEN"), dev, store); err != nil {
 			return err
 		}
 		api.ConfigureAnalytics(store)

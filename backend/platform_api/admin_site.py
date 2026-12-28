@@ -9,8 +9,7 @@ class FlaggAdminSite(AdminSite):
     site_url = None
 
     navigation = {
-        "Customers": {"account": "Users", "routingdevice": "Devices"},
-        "Commerce": {"order": "Orders", "paymentevent": "Payment events", "promocode": "Promo codes"},
+        "Players": {"account": "Users", "routingdevice": "Devices"},
         "Game routing": {
             "matchdestination": "Game IPs",
             "matchdestinationcapture": "Captures",
@@ -38,11 +37,6 @@ class FlaggAdminSite(AdminSite):
         return {**context, "operations_sections": [
             (label, models) for label, models in [*sections, *other_sections] if models
         ]}
-
-    def index(self, request, extra_context=None):
-        from .admin_overview import operations_overview
-
-        return super().index(request, {**operations_overview(request), **(extra_context or {})})
 
 
 class FlaggAdminConfig(AdminConfig):

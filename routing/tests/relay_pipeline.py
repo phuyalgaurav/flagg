@@ -172,7 +172,7 @@ def main(root, binaries, fixture, stack):
     topology(relays, not legacy)
     env = {**os.environ, "FLAGG_DEV": "1", "FLAGG_DEBUG": "1", "FLAGG_ADMIN_HOST": DOMAIN,
            "FLAGG_LEASE_BROKER_TOKEN": secrets.token_urlsafe(32), "FLAGG_ROUTING_ACCESS_TOKEN": secrets.token_urlsafe(32),
-           "FLAGG_PATH_PROBE_KEY": secrets.token_hex(32), "FLAGG_COMMERCE_ORIGIN": "http://127.0.0.1:8000",
+           "FLAGG_PATH_PROBE_KEY": secrets.token_hex(32), "FLAGG_ACCOUNT_ORIGIN": "http://127.0.0.1:8000",
            "POSTGRES_HOST": "127.0.0.1", "POSTGRES_DB": "flagg_broker_fixture", "POSTGRES_USER": "flagg_fixture",
            "POSTGRES_PASSWORD": secrets.token_hex(16), "POSTGRES_SSLMODE": "disable",
            "FLAGG_LEASE_KEY_FILE": str(fixture / "lease.key"), "FLAGG_RELAY_POLICY_DIR": str(fixture)}
@@ -418,7 +418,7 @@ def main(root, binaries, fixture, stack):
     start_url = origin + "/routing/v2/sessions/start"
     start_body = {"requestId": pilot_env["FLAGG_ROUTE_REQUEST_ID"], "decisionToken": decision}
     started = json.loads(request(start_url, token, start_body, context=tls))
-    assert started["freeRemaining"] == 3585 and started["relayId"] == NODE
+    assert started["relayId"] == NODE
     assert json.loads(request(start_url, token, start_body, context=tls)) == started
     try:
         request(start_url, token, {**start_body, "requestId": str(uuid.uuid4())}, context=tls)

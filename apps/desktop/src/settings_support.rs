@@ -75,7 +75,7 @@ fn settings_hub(ui: &mut Ui, state: &AppState, theme: &ThemeTokens, actions: &mu
                         IconKind::Monitor,
                         "Start-up and tray",
                         "Decide what happens when you close the window.",
-                        if state.preferences.keep_paid_route_in_tray {
+                        if state.preferences.keep_route_in_tray {
                             "Tray enabled".into()
                         } else {
                             "Default".into()
@@ -848,7 +848,7 @@ fn startup_and_tray(ui: &mut Ui, state: &AppState, theme: &ThemeTokens, actions:
         page_header(
             ui,
             theme,
-            "Keep a paid route active",
+            "Keep a route active",
             "Start-up and tray",
             "Back to account",
             vec![
@@ -859,12 +859,12 @@ fn startup_and_tray(ui: &mut Ui, state: &AppState, theme: &ThemeTokens, actions:
         );
 
         theme::section_card(ui, theme, |ui| {
-            section_title(ui, theme, "Allow a paid route to keep running in the tray?");
+            section_title(ui, theme, "Allow a route to keep running in the tray?");
             ui.add_space(SP_XS);
             body_muted(
                 ui,
                 theme,
-                "Closing the window can keep an eligible paid session active.",
+                "Closing the window can keep an active session active.",
             );
             body_muted(
                 ui,
@@ -876,14 +876,14 @@ fn startup_and_tray(ui: &mut Ui, state: &AppState, theme: &ThemeTokens, actions:
                 ui,
                 theme,
                 NoticeTone::Info,
-                "Free-hour sessions still end on close",
-                "Only an active paid pass can remain in the system tray when you close the Flagg window.",
+                "Closing the window keeps routing active",
+                "Use Quit and disconnect to end a session.",
             );
             ui.add_space(SP_MD);
             ui.separator();
             ui.add_space(SP_SM);
             ui.horizontal_wrapped(|ui| {
-                if theme::primary_button(ui, theme, "Allow for paid routes", Some(IconKind::Check))
+                if theme::primary_button(ui, theme, "Allow for routes", Some(IconKind::Check))
                     .clicked()
                 {
                     actions.push(Action::ConfirmTrayConsent);
@@ -933,15 +933,15 @@ fn startup_and_tray(ui: &mut Ui, state: &AppState, theme: &ThemeTokens, actions:
                 if toggle_row_card(
                     ui,
                     theme,
-                    "tray_paid_route_toggle",
-                    state.preferences.keep_paid_route_in_tray,
-                    "Keep a paid route active in the tray",
-                    "Closing the window can keep an eligible paid session running.",
+                    "tray_route_toggle",
+                    state.preferences.keep_route_in_tray,
+                    "Keep a route active in the tray",
+                    "Closing the window can keep an active session running.",
                 )
                 .clicked()
                 {
-                    actions.push(Action::RequestTrayPaidRoute(
-                        !state.preferences.keep_paid_route_in_tray,
+                    actions.push(Action::RequestTrayRoute(
+                        !state.preferences.keep_route_in_tray,
                     ));
                 }
 
@@ -1002,8 +1002,7 @@ fn startup_and_tray(ui: &mut Ui, state: &AppState, theme: &ThemeTokens, actions:
                         {
                             actions.push(Action::ConfirmQuitAndDisconnect);
                         }
-                        if state.preferences.keep_paid_route_in_tray
-                            && state.account.active_pass()
+                        if state.preferences.keep_route_in_tray
                             && state.routing.phase.is_session_active()
                             && theme::secondary_button(
                                 ui,
@@ -1021,18 +1020,18 @@ fn startup_and_tray(ui: &mut Ui, state: &AppState, theme: &ThemeTokens, actions:
         },
         |ui, _actions| {
             theme::section_card(ui, theme, |ui| {
-                if state.preferences.keep_paid_route_in_tray {
-                    section_title(ui, theme, "Paid routes stay active");
+                if state.preferences.keep_route_in_tray {
+                    section_title(ui, theme, "Routes stay active");
                     ui.add_space(SP_XS);
                     body_muted(
                         ui,
                         theme,
-                        "Closing the window keeps an eligible paid session running in the tray.",
+                        "Closing the window keeps an active session running in the tray.",
                     );
                     body_muted(
                         ui,
                         theme,
-                        "Free-hour routes still require disconnecting. Use Quit and disconnect to end any active route explicitly.",
+                        "Use Quit and disconnect to end any active route explicitly.",
                     );
                 } else {
                     section_title(ui, theme, "Default behavior");
@@ -1119,7 +1118,6 @@ fn support_hub(ui: &mut Ui, state: &AppState, theme: &ThemeTokens, actions: &mut
                     {
                         actions.push(Action::OpenWebsiteUrl {
                             url: WEBSITE_SUPPORT_URL.into(),
-                            for_passes: false,
                         });
                     }
                     body_muted(ui, theme, WEBSITE_SUPPORT_URL);
@@ -1629,7 +1627,7 @@ fn update_and_repair(
                     theme,
                     "Flagg closes during the update and reopens when it finishes.",
                 );
-                body_muted(ui, theme, "Your account and purchases are preserved.");
+                body_muted(ui, theme, "Your account and preferences are preserved.");
                 if state.routing.phase.is_session_active() {
                     ui.add_space(SP_SM);
                     theme::notice_banner(
@@ -2453,8 +2451,8 @@ mod tests {
             ("reducedMotionOn", "Always reduce"),
             ("tray", "Start-up and tray"),
             ("trayLaunchOn", "Start Flagg when Windows signs in"),
-            ("trayConsent", "Keep a paid route active"),
-            ("trayAllowed", "Paid routes stay active"),
+            ("trayConsent", "Keep a route active"),
+            ("trayAllowed", "Routes stay active"),
             ("support", "Help and support"),
             ("serviceStatus", "Connection status"),
             ("diagnostics", "Preview diagnostics"),
@@ -2590,27 +2588,27 @@ mod tests {
             &mut state,
             &ctx,
             [1200.0, 800.0],
-            "Keep a paid route active in the tray",
+            "Keep a route active in the tray",
         );
-        assert!(!state.preferences.keep_paid_route_in_tray);
+        assert!(!state.preferences.keep_route_in_tray);
         assert!(state.ui.tray_consent_pending);
 
         let (consent_out, _) = render_screen(&state, &ctx, [1200.0, 800.0], vec![]);
-        assert!(text_center(&consent_out, "Allow for paid routes").is_some());
+        assert!(text_center(&consent_out, "Allow for routes").is_some());
 
         click_text(&mut state, &ctx, [1200.0, 800.0], "Cancel");
         assert!(!state.ui.tray_consent_pending);
-        assert!(!state.preferences.keep_paid_route_in_tray);
+        assert!(!state.preferences.keep_route_in_tray);
 
         click_text(
             &mut state,
             &ctx,
             [1200.0, 800.0],
-            "Keep a paid route active in the tray",
+            "Keep a route active in the tray",
         );
-        click_text(&mut state, &ctx, [1200.0, 800.0], "Allow for paid routes");
+        click_text(&mut state, &ctx, [1200.0, 800.0], "Allow for routes");
         assert!(!state.ui.tray_consent_pending);
-        assert!(state.preferences.keep_paid_route_in_tray);
+        assert!(state.preferences.keep_route_in_tray);
 
         // Active routing session triggers pending disconnect until service confirms stop.
         state.routing.phase = RoutingPhase::Connected;
@@ -2720,7 +2718,7 @@ mod tests {
             click_text_collect(&support_state, &ctx, [1200.0, 800.0], "Open Flagg support");
         assert!(support_actions.iter().any(|a| matches!(
             a,
-            Action::OpenWebsiteUrl { url, for_passes: false } if url == WEBSITE_SUPPORT_URL
+            Action::OpenWebsiteUrl { url,  } if url == WEBSITE_SUPPORT_URL
         )));
 
         // Connection status shows relays and dispatches Refresh status

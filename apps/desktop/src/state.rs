@@ -5,48 +5,10 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 
-pub const FREE_ALLOWANCE_SECONDS: u32 = 3600;
-pub const LOW_BALANCE_WARNING_SECONDS: u32 = 300;
 pub const MAX_DEVICES: u8 = 3;
 pub const MAX_OPTIMIZED_SESSIONS: u8 = 1;
 
-pub const WEBSITE_PRICING_URL: &str = "https://flagg.dankey.tech/pricing";
-pub const WEBSITE_ACCOUNT_URL: &str = "https://flagg.dankey.tech/account";
-pub const WEBSITE_SUPPORT_URL: &str = "https://flagg.dankey.tech/support";
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct WebsitePlan {
-    pub id: &'static str,
-    pub name: &'static str,
-    pub price_label: &'static str,
-    pub days: u16,
-    pub amount_minor: u32,
-}
-
-/// Authoritative website pass catalog from `docs/product/contract.json`.
-pub const WEBSITE_PLANS: &[WebsitePlan] = &[
-    WebsitePlan {
-        id: "weekly",
-        name: "Weekly pass",
-        price_label: "NPR 149",
-        days: 7,
-        amount_minor: 14900,
-    },
-    WebsitePlan {
-        id: "monthly",
-        name: "Monthly pass",
-        price_label: "NPR 299",
-        days: 30,
-        amount_minor: 29900,
-    },
-    WebsitePlan {
-        id: "half-year",
-        name: "180-day pass",
-        price_label: "NPR 999",
-        days: 180,
-        amount_minor: 99900,
-    },
-];
+pub const WEBSITE_SUPPORT_URL: &str = "https://github.com/phuyalgaurav/flagg/issues";
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Page {
@@ -169,9 +131,6 @@ pub enum ActivitySubPage {
 pub enum AccountSubPage {
     #[default]
     Overview,
-    Passes,
-    WebAccount,
-    WebsiteHandoff,
     RestoreAccess,
     SwitchAccount,
     Devices,
@@ -318,7 +277,7 @@ pub fn game_region_label(region: &str) -> &'static str {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ErrorCode {
     AuthRequired,
-    AccessExhausted,
+    AccountUnavailable,
     DeviceLimit,
     SessionConflict,
     ServiceUnavailable,
@@ -330,7 +289,7 @@ impl ErrorCode {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::AuthRequired => "AUTH_REQUIRED",
-            Self::AccessExhausted => "ACCESS_EXHAUSTED",
+            Self::AccountUnavailable => "ACCOUNT_ACCESS_UNAVAILABLE",
             Self::DeviceLimit => "DEVICE_LIMIT",
             Self::SessionConflict => "SESSION_CONFLICT",
             Self::ServiceUnavailable => "SERVICE_UNAVAILABLE",
@@ -342,9 +301,7 @@ impl ErrorCode {
     pub fn user_message(self) -> &'static str {
         match self {
             Self::AuthRequired => "Sign in with Google to verify your routing access.",
-            Self::AccessExhausted => {
-                "Your lifetime free hour has been used. Manage passes on the Flagg website."
-            }
+            Self::AccountUnavailable => "Check your account and sign in again.",
             Self::DeviceLimit => {
                 "All 3 device slots are in use. Remove a device before registering this PC."
             }
@@ -360,34 +317,6 @@ impl ErrorCode {
             Self::RegionUnavailable => {
                 "No eligible relay is available for the selected game-server region and relay."
             }
-        }
-    }
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum EntitlementState {
-    FreeTier {
-        remaining_seconds: u32,
-        total_seconds: u32,
-    },
-    PaidPass {
-        plan_name: String,
-        days_total: u16,
-        expires_at_label: String,
-        remaining_hours: u32,
-    },
-    ExpiredPass {
-        plan_name: String,
-        expired_at_label: String,
-        free_remaining_seconds: u32,
-    },
-}
-
-impl Default for EntitlementState {
-    fn default() -> Self {
-        Self::FreeTier {
-            remaining_seconds: FREE_ALLOWANCE_SECONDS,
-            total_seconds: FREE_ALLOWANCE_SECONDS,
         }
     }
 }
@@ -424,10 +353,6 @@ pub struct AccountSnapshot {
     pub signed_in: bool,
     pub account_id: String,
     pub display_name: String,
-    pub entitlement: EntitlementState,
-    /// Lifetime free balance tracked independently so active passes leave unused free seconds intact.
-    pub free_remaining_seconds: u32,
-    pub free_balance_known: bool,
     pub devices: Vec<RegisteredDevice>,
     pub max_devices: u8,
     pub active_sessions_count: u8,
@@ -443,9 +368,6 @@ impl Default for AccountSnapshot {
             signed_in: false,
             account_id: String::new(),
             display_name: "Flagg player".into(),
-            entitlement: EntitlementState::default(),
-            free_remaining_seconds: FREE_ALLOWANCE_SECONDS,
-            free_balance_known: true,
             devices: vec![RegisteredDevice {
                 id: "dev-this-pc".into(),
                 label: "This PC".into(),
@@ -460,126 +382,6 @@ impl Default for AccountSnapshot {
             active_session_device: None,
             access_check: AccessCheckState::Idle,
             last_confirmed_at: None,
-        }
-    }
-}
-
-impl AccountSnapshot {
-    pub fn plan_label(&self) -> &str {
-        match &self.entitlement {
-            EntitlementState::FreeTier { .. } => "Free tier",
-            EntitlementState::PaidPass { plan_name, .. } => plan_name.as_str(),
-            EntitlementState::ExpiredPass { .. } => "Expired pass",
-        }
-    }
-
-    pub fn active_pass(&self) -> bool {
-        matches!(self.entitlement, EntitlementState::PaidPass { .. })
-    }
-
-    /// Highlights paid passes within 72h of expiry; switches to hours below 24h.
-    pub fn is_pass_expiring_soon(&self) -> bool {
-        matches!(
-            self.entitlement,
-            EntitlementState::PaidPass {
-                remaining_hours,
-                ..
-            } if remaining_hours <= 72
-        )
-    }
-
-    pub fn is_low_free_balance(&self) -> bool {
-        !self.active_pass()
-            && self.free_balance_known
-            && self.free_remaining_seconds > 0
-            && self.free_remaining_seconds <= LOW_BALANCE_WARNING_SECONDS
-    }
-
-    pub fn is_exhausted(&self) -> bool {
-        !self.active_pass() && self.free_balance_known && self.free_remaining_seconds == 0
-    }
-
-    pub fn has_usable_access(&self) -> bool {
-        !self.is_exhausted()
-    }
-
-    pub fn remaining_display(&self) -> String {
-        match &self.entitlement {
-            EntitlementState::PaidPass {
-                remaining_hours, ..
-            } => {
-                if *remaining_hours < 24 {
-                    let hrs = (*remaining_hours).max(1);
-                    if hrs == 1 {
-                        "1 hour remaining".into()
-                    } else {
-                        format!("{hrs} hours remaining")
-                    }
-                } else {
-                    let days = remaining_hours / 24;
-                    if days == 1 {
-                        "1 day remaining".into()
-                    } else {
-                        format!("{days} days remaining")
-                    }
-                }
-            }
-            EntitlementState::FreeTier { .. } | EntitlementState::ExpiredPass { .. } => {
-                self.free_balance_display()
-            }
-        }
-    }
-
-    pub fn free_balance_display(&self) -> String {
-        if self.free_balance_known {
-            format_duration_short(self.free_remaining_seconds)
-        } else {
-            "Balance unavailable".into()
-        }
-    }
-
-    pub fn progress_fraction(&self) -> f32 {
-        if !self.active_pass() && !self.free_balance_known {
-            return 0.0;
-        }
-        match &self.entitlement {
-            EntitlementState::PaidPass {
-                days_total,
-                remaining_hours,
-                ..
-            } => {
-                let total_h = (*days_total as f32 * 24.0).max(1.0);
-                (*remaining_hours as f32 / total_h).clamp(0.0, 1.0)
-            }
-            EntitlementState::FreeTier { total_seconds, .. } => {
-                let denom = (*total_seconds).max(1) as f32;
-                (self.free_remaining_seconds as f32 / denom).clamp(0.0, 1.0)
-            }
-            EntitlementState::ExpiredPass { .. } => {
-                (self.free_remaining_seconds as f32 / FREE_ALLOWANCE_SECONDS as f32).clamp(0.0, 1.0)
-            }
-        }
-    }
-
-    /// Monotonically decrements free allowance ONLY when not using an active paid pass.
-    pub fn consume_free_seconds(&mut self, delta: u32) {
-        if self.active_pass() {
-            return;
-        }
-        self.free_remaining_seconds = self.free_remaining_seconds.saturating_sub(delta);
-        match &mut self.entitlement {
-            EntitlementState::FreeTier {
-                remaining_seconds, ..
-            } => {
-                *remaining_seconds = self.free_remaining_seconds;
-            }
-            EntitlementState::ExpiredPass {
-                free_remaining_seconds,
-                ..
-            } => {
-                *free_remaining_seconds = self.free_remaining_seconds;
-            }
-            EntitlementState::PaidPass { .. } => {}
         }
     }
 }
@@ -810,8 +612,6 @@ pub enum RoutingPhase {
     Reconnecting,
     Stopping,
     ServiceUnavailable,
-    LowBalance,
-    Exhausted,
     AccessDenied,
 }
 
@@ -825,7 +625,6 @@ impl RoutingPhase {
                 | Self::GameOpened
                 | Self::Degraded
                 | Self::Reconnecting
-                | Self::LowBalance
                 | Self::Stopping
         )
     }
@@ -833,11 +632,7 @@ impl RoutingPhase {
     pub fn is_connected_forwarding(self) -> bool {
         matches!(
             self,
-            Self::Connected
-                | Self::DuringRecheck
-                | Self::GameOpened
-                | Self::Degraded
-                | Self::LowBalance
+            Self::Connected | Self::DuringRecheck | Self::GameOpened | Self::Degraded
         )
     }
 
@@ -854,26 +649,16 @@ impl RoutingPhase {
             Self::NoEvidence => "Not enough route data",
             Self::Unsupported => "Route unavailable",
             Self::Starting => "Starting",
-            Self::Connected
-            | Self::DuringRecheck
-            | Self::GameOpened
-            | Self::DirectSession
-            | Self::LowBalance => "Connected",
+            Self::Connected | Self::DuringRecheck | Self::GameOpened | Self::DirectSession => {
+                "Connected"
+            }
             Self::Degraded => "Connection degraded",
             Self::Reconnecting => "Reconnecting",
             Self::Stopping => "Disconnecting",
             Self::ServiceUnavailable => "Service unavailable",
-            Self::Exhausted => "Free time used",
             Self::AccessDenied => "Access denied",
         }
     }
-}
-
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum BillingBasis {
-    #[default]
-    Free,
-    PaidPass,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -890,12 +675,9 @@ pub struct ActiveSessionState {
     pub elapsed_seconds: u32,
     pub started_at: Option<Instant>,
     pub last_tick_at: Option<Instant>,
-    pub billing_basis: BillingBasis,
     pub process_verified: bool,
     pub degraded_reason: Option<String>,
     pub reconnecting_reason: Option<String>,
-    pub five_min_warning_shown: bool,
-    pub five_min_warning_dismissed: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1117,7 +899,7 @@ pub struct Preferences {
     pub high_contrast: bool,
     pub reduced_motion: bool,
     pub launch_at_startup: bool,
-    pub keep_paid_route_in_tray: bool,
+    pub keep_route_in_tray: bool,
     pub analytics_enabled: bool,
     pub window_size: [f32; 2],
     pub installed_paths: HashMap<String, String>,
@@ -1133,28 +915,12 @@ impl Default for Preferences {
             high_contrast: false,
             reduced_motion: false,
             launch_at_startup: false,
-            keep_paid_route_in_tray: false,
+            keep_route_in_tray: false,
             analytics_enabled: true,
             window_size: [1200.0, 800.0],
             installed_paths: HashMap::new(),
         }
     }
-}
-
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub enum WebsiteHandoffState {
-    #[default]
-    Idle,
-    OpenPrompt {
-        target_url: String,
-    },
-    Returned {
-        target_url: String,
-    },
-    OpenFailed {
-        target_url: String,
-        error: String,
-    },
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -1337,7 +1103,6 @@ pub struct TransientUi {
     pub locate_game_id: Option<String>,
     pub locate_path_input: String,
     pub locate_error: Option<String>,
-    pub website_handoff: WebsiteHandoffState,
     pub device_removal: DeviceRemovalState,
     pub theme_editor: ThemeEditorState,
     pub diagnostics: DiagnosticsState,
@@ -1471,7 +1236,6 @@ pub enum Action {
         attempt_id: u64,
         message: String,
     },
-    DismissLowBalanceWarning,
     StartWindowsSetup,
     DeclineWindowsSetup,
     RoutePlanStale {
@@ -1493,14 +1257,12 @@ pub enum Action {
     OpenAccountSubPage(AccountSubPage),
     OpenWebsiteUrl {
         url: String,
-        for_passes: bool,
     },
     WebsiteOpenResult {
         url: String,
         opened: bool,
         error: Option<String>,
     },
-    MarkWebsiteReturned,
     RecheckAccess,
     AccessRefreshed(Result<AccountSnapshot, (ErrorCode, String)>),
     SwitchAccount,
@@ -1517,7 +1279,7 @@ pub enum Action {
     SetHighContrast(bool),
     SetReducedMotion(bool),
     SetLaunchAtStartup(bool),
-    RequestTrayPaidRoute(bool),
+    RequestTrayRoute(bool),
     ConfirmTrayConsent,
     CancelTrayConsent,
     SetAnalyticsEnabled(bool),
@@ -1607,7 +1369,7 @@ pub enum SideEffect {
 }
 
 impl AppState {
-    /// Lists all 146 canonical Figma frame keys from `docs/design/windows/SCREENS.md`.
+    /// Lists all 130 canonical Figma frame keys.
     #[cfg(test)]
     pub fn all_figma_frame_keys() -> &'static [&'static str] {
         ALL_FIGMA_FRAME_KEYS
@@ -1630,7 +1392,7 @@ impl AppState {
         self.ui.compact_layout || self.preferences.window_size[0] < COMPACT_WIDTH_BREAKPOINT
     }
 
-    /// Ticks monotonic session duration and free-time countdown presentation.
+    /// Ticks monotonic session duration .
     pub fn tick(&mut self, now: Instant) -> Vec<SideEffect> {
         let mut effects = Vec::new();
         let phase = self.routing.phase;
@@ -1677,27 +1439,6 @@ impl AppState {
         }
         session.last_tick_at = Some(now);
         session.elapsed_seconds = session.elapsed_seconds.saturating_add(delta_secs);
-        if session.billing_basis == BillingBasis::Free && self.account.free_balance_known {
-            self.account.consume_free_seconds(delta_secs);
-            if self.account.free_remaining_seconds == 0 {
-                let req_id = format!("stop-{}", self.routing.attempt_id);
-                let sid = session.session_id.clone();
-                self.routing.phase = RoutingPhase::Exhausted;
-                self.routing.active_session = None;
-                self.routing.error_code = Some(ErrorCode::AccessExhausted);
-                effects.push(SideEffect::StopRoutingSession {
-                    request_id: req_id,
-                    session_id: sid,
-                });
-            } else if self.account.free_remaining_seconds <= LOW_BALANCE_WARNING_SECONDS
-                && !session.five_min_warning_dismissed
-            {
-                session.five_min_warning_shown = true;
-                if self.routing.phase == RoutingPhase::Connected {
-                    self.routing.phase = RoutingPhase::LowBalance;
-                }
-            }
-        }
         effects
     }
 
@@ -1844,9 +1585,8 @@ impl AppState {
                 match crate::platform::close_window_behavior(
                     &self.preferences,
                     self.routing.phase.is_session_active(),
-                    self.account.active_pass(),
                 ) {
-                    crate::platform::CloseWindowBehavior::MinimizePaidRouteToTray => {
+                    crate::platform::CloseWindowBehavior::MinimizeRouteToTray => {
                         effects.push(SideEffect::MinimizeWindowToTray);
                     }
                     crate::platform::CloseWindowBehavior::PromptDisconnectBeforeExit => {
@@ -1917,14 +1657,10 @@ impl AppState {
                 self.ui.games_subpage = GamesSubPage::RouteWorkflow;
                 // The startup service snapshot may still be loading, or the
                 // player may have started the service since the last check.
-                if self.account.has_usable_access() && !self.selection.game_region.is_empty() {
+                if !self.selection.game_region.is_empty() {
                     effects.extend(self.start_route_check_internal(true));
                 } else {
-                    let reason = if !self.account.has_usable_access() {
-                        "Check your Flagg play time before connecting."
-                    } else {
-                        "Choose a game server region before connecting."
-                    };
+                    let reason = { "Choose a game server region before connecting." };
                     effects.extend(self.apply(Action::PlayDirect));
                     self.routing.error_detail = Some(reason.into());
                 }
@@ -2196,15 +1932,6 @@ impl AppState {
                     self.ui.games_subpage = GamesSubPage::RouteWorkflow;
                     return effects;
                 }
-                if !self.account.has_usable_access() {
-                    if self.routing.connect_requested {
-                        return self.apply(Action::PlayDirect);
-                    }
-                    self.routing.phase = RoutingPhase::Exhausted;
-                    self.routing.error_code = Some(ErrorCode::AccessExhausted);
-                    self.ui.games_subpage = GamesSubPage::RouteWorkflow;
-                    return effects;
-                }
                 let measured = self.routing.comparison.as_ref().and_then(|comparison| {
                     (self.selection.game_id.as_deref() == Some(comparison.game_id.as_str())
                         && self.selection.game_region == comparison.game_region
@@ -2285,11 +2012,7 @@ impl AppState {
                 session.started_at.get_or_insert(now);
                 session.last_tick_at = Some(now);
                 self.routing.active_session = Some(session);
-                self.routing.phase = if self.account.is_low_free_balance() {
-                    RoutingPhase::LowBalance
-                } else {
-                    RoutingPhase::Connected
-                };
+                self.routing.phase = RoutingPhase::Connected;
                 self.account.active_sessions_count = 1;
                 self.ui.games_subpage = GamesSubPage::RouteWorkflow;
             }
@@ -2427,7 +2150,7 @@ impl AppState {
                 }
                 if matches!(
                     self.routing.phase,
-                    RoutingPhase::DirectSession | RoutingPhase::Starting | RoutingPhase::Exhausted
+                    RoutingPhase::DirectSession | RoutingPhase::Starting
                 ) {
                     if let Some(record) = record {
                         self.activity.sessions.insert(0, record);
@@ -2501,13 +2224,7 @@ impl AppState {
                                 session.last_tick_at = Some(Instant::now());
                             }
                             session.degraded_reason = None;
-                            self.routing.phase = if self.account.is_low_free_balance()
-                                && !session.five_min_warning_dismissed
-                            {
-                                RoutingPhase::LowBalance
-                            } else {
-                                RoutingPhase::Connected
-                            };
+                            self.routing.phase = RoutingPhase::Connected;
                         }
                     }
                     _ => {}
@@ -2520,14 +2237,6 @@ impl AppState {
                 if self.routing.attempt_id == attempt_id && self.routing.phase != RoutingPhase::Idle
                 {
                     self.ui.notice_banner = Some(message);
-                }
-            }
-            Action::DismissLowBalanceWarning => {
-                if let Some(session) = self.routing.active_session.as_mut() {
-                    session.five_min_warning_dismissed = true;
-                }
-                if self.routing.phase == RoutingPhase::LowBalance {
-                    self.routing.phase = RoutingPhase::Connected;
                 }
             }
             Action::StartWindowsSetup => {
@@ -2609,34 +2318,14 @@ impl AppState {
                 self.ui.page = Page::Account;
                 self.ui.account_subpage = sub;
             }
-            Action::OpenWebsiteUrl { url, for_passes } => {
-                if for_passes {
-                    self.ui.page = Page::Account;
-                    self.ui.account_subpage = AccountSubPage::WebsiteHandoff;
-                    self.ui.website_handoff = WebsiteHandoffState::OpenPrompt {
-                        target_url: url.clone(),
-                    };
-                }
+            Action::OpenWebsiteUrl { url } => {
                 effects.push(SideEffect::OpenExternalBrowser { url });
             }
-            Action::WebsiteOpenResult { url, opened, error } => {
-                if opened {
-                    self.ui.website_handoff = WebsiteHandoffState::Returned { target_url: url };
-                } else {
-                    self.ui.website_handoff = WebsiteHandoffState::OpenFailed {
-                        target_url: url,
-                        error: error.unwrap_or_else(|| "Could not open browser.".into()),
-                    };
+            Action::WebsiteOpenResult { opened, error, .. } => {
+                if !opened {
+                    self.ui.notice_banner =
+                        Some(error.unwrap_or_else(|| "Unable to open browser".into()));
                 }
-            }
-            Action::MarkWebsiteReturned => {
-                let target_url = match &self.ui.website_handoff {
-                    WebsiteHandoffState::OpenPrompt { target_url }
-                    | WebsiteHandoffState::Returned { target_url }
-                    | WebsiteHandoffState::OpenFailed { target_url, .. } => target_url.clone(),
-                    WebsiteHandoffState::Idle => WEBSITE_PRICING_URL.into(),
-                };
-                self.ui.website_handoff = WebsiteHandoffState::Returned { target_url };
             }
             Action::RecheckAccess => {
                 self.ui.page = Page::Account;
@@ -2670,7 +2359,7 @@ impl AppState {
                     }
                 }
                 Err((_, msg)) => {
-                    // W07: Preserve prior verified entitlement on offline/failure!
+                    // W07: Preserve prior verified account on offline/failure!
                     self.account.access_check = AccessCheckState::Offline {
                         last_confirmed_at: self.account.last_confirmed_at.clone(),
                         error: msg,
@@ -2794,17 +2483,17 @@ impl AppState {
                 effects.push(SideEffect::ApplyStartupPreference(enabled));
                 effects.push(SideEffect::PersistPreferences);
             }
-            Action::RequestTrayPaidRoute(enabled) => {
-                if enabled && !self.preferences.keep_paid_route_in_tray {
+            Action::RequestTrayRoute(enabled) => {
+                if enabled && !self.preferences.keep_route_in_tray {
                     self.ui.tray_consent_pending = true;
                 } else {
-                    self.preferences.keep_paid_route_in_tray = false;
+                    self.preferences.keep_route_in_tray = false;
                     self.ui.tray_consent_pending = false;
                     effects.push(SideEffect::PersistPreferences);
                 }
             }
             Action::ConfirmTrayConsent => {
-                self.preferences.keep_paid_route_in_tray = true;
+                self.preferences.keep_route_in_tray = true;
                 self.ui.tray_consent_pending = false;
                 effects.push(SideEffect::PersistPreferences);
             }
@@ -2913,7 +2602,7 @@ impl AppState {
         }]
     }
 
-    /// Resolves any of the 146 Windows Figma frame keys (`docs/design/windows/SCREENS.md`) into a populated `AppState`.
+    /// Resolves any of the Windows preview frames into a populated `AppState`.
     pub fn from_frame_key(key: &str) -> Option<Self> {
         let mut s = Self::sample_signed_in();
         match key {
@@ -2951,11 +2640,6 @@ impl AppState {
             }
             "fresh" => {
                 s.ui.page = Page::Home;
-                s.account.entitlement = EntitlementState::FreeTier {
-                    remaining_seconds: FREE_ALLOWANCE_SECONDS,
-                    total_seconds: FREE_ALLOWANCE_SECONDS,
-                };
-                s.account.free_remaining_seconds = FREE_ALLOWANCE_SECONDS;
                 s.analytics.points_7d.clear();
                 s.analytics.points_30d.clear();
                 s.analytics.latest_check = None;
@@ -2978,41 +2662,6 @@ impl AppState {
                 s.analytics.offline = true;
                 s.analytics.error =
                     Some("Connection unavailable · Showing last verified access.".into());
-            }
-            "paid" => {
-                s.ui.page = Page::Home;
-                s.account.entitlement = EntitlementState::PaidPass {
-                    plan_name: "30-day pass".into(),
-                    days_total: 30,
-                    expires_at_label: "12 Dec 2026, 23:59 NPT".into(),
-                    remaining_hours: 18 * 24,
-                };
-            }
-            "soon" => {
-                s.ui.page = Page::Home;
-                s.account.entitlement = EntitlementState::PaidPass {
-                    plan_name: "30-day pass".into(),
-                    days_total: 30,
-                    expires_at_label: "26 Nov 2026, 23:59 NPT".into(),
-                    remaining_hours: 24,
-                };
-            }
-            "expired" => {
-                s.ui.page = Page::Home;
-                s.account.entitlement = EntitlementState::ExpiredPass {
-                    plan_name: "30-day pass".into(),
-                    expired_at_label: "23 Nov 2026".into(),
-                    free_remaining_seconds: 18 * 60,
-                };
-                s.account.free_remaining_seconds = 18 * 60;
-            }
-            "used" => {
-                s.ui.page = Page::Home;
-                s.account.entitlement = EntitlementState::FreeTier {
-                    remaining_seconds: 0,
-                    total_seconds: FREE_ALLOWANCE_SECONDS,
-                };
-                s.account.free_remaining_seconds = 0;
             }
             "signedOut" => {
                 s = Self::default();
@@ -3232,26 +2881,6 @@ impl AppState {
                 s.service.running = false;
                 s.routing.error_code = Some(ErrorCode::ServiceUnavailable);
             }
-            "lowBalance" => {
-                s.set_route_frame("sg", RelayPreference::Auto, RoutingPhase::LowBalance);
-                s.account.free_remaining_seconds = 300;
-                s.account.entitlement = EntitlementState::FreeTier {
-                    remaining_seconds: 300,
-                    total_seconds: FREE_ALLOWANCE_SECONDS,
-                };
-                let mut sess = sample_active_session("sg", "India");
-                sess.five_min_warning_shown = true;
-                s.routing.active_session = Some(sess);
-            }
-            "exhausted" => {
-                s.set_route_frame("sg", RelayPreference::Auto, RoutingPhase::Exhausted);
-                s.account.free_remaining_seconds = 0;
-                s.account.entitlement = EntitlementState::FreeTier {
-                    remaining_seconds: 0,
-                    total_seconds: FREE_ALLOWANCE_SECONDS,
-                };
-                s.routing.error_code = Some(ErrorCode::AccessExhausted);
-            }
             "gameMumbaiCheck" => {
                 s.set_route_frame("in", RelayPreference::Auto, RoutingPhase::Measuring);
                 s.routing.probe_progress = 0.6;
@@ -3375,86 +3004,6 @@ impl AppState {
             "account" => {
                 s.ui.page = Page::Account;
                 s.ui.account_subpage = AccountSubPage::Overview;
-            }
-            "passes" => {
-                s.ui.page = Page::Account;
-                s.ui.account_subpage = AccountSubPage::Passes;
-            }
-            "passesPaid" => {
-                s.ui.page = Page::Account;
-                s.ui.account_subpage = AccountSubPage::Passes;
-                s.account.entitlement = EntitlementState::PaidPass {
-                    plan_name: "30-day pass".into(),
-                    days_total: 30,
-                    expires_at_label: "12 Dec 2026, 23:59 NPT".into(),
-                    remaining_hours: 18 * 24,
-                };
-            }
-            "passesSoon" => {
-                s.ui.page = Page::Account;
-                s.ui.account_subpage = AccountSubPage::Passes;
-                s.account.entitlement = EntitlementState::PaidPass {
-                    plan_name: "30-day pass".into(),
-                    days_total: 30,
-                    expires_at_label: "26 Nov 2026, 23:59 NPT".into(),
-                    remaining_hours: 24,
-                };
-            }
-            "passesLow" => {
-                s.ui.page = Page::Account;
-                s.ui.account_subpage = AccountSubPage::Passes;
-                s.account.free_remaining_seconds = 300;
-                s.account.entitlement = EntitlementState::FreeTier {
-                    remaining_seconds: 300,
-                    total_seconds: FREE_ALLOWANCE_SECONDS,
-                };
-                s.routing.phase = RoutingPhase::LowBalance;
-                s.routing.active_session = Some(sample_active_session("sg", "India"));
-            }
-            "passesUsed" => {
-                s.ui.page = Page::Account;
-                s.ui.account_subpage = AccountSubPage::Passes;
-                s.account.free_remaining_seconds = 0;
-                s.account.entitlement = EntitlementState::FreeTier {
-                    remaining_seconds: 0,
-                    total_seconds: FREE_ALLOWANCE_SECONDS,
-                };
-            }
-            "passesExpired" => {
-                s.ui.page = Page::Account;
-                s.ui.account_subpage = AccountSubPage::Passes;
-                s.account.free_remaining_seconds = 0;
-                s.account.entitlement = EntitlementState::ExpiredPass {
-                    plan_name: "30-day pass".into(),
-                    expired_at_label: "23 Nov 2026".into(),
-                    free_remaining_seconds: 0,
-                };
-            }
-            "webAccount" => {
-                s.ui.page = Page::Account;
-                s.ui.account_subpage = AccountSubPage::WebAccount;
-            }
-            "website" => {
-                s.ui.page = Page::Account;
-                s.ui.account_subpage = AccountSubPage::WebsiteHandoff;
-                s.ui.website_handoff = WebsiteHandoffState::OpenPrompt {
-                    target_url: WEBSITE_PRICING_URL.into(),
-                };
-            }
-            "websiteReturned" => {
-                s.ui.page = Page::Account;
-                s.ui.account_subpage = AccountSubPage::WebsiteHandoff;
-                s.ui.website_handoff = WebsiteHandoffState::Returned {
-                    target_url: WEBSITE_PRICING_URL.into(),
-                };
-            }
-            "websiteUnavailable" => {
-                s.ui.page = Page::Account;
-                s.ui.account_subpage = AccountSubPage::WebsiteHandoff;
-                s.ui.website_handoff = WebsiteHandoffState::OpenFailed {
-                    target_url: WEBSITE_PRICING_URL.into(),
-                    error: "Browser handoff failed to launch.".into(),
-                };
             }
             "restore" => {
                 s.ui.page = Page::Account;
@@ -3632,7 +3181,7 @@ impl AppState {
                 s.ui.page = Page::Account;
                 s.ui.account_subpage = AccountSubPage::Tray;
                 s.preferences.launch_at_startup = false;
-                s.preferences.keep_paid_route_in_tray = false;
+                s.preferences.keep_route_in_tray = false;
             }
             "trayLaunchOn" => {
                 s.ui.page = Page::Account;
@@ -3647,7 +3196,7 @@ impl AppState {
             "trayAllowed" => {
                 s.ui.page = Page::Account;
                 s.ui.account_subpage = AccountSubPage::Tray;
-                s.preferences.keep_paid_route_in_tray = true;
+                s.preferences.keep_route_in_tray = true;
             }
             "support" => {
                 s.ui.page = Page::Account;
@@ -3761,12 +3310,6 @@ impl AppState {
                 signed_in: true,
                 account_id: "00000000-0000-4000-8000-000000000001".into(),
                 display_name: "Flagg player".into(),
-                entitlement: EntitlementState::FreeTier {
-                    remaining_seconds: 42 * 60,
-                    total_seconds: FREE_ALLOWANCE_SECONDS,
-                },
-                free_remaining_seconds: 42 * 60,
-                free_balance_known: true,
                 devices: vec![RegisteredDevice {
                     id: "dev-this-pc".into(),
                     label: "This PC".into(),
@@ -3936,12 +3479,9 @@ fn sample_active_session(region: &str, relay_label: &str) -> ActiveSessionState 
         elapsed_seconds: 12 * 60 + 18,
         started_at: None,
         last_tick_at: None,
-        billing_basis: BillingBasis::Free,
         process_verified: true,
         degraded_reason: None,
         reconnecting_reason: None,
-        five_min_warning_shown: false,
-        five_min_warning_dismissed: false,
     }
 }
 
@@ -4179,10 +3719,6 @@ pub const ALL_FIGMA_FRAME_KEYS: &[&str] = &[
     "home",
     "home30",
     "homeOffline",
-    "paid",
-    "soon",
-    "expired",
-    "used",
     "signedOut",
     // Section 02 (30)
     "games",
@@ -4233,8 +3769,6 @@ pub const ALL_FIGMA_FRAME_KEYS: &[&str] = &[
     "reconnect",
     "stopping",
     "serviceError",
-    "lowBalance",
-    "exhausted",
     "gameMumbaiCheck",
     "gameMumbaiCheckResult",
     "gameMumbaiCheckStart",
@@ -4260,16 +3794,6 @@ pub const ALL_FIGMA_FRAME_KEYS: &[&str] = &[
     "apexReport",
     // Section 05 (24)
     "account",
-    "passes",
-    "passesPaid",
-    "passesSoon",
-    "passesLow",
-    "passesUsed",
-    "passesExpired",
-    "webAccount",
-    "website",
-    "websiteReturned",
-    "websiteUnavailable",
     "restore",
     "accessOk",
     "accessOffline",
@@ -4327,9 +3851,9 @@ mod tests {
     use std::time::Duration;
 
     #[test]
-    fn resolves_all_146_figma_frame_keys() {
+    fn resolves_all_130_figma_frame_keys() {
         let unique: HashSet<_> = ALL_FIGMA_FRAME_KEYS.iter().copied().collect();
-        assert_eq!(unique.len(), 146, "must list all 146 unique frame keys");
+        assert_eq!(unique.len(), 130, "must list all 130 unique frame keys");
         for key in unique {
             assert!(
                 AppState::from_frame_key(key).is_some(),
@@ -4407,7 +3931,6 @@ mod tests {
     #[test]
     fn connect_uses_direct_and_keeps_the_session_when_the_windows_service_is_missing() {
         let mut state = AppState::sample_signed_in();
-        let free_time = state.account.free_remaining_seconds;
         connect_without_service(&mut state);
         assert_eq!(state.routing.phase, RoutingPhase::DirectSession);
         assert_eq!(state.routing.phase.label(), "Connected");
@@ -4436,7 +3959,6 @@ mod tests {
             state.routing.direct_session.as_ref().unwrap().game_id,
             "counter-strike-2"
         );
-        assert_eq!(state.account.free_remaining_seconds, free_time);
         assert_eq!(state.account.active_sessions_count, 0);
 
         state.apply(Action::EndDirectSession);
@@ -4656,44 +4178,6 @@ mod tests {
         });
         assert!(state.routing.comparison.is_none());
         assert_eq!(state.routing.phase, RoutingPhase::Idle);
-    }
-
-    #[test]
-    fn monotonic_countdown_triggers_5m_warning_and_0s_exhaustion_on_free_tier_only() {
-        let mut state = AppState::from_frame_key("live").unwrap();
-        let t0 = Instant::now();
-        state.account.free_remaining_seconds = 305;
-        state.account.entitlement = EntitlementState::FreeTier {
-            remaining_seconds: 305,
-            total_seconds: FREE_ALLOWANCE_SECONDS,
-        };
-        if let Some(sess) = state.routing.active_session.as_mut() {
-            sess.last_tick_at = Some(t0);
-        }
-        state.tick(t0 + Duration::from_secs(6));
-        assert_eq!(state.account.free_remaining_seconds, 299);
-        assert_eq!(state.routing.phase, RoutingPhase::LowBalance);
-
-        let effects = state.tick(t0 + Duration::from_secs(306));
-        assert_eq!(state.account.free_remaining_seconds, 0);
-        assert_eq!(state.routing.phase, RoutingPhase::Exhausted);
-        assert!(!state.account.has_usable_access());
-        assert!(
-            effects
-                .iter()
-                .any(|e| matches!(e, SideEffect::StopRoutingSession { .. }))
-        );
-
-        // Paid pass preserves unused free balance.
-        let mut paid = AppState::from_frame_key("paid").unwrap();
-        paid.account.free_remaining_seconds = 1234;
-        paid.routing.phase = RoutingPhase::Connected;
-        let mut sess = sample_active_session("sg", "India");
-        sess.billing_basis = BillingBasis::PaidPass;
-        sess.last_tick_at = Some(t0);
-        paid.routing.active_session = Some(sess);
-        paid.tick(t0 + Duration::from_secs(120));
-        assert_eq!(paid.account.free_remaining_seconds, 1234);
     }
 
     #[test]

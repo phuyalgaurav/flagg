@@ -1,6 +1,6 @@
 # Version 2 route comparisons
 
-The version 2 broker asks Go to select a relay after an enrolled device measures both paths to an approved UDP responder. The native service uses its enrolled WireGuard key and a private userspace tunnel for comparison traffic. The operating system's ordinary connection carries the direct probes. Comparison peers receive a short permit for one UDP address and port, and the comparison uses no free time. Game admission uses a separate permit for the chosen game profile.
+The version 2 broker asks Go to select a relay after an enrolled device measures both paths to an approved UDP responder. The native service uses its enrolled WireGuard key and a private userspace tunnel for comparison traffic. The operating system's ordinary connection carries the direct probes. Comparison peers receive a short permit for one UDP address and port. Game admission uses a separate permit for the chosen game profile.
 
 ## Enable a qualified comparison
 

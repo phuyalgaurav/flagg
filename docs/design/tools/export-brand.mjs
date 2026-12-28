@@ -55,6 +55,5 @@ saveSvg('social', 'flagg-social-1200x630', social);
 savePng('social', 'flagg-social-1200x630', social);
 
 cpSync(new URL('../brand/README.md', import.meta.url), join(output, 'README.md'));
-cpSync(new URL('../figma-plugin', import.meta.url), join(output, 'figma-plugin'), { recursive: true });
 execFileSync('python3', [new URL('./export-brand-formats.py', import.meta.url).pathname, output], { stdio: 'inherit' });
 console.log('Flagg brand kit exported to ' + output);

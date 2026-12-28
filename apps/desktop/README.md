@@ -1,15 +1,15 @@
 # Flagg desktop
 
-Get ready for your next match. The Windows app checks the game connection, presents a qualified improvement when available, and gives players a history of confirmed sessions. Display the measured gain first and keep the technical evidence in details.
+This client is archived. The Windows app checks the game connection, presents a qualified improvement when available, and gives players a history of confirmed sessions.
 
-A Windows-first Rust app built with `egui`, `eframe`, `wgpu`, and `AccessKit`. It runs unprivileged with a 54px Flagg header bar, adaptive left navigation rail (`Home`, `Games`, `Activity`, `Account`), 1200×800 reference / 960×680 compact responsive layouts, and full offline/design frame support (`W01`–`W09`). Preview the full Figma flow inventory in [`SCREENS.md`](../../docs/design/windows/SCREENS.md) and release checks in [`WINDOWS-RELEASE.md`](../../docs/WINDOWS-RELEASE.md).
+A Windows-first Rust app built with `egui`, `eframe`, `wgpu`, and `AccessKit`. It runs unprivileged with a 54px Flagg header bar, adaptive left navigation rail (`Home`, `Games`, `Activity`, `Account`), 1200×800 reference / 960×680 compact responsive layouts, and full offline/design frame support (`W01`–`W09`).
 
 ## Environment Variables
 
 - `FLAGG_ROUTING_ORIGIN`: Overrides the Go routing service base URL (debug defaults to `http://127.0.0.1:8081`; release defaults to `https://backend.flagg.dankey.tech/routing` and requires HTTPS).
 - `FLAGG_BACKEND_ORIGIN`: Overrides the Django platform/auth/account/analytics API base URL (debug defaults to `http://127.0.0.1:8000`; release defaults to `https://backend.flagg.dankey.tech` and requires HTTPS).
-- `FLAGG_WEBSITE_ORIGIN`: Debug-only override for the Flagg website and desktop sign-in broker. Release builds open `https://flagg.dankey.tech` in the system browser.
-- `FLAGG_FRAME`: Optional Figma frame key from `docs/design/windows/SCREENS.md` (all 146 frames, e.g., `FLAGG_FRAME=welcome`, `FLAGG_FRAME=ready`, `FLAGG_FRAME=compactHome`) to launch the desktop shell directly into that state for UI inspection or verification.
+- `FLAGG_WEBSITE_ORIGIN`: Debug-only override for the Flagg website and desktop sign-in broker. The public site is now an archive. Use a self-hosted sign-in service for development.
+- `FLAGG_FRAME`: Optional Figma frame key from `ALL_FIGMA_FRAME_KEYS` in `src/state.rs` (130 frames, e.g., `FLAGG_FRAME=welcome`, `FLAGG_FRAME=ready`, `FLAGG_FRAME=compactHome`) to launch the desktop shell directly into that state for UI inspection or verification.
 
 ## Verification
 

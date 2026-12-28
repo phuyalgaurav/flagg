@@ -7,7 +7,7 @@ use crate::{
     state::{
         AccountSnapshot, AccountSubPage, Action, ActivityTab, AppState, ConnectionSample,
         ErrorCode, Page, RelayPreference, RouteComparisonSnapshot, RoutingPhase,
-        WEBSITE_PRICING_URL, format_duration_short, game_region_label,
+        format_duration_short, game_region_label,
     },
     theme::{self, IconKind, NoticeTone, SP_MD, SP_SM, SP_XS, StepState, TextWeight, ThemeTokens},
 };
@@ -116,8 +116,7 @@ pub fn show(
         | RoutingPhase::DirectSession
         | RoutingPhase::GameOpened
         | RoutingPhase::DuringRecheck
-        | RoutingPhase::Degraded
-        | RoutingPhase::LowBalance => render_live_session(ui, state, theme, &ctx, actions),
+        | RoutingPhase::Degraded => render_live_session(ui, state, theme, &ctx, actions),
         RoutingPhase::Reconnecting => {
             render_reconnect(ui, state, art, theme, &ctx, compact, actions)
         }
@@ -125,8 +124,8 @@ pub fn show(
         RoutingPhase::ServiceUnavailable => {
             render_service_error(ui, state, art, theme, &ctx, compact, actions);
         }
-        RoutingPhase::Exhausted | RoutingPhase::AccessDenied => {
-            render_exhausted(ui, state, art, theme, &ctx, compact, actions);
+        RoutingPhase::AccessDenied => {
+            render_service_error(ui, state, art, theme, &ctx, compact, actions);
         }
         RoutingPhase::Idle => render_idle_fallback(ui, state, art, theme, &ctx, compact, actions),
     }
@@ -345,7 +344,7 @@ fn context_pair_boxes(
 fn render_access_rail_card(
     ui: &mut egui::Ui,
     theme: &ThemeTokens,
-    account: &AccountSnapshot,
+    _account: &AccountSnapshot,
     active_session: bool,
 ) {
     theme::section_card(ui, theme, |ui| {
@@ -356,23 +355,12 @@ fn render_access_rail_card(
                 .color(theme.ink),
         );
         ui.add_space(SP_XS);
-        let status_text = if account.is_exhausted() {
-            "Exhausted"
-        } else if active_session {
+        let status_text = if active_session {
             "Active"
         } else {
             "Available"
         };
-        let remaining = account.remaining_display();
-        detail_rows(
-            ui,
-            theme,
-            &[
-                ("Current plan", account.plan_label()),
-                ("Remaining access", remaining.as_str()),
-                ("Status", status_text),
-            ],
-        );
+        detail_rows(ui, theme, &[("Status", status_text)]);
     });
 }
 
@@ -666,7 +654,7 @@ fn render_checking(
                         .color(theme.ink),
                 );
                 ui.label(
-                    RichText::new("Looking for a faster way to your game server. Your free minutes stay saved.")
+                    RichText::new("Looking for a faster way to your game server.")
                         .size(theme.font_size(12.5))
                         .color(theme.muted),
                 );
@@ -774,23 +762,14 @@ fn render_ready(
     ctx: &RouteContext<'_>,
     actions: &mut Vec<Action>,
 ) {
-    let exhausted = state.account.is_exhausted();
     breadcrumb_bar(ui, theme, state, actions);
     render_game_hero(
         ui,
         theme,
         art,
         ctx,
-        if exhausted {
-            NoticeTone::Danger
-        } else {
-            NoticeTone::Success
-        },
-        if exhausted {
-            "Free time used"
-        } else {
-            "Flagg is ready"
-        },
+        NoticeTone::Success,
+        "Flagg is ready",
         false,
     );
 
@@ -813,7 +792,7 @@ fn render_ready(
                         theme,
                         "Turn on Flagg",
                         Some(IconKind::Bolt),
-                        !exhausted,
+                        true,
                     )
                     .clicked()
                     {
@@ -824,31 +803,7 @@ fn render_ready(
                     {
                         actions.push(Action::PlayDirect);
                     }
-                    if exhausted
-                        && theme::secondary_button(
-                            ui,
-                            theme,
-                            "View passes on website",
-                            Some(IconKind::Arrow),
-                        )
-                        .clicked()
-                    {
-                        actions.push(Action::OpenWebsiteUrl {
-                            url: WEBSITE_PRICING_URL.into(),
-                            for_passes: true,
-                        });
-                    }
                 });
-                if exhausted {
-                    ui.add_space(SP_SM);
-                    theme::notice_banner(
-                        ui,
-                        theme,
-                        NoticeTone::Danger,
-                        "Free routing time used",
-                        "Get a pass to keep playing with Flagg.",
-                    );
-                }
             });
             ui.add_space(SP_SM);
             if let Some(cmp) = &state.routing.comparison {
@@ -915,7 +870,6 @@ fn render_compact_ready(
     ctx: &RouteContext<'_>,
     actions: &mut Vec<Action>,
 ) {
-    let exhausted = state.account.is_exhausted();
     ui.horizontal_wrapped(|ui| {
         ui.label(
             RichText::new("Route comparison")
@@ -938,16 +892,8 @@ fn render_compact_ready(
         theme,
         art,
         ctx,
-        if exhausted {
-            NoticeTone::Danger
-        } else {
-            NoticeTone::Success
-        },
-        if exhausted {
-            "Free time used"
-        } else {
-            "Flagg is ready"
-        },
+        NoticeTone::Success,
+        "Flagg is ready",
         true,
     );
 
@@ -999,16 +945,6 @@ fn render_compact_ready(
             });
             ui.add_space(4.0);
             theme::inner_card(ui, theme, |ui| {
-                if exhausted {
-                    theme::notice_banner(
-                        ui,
-                        theme,
-                        NoticeTone::Danger,
-                        "Free routing time used",
-                        "Get a pass to keep playing with Flagg.",
-                    );
-                    ui.add_space(4.0);
-                }
                 ui.vertical(|ui| {
                     ui.spacing_mut().item_spacing.y = 4.0;
                     if theme::primary_button_enabled(
@@ -1016,7 +952,7 @@ fn render_compact_ready(
                         theme,
                         "Turn on Flagg",
                         Some(IconKind::Bolt),
-                        !exhausted,
+                        true,
                     )
                     .clicked()
                     {
@@ -1064,7 +1000,7 @@ fn render_direct_best(
                 ui,
                 theme,
                 NoticeTone::Info,
-                "Free minutes saved",
+                "Direct route retained",
                 "Flagg checked your game connection. There was no clear gain this time, so your usual connection stays in place.",
             );
             if let Some(cmp) = &state.routing.comparison {
@@ -1218,7 +1154,6 @@ fn render_insufficient(
                         ("Game", ctx.game_name.as_str()),
                         ("Game-server region", ctx.region_label),
                         ("Relay preference", ctx.relay_preference.label()),
-                        ("Free time", "Route checks use no free time"),
                     ],
                 );
             });
@@ -1668,31 +1603,6 @@ fn render_live_session(
     });
     ui.add_space(SP_SM);
 
-    if phase == RoutingPhase::LowBalance {
-        theme::section_card(ui, theme, |ui| {
-            let remaining = format_duration_short(state.account.free_remaining_seconds);
-            theme::wrapped_status_pill(
-                ui,
-                theme,
-                NoticeTone::Warning,
-                &format!("{remaining} of free time left"),
-            );
-            session_note(ui, theme, "Flagg disconnects when your free time runs out.");
-            ui.horizontal_wrapped(|ui| {
-                if theme::secondary_button(ui, theme, "Keep playing", None).clicked() {
-                    actions.push(Action::DismissLowBalanceWarning);
-                }
-                if theme::ghost_link(ui, theme, "View passes on website").clicked() {
-                    actions.push(Action::OpenWebsiteUrl {
-                        url: WEBSITE_PRICING_URL.into(),
-                        for_passes: true,
-                    });
-                }
-            });
-        });
-        ui.add_space(SP_SM);
-    }
-
     theme::section_card(ui, theme, |ui| {
         ui.horizontal(|ui| {
             let live = !direct && !degraded && phase != RoutingPhase::DuringRecheck;
@@ -1717,7 +1627,7 @@ fn render_live_session(
             session_note(
                 ui,
                 theme,
-                "Flagg measures its HTTPS service. Your game uses its normal connection and preserves your Flagg play time.",
+                "Flagg measures its HTTPS service. Your game uses its normal connection.",
             );
             session_note(
                 ui,
@@ -2296,136 +2206,6 @@ fn render_service_error(
     );
 }
 
-fn render_exhausted(
-    ui: &mut egui::Ui,
-    state: &AppState,
-    art: &ArtStore,
-    theme: &ThemeTokens,
-    ctx: &RouteContext<'_>,
-    compact: bool,
-    actions: &mut Vec<Action>,
-) {
-    breadcrumb_bar(ui, theme, state, actions);
-    render_game_hero(
-        ui,
-        theme,
-        art,
-        ctx,
-        NoticeTone::Danger,
-        "Direct connection",
-        compact,
-    );
-
-    two_column_responsive(
-        ui,
-        actions,
-        |ui, actions| {
-            theme::section_card(ui, theme, |ui| {
-                ui.horizontal_wrapped(|ui| {
-                    ui.label(
-                        RichText::new("Free routing time used")
-                            .size(theme.font_size(18.0))
-                            .semibold()
-                            .color(theme.ink),
-                    );
-                    theme::status_pill(
-                        ui,
-                        theme,
-                        NoticeTone::Danger,
-                        ErrorCode::AccessExhausted.as_str(),
-                    );
-                });
-                ui.add_space(SP_XS);
-                ui.label(
-                    RichText::new("Your lifetime free hour has been used.")
-                        .size(theme.font_size(14.5))
-                        .semibold()
-                        .color(theme.ink),
-                );
-                ui.label(
-                    RichText::new("Flagg has stopped the optimized session and restored your normal connection.")
-                        .size(theme.font_size(13.5))
-                        .color(theme.muted),
-                );
-                ui.label(
-                    RichText::new("Manage routing access on the Flagg website. Reinstalling or switching devices does not reset the free hour.")
-                        .size(theme.font_size(13.5))
-                        .color(theme.muted),
-                );
-                ui.add_space(SP_SM);
-                theme::notice_banner(
-                    ui,
-                    theme,
-                    NoticeTone::Danger,
-                    "Optimized routing blocked",
-                    "Start buttons remain disabled until a website pass is active on your account.",
-                );
-                ui.add_space(SP_SM);
-                ui.separator();
-                ui.add_space(SP_XS);
-                let recovery_actions = |ui: &mut egui::Ui| {
-                    if theme::primary_button(
-                        ui,
-                        theme,
-                        "View passes on website",
-                        Some(IconKind::Arrow),
-                    )
-                    .clicked()
-                    {
-                        actions.push(Action::OpenWebsiteUrl {
-                            url: WEBSITE_PRICING_URL.into(),
-                            for_passes: true,
-                        });
-                    }
-                    if theme::secondary_button(ui, theme, "Recheck access", Some(IconKind::Refresh))
-                        .clicked()
-                    {
-                        actions.push(Action::RecheckAccess);
-                    }
-                    if theme::secondary_button(ui, theme, "Play direct", Some(IconKind::Arrow))
-                        .clicked()
-                    {
-                        actions.push(Action::PlayDirect);
-                    }
-                    // W07: start buttons must stay blocked when access is exhausted.
-                    let _ = theme::primary_button_enabled(
-                        ui,
-                        theme,
-                        "Turn on Flagg",
-                        Some(IconKind::Bolt),
-                        false,
-                    );
-                };
-                if ui.available_width() < 460.0 * theme.text_scale {
-                    ui.vertical(recovery_actions);
-                } else {
-                    ui.horizontal_wrapped(recovery_actions);
-                }
-            });
-        },
-        |ui, _actions| {
-            theme::section_card(ui, theme, |ui| {
-                ui.label(
-                    RichText::new("Routing access")
-                        .size(theme.font_size(17.0))
-                        .semibold()
-                        .color(theme.ink),
-                );
-                ui.add_space(SP_XS);
-                detail_rows(
-                    ui,
-                    theme,
-                    &[
-                        ("Free balance", "0 min"),
-                        ("Optimized session", "Disconnected"),
-                        ("Paid pass", "None"),
-                    ],
-                );
-            });
-        },
-    );
-}
-
 fn render_idle_fallback(
     ui: &mut egui::Ui,
     state: &AppState,
@@ -2480,8 +2260,7 @@ fn render_idle_fallback(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::state::EntitlementState;
-    use crate::state::{ActiveSessionState, BillingBasis};
+    use crate::state::ActiveSessionState;
     use egui::{Event, Modifiers, PointerButton, Pos2, RawInput, Rect, Shape};
 
     fn render_at(
@@ -2643,8 +2422,6 @@ mod tests {
             ("reconnect", "Reconnect this game"),
             ("stopping", "Disconnecting"),
             ("serviceError", "Routing service unavailable"),
-            ("lowBalance", "5 min of free time left"),
-            ("exhausted", "Free routing time used"),
             ("gameMumbaiCheck", "Mumbai"),
             ("gameMumbaiCheckResult", "Mumbai"),
             ("gameMumbaiCheckStart", "Starting Flagg route"),
@@ -2771,12 +2548,9 @@ mod tests {
                 elapsed_seconds: 0,
                 started_at: None,
                 last_tick_at: None,
-                billing_basis: BillingBasis::Free,
                 process_verified: true,
                 degraded_reason: None,
                 reconnecting_reason: None,
-                five_min_warning_shown: false,
-                five_min_warning_dismissed: false,
             },
         });
         assert_eq!(state.routing.phase, RoutingPhase::Starting);
@@ -2797,12 +2571,9 @@ mod tests {
                 elapsed_seconds: 120,
                 started_at: None,
                 last_tick_at: None,
-                billing_basis: BillingBasis::Free,
                 process_verified: true,
                 degraded_reason: None,
                 reconnecting_reason: None,
-                five_min_warning_shown: false,
-                five_min_warning_dismissed: false,
             },
         });
         assert_eq!(state.routing.phase, RoutingPhase::Connected);
@@ -2882,47 +2653,6 @@ mod tests {
         let profile_unavail = AppState::from_frame_key("unsupported").unwrap();
         let (out_p, _) = render_at(&profile_unavail, Vec2::new(1000.0, 756.0), vec![]);
         assert!(all_text(&out_p).contains("Route unavailable"));
-    }
-
-    #[test]
-    fn low_balance_dismiss_preserves_session_and_exhausted_blocks_start() {
-        let mut low = AppState::from_frame_key("lowBalance").unwrap();
-        let dismiss = click_button(&low, Vec2::new(1000.0, 756.0), "Keep playing");
-        assert!(
-            dismiss
-                .iter()
-                .any(|a| matches!(a, Action::DismissLowBalanceWarning))
-        );
-        low.apply(Action::DismissLowBalanceWarning);
-        assert_eq!(low.routing.phase, RoutingPhase::Connected);
-        assert!(low.routing.active_session.is_some());
-
-        let exhausted = AppState::from_frame_key("exhausted").unwrap();
-        let blocked_actions = click_button(&exhausted, Vec2::new(1000.0, 756.0), "Turn on Flagg");
-        assert!(
-            !blocked_actions
-                .iter()
-                .any(|a| matches!(a, Action::EnableFlaggRoute)),
-            "start button must stay blocked when exhausted"
-        );
-
-        let mut ready_exhausted = AppState::from_frame_key("ready").unwrap();
-        ready_exhausted.account.free_remaining_seconds = 0;
-        ready_exhausted.account.entitlement = EntitlementState::FreeTier {
-            remaining_seconds: 0,
-            total_seconds: 3600,
-        };
-        let ready_blocked =
-            click_button(&ready_exhausted, Vec2::new(1000.0, 756.0), "Turn on Flagg");
-        assert!(
-            !ready_blocked
-                .iter()
-                .any(|a| matches!(a, Action::EnableFlaggRoute)),
-            "ready screen Turn on Flagg must stay blocked when free time is exhausted"
-        );
-        // Play direct remains enabled.
-        let play_direct = click_button(&exhausted, Vec2::new(1000.0, 756.0), "Play direct");
-        assert!(play_direct.iter().any(|a| matches!(a, Action::PlayDirect)));
     }
 
     #[test]

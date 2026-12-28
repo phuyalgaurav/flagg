@@ -104,7 +104,8 @@ func TestRelayLifecycleFencesLeaseAdmission(t *testing.T) {
 	}
 	early := now.Add(5 * time.Second)
 	start(2, relays.Draining, &early, ErrRelayState)
-	deadline := initial.Command.Expires.Add(10 * time.Second)
+	deadline := initial.Command.Expires.Add(time.Second)
+	time.Sleep(1100 * time.Millisecond)
 	start(2, relays.Draining, &deadline, nil)
 	start(3, relays.Retired, nil, ErrRelayState)
 	racer := req
@@ -112,14 +113,14 @@ func TestRelayLifecycleFencesLeaseAdmission(t *testing.T) {
 	if _, err := issue(racer); !errors.Is(err, leases.ErrRelayUnavailable) {
 		t.Fatalf("start after drain = %v", err)
 	}
-	var charged bool
+	var persisted bool
 	if err := store.db.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM lease_accounts WHERE account_id=$1)`,
-		racer.AccountID).Scan(&charged); err != nil || charged {
-		t.Fatalf("rejected attempt persisted account state: %t %v", charged, err)
+		racer.AccountID).Scan(&persisted); err != nil || persisted {
+		t.Fatalf("rejected attempt persisted account state: %t %v", persisted, err)
 	}
 	renew := req
-	renew.Action, renew.SessionID, renew.RequestID, renew.PaidUntil =
-		"renew", initial.Command.SessionID, newSessionID(), &expires
+	renew.Action, renew.SessionID, renew.RequestID =
+		"renew", initial.Command.SessionID, newSessionID()
 	extended, err := issue(renew)
 	if err != nil || !extended.Command.Expires.Equal(deadline) {
 		t.Fatalf("renewal deadline = %s, err = %v, want %s", extended.Command.Expires, err, deadline)

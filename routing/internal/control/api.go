@@ -271,7 +271,7 @@ func (a *API) enrollRelay(w http.ResponseWriter, r *http.Request) {
 	}
 	copy(digest[:], raw)
 	var zero [sha256.Size]byte
-	if digest == zero || a.leases != nil && (digest == a.leases.expected || digest == a.leases.commerceDigest) {
+	if digest == zero || a.leases != nil && (digest == a.leases.expected || digest == a.leases.accountDigest) {
 		gameError(w, http.StatusBadRequest, "INVALID_ENROLLMENT")
 		return
 	}

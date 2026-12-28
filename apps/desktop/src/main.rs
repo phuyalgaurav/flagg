@@ -48,10 +48,10 @@ use crate::{
     },
     state::{
         AccessCheckState, AccountSnapshot, Action, ActiveSessionState, AppState, AuthFlowState,
-        BillingBasis, ConnectionSample, EntitlementState, ErrorCode, HomeAnalytics, PathMetrics,
-        Preferences, RegisteredDevice, RelayIssue, RelayPreference, RelayStatusItem, RelayTraffic,
-        RouteComparisonSnapshot, RoutingPhase, SessionOutcome, SessionRecord, SideEffect,
-        SignInFailure, TrendCohort, TrendDays, TrendPoint, game_region_label,
+        ConnectionSample, ErrorCode, HomeAnalytics, PathMetrics, Preferences, RegisteredDevice,
+        RelayIssue, RelayPreference, RelayStatusItem, RelayTraffic, RouteComparisonSnapshot,
+        RoutingPhase, SessionOutcome, SessionRecord, SideEffect, SignInFailure, TrendCohort,
+        TrendDays, TrendPoint, game_region_label,
     },
 };
 
@@ -139,7 +139,6 @@ fn hydrate_startup_state(state: &mut AppState) {
     if let Ok(Some(creds)) = default_credential_store().load() {
         state.account.signed_in = true;
         state.account.account_id = creds.account_id.clone();
-        state.account.free_balance_known = false;
         state.account.devices.clear();
         state.account.access_check = AccessCheckState::Checking;
         state.auth_flow = AuthFlowState::SignedIn;
@@ -508,9 +507,7 @@ impl FlaggApp {
             } else {
                 match phase {
                     RoutingPhase::DirectSession => Some("connected_direct"),
-                    RoutingPhase::Connected | RoutingPhase::LowBalance
-                        if before == RoutingPhase::Starting =>
-                    {
+                    RoutingPhase::Connected if before == RoutingPhase::Starting => {
                         Some("connected_relay")
                     }
                     RoutingPhase::Degraded => Some("degraded"),
@@ -1402,7 +1399,6 @@ fn verify_sign_in(
     let fallback = AccountSnapshot {
         account_id: exchanged.account_id,
         display_name,
-        free_balance_known: false,
         ..AccountSnapshot::default()
     };
     Ok(map_access_snapshot(access, &fallback))
@@ -1413,39 +1409,14 @@ fn map_access_snapshot(src: DesktopAccessSnapshot, fallback: &AccountSnapshot) -
         fallback.clone()
     } else {
         AccountSnapshot {
-            free_balance_known: false,
             ..Default::default()
         }
     };
-    let now = SystemTime::now();
     account.signed_in = true;
     account.account_id = src.account_id;
     if !src.email.is_empty() {
         account.display_name = src.email;
     }
-    if let Some(seconds) = src.free_remaining_seconds {
-        account.free_balance_known = true;
-        account.free_remaining_seconds = seconds.min(state::FREE_ALLOWANCE_SECONDS);
-    }
-    account.entitlement = if let Some((label, remaining)) = src.paid_until.and_then(|label| {
-        let remaining = routing::parse_rfc3339_utc(&label)?
-            .duration_since(now)
-            .ok()?;
-        Some((label, remaining))
-    }) {
-        let remaining_hours = (remaining.as_secs().div_ceil(3600).max(1)) as u32;
-        EntitlementState::PaidPass {
-            plan_name: "Active pass".into(),
-            days_total: u16::try_from(remaining_hours.div_ceil(24)).unwrap_or(u16::MAX),
-            expires_at_label: label,
-            remaining_hours,
-        }
-    } else {
-        EntitlementState::FreeTier {
-            remaining_seconds: account.free_remaining_seconds,
-            total_seconds: state::FREE_ALLOWANCE_SECONDS,
-        }
-    };
     account.devices = src
         .devices
         .into_iter()
@@ -2316,15 +2287,9 @@ fn handle_start_session(
             elapsed_seconds: 0,
             started_at: Some(now),
             last_tick_at: Some(now),
-            billing_basis: match response.billing_basis.as_deref() {
-                Some("paid_pass" | "paid") => BillingBasis::PaidPass,
-                _ => BillingBasis::Free,
-            },
             process_verified: true,
             degraded_reason: None,
             reconnecting_reason: None,
-            five_min_warning_shown: false,
-            five_min_warning_dismissed: false,
         })
     })();
 
@@ -2448,7 +2413,7 @@ fn device_routing_client() -> Option<(BackendClient, DeviceCredential)> {
 fn map_api_error_code(code: ApiErrorCode) -> ErrorCode {
     match code {
         ApiErrorCode::AuthRequired => ErrorCode::AuthRequired,
-        ApiErrorCode::AccessExhausted => ErrorCode::AccessExhausted,
+        ApiErrorCode::AccountUnavailable => ErrorCode::AccountUnavailable,
         ApiErrorCode::DeviceLimit | ApiErrorCode::DeviceAlreadyRegistered => ErrorCode::DeviceLimit,
         ApiErrorCode::SessionConflict => ErrorCode::SessionConflict,
         ApiErrorCode::ProfileUnsupported => ErrorCode::ProfileUnsupported,
@@ -2590,8 +2555,8 @@ mod tests {
             ErrorCode::SessionConflict
         );
         assert_eq!(
-            map_api_error_code(ApiErrorCode::AccessExhausted),
-            ErrorCode::AccessExhausted
+            map_api_error_code(ApiErrorCode::AccountUnavailable),
+            ErrorCode::AccountUnavailable
         );
         let key = generate_ephemeral_peer_key();
         assert_ne!(key, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");

@@ -9,7 +9,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('platform_api', '0003_checkout_promotions'),
+        ('platform_api', '0001_initial'),
     ]
 
     operations = [

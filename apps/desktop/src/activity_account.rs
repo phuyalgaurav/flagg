@@ -6,11 +6,10 @@ use eframe::egui::{
 use crate::{
     catalog::{ArtStore, ArtVariant, Catalog},
     state::{
-        AccessCheckState, AccountSnapshot, AccountSubPage, Action, ActivityFilters,
-        ActivitySubPage, ActivityTab, AppState, CheckOutcome, DeviceRemovalState, EntitlementState,
-        Page, PathMetrics, RouteCheckRecord, RouteComparisonSnapshot, SessionOutcome,
-        SessionRecord, TrendDays, WEBSITE_ACCOUNT_URL, WEBSITE_PLANS, WEBSITE_PRICING_URL,
-        WebsiteHandoffState, format_duration_short, game_region_label,
+        AccessCheckState, AccountSubPage, Action, ActivityFilters, ActivitySubPage, ActivityTab,
+        AppState, CheckOutcome, DeviceRemovalState, Page, PathMetrics, RouteCheckRecord,
+        RouteComparisonSnapshot, SessionOutcome, SessionRecord, TrendDays, format_duration_short,
+        game_region_label,
     },
     theme::{
         IconKind, NoticeTone, SP_MD, SP_SM, SP_XS, TextWeight, ThemeTokens, card_heading,
@@ -20,7 +19,7 @@ use crate::{
     },
 };
 
-/// Renders all Section 04 (Activity & reports) and Section 05 (Account, passes & devices) surfaces.
+/// Renders all Section 04 (Activity & reports) and Section 05 (Account & devices) surfaces.
 pub fn show(
     ui: &mut egui::Ui,
     state: &AppState,
@@ -68,9 +67,6 @@ fn show_account(
 ) {
     match &state.ui.account_subpage {
         AccountSubPage::Overview => show_account_overview(ui, state, theme, actions),
-        AccountSubPage::Passes => show_passes(ui, state, theme, actions),
-        AccountSubPage::WebAccount => show_web_account(ui, theme, actions),
-        AccountSubPage::WebsiteHandoff => show_website_handoff(ui, state, theme, actions),
         AccountSubPage::RestoreAccess => show_restore_access(ui, state, theme, actions),
         AccountSubPage::SwitchAccount => show_switch_account(ui, state, theme, actions),
         AccountSubPage::Devices => show_devices(ui, state, theme, false, actions),
@@ -1261,7 +1257,7 @@ fn render_report_game_card(
 }
 
 // ============================================================================
-// Section 05 & compactAccount · Account, Passes, Browser Handoff & Devices
+// Section 05 & compactAccount · Account & Devices
 // ============================================================================
 
 fn show_account_overview(
@@ -1273,7 +1269,7 @@ fn show_account_overview(
     let subtitle = if state.is_compact() {
         "Review your Flagg access, devices, and preferences."
     } else {
-        "Manage your pass, devices and Flagg preferences."
+        "Manage devices and Flagg preferences."
     };
     page_heading(ui, theme, "Account", subtitle);
 
@@ -1381,22 +1377,10 @@ fn show_account_overview(
                 );
                 let items = [
                     (
-                        IconKind::Card,
-                        "Routing access",
-                        "View your plan and remaining free time.",
-                        AccountSubPage::Passes,
-                    ),
-                    (
                         IconKind::Monitor,
                         "Registered devices",
                         devices_sub.as_str(),
                         AccountSubPage::Devices,
-                    ),
-                    (
-                        IconKind::Globe,
-                        "Account on the website",
-                        "View purchases and receipts in your browser.",
-                        AccountSubPage::WebAccount,
                     ),
                     (
                         IconKind::Account,
@@ -1445,11 +1429,10 @@ fn show_account_overview(
 
 fn render_account_access_summary_card(
     ui: &mut egui::Ui,
-    state: &AppState,
+    _state: &AppState,
     theme: &ThemeTokens,
     actions: &mut Vec<Action>,
 ) {
-    let acc = &state.account;
     section_card(ui, theme, |ui| {
         ui.label(
             RichText::new("Routing access")
@@ -1457,49 +1440,8 @@ fn render_account_access_summary_card(
                 .semibold()
                 .color(theme.ink),
         );
-        let rem_color = if acc.is_exhausted() {
-            theme.danger
-        } else if acc.is_pass_expiring_soon() || acc.is_low_free_balance() {
-            theme.amber
-        } else {
-            theme.ink
-        };
-        let (status_text, status_color) = account_status_label(acc);
-        if state.is_compact() {
-            ui.add_space(4.0);
-            ui.label(
-                RichText::new(acc.plan_label())
-                    .size(theme.font_size(12.5))
-                    .color(theme.muted),
-            );
-            ui.label(
-                RichText::new(acc.remaining_display())
-                    .size(theme.font_size(20.0))
-                    .semibold()
-                    .color(rem_color),
-            );
-            ui.label(
-                RichText::new(status_text)
-                    .size(theme.font_size(12.0))
-                    .semibold()
-                    .color(status_color),
-            );
-            ui.add_space(6.0);
-        } else {
-            ui.add_space(SP_XS);
-            key_value_row(ui, theme, "Current plan", acc.plan_label(), theme.ink);
-            key_value_row(
-                ui,
-                theme,
-                "Remaining access",
-                &acc.remaining_display(),
-                rem_color,
-            );
-            key_value_row(ui, theme, "Status", status_text, status_color);
-            ui.add_space(SP_XS);
-        }
-        if secondary_button(ui, theme, "View routing access", Some(IconKind::Arrow)).clicked() {
-            actions.push(Action::OpenAccountSubPage(AccountSubPage::Passes));
+        if secondary_button(ui, theme, "Verify account", Some(IconKind::Arrow)).clicked() {
+            actions.push(Action::OpenAccountSubPage(AccountSubPage::RestoreAccess));
         }
     });
 }
@@ -1555,570 +1497,6 @@ fn render_account_limits_card(
     });
 }
 
-fn show_passes(
-    ui: &mut egui::Ui,
-    state: &AppState,
-    theme: &ThemeTokens,
-    actions: &mut Vec<Action>,
-) {
-    header_row(
-        ui,
-        theme,
-        "Routing access",
-        "See how much play time you have left and get more when you want it.",
-        Some((
-            "Back to account",
-            Action::OpenAccountSubPage(AccountSubPage::Overview),
-        )),
-        false,
-        actions,
-    );
-
-    show_pass_status(ui, &state.account, theme);
-    show_website_pass_offers(ui, theme, actions);
-    ui.add_space(SP_MD);
-
-    let right_w = 244.0 * theme.text_scale;
-    two_column_with_actions(
-        ui,
-        actions,
-        760.0 * theme.text_scale,
-        right_w,
-        |ui, actions| {
-            let acc = &state.account;
-            let session_active =
-                state.routing.phase.is_session_active() || acc.active_sessions_count > 0;
-            section_card(ui, theme, |ui| {
-                ui.horizontal_wrapped(|ui| {
-                    ui.label(
-                        RichText::new("Current access")
-                            .size(theme.font_size(18.0))
-                            .semibold()
-                            .color(theme.ink),
-                    );
-                    let (status_str, _) = account_status_label(acc);
-                    let tone = if acc.is_exhausted() {
-                        NoticeTone::Danger
-                    } else if acc.is_pass_expiring_soon()
-                        || acc.is_low_free_balance()
-                        || matches!(acc.entitlement, EntitlementState::ExpiredPass { .. })
-                    {
-                        NoticeTone::Warning
-                    } else {
-                        NoticeTone::Success
-                    };
-                    status_pill(ui, theme, tone, status_str);
-                });
-                ui.add_space(SP_XS);
-
-                key_value_row(ui, theme, "Plan", acc.plan_label(), theme.ink);
-                match &acc.entitlement {
-                    EntitlementState::FreeTier { total_seconds, .. } => {
-                        key_value_row(
-                            ui,
-                            theme,
-                            "Free time remaining",
-                            &acc.free_balance_display(),
-                            if acc.is_exhausted() {
-                                theme.danger
-                            } else if acc.is_low_free_balance() {
-                                theme.amber
-                            } else {
-                                theme.ink
-                            },
-                        );
-                        key_value_row(
-                            ui,
-                            theme,
-                            "Lifetime allowance",
-                            &format!(
-                                "{} total across devices",
-                                format_duration_short(*total_seconds)
-                            ),
-                            theme.muted,
-                        );
-                    }
-                    EntitlementState::PaidPass {
-                        expires_at_label, ..
-                    } => {
-                        key_value_row(
-                            ui,
-                            theme,
-                            "Pass time remaining",
-                            &acc.remaining_display(),
-                            if acc.is_pass_expiring_soon() {
-                                theme.amber
-                            } else {
-                                theme.ink
-                            },
-                        );
-                        key_value_row(ui, theme, "Expires", expires_at_label, theme.ink);
-                        key_value_row(
-                            ui,
-                            theme,
-                            "Unused free balance",
-                            &format!("{} (preserved)", acc.free_balance_display()),
-                            theme.muted,
-                        );
-                    }
-                    EntitlementState::ExpiredPass {
-                        plan_name,
-                        expired_at_label,
-                        ..
-                    } => {
-                        key_value_row(
-                            ui,
-                            theme,
-                            "Previous pass",
-                            &format!("{plan_name} · Expired {expired_at_label}"),
-                            theme.amber,
-                        );
-                        key_value_row(
-                            ui,
-                            theme,
-                            "Free time remaining",
-                            &acc.free_balance_display(),
-                            if acc.free_remaining_seconds == 0 {
-                                theme.danger
-                            } else {
-                                theme.ink
-                            },
-                        );
-                    }
-                }
-                key_value_row(
-                    ui,
-                    theme,
-                    "Optimized session",
-                    if session_active { "Active" } else { "Inactive" },
-                    if session_active {
-                        theme.green
-                    } else {
-                        theme.ink
-                    },
-                );
-
-                ui.add_space(SP_SM);
-                ui.separator();
-                ui.add_space(SP_XS);
-                ui.horizontal_wrapped(|ui| {
-                    if secondary_button(ui, theme, "Recheck access", Some(IconKind::Refresh))
-                        .clicked()
-                    {
-                        actions.push(Action::RecheckAccess);
-                    }
-                });
-            });
-        },
-        |ui, actions| {
-            section_card(ui, theme, |ui| {
-                ui.label(
-                    RichText::new("Your Flagg account")
-                        .size(theme.font_size(17.5))
-                        .semibold()
-                        .color(theme.ink),
-                );
-                ui.add_space(SP_XS);
-                ui.label(
-                    RichText::new("Use the website for passes and receipts.")
-                        .size(theme.font_size(13.0))
-                        .color(theme.muted),
-                );
-                ui.label(
-                    RichText::new("Access changes appear after rechecking.")
-                        .size(theme.font_size(13.0))
-                        .color(theme.muted),
-                );
-                ui.add_space(SP_SM);
-                if ghost_link(ui, theme, "Open website account").clicked() {
-                    actions.push(Action::OpenWebsiteUrl {
-                        url: WEBSITE_ACCOUNT_URL.into(),
-                        for_passes: true,
-                    });
-                }
-            });
-        },
-    );
-}
-
-fn show_pass_status(ui: &mut egui::Ui, account: &AccountSnapshot, theme: &ThemeTokens) {
-    let (tone, title, detail) = match &account.entitlement {
-        EntitlementState::PaidPass {
-            expires_at_label, ..
-        } if account.is_pass_expiring_soon() => (
-            NoticeTone::Warning,
-            "Pass expiring within 72 hours",
-            format!(
-                "{} · Expires {expires_at_label}",
-                account.remaining_display()
-            ),
-        ),
-        EntitlementState::ExpiredPass {
-            expired_at_label, ..
-        } => (
-            NoticeTone::Warning,
-            "Pass expired",
-            format!(
-                "Expired on {expired_at_label}. Free time left: {}.",
-                account.free_balance_display()
-            ),
-        ),
-        _ if account.is_low_free_balance() => (
-            NoticeTone::Warning,
-            "Free time is almost up",
-            format!(
-                "{} left. Get a pass to keep playing with Flagg.",
-                account.free_balance_display()
-            ),
-        ),
-        _ if account.is_exhausted() => (
-            NoticeTone::Danger,
-            "You’ve used your free hour",
-            "Get a prepaid pass to keep playing with Flagg.".to_owned(),
-        ),
-        _ => return,
-    };
-    notice_banner(ui, theme, tone, title, &detail);
-    ui.add_space(SP_SM);
-}
-
-fn show_website_pass_offers(ui: &mut egui::Ui, theme: &ThemeTokens, actions: &mut Vec<Action>) {
-    section_card(ui, theme, |ui| {
-        ui.label(
-            RichText::new("More time for your queue")
-                .size(theme.font_size(19.0))
-                .semibold()
-                .color(theme.ink),
-        );
-        ui.label(
-            RichText::new("Pay once. Renew when you choose.")
-                .size(theme.font_size(13.0))
-                .color(theme.muted),
-        );
-        ui.add_space(SP_SM);
-
-        let monthly = WEBSITE_PLANS.iter().find(|plan| plan.id == "monthly");
-        let width = ui.available_width();
-        let per_row = WEBSITE_PLANS.len() as f32;
-        let card_w = ((width - (per_row - 1.0) * SP_XS) / per_row)
-            .max(154.0 * theme.text_scale)
-            .min(width);
-        ui.horizontal_wrapped(|ui| {
-            ui.spacing_mut().item_spacing = Vec2::splat(SP_XS);
-            for plan in WEBSITE_PLANS {
-                let savings = monthly
-                    .filter(|monthly| {
-                        plan.days > monthly.days && plan.days.is_multiple_of(monthly.days)
-                    })
-                    .map(|monthly| {
-                        let total =
-                            u64::from(monthly.amount_minor) * u64::from(plan.days / monthly.days);
-                        total.saturating_sub(u64::from(plan.amount_minor)) * 100 / total
-                    })
-                    .unwrap_or_default();
-                let border = if savings > 0 {
-                    theme.soft_accent_border
-                } else {
-                    theme.border
-                };
-                egui::Frame::new()
-                    .fill(theme.inner_surface)
-                    .stroke(Stroke::new(1.0, border))
-                    .corner_radius(8)
-                    .inner_margin(11)
-                    .show(ui, |ui| {
-                        ui.vertical(|ui| {
-                            ui.set_width(card_w - 24.0);
-                            ui.set_min_height(92.0 * theme.text_scale);
-                            ui.label(RichText::new(plan.name).semibold().color(theme.ink));
-                            ui.label(
-                                RichText::new(plan.price_label)
-                                    .size(theme.font_size(22.0))
-                                    .semibold()
-                                    .color(theme.accent),
-                            );
-                            ui.label(
-                                RichText::new(format!("{} days of access", plan.days))
-                                    .size(theme.font_size(12.0))
-                                    .color(theme.muted),
-                            );
-                            if savings > 0 {
-                                ui.label(
-                                    RichText::new(format!("Save {savings}% vs. monthly"))
-                                        .size(theme.font_size(12.0))
-                                        .color(theme.accent),
-                                );
-                            }
-                        });
-                    });
-            }
-        });
-        ui.add_space(SP_SM);
-        if primary_button(ui, theme, "Manage passes on website", Some(IconKind::Arrow)).clicked() {
-            actions.push(Action::OpenWebsiteUrl {
-                url: WEBSITE_PRICING_URL.into(),
-                for_passes: true,
-            });
-        }
-    });
-}
-
-fn show_web_account(ui: &mut egui::Ui, theme: &ThemeTokens, actions: &mut Vec<Action>) {
-    header_row(
-        ui,
-        theme,
-        "Account on the website",
-        "Account",
-        Some((
-            "Back to account",
-            Action::OpenAccountSubPage(AccountSubPage::Overview),
-        )),
-        false,
-        actions,
-    );
-
-    section_card(ui, theme, |ui| {
-        ui.label(
-            RichText::new("Manage your Flagg account in your browser")
-                .size(theme.font_size(18.0))
-                .semibold()
-                .color(theme.ink),
-        );
-        ui.add_space(SP_XS);
-        ui.label(
-            RichText::new("Passes, purchases and receipts are available on the website.")
-                .size(theme.font_size(14.0))
-                .color(theme.muted),
-        );
-        ui.label(
-            RichText::new("Use the same Google account when you open your account.")
-                .size(theme.font_size(14.0))
-                .color(theme.muted),
-        );
-        ui.add_space(SP_XS);
-        ui.label(
-            RichText::new(format!("Destination: {WEBSITE_ACCOUNT_URL}"))
-                .size(theme.font_size(12.0))
-                .color(theme.dim),
-        );
-        ui.add_space(SP_MD);
-        ui.separator();
-        ui.add_space(SP_XS);
-        ui.horizontal_wrapped(|ui| {
-            if primary_button(ui, theme, "Open website account", Some(IconKind::Arrow)).clicked() {
-                actions.push(Action::OpenWebsiteUrl {
-                    url: WEBSITE_ACCOUNT_URL.into(),
-                    for_passes: true,
-                });
-            }
-            if secondary_button(ui, theme, "Back to account", Some(IconKind::Back)).clicked() {
-                actions.push(Action::OpenAccountSubPage(AccountSubPage::Overview));
-            }
-        });
-    });
-}
-
-fn show_website_handoff(
-    ui: &mut egui::Ui,
-    state: &AppState,
-    theme: &ThemeTokens,
-    actions: &mut Vec<Action>,
-) {
-    match &state.ui.website_handoff {
-        WebsiteHandoffState::Idle | WebsiteHandoffState::OpenPrompt { .. } => {
-            let target_url = match &state.ui.website_handoff {
-                WebsiteHandoffState::OpenPrompt { target_url } => target_url.clone(),
-                _ => WEBSITE_PRICING_URL.into(),
-            };
-            header_row(
-                ui,
-                theme,
-                "Manage access on the website",
-                "Routing access",
-                Some((
-                    "Back to account",
-                    Action::OpenAccountSubPage(AccountSubPage::Overview),
-                )),
-                false,
-                actions,
-            );
-            section_card(ui, theme, |ui| {
-                ui.label(
-                    RichText::new("Open Flagg in your default browser")
-                        .size(theme.font_size(18.0))
-                        .semibold()
-                        .color(theme.ink),
-                );
-                ui.add_space(SP_XS);
-                ui.label(
-                    RichText::new("View pass options and manage purchases on the Flagg website.")
-                        .size(theme.font_size(14.0))
-                        .color(theme.muted),
-                );
-                ui.label(
-                    RichText::new(
-                        "Return to the Windows app and recheck access after making a change.",
-                    )
-                    .size(theme.font_size(14.0))
-                    .color(theme.muted),
-                );
-                ui.add_space(SP_XS);
-                ui.label(
-                    RichText::new(format!("Website URL: {target_url}"))
-                        .size(theme.font_size(12.0))
-                        .color(theme.dim),
-                );
-                ui.add_space(SP_MD);
-                ui.separator();
-                ui.add_space(SP_XS);
-                ui.horizontal_wrapped(|ui| {
-                    if primary_button(ui, theme, "Open Flagg website", Some(IconKind::Arrow))
-                        .clicked()
-                    {
-                        actions.push(Action::OpenWebsiteUrl {
-                            url: target_url.clone(),
-                            for_passes: true,
-                        });
-                    }
-                    if secondary_button(ui, theme, "Recheck access", Some(IconKind::Refresh))
-                        .clicked()
-                    {
-                        actions.push(Action::RecheckAccess);
-                    }
-                    if ghost_link(ui, theme, "I've returned from browser").clicked() {
-                        actions.push(Action::MarkWebsiteReturned);
-                    }
-                });
-            });
-        }
-        WebsiteHandoffState::Returned { target_url } => {
-            header_row(
-                ui,
-                theme,
-                "Refresh access from your account",
-                "Routing access",
-                Some((
-                    "Back to account",
-                    Action::OpenAccountSubPage(AccountSubPage::Overview),
-                )),
-                false,
-                actions,
-            );
-            section_card(ui, theme, |ui| {
-                ui.label(
-                    RichText::new("Get the latest access status.")
-                        .size(theme.font_size(18.0))
-                        .semibold()
-                        .color(theme.ink),
-                );
-                ui.add_space(SP_XS);
-                ui.label(
-                    RichText::new("Use this after making changes to your plan on the website.")
-                        .size(theme.font_size(14.0))
-                        .color(theme.muted),
-                );
-                ui.label(
-                    RichText::new(
-                        "Your current routing access remains in effect during the check.",
-                    )
-                    .size(theme.font_size(14.0))
-                    .color(theme.muted),
-                );
-                ui.add_space(SP_MD);
-                ui.separator();
-                ui.add_space(SP_XS);
-                ui.horizontal_wrapped(|ui| {
-                    if primary_button(ui, theme, "Recheck access", Some(IconKind::Refresh))
-                        .clicked()
-                    {
-                        actions.push(Action::RecheckAccess);
-                    }
-                    if secondary_button(ui, theme, "Back to account", Some(IconKind::Back))
-                        .clicked()
-                    {
-                        actions.push(Action::OpenAccountSubPage(AccountSubPage::Overview));
-                    }
-                    if ghost_link(ui, theme, "Open website again").clicked() {
-                        actions.push(Action::OpenWebsiteUrl {
-                            url: target_url.clone(),
-                            for_passes: true,
-                        });
-                    }
-                });
-            });
-        }
-        WebsiteHandoffState::OpenFailed { target_url, error } => {
-            header_row(
-                ui,
-                theme,
-                "Website did not open",
-                "Routing access",
-                Some((
-                    "Back to account",
-                    Action::OpenAccountSubPage(AccountSubPage::Overview),
-                )),
-                false,
-                actions,
-            );
-            section_card(ui, theme, |ui| {
-                ui.label(
-                    RichText::new("Open flagg.dankey.tech in your browser.")
-                        .size(theme.font_size(18.0))
-                        .semibold()
-                        .color(theme.ink),
-                );
-                ui.add_space(SP_XS);
-                notice_banner(
-                    ui,
-                    theme,
-                    NoticeTone::Warning,
-                    error,
-                    "Use your Flagg account to manage passes or receipts, then return here to recheck your access.",
-                );
-                ui.add_space(SP_SM);
-                inner_card(ui, theme, |ui| {
-                    ui.label(
-                        RichText::new("Copy this website address into your browser:")
-                            .size(theme.font_size(12.5))
-                            .color(theme.muted),
-                    );
-                    ui.horizontal_wrapped(|ui| {
-                        let mut url_ro: &str = target_url.as_str();
-                        let edit = ui.add(
-                            egui::TextEdit::singleline(&mut url_ro)
-                                .desired_width((ui.available_width() - 140.0).clamp(180.0, 460.0)),
-                        );
-                        edit.widget_info(|| {
-                            WidgetInfo::labeled(Role::TextInput, true, "Flagg website URL")
-                        });
-                        if secondary_button(ui, theme, "Copy URL", None).clicked() {
-                            ui.ctx().copy_text(target_url.clone());
-                        }
-                    });
-                });
-                ui.add_space(SP_MD);
-                ui.separator();
-                ui.add_space(SP_XS);
-                ui.horizontal_wrapped(|ui| {
-                    if primary_button(ui, theme, "Try opening website", Some(IconKind::Refresh))
-                        .clicked()
-                    {
-                        actions.push(Action::OpenWebsiteUrl {
-                            url: target_url.clone(),
-                            for_passes: true,
-                        });
-                    }
-                    if secondary_button(ui, theme, "Back to account", Some(IconKind::Back))
-                        .clicked()
-                    {
-                        actions.push(Action::OpenAccountSubPage(AccountSubPage::Overview));
-                    }
-                });
-            });
-        }
-    }
-}
-
 fn show_restore_access(
     ui: &mut egui::Ui,
     state: &AppState,
@@ -2156,11 +1534,9 @@ fn show_restore_access(
                     .color(theme.muted),
                 );
                 ui.label(
-                    RichText::new(
-                        "Flagg checks your active pass and unused free balance together.",
-                    )
-                    .size(theme.font_size(14.0))
-                    .color(theme.muted),
+                    RichText::new("Flagg checks that this device is registered.")
+                        .size(theme.font_size(14.0))
+                        .color(theme.muted),
                 );
                 ui.add_space(SP_SM);
 
@@ -2182,7 +1558,7 @@ fn show_restore_access(
                                         .color(theme.accent),
                                 );
                                 ui.label(
-                                    RichText::new("Reading confirmed server entitlement without modifying active sessions.")
+                                    RichText::new("Reading the device registration without modifying active sessions.")
                                         .size(theme.font_size(12.5))
                                         .color(theme.muted),
                                 );
@@ -2194,14 +1570,9 @@ fn show_restore_access(
 
                 if let Some(last) = &state.account.last_confirmed_at {
                     ui.label(
-                        RichText::new(format!(
-                            "Current verified balance preserved: {} · {} (Last confirmed: {})",
-                            state.account.plan_label(),
-                            state.account.remaining_display(),
-                            last
-                        ))
-                        .size(theme.font_size(12.5))
-                        .color(theme.muted),
+                        RichText::new(format!("Account last confirmed: {}", last))
+                            .size(theme.font_size(12.5))
+                            .color(theme.muted),
                     );
                 }
 
@@ -2269,9 +1640,7 @@ fn show_restore_access(
                     NoticeTone::Success,
                     "Access verified",
                     &format!(
-                        "Your account and device access are current ({} · {} · Confirmed {}).",
-                        state.account.plan_label(),
-                        state.account.remaining_display(),
+                        "Your account and device access are current (Confirmed {}).",
                         at_label
                     ),
                 );
@@ -2325,7 +1694,9 @@ fn show_restore_access(
                     theme,
                     NoticeTone::Warning,
                     "Offline",
-                    &format!("{error} An active pass cannot be confirmed while Flagg is offline."),
+                    &format!(
+                        "{error} Device registration cannot be confirmed while Flagg is offline."
+                    ),
                 );
                 ui.add_space(SP_SM);
                 inner_card(ui, theme, |ui| {
@@ -2334,18 +1705,10 @@ fn show_restore_access(
                         .or(state.account.last_confirmed_at.as_deref())
                         .unwrap_or("Not yet confirmed");
                     ui.label(
-                        RichText::new("Last verified entitlement")
+                        RichText::new("Last verified account")
                             .size(theme.font_size(13.5))
                             .semibold()
                             .color(theme.ink),
-                    );
-                    key_value_row(ui, theme, "Plan", state.account.plan_label(), theme.ink);
-                    key_value_row(
-                        ui,
-                        theme,
-                        "Balance",
-                        &state.account.remaining_display(),
-                        theme.ink,
                     );
                     key_value_row(ui, theme, "Last confirmed", ts, theme.muted);
                 });
@@ -2456,7 +1819,7 @@ fn show_switch_account(
                 .color(theme.muted),
         );
         ui.label(
-            RichText::new("Your passes and history stay with the account that owns them.")
+            RichText::new("Your history stays with the account that owns them.")
                 .size(theme.font_size(14.0))
                 .color(theme.muted),
         );
@@ -2984,7 +2347,7 @@ fn show_sign_out_confirm(
                 .color(theme.muted),
         );
         ui.label(
-            RichText::new("Your passes and history stay with your Flagg account.")
+            RichText::new("Your history stays with your Flagg account.")
                 .size(theme.font_size(14.0))
                 .color(theme.muted),
         );
@@ -3305,20 +2668,6 @@ fn short_account_id(id: &str) -> String {
     }
 }
 
-fn account_status_label(acc: &AccountSnapshot) -> (&'static str, Color32) {
-    if acc.is_exhausted() {
-        ("Exhausted", Color32::from_rgb(0xF7, 0x8D, 0x8D))
-    } else if matches!(acc.entitlement, EntitlementState::ExpiredPass { .. }) {
-        ("Pass expired", Color32::from_rgb(0xFA, 0xC8, 0x8B))
-    } else if acc.is_pass_expiring_soon() {
-        ("Expires soon", Color32::from_rgb(0xFA, 0xC8, 0x8B))
-    } else if acc.is_low_free_balance() {
-        ("5 min left", Color32::from_rgb(0xFA, 0xC8, 0x8B))
-    } else {
-        ("Available", Color32::from_rgb(0x83, 0xE5, 0xB5))
-    }
-}
-
 fn session_matches_filters(session: &SessionRecord, filters: &ActivityFilters) -> bool {
     if let Some(game) = &filters.game_id
         && &session.game_id != game
@@ -3378,7 +2727,6 @@ fn matches_date_window(label: &str, days: TrendDays) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::state::ErrorCode;
     use egui::{Event, Modifiers, PointerButton, Pos2, RawInput, Shape};
 
     fn render_on(
@@ -3635,114 +2983,6 @@ mod tests {
     }
 
     #[test]
-    fn passes_use_contract_prices_and_never_stale_copy() {
-        let size = Vec2::new(1200.0, 800.0);
-        for key in [
-            "passes",
-            "passesPaid",
-            "passesSoon",
-            "passesLow",
-            "passesUsed",
-            "passesExpired",
-        ] {
-            let mut state = AppState::from_frame_key(key).unwrap();
-            let text = collect_scrolled_text(&mut state, size);
-            assert!(text.contains("NPR 149"), "{key} missing NPR 149:\n{text}");
-            assert!(text.contains("NPR 299"), "{key} missing NPR 299");
-            assert!(text.contains("NPR 999"), "{key} missing NPR 999");
-            assert!(text.contains("7 days"), "{key} missing 7 days");
-            assert!(text.contains("30 days"), "{key} missing 30 days");
-            assert!(text.contains("180 days"), "{key} missing 180 days");
-            assert!(
-                text.contains("Save 44% vs. monthly"),
-                "{key} missing pass savings"
-            );
-            assert!(!text.contains("NPR 399"), "{key} contains stale NPR 399");
-            assert!(!text.contains("6 months"), "{key} contains stale 6 months");
-            assert!(!text.contains("6-month"), "{key} contains stale 6-month");
-        }
-    }
-
-    #[test]
-    fn website_handoff_recheck_and_offline_wrong_account_preserve_state() {
-        let size = Vec2::new(1200.0, 800.0);
-        let mut state = AppState::from_frame_key("passes").unwrap();
-        let (out, _) = render_frame(&mut state, size, vec![]);
-        let manage = text_center(&out, "Manage passes on website").expect("Manage passes CTA");
-        let effects = render_and_apply(&mut state, size, manage);
-        assert_eq!(state.ui.account_subpage, AccountSubPage::WebsiteHandoff);
-        assert!(effects.iter().any(|e| matches!(
-            e,
-            crate::state::SideEffect::OpenExternalBrowser { url } if url == WEBSITE_PRICING_URL
-        )));
-
-        // Simulate browser failure -> websiteUnavailable shows copyable URL + retry
-        state.apply(Action::WebsiteOpenResult {
-            url: WEBSITE_PRICING_URL.into(),
-            opened: false,
-            error: Some("Browser could not launch".into()),
-        });
-        let (fail_out, _) = render_frame(&mut state, size, vec![]);
-        let fail_text = collect_text(&fail_out);
-        assert!(fail_text.contains("Website did not open"));
-        assert!(fail_text.contains("Copy URL"));
-        assert!(fail_text.contains("Try opening website"));
-
-        // Simulate browser return -> Recheck access -> Checking access
-        state.apply(Action::MarkWebsiteReturned);
-        let (ret_out, _) = render_frame(&mut state, size, vec![]);
-        let recheck = text_center(&ret_out, "Recheck access").expect("Recheck access CTA");
-        let effects = render_and_apply(&mut state, size, recheck);
-        assert_eq!(state.ui.account_subpage, AccountSubPage::RestoreAccess);
-        assert!(matches!(
-            state.account.access_check,
-            AccessCheckState::Checking
-        ));
-        assert!(
-            effects
-                .iter()
-                .any(|e| matches!(e, crate::state::SideEffect::RefreshAccountAccess))
-        );
-        let (checking_out, _) = render_frame(&mut state, size, vec![]);
-        assert!(collect_text(&checking_out).contains("Checking access"));
-
-        // Offline failure preserves prior verified entitlement & timestamp
-        state.apply(Action::AccessRefreshed(Err((
-            ErrorCode::ServiceUnavailable,
-            "Network unreachable".into(),
-        ))));
-        let (offline_out, _) = render_frame(&mut state, size, vec![]);
-        let offline_text = collect_text(&offline_out);
-        assert!(offline_text.contains("Access check unavailable"));
-        assert!(offline_text.contains("Free tier"));
-        assert!(offline_text.contains("42 min"));
-        assert!(offline_text.contains("Today, 19:18"));
-
-        // Wrong account shows mismatch recovery
-        state.apply(Action::AccessRefreshed(Err((
-            ErrorCode::AuthRequired,
-            "Different Google account signed in on browser.".into(),
-        ))));
-        let (wrong_out, _) = render_frame(&mut state, size, vec![]);
-        assert!(collect_text(&wrong_out).contains("Use your Flagg account"));
-
-        // Successful refresh transitions to accessOk
-        let mut paid_snap = state.account.clone();
-        paid_snap.entitlement = EntitlementState::PaidPass {
-            plan_name: "30-day pass".into(),
-            days_total: 30,
-            expires_at_label: "25 Dec 2026, 23:59 NPT".into(),
-            remaining_hours: 720,
-        };
-        paid_snap.last_confirmed_at = Some("Just now".into());
-        state.apply(Action::AccessRefreshed(Ok(paid_snap)));
-        let (ok_out, _) = render_frame(&mut state, size, vec![]);
-        let ok_text = collect_text(&ok_out);
-        assert!(ok_text.contains("Routing access updated"));
-        assert!(ok_text.contains("30-day pass"));
-    }
-
-    #[test]
     fn device_removal_requires_reconciliation_before_showing_available() {
         let size = Vec2::new(1200.0, 800.0);
         let mut state = AppState::from_frame_key("deviceLimit").unwrap();
@@ -3846,7 +3086,7 @@ mod tests {
     }
 
     #[test]
-    fn empty_activity_cta_and_plan_expiry_states_render_accurately() {
+    fn empty_activity_cta_opens_games() {
         let size = Vec2::new(1200.0, 800.0);
         let mut empty = AppState::from_frame_key("activityEmpty").unwrap();
         let (empty_out, _) = render_frame(&mut empty, size, vec![]);
@@ -3854,33 +3094,6 @@ mod tests {
         let browse = text_center(&empty_out, "Browse games").expect("Browse games CTA");
         render_and_apply(&mut empty, size, browse);
         assert_eq!(empty.ui.page, Page::Games);
-
-        // Pass expiring below 24h switches to hours
-        let mut soon = AppState::from_frame_key("passesSoon").unwrap();
-        soon.account.entitlement = EntitlementState::PaidPass {
-            plan_name: "30-day pass".into(),
-            days_total: 30,
-            expires_at_label: "25 Nov 2026, 23:59 NPT".into(),
-            remaining_hours: 12,
-        };
-        let (soon_out, _) = render_frame(&mut soon, size, vec![]);
-        let soon_text = collect_text(&soon_out);
-        assert!(soon_text.contains("12 hours remaining"));
-        assert!(soon_text.contains("Pass expiring within 72 hours"));
-        assert!(soon_text.contains("25 Nov 2026, 23:59 NPT"));
-
-        // Expired pass shows expired date and preserved free balance
-        let mut expired = AppState::from_frame_key("passesExpired").unwrap();
-        expired.account.free_remaining_seconds = 18 * 60;
-        expired.account.entitlement = EntitlementState::ExpiredPass {
-            plan_name: "30-day pass".into(),
-            expired_at_label: "23 Nov 2026".into(),
-            free_remaining_seconds: 18 * 60,
-        };
-        let (exp_out, _) = render_frame(&mut expired, size, vec![]);
-        let exp_text = collect_text(&exp_out);
-        assert!(exp_text.contains("23 Nov 2026"));
-        assert!(exp_text.contains("18 min"));
     }
 
     #[test]
@@ -3895,16 +3108,6 @@ mod tests {
             "earlierSession",
             "apexReport",
             "account",
-            "passes",
-            "passesPaid",
-            "passesSoon",
-            "passesLow",
-            "passesUsed",
-            "passesExpired",
-            "webAccount",
-            "website",
-            "websiteReturned",
-            "websiteUnavailable",
             "restore",
             "accessOk",
             "accessOffline",

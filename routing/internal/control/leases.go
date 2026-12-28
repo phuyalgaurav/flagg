@@ -32,14 +32,14 @@ type policyPresence interface {
 }
 
 type leaseEndpoint struct {
-	expected       [sha256.Size]byte
-	commerceDigest [sha256.Size]byte
-	signer         *leases.Authority
-	access         *leases.AccessClient
-	store          leaseStore
+	expected      [sha256.Size]byte
+	accountDigest [sha256.Size]byte
+	signer        *leases.Authority
+	access        *leases.AccessClient
+	store         leaseStore
 }
 
-func (a *API) ConfigureLeases(ctx context.Context, token, key, policies, commerceOrigin, commerceToken string, dev bool, store leaseStore) error {
+func (a *API) ConfigureLeases(ctx context.Context, token, key, policies, accountOrigin, accountToken string, dev bool, store leaseStore) error {
 	if !ValidToken(token) || key == "" || policies == "" {
 		return errors.New("lease broker token, signing key, and relay policy directory are required together")
 	}
@@ -58,23 +58,23 @@ func (a *API) ConfigureLeases(ctx context.Context, token, key, policies, commerc
 		return err
 	}
 	var access *leases.AccessClient
-	var commerceDigest [sha256.Size]byte
-	if !dev || commerceOrigin != "" || commerceToken != "" {
-		if !ValidToken(commerceToken) || commerceToken == token {
+	var accountDigest [sha256.Size]byte
+	if !dev || accountOrigin != "" || accountToken != "" {
+		if !ValidToken(accountToken) || accountToken == token {
 			return errors.New("Django routing access must use a dedicated credential")
 		}
-		commerceDigest = sha256.Sum256([]byte(commerceToken))
+		accountDigest = sha256.Sum256([]byte(accountToken))
 		for _, node := range nodes {
-			if node.HasCredential(commerceDigest) {
+			if node.HasCredential(accountDigest) {
 				return errors.New("Django routing access must use a dedicated credential")
 			}
 		}
-		access, err = leases.NewAccessClient(commerceOrigin, commerceToken)
+		access, err = leases.NewAccessClient(accountOrigin, accountToken)
 		if err != nil {
 			return err
 		}
 	}
-	a.leases = &leaseEndpoint{expected: brokerDigest, commerceDigest: commerceDigest, signer: signer, access: access, store: store}
+	a.leases = &leaseEndpoint{expected: brokerDigest, accountDigest: accountDigest, signer: signer, access: access, store: store}
 	return nil
 }
 
@@ -165,17 +165,13 @@ func (a *API) applyLease(w http.ResponseWriter, r *http.Request, request leases.
 		notBefore, profileExpiry = approved.NotBefore, approved.ExpiresAt
 		sharedDestinations = approved.SharedDestinations
 		if a.leases.access != nil {
-			if request.PaidUntil != nil {
-				gameError(w, http.StatusBadRequest, "PAID_ACCESS_IS_SERVER_MANAGED")
-				return
-			}
-			request.AccessUntil, err = a.leases.access.PaidUntil(r.Context(), request.AccountID)
+			err = a.leases.access.Verify(r.Context(), request.AccountID)
 			if errors.Is(err, leases.ErrUnknownAccount) {
 				gameError(w, http.StatusForbidden, "ACCOUNT_ACCESS_UNAVAILABLE")
 				return
 			}
 			if err != nil {
-				gameError(w, http.StatusServiceUnavailable, "ENTITLEMENTS_UNAVAILABLE")
+				gameError(w, http.StatusServiceUnavailable, "ACCOUNT_CHECK_UNAVAILABLE")
 				return
 			}
 		}
@@ -236,7 +232,6 @@ func (a *API) writeLease(w http.ResponseWriter, request leases.Request, result l
 		"sessionId": result.Command.SessionID, "relayId": result.Command.Node, "profileId": result.Command.Profile,
 		"action": result.Command.Action, "sequence": result.Command.Sequence,
 		"validUntil": result.Command.Expires, "signedCommand": token,
-		"freeRemaining": result.FreeRemaining, "billingBasis": result.BillingBasis,
 	}
 	material := result.ClientTunnel
 	if request.Action != "stop" && material.Endpoint.IsValid() {
@@ -298,8 +293,6 @@ func leaseError(w http.ResponseWriter, err error) {
 		gameError(w, http.StatusServiceUnavailable, "DESTINATION_FEED_UNAVAILABLE")
 	case errors.Is(err, leases.ErrDeviceLimit):
 		gameError(w, http.StatusForbidden, "DEVICE_LIMIT")
-	case errors.Is(err, leases.ErrExhausted):
-		gameError(w, http.StatusForbidden, "ACCESS_EXHAUSTED")
 	default:
 		var source string
 		if errors.Is(err, context.DeadlineExceeded) {

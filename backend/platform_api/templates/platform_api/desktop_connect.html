@@ -1,8 +1,8 @@
-{% extends "platform_api/commerce_base.html" %}
+{% extends "platform_api/base.html" %}
 {% block title %}Connect Flagg for Windows{% endblock %}
 {% block content %}
-<div class="checkout-single">
-  <section class="checkout-stage" aria-labelledby="desktop-heading">
+<div class="auth-single">
+  <section class="auth-stage" aria-labelledby="desktop-heading">
     {% if expired %}
       <h1 id="desktop-heading">Start again from Flagg</h1>
       <p>This connection request expired or could not be verified. Return to the Windows app and open sign-in again.</p>
@@ -15,7 +15,7 @@
         <button type="submit" name="action" value="approve" class="button">Connect Windows app</button>
         <button type="submit" name="action" value="switch" class="button">Use a different account</button>
       </form>
-      <p class="checkout-note">After connecting, return to the Flagg window.</p>
+      <p class="auth-note">After connecting, return to the Flagg window.</p>
     {% endif %}
   </section>
 </div>

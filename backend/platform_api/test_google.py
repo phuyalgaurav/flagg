@@ -40,10 +40,10 @@ class GoogleSignInTests(TestCase):
             "next": page.context["destination"],
         }, secure=True, headers={"origin": SITE})
 
-    def test_google_handoff_requires_csrf_and_keeps_the_selected_pass(self):
+    def test_google_handoff_requires_csrf_and_keeps_the_destination(self):
         url = reverse("google_login")
         self.assertEqual(self.browser.post(url, secure=True, headers={"origin": SITE}).status_code, 403)
-        destination = reverse("checkout") + "?plan=half-year"
+        destination = reverse("account")
         response = self.begin(destination)
         google = urlsplit(response["Location"])
         parameters = parse_qs(google.query)

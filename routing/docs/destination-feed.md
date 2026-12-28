@@ -16,7 +16,7 @@ Titles with matchmaking-assigned endpoints can use [reviewed match destinations]
 
 The production collector publishes signed snapshots through a private Unix socket on the control host. A separate host can publish through a trusted HTTPS management origin. The controller verifies the dedicated signature and destination bounds, then stores the newest accepted observation in PostgreSQL. Only configured profiles with an unexpired observation can start new relayed sessions. The route API keeps direct play available if a source becomes stale. The release approval still controls which games and regions may be routed.
 
-The controller pins exact destinations when a session starts. Renewals use those same destinations for up to eight hours from admission and still require valid entitlement, approval, and relay health. Each packet must match the signed destinations for its peer. The outer firewall limits dynamic egress to the approved publisher prefixes and ports. Routine feed changes leave the WireGuard interface, relay process, and active peer rules in place.
+The controller pins exact destinations when a session starts. Renewals use those same destinations for up to eight hours from admission and still require an active account, approval, and relay health. Each packet must match the signed destinations for its peer. The outer firewall limits dynamic egress to the approved publisher prefixes and ports. Routine feed changes leave the WireGuard interface, relay process, and active peer rules in place.
 
 ## Operations
 

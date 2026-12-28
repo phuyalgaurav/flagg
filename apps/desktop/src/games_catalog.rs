@@ -900,8 +900,8 @@ fn render_route_setup_card(
             ui,
             theme,
             NoticeTone::Info,
-            "Connection checks are free",
-            "Save your free minutes for playing with Flagg.",
+            "Compare routes",
+            "Check the connection before launching the game.",
         );
 
         if let Some(unavailable) = &state.selection.unavailable_selected_relay {
@@ -1015,7 +1015,7 @@ fn render_game_installation_card(
     });
 }
 
-fn render_routing_access_summary_card(ui: &mut egui::Ui, state: &AppState, theme: &ThemeTokens) {
+fn render_routing_access_summary_card(ui: &mut egui::Ui, _state: &AppState, theme: &ThemeTokens) {
     section_card(ui, theme, |ui| {
         ui.label(
             RichText::new("Routing access")
@@ -1025,20 +1025,10 @@ fn render_routing_access_summary_card(ui: &mut egui::Ui, state: &AppState, theme
         );
         ui.add_space(SP_XS);
 
-        let status_label = if state.account.is_exhausted() {
-            "Free time used"
-        } else if state.account.is_low_free_balance() {
-            "5 min remaining"
-        } else {
-            "Available"
-        };
-        for (idx, (k, v)) in [
-            ("Current plan", state.account.plan_label().to_owned()),
-            ("Remaining access", state.account.remaining_display()),
-            ("Status", status_label.to_owned()),
-        ]
-        .into_iter()
-        .enumerate()
+        let status_label = { "Available" };
+        for (idx, (k, v)) in [("Status", status_label.to_owned())]
+            .into_iter()
+            .enumerate()
         {
             if idx > 0 {
                 ui.separator();
@@ -1683,7 +1673,7 @@ fn render_your_connection_card(
                 .color(theme.muted),
         );
         ui.label(
-            RichText::new("Route checks use no free time.")
+            RichText::new("Route checks compare delay and packet loss.")
                 .size(theme.font_size(12.5))
                 .color(theme.muted),
         );

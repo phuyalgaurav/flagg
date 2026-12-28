@@ -24,8 +24,7 @@ CREATE TABLE IF NOT EXISTS relay_destination_snapshots (
 CREATE SEQUENCE IF NOT EXISTS relay_permit_sequence AS bigint;
 
 CREATE TABLE IF NOT EXISTS lease_accounts (
-    account_id uuid PRIMARY KEY,
-    free_remaining integer NOT NULL DEFAULT 3600 CHECK (free_remaining BETWEEN 0 AND 3600)
+    account_id uuid PRIMARY KEY
 );
 
 CREATE TABLE IF NOT EXISTS lease_devices (

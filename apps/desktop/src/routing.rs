@@ -127,7 +127,7 @@ impl fmt::Display for SecretToken {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ApiErrorCode {
     AuthRequired,
-    AccessExhausted,
+    AccountUnavailable,
     DeviceLimit,
     DeviceAlreadyRegistered,
     SessionConflict,
@@ -148,7 +148,7 @@ impl ApiErrorCode {
     pub fn as_w08_code(self) -> &'static str {
         match self {
             Self::AuthRequired => "AUTH_REQUIRED",
-            Self::AccessExhausted => "ACCESS_EXHAUSTED",
+            Self::AccountUnavailable => "ACCOUNT_ACCESS_UNAVAILABLE",
             Self::DeviceLimit | Self::DeviceAlreadyRegistered => "DEVICE_LIMIT",
             Self::SessionConflict => "SESSION_CONFLICT",
             Self::ServiceUnavailable | Self::TimedOut | Self::UnexpectedResponse => {
@@ -1738,8 +1738,6 @@ pub struct DesktopAccessSnapshot {
     pub account_id: String,
     pub email: String,
     pub device_id: String,
-    pub paid_until: Option<String>,
-    pub free_remaining_seconds: Option<u32>,
     pub max_devices: u8,
     pub checked_at: String,
     pub devices: Vec<DesktopDevice>,
@@ -1759,10 +1757,6 @@ pub struct AccountAccess {
     #[serde(default)]
     pub email: String,
     #[serde(default)]
-    pub access_until: Option<String>,
-    #[serde(default)]
-    pub free_remaining: Option<i64>,
-    #[serde(default)]
     pub max_devices: Option<u32>,
     #[serde(default)]
     pub access_reason: Option<String>,
@@ -1774,8 +1768,6 @@ impl fmt::Debug for AccountAccess {
         f.debug_struct("AccountAccess")
             .field("id", &self.id)
             .field("email", &"[REDACTED]")
-            .field("access_until", &self.access_until)
-            .field("free_remaining", &self.free_remaining)
             .field("max_devices", &self.max_devices)
             .field("access_reason", &self.access_reason)
             .finish()
@@ -1887,8 +1879,6 @@ impl fmt::Debug for EnrolledDevice {
 pub struct AccessSnapshot {
     pub account_id: String,
     pub email: String,
-    pub paid_until: Option<String>,
-    pub free_remaining_seconds: Option<i64>,
     pub max_devices: u32,
     pub active_device_count: usize,
     pub devices: Vec<DeviceRecord>,
@@ -1903,8 +1893,6 @@ impl fmt::Debug for AccessSnapshot {
         f.debug_struct("AccessSnapshot")
             .field("account_id", &self.account_id)
             .field("email", &"[REDACTED]")
-            .field("paid_until", &self.paid_until)
-            .field("free_remaining_seconds", &self.free_remaining_seconds)
             .field("max_devices", &self.max_devices)
             .field("active_device_count", &self.active_device_count)
             .field("devices", &self.devices.len())
@@ -1962,10 +1950,6 @@ pub struct SessionResponse {
     pub reserved_until: Option<String>,
     #[serde(default)]
     pub forwarding_until: Option<String>,
-    #[serde(default)]
-    pub free_remaining: Option<i64>,
-    #[serde(default)]
-    pub billing_basis: Option<String>,
     #[serde(default)]
     pub client_grant: Option<String>,
     #[serde(default)]
@@ -2586,8 +2570,6 @@ impl BackendClient {
         Ok(AccessSnapshot {
             account_id: account.id.as_string(),
             email: account.email,
-            paid_until: account.access_until,
-            free_remaining_seconds: account.free_remaining,
             max_devices: account.max_devices.unwrap_or(3),
             active_device_count,
             devices: directory.devices,
@@ -3000,9 +2982,9 @@ fn map_http_error(status: u16, envelope: Option<ServerErrorEnvelope>) -> ApiErro
             | "BROKER_AUTH_REQUIRED"
             | "sign_in_required",
         ) => (ApiErrorCode::AuthRequired, "Sign in again to continue."),
-        Some("ACCESS_EXHAUSTED") => (
-            ApiErrorCode::AccessExhausted,
-            "Your routing access has been used.",
+        Some("ACCOUNT_ACCESS_UNAVAILABLE") => (
+            ApiErrorCode::AccountUnavailable,
+            "The routing account is unavailable.",
         ),
         Some("DEVICE_LIMIT") => (
             ApiErrorCode::DeviceLimit,
@@ -3061,7 +3043,7 @@ fn map_http_error(status: u16, envelope: Option<ServerErrorEnvelope>) -> ApiErro
             | "REGISTRY_UNAVAILABLE"
             | "ANALYTICS_UNAVAILABLE"
             | "ANALYTICS_BUSY"
-            | "ENTITLEMENTS_UNAVAILABLE"
+            | "ACCOUNT_CHECK_UNAVAILABLE"
             | "SIGNING_UNAVAILABLE"
             | "DESTINATION_FEED_UNAVAILABLE"
             | "RELAY_UNAVAILABLE"
@@ -3073,7 +3055,7 @@ fn map_http_error(status: u16, envelope: Option<ServerErrorEnvelope>) -> ApiErro
         _ => match status {
             401 | 302 => (ApiErrorCode::AuthRequired, "Sign in again to continue."),
             403 => (
-                ApiErrorCode::AccessExhausted,
+                ApiErrorCode::AccountUnavailable,
                 "Your account does not have active routing access.",
             ),
             404 => (
@@ -4490,11 +4472,11 @@ mod tests {
                     ),
                     "POST /routing/v1/sessions/start HTTP/1.1" => (
                         "200 OK",
-                        format!(r#"{{"state":"prepared","sessionId":"{session_uuid}","relayId":"in-blr-01","freeRemaining":3585,"billingBasis":"free"}}"#),
+                        format!(r#"{{"state":"prepared","sessionId":"{session_uuid}","relayId":"in-blr-01"}}"#),
                     ),
                     "POST /routing/v1/sessions/renew HTTP/1.1" => (
                         "200 OK",
-                        format!(r#"{{"state":"renewal_prepared","sessionId":"{session_uuid}","relayId":"in-blr-01","freeRemaining":3570,"billingBasis":"free"}}"#),
+                        format!(r#"{{"state":"renewal_prepared","sessionId":"{session_uuid}","relayId":"in-blr-01"}}"#),
                     ),
                     "POST /routing/v1/sessions/stop HTTP/1.1" => (
                         "200 OK",
@@ -4881,7 +4863,7 @@ mod tests {
                         write!(stream, "HTTP/1.1 404 Not Found\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
                     }
                     _ => {
-                        let body = r#"{"error":"ACCESS_EXHAUSTED"}"#;
+                        let body = r#"{"error":"ACCOUNT_ACCESS_UNAVAILABLE"}"#;
                         write!(stream, "HTTP/1.1 403 Forbidden\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
                     }
                 }
@@ -4913,7 +4895,7 @@ mod tests {
             .unwrap_err();
         assert_eq!(not_found.code, ApiErrorCode::SessionNotFound);
 
-        let exhausted = client
+        let denied = client
             .start_session(
                 &cred,
                 &SessionStartRequest {
@@ -4924,7 +4906,7 @@ mod tests {
                 },
             )
             .unwrap_err();
-        assert_eq!(exhausted.code, ApiErrorCode::AccessExhausted);
-        assert_eq!(exhausted.code.as_w08_code(), "ACCESS_EXHAUSTED");
+        assert_eq!(denied.code, ApiErrorCode::AccountUnavailable);
+        assert_eq!(denied.code.as_w08_code(), "ACCOUNT_ACCESS_UNAVAILABLE");
     }
 }

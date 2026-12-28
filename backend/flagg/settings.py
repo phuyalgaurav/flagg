@@ -1,6 +1,5 @@
 import os
 import re
-from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -12,7 +11,7 @@ SECRET_KEY = os.getenv("DJANGO_SECRET_KEY") or ("flagg-development-only" if DEBU
 if not DEBUG and len(SECRET_KEY) < 50:
     raise ImproperlyConfigured("Set a strong DJANGO_SECRET_KEY (at least 50 characters).")
 
-SITE_ORIGIN = os.getenv("FLAGG_SITE_ORIGIN", "http://127.0.0.1:3000").rstrip("/")
+SITE_ORIGIN = os.getenv("FLAGG_SITE_ORIGIN", "http://127.0.0.1:8000").rstrip("/")
 site = urlsplit(SITE_ORIGIN)
 if (
     site.scheme not in ({"https", "http"} if DEBUG else {"https"})
@@ -101,39 +100,6 @@ STATIC_URL = "/quadmin/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 DATA_UPLOAD_MAX_MEMORY_SIZE = 16_384
-PAYMENT_MODE = os.getenv("FLAGG_PAYMENT_MODE", "sandbox" if DEBUG else "live")
-if PAYMENT_MODE not in ("sandbox", "live", "disabled"):
-    raise ImproperlyConfigured("FLAGG_PAYMENT_MODE must be sandbox, live or disabled.")
-
-# A bounded production-access test. A blank setting leaves sandbox orders isolated.
-esewa_test_access_start = os.getenv("FLAGG_ESEWA_TEST_ACCESS_START", "").strip()
-try:
-    ESEWA_TEST_ACCESS_START = datetime.fromisoformat(esewa_test_access_start) if esewa_test_access_start else None
-except ValueError as error:
-    raise ImproperlyConfigured("FLAGG_ESEWA_TEST_ACCESS_START must be an ISO 8601 timestamp.") from error
-if ESEWA_TEST_ACCESS_START is not None and ESEWA_TEST_ACCESS_START.utcoffset() is None:
-    raise ImproperlyConfigured("FLAGG_ESEWA_TEST_ACCESS_START must include a time-zone offset.")
-
-ESEWA_CODE = os.getenv("ESEWA_UAT_PRODUCT_CODE", "")
-ESEWA_SECRET = os.getenv("ESEWA_UAT_SECRET_KEY", "")
-KHALTI_KEY = os.getenv("KHALTI_SANDBOX_SECRET_KEY", "")
-ESEWA_LIVE_CODE = os.getenv("ESEWA_LIVE_PRODUCT_CODE", "")
-ESEWA_LIVE_SECRET = os.getenv("ESEWA_LIVE_SECRET_KEY", "")
-KHALTI_LIVE_KEY = os.getenv("KHALTI_LIVE_SECRET_KEY", "")
-CELLPAY = {
-    mode: {
-        "merchant_id": os.getenv(f"CELLPAY_{mode.upper()}_MERCHANT_ID", ""),
-        "merchant_name": os.getenv(f"CELLPAY_{mode.upper()}_MERCHANT_NAME", ""),
-        "secret": os.getenv(f"CELLPAY_{mode.upper()}_SECRET_KEY", ""),
-        "callback_token": os.getenv(f"CELLPAY_{mode.upper()}_CALLBACK_TOKEN", ""),
-        "api": (
-            "https://uatupgapi.cellpay.com.np/api" if mode == "sandbox"
-            else os.getenv("CELLPAY_LIVE_API_URL", "").rstrip("/")
-        ),
-    }
-    for mode in ("sandbox", "live")
-}
-
 # The same-origin site proxy supplies this header on the private listener.
 USE_X_FORWARDED_HOST = True
 SOCIALACCOUNT_ADAPTER = "platform_api.identity.SocialAccountAdapter"

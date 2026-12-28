@@ -51,15 +51,14 @@ Extract the ZIP and run flagg-desktop.exe. The app is portable and unsigned;
 Windows may warn about it. Verify the release source and compare the ZIP's
 SHA-256 hash with SHA256SUMS.txt before running the app.
 
-Select Continue with Google. In your browser, sign in with Google and
+After configuring a self-hosted sign-in service, select Continue with Google and
 choose Connect Windows app. Return to Flagg when the browser confirms.
-Pass purchases and receipts are managed on the website.
 
 This is an internal Windows desktop preview. Relay forwarding requires a
 separately installed Windows routing service and signed driver. This ZIP
 contains the desktop app, which can use your direct connection on its own.
 
-Use the default Flagg service endpoints unless your operator provides trusted
+Use your own service endpoints with trusted
 HTTPS overrides. Remove FLAGG_FRAME for normal use: a frame selected through
 that variable is a design state, not evidence of an active route.
 "@

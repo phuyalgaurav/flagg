@@ -95,7 +95,6 @@ pub enum IconKind {
     Down,
     Signal,
     Bolt,
-    Card,
     Clock,
     Star,
 }
@@ -507,12 +506,6 @@ pub fn paint_icon(painter: &egui::Painter, rect: Rect, icon: IconKind, color: Co
                 (13.0, 10.0),
                 (13.0, 2.0),
             ]);
-        }
-        IconKind::Card => {
-            let r = Rect::from_min_max(pt(3.0, 6.0), pt(21.0, 18.0));
-            painter.rect_stroke(r, 1.5, stroke, StrokeKind::Middle);
-            painter.line_segment([pt(3.0, 10.0), pt(21.0, 10.0)], stroke);
-            painter.line_segment([pt(6.0, 15.0), pt(10.0, 15.0)], stroke);
         }
         IconKind::Clock => {
             painter.circle_stroke(pt(12.0, 12.0), rect.width() * (10.0 / 24.0), stroke);

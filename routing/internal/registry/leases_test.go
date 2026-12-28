@@ -109,16 +109,12 @@ func TestLeaseAuthorityPostgres(t *testing.T) {
 	}
 	first := accepted[0]
 	permit := first.res.Command
-	if first.res.FreeRemaining != 3585 || first.res.BillingBasis != "free" {
-		t.Fatalf("incorrect or duplicated debit: %+v", first.res)
-	}
 	repeated, err := call(first.req)
-	if err != nil || repeated.Command.SessionID != permit.SessionID || repeated.Command.Sequence != permit.Sequence ||
-		repeated.FreeRemaining != first.res.FreeRemaining {
+	if err != nil || repeated.Command.SessionID != permit.SessionID || repeated.Command.Sequence != permit.Sequence {
 		t.Fatalf("request retry changed outcome: %+v %v", repeated, err)
 	}
 	changed := first.req
-	changed.PaidUntil = &profileEnd
+	changed.DeviceID = newSessionID()
 	if _, err := call(changed); !errors.Is(err, leases.ErrConflict) {
 		t.Fatalf("reused request with changed input returned %v", err)
 	}
@@ -160,11 +156,11 @@ func TestLeaseAuthorityPostgres(t *testing.T) {
 	renew := first.req
 	scope.PinnedDestinations = `[{"address":"11.28.0.11","protocol":"udp","port":27015}]`
 	renew.Action, renew.SessionID, renew.RequestID = "renew", id.SessionID, newSessionID()
-	renew.PaidUntil = &profileEnd
+	time.Sleep(1100 * time.Millisecond)
 	renewed, err := call(renew)
-	if err != nil || renewed.FreeRemaining != 3585 || renewed.BillingBasis != "paid" ||
+	if err != nil ||
 		renewed.Command.Sequence <= permit.Sequence {
-		t.Fatalf("paid renewal: %+v %v", renewed, err)
+		t.Fatalf("renewal: %+v %v", renewed, err)
 	}
 	if len(renewed.Command.Destinations) != 1 || renewed.Command.Destinations[0].Address.String() != "11.28.0.10" {
 		t.Fatal("renewal switched an active session to the new feed version")
@@ -200,7 +196,7 @@ func TestLeaseAuthorityPostgres(t *testing.T) {
 		t.Fatalf("old command reissued after stop: %v", err)
 	}
 	second, err := call(next)
-	if err != nil || second.FreeRemaining != 3570 || second.Command.Sequence <= closed.Command.Sequence {
+	if err != nil || second.Command.Sequence <= closed.Command.Sequence {
 		t.Fatalf("new session after fencing: %+v %v", second, err)
 	}
 	if len(second.Command.Destinations) != 1 || second.Command.Destinations[0].Address.String() != "11.28.0.11" {
