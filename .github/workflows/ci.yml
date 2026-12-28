@@ -62,16 +62,16 @@ jobs:
           }
 
           select_component backend backend/ deploy/gvps/ docs/product/contract.json
-          select_component web web/ docs/product/contract.json
+          select_component web web/
           select_component routing routing/ backend/flagg/edge.py backend/flagg/settings.py \
             backend/flagg/urls.py backend/platform_api/routing_sessions.py \
             backend/pyproject.toml backend/uv.lock deploy/gvps/Caddyfile
-          select_component desktop apps/desktop/ routing/internal/games/catalog.json web/public/art/games/ \
+          select_component desktop apps/desktop/ routing/internal/games/catalog.json \
             docs/artifacts/design/Flagg-Brand-Kit/icons/flagg-64.png
           select_component mobile apps/mobile/
           select_component contract docs/product/contract.json docs/design/src/ docs/specifications/ \
             scripts/check-consistency.mjs scripts/sync-contract.mjs \
-            backend/platform_api/product-contract.json web/src/lib/product-contract.json
+            backend/platform_api/product-contract.json
 
   backend:
     needs: scope

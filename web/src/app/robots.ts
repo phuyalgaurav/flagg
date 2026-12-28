@@ -1,9 +1,8 @@
 import type { MetadataRoute } from "next";
-import { publicOrigin } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: "/platform/" },
-    sitemap: publicOrigin + "/sitemap.xml",
+    rules: { userAgent: "*", allow: "/" },
+    sitemap: "https://flagg.dankey.tech/sitemap.xml",
   };
 }

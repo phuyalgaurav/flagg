@@ -1,6 +1,7 @@
+{% load static %}
 <aside class="checkout-summary" aria-label="Pass summary">
   <header class="checkout-pass">
-    <img src="/brand/flagg-logo.svg" alt="Flagg" width="104" height="29">
+    <img src="{% static 'brand/flagg-logo.svg' %}" alt="Flagg" width="104" height="29">
     <h2 id="plan">{{ pass_name }}</h2>
     <p>{{ pass_days }} days to play with Flagg</p>
   </header>

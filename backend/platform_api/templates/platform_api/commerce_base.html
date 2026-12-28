@@ -1,3 +1,4 @@
 {% extends "platform_api/base.html" %}
+{% load static %}
 {% block main_class %}checkout-shell{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="/flagg-checkout.css">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'flagg-checkout.css' %}">{% endblock %}

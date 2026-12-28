@@ -1,6 +1,7 @@
 {% extends "platform_api/commerce_base.html" %}
+{% load static %}
 {% block title %}Continue to payment{% endblock %}
-{% block extra_head %}{{ block.super }}{% if auto_submit %}<script src="/flagg-wallet-forward.js" defer></script>{% endif %}{% endblock %}
+{% block extra_head %}{{ block.super }}{% if auto_submit %}<script src="{% static 'flagg-wallet-forward.js' %}" defer></script>{% endif %}{% endblock %}
 {% block content %}
 <header class="checkout-heading">
   <a class="checkout-back" href="{% url 'payment_return' order.id %}">View order</a>

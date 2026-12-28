@@ -1,8 +1,9 @@
 {% extends "platform_api/base.html" %}
+{% load static %}
 {% load tz %}
 {% block title %}Receipt{% endblock %}
 {% block content %}
-<img class="print-brand" src="/brand/flagg-logo-black.svg" alt="Flagg" width="108" height="30">
+<img class="print-brand" src="{% static 'brand/flagg-logo-black.svg' %}" alt="Flagg" width="108" height="30">
 <a class="screen-only back-link" href="{% url 'receipts' %}">All receipts</a>
 <h1>{% if order.provider == "promo" %}Promo redemption{% else %}Payment receipt{% endif %}</h1>
 <p class="muted">{% if order.mode == "sandbox" %}Test payment · {% endif %}{{ order.get_status_display }}</p>

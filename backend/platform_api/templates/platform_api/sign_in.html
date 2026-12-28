@@ -1,4 +1,5 @@
 {% extends "platform_api/commerce_base.html" %}
+{% load static %}
 {% block title %}Sign in{% endblock %}
 {% block content %}
 {% if plan %}
@@ -22,7 +23,7 @@
     <form method="post" action="{% url 'google_login' %}" class="checkout-google">
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ destination }}">
-      <button type="submit" class="google-action"><img src="/google-sign-in.png" alt="Sign in with Google"></button>
+      <button type="submit" class="google-action"><img src="{% static 'google-sign-in.png' %}" alt="Sign in with Google"></button>
     </form>
     <p class="checkout-note"><a href="/privacy">Privacy policy</a></p>
     {% endif %}

@@ -1,85 +1,113 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight, Gamepad2, Timer, Zap } from "lucide-react";
-import { GameCard } from "@/components/game-card";
-import { HeroArtwork } from "@/components/hero-artwork";
-import { getGameCatalog } from "@/lib/game-catalog";
-import { gameArt } from "@/lib/games";
-import { downloadFor } from "@/lib/server/releases";
+import Image from "next/image";
+import { ArrowDown, ArrowUp, ArrowUpRight, FileArchive } from "lucide-react";
+import { Terrain } from "./terrain";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
-
-const playerBenefits = [
-  { Icon: Gamepad2, title: "Queue where you play", description: "Pick your game and the server region you already use." },
-  { Icon: Zap, title: "Let Flagg check the connection", description: "Before you queue, Flagg looks for a faster path and shows you what it measured." },
-  { Icon: Timer, title: "See what your hour got you", description: "Your activity shows which games connected through Flagg and how long each session ran." },
-];
-
-export default async function Home() {
-  const catalog = await getGameCatalog();
-  const approved = catalog.filter(({ routingStatus }) => routingStatus === "profile_approved");
-  const featured = (approved.length ? approved : catalog.filter(gameArt)).slice(0, 4);
-  const canDownload = (["windows", "android", "ios"] as const).some(downloadFor);
-
+export default function Home() {
   return (
-    <div className="home-page">
-      <section className="launch-hero" aria-labelledby="hero-heading">
-        <HeroArtwork />
-        <div className="container launch-hero-inner">
-          <div className="launch-copy">
-            <h1 id="hero-heading"><span>Stay in</span><em>the fight.</em></h1>
-            <p>Flagg looks for a faster way to your game server, so you can spend more time in the match. <strong>Your first hour of optimized play is free.</strong></p>
-            <div className="actions">
-              <Link href="/downloads" className="button button-primary">{canDownload ? "Get Flagg free" : "See app availability"}</Link>
-              <Link href="/games" className="text-link hero-game-link">Find your game <ArrowRight size={16} aria-hidden="true" /></Link>
+    <div className="wrap" id="top">
+      <header>
+        <Image
+          src="/brand/flagg-logo.svg"
+          width={115}
+          height={32}
+          alt="Flagg"
+          unoptimized
+        />
+        <nav>
+          <a href="#story">Why we stopped</a>
+          <a href="#source">
+            Source code <ArrowDown size={16} />
+          </a>
+        </nav>
+      </header>
+      <main>
+        <section className="hero">
+          <div>
+            <div className="tag">
+              <span />
+              Open source · Archived
             </div>
+            <h1>
+              A better route
+              <br />
+              to the <em>game.</em>
+            </h1>
+            <p>
+              We built Flagg to lower ping for players in Nepal. Development has
+              ended, and the routing code is now open source.
+            </p>
+            <a className="button" href="#source">
+              Explore the code <ArrowDown size={19} />
+            </a>
           </div>
-        </div>
-      </section>
-
-      {featured.length > 0 && (
-        <section className="featured-section" aria-labelledby="game-heading">
-          <div className="container">
-            <div className="section-heading">
-              <div>
-                <h2 id="game-heading">Find your game.</h2>
-                <p>Choose a title to see where you can use Flagg.</p>
-              </div>
-              <Link href="/games" className="text-link">See all games</Link>
-            </div>
-            <div className="game-grid home-games">
-              {featured.map((game) => <GameCard key={game.slug} game={game} />)}
-            </div>
+          <figure>
+            <Terrain />
+          </figure>
+        </section>
+        <section id="story" className="split">
+          <div>
+            <div className="tag">Project notes</div>
+            <h2>Why we stopped</h2>
+          </div>
+          <div className="story">
+            <h3>When an extra hop could help</h3>
+            <p>
+              A player in Kathmandu might reach a game server in Singapore
+              through a congested link. A relay on another network could skip
+              that bottleneck. Flagg compared both paths to the same target,
+              checking delay, jitter and packet loss. If the relay didn’t show a
+              clear advantage, Flagg kept the direct route.
+            </p>
+            <h3>Running a relay network in Nepal</h3>
+            <p>
+              Nepal’s telecommunications law requires a licence to operate
+              covered services. We couldn’t establish whether we could run
+              Flagg’s relays under the Nepal Telecommunications Authority’s
+              rules. That uncertainty made us reluctant to launch.
+            </p>
+            <a href="https://www.nta.gov.np/uploads/contents/Telecom%20Act%20Upto%20date%20Eng.pdf#page=6">
+              Telecommunications Act, section 21 <ArrowUpRight size={16} />
+            </a>
+            <h3>A faster route wasn’t worth a ban</h3>
+            <p>
+              With a relay, the game server sees the relay’s IP address. That
+              can look like proxy use. Rules vary by game, and we couldn’t rule
+              out account restrictions or bans for players. We decided to stop
+              development.
+            </p>
+            <a href="https://help.playlostark.com/hc/en-us/articles/37754330044827-Account-Restrictions">
+              How Lost Ark treats VPN use <ArrowUpRight size={16} />
+            </a>
           </div>
         </section>
-      )}
-
-      <section className="route-section" id="route-demo" aria-labelledby="route-heading">
-        <div className="container route-section-inner">
-          <div className="route-intro">
-            <h2 id="route-heading">Save your free hour for play.</h2>
-            <p>Get set up and check your connection without using any of your free minutes.</p>
-          </div>
-          <ul className="player-benefits">
-            {playerBenefits.map(({ Icon, title, description }) => (
-              <li key={title}>
-                <Icon size={21} aria-hidden="true" />
-                <div><h3>{title}</h3><p>{description}</p></div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="home-plans" id="plans" aria-labelledby="home-plans-heading">
-        <div className="container home-plans-inner">
+        <section id="source" className="split">
           <div>
-            <h2 id="home-plans-heading">Keep playing with Flagg.</h2>
-            <p>Want more after your free hour? Get a 7-, 30-, or 180-day pass. Pay once and renew when you choose.</p>
+            <div className="tag">MIT license</div>
+            <h2>Routing code</h2>
           </div>
-          <Link href="/pricing" className="button button-primary">See prepaid passes</Link>
-        </div>
-      </section>
+          <div>
+            <p>
+              Download the Go packages and tests for path selection, relay
+              health, traffic controls and session reporting. Start with{" "}
+              <code>internal/games/choice.go</code> to see how Flagg picked a
+              route.
+            </p>
+            <p>
+              This archive contains the routing components only. It runs locally
+              without a Flagg account or relay network.
+            </p>
+            <a className="button" href="/flagg-routing.zip" download>
+              <FileArchive size={19} /> Download source (.zip)
+            </a>
+          </div>
+        </section>
+      </main>
+      <footer>
+        Flagg · Nepal{" "}
+        <a href="#top">
+          Back to top <ArrowUp size={16} />
+        </a>
+      </footer>
     </div>
   );
 }

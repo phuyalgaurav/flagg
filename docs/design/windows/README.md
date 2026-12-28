@@ -37,6 +37,6 @@ The engineering cross-check aligned the source specs and identified prototype de
 
 ## Assets and verification
 
-The 63 artwork crops reproduce the design placements. Their source game images are also in the [repository artwork library](../../../web/public/art/games/). Credits and source references are in the [artwork inventory](../../../web/README.md#artwork). Check the source and usage rights before shipping each native asset.
+The 63 artwork crops reproduce the design placements. Their source game images are also in the [repository artwork library](../../../apps/desktop/assets/games/). Credits and source references are in the [artwork inventory](../../../apps/desktop/assets/ARTWORK.md). Check the source and usage rights before shipping each native asset.
 
 From the repository root, run `node docs/design/windows/render.mjs --check` to validate frame keys, node IDs, action targets, timers, website destinations and crops. To regenerate self-contained SVG previews, run `node docs/design/windows/render.mjs /tmp/flagg-windows-previews`.

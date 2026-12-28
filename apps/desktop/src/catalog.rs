@@ -496,7 +496,7 @@ fn decode_image(
 pub fn artwork() -> impl Iterator<Item = (&'static str, ColorImage)> {
     macro_rules! art {
         ($($id:literal),+ $(,)?) => {
-            [$(($id, include_bytes!(concat!("../../../web/public/art/games/", $id, ".webp")).as_slice())),+]
+            [$(($id, include_bytes!(concat!("../assets/games/", $id, ".webp")).as_slice())),+]
         };
     }
     art!(

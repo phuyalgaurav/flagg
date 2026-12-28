@@ -28,7 +28,6 @@ for(const [prefix,games] of [['Desktop / ',['VALORANT','Counter-Strike 2','Dota 
 }
 const canvas=fs.readFileSync(new URL('docs/design/src/canvas.js',root),'utf8');
 const groups=vm.runInNewContext(canvas+'\norganizeGroups',{})(boards);assert.equal(groups.reduce((n,[,b])=>n+b.length,0),boards.length,'Figma organizer drops frames');
-assert.deepEqual(JSON.parse(fs.readFileSync(new URL('web/src/lib/product-contract.json',root))),contract);
 assert.deepEqual(JSON.parse(fs.readFileSync(new URL('backend/platform_api/product-contract.json',root))),contract);
 const specRoot=new URL('docs/specifications/production-v4/',root);
 const spec=JSON.parse(fs.readFileSync(new URL('manifest.json',specRoot)));

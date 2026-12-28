@@ -8,7 +8,6 @@ on:
       - 'docs/artifacts/design/Flagg-Brand-Kit/icons/flagg-64.png'
       - 'docs/design/windows/art/**'
       - 'routing/internal/games/catalog.json'
-      - 'web/public/art/games/**'
       - 'web/public/fonts/inter*'
   workflow_dispatch:
   push:
@@ -19,7 +18,6 @@ on:
       - 'docs/artifacts/design/Flagg-Brand-Kit/icons/flagg-64.png'
       - 'docs/design/windows/art/**'
       - 'routing/internal/games/catalog.json'
-      - 'web/public/art/games/**'
       - 'web/public/fonts/inter*'
     tags:
       - 'desktop-v*'

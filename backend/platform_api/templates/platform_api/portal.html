@@ -1,6 +1,7 @@
 {% extends "platform_api/base.html" %}
+{% load static %}
 {% block main_class %}portal{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="/flagg-account.css">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'flagg-account.css' %}">{% endblock %}
 {% block content %}
 <nav class="portal-nav" aria-label="Account navigation">
   {% with view=request.resolver_match.url_name %}
